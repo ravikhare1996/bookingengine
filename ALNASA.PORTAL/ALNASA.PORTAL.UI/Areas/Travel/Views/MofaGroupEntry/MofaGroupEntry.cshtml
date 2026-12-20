@@ -1,0 +1,964 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common;
+@using Microsoft.AspNetCore.Mvc.Rendering;
+@using ALNASA.PORTAL.BOL.Resources
+@{
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessTab";
+    options.LoadingElementDuration = 10;
+    options.UpdateTargetId = "divAddMofaGroupEntry";
+    options.InsertionMode = InsertionMode.Replace;
+
+    char[] permissions = Convert.ToString(ViewBag.Permissions).ToCharArray();
+
+    string day = DateTime.Now.Day.ToString();
+    if (DateTime.Now.Day < 10) { day = "0" + day; }
+    string month = DateTime.Now.Month.ToString();
+    if (DateTime.Now.Month < 10) { month = "0" + month; }
+    string today = day + "/" + month + "/" + DateTime.Now.Year;
+  
+    
+}
+@*<script src="~/MVCGridHandler.axd/script.js"></script>*@
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs bar_tabs">
+            <li class="active"><a href="#divMofaGroupEntryList" data-toggle="tab">@Common_Travel.ManageMofaGroupEntry</a></li>
+            <li id="liAddTab">
+                <a href="#divAddMofaGroupEntry" data-toggle="tab">@Common_Travel.AddMofaGroupEntry</a>
+                @Ajax.ActionLink("New MofaGroupEntry", "Add", "MofaGroupEntry", options, htmlAttributes: new { id = "newMofaGroupEntry", style = "display:none" })
+            </li>
+            @if (permissions.Length >= 6 && permissions[5] == '1')
+            {
+                <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                    @*<button id="btnExportAMGEToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-excel-o"></span>
+                        <span>Agent Air Ticket List</span>
+                    </button>
+                    <button id="btnExportSMGEToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-excel-o"></span>
+                        <span>Supplier Air Ticket List</span>
+                    </button>*@
+                    <button id="btnExportMofaGroupEntryToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-pdf-o"> </span>
+                    </button>
+                </div>
+            }
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divMofaGroupEntryList">
+                <table cellpadding="0" cellspacing="5" width="100%">
+                    <tr>
+                        <td style="width:12%;font-weight:bold">From Date</td>
+                        <td style="width:12%;font-weight:bold">To Date</td>
+                        <td style="width:20%;font-weight:bold">Agent</td>
+                        <td style="width:16%;font-weight:bold">Sub Agent</td>
+                        <td style="width:20%;font-weight:bold">Supplier</td>
+                    </tr>
+                    <tr>
+                        <td style="padding-right:4px">
+                            <div class="input-group date">
+                                <input class="form-control" id="txtFromDate" readonly="readonly" type="text" value="@ViewBag.Date1" style="z-index:99" />
+                                <div class="input-group-addon" id="icon-txtDate1" style="cursor:pointer">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding-right:4px">
+                            <div class="input-group date">
+                                <input class="form-control" id="txtToDate" readonly="readonly" type="text" value="@ViewBag.Date2" style="z-index:99" />
+                                <div class="input-group-addon" id="icon-txtDate2" style="cursor:pointer">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding-right:4px">
+                            <select class="form-control" id="cmbAgents" name="cmbAgents"></select>
+                        </td>
+                        <td style="padding-right:4px">
+                            <select class="form-control" id="cmbSubAgents" name="cmbSubAgents"></select>
+                        </td>
+                        <td style="padding-right:4px">
+                            <select class="form-control" id="cmbSuppliers" name="cmbSuppliers"></select>
+                        </td>
+                    </tr>
+                    <tr><td colspan="6" style="height:10px;font-size:0.01pt"></td></tr>
+                </table>
+                <div class="clsHRLine" style="font-size:0.02pt;height:1px;margin-bottom:10px"></div>
+                @await Html.PartialAsync("~/Areas/Travel/Views/MofaGroupEntry/List.cshtml")
+            </div>
+            <div class="tab-pane" id="divAddMofaGroupEntry">
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<div id="divPopUp_Payment" style="z-index:99999;overflow-y:hidden;overflow-x:hidden;padding:10px">
+    <div class="form-horizontal">
+        <table cellpadding="0" cellspacing="0" style="width:100%;border:0px">
+            <tr>
+                <td style="width:50%;font-size:0.01pt;height:2px;"></td>
+                <td style="width:50%;font-size:0.01pt;height:2px;"></td>
+            </tr>
+            <tr>
+                <td>
+                    <label class="control-label" for="cmbTypeAPMGE">Type&nbsp;:&nbsp; <span class="fa fa-asterisk text-white"></span></label>
+                </td>
+                <td>
+                    <label class="control-label" for="cmbMethodAPMGE">Method&nbsp;:&nbsp; <span class="fa fa-asterisk text-white"></span></label>
+                </td>
+            </tr>
+            <tr>
+                <td style="padding-right:5px">
+                    <select class="form-control" id="cmbTypeAPMGE" name="cmbHkStatus"></select>
+                </td>
+                <td style="padding-left:5px">
+                    <select class="form-control" id="cmbMethodAPMGE" name="cmbHousekeeper"></select>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <label class="control-label" for="txtDateAPMGE">Date&nbsp;:&nbsp; <span class="fa fa-asterisk text-white"></span></label>
+                </td>
+                <td>
+                    <label class="control-label" for="txtAmountAPMGE">Amount&nbsp;:&nbsp; <span class="fa fa-asterisk text-white"></span></label>
+                </td>
+            </tr>
+            <tr>
+                <td style="padding-right:5px">
+                    <input class="form-control" id="txtDateAPMGE" maxlength="20" type="text" value="" />
+                </td>
+                <td style="padding-left:5px">
+                    <input class="form-control" id="txtAmountAPMGE" maxlength="10" type="text" value="" style="text-align:right" />
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="height:10px">
+                    <label class="control-label" for="Comment">@Labels_Hotel.Remarks&nbsp;:&nbsp; <span class="fa fa-asterisk text-white"></span></label>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <textarea class="form-control" cols="20" id="txtCommentAPMGE" maxlength="200" name="txtRemarks" rows="4"></textarea>
+                </td>
+            </tr>
+            <tr>
+                <td style="width:50%;font-size:0.01pt;height:10px;"></td>
+            </tr>
+            <tr>
+                <td style="width:50%;font-size:0.01pt;height:15px;"></td>
+            </tr>
+            <tr>
+                <td style="height:90px;">&nbsp;</td>
+            </tr>
+            <tr>
+                <td style="padding-right:0px;text-align:right" colspan="2">
+                    <button id="btnListAPMGE" type="button" class="btn btn-primary btn-sm">
+                        <span class="glyphicon glyphicon-th-list"></span>
+                        <span>List</span>
+                    </button>
+                    <button id="btnSaveAPMGE" type="button" class="btn btn-primary btn-sm">
+                        <span class="glyphicon glyphicon-floppy-disk"></span>
+                        <span>@Common.Save</span>
+                    </button>
+                    <button id="btnCancelAPMGE" type="button" class="btn btn-primary btn-sm">
+                        <span class="glyphicon glyphicon-remove"></span>
+                        <span>@Common.Cancel</span>
+                    </button>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+<div id="divPopUp_Receipt" style="z-index:99999;overflow-y:hidden;overflow-x:hidden;padding:10px">
+    <div class="form-horizontal">
+        <table cellpadding="0" cellspacing="0" style="width:100%;border:0px">
+            <tr>
+                <td style="width:50%;font-size:0.01pt;height:2px;"></td>
+                <td style="width:50%;font-size:0.01pt;height:2px;"></td>
+            </tr>
+            <tr>
+                <td>
+                    <label class="control-label" for="cmbTypeRPMGE">Type&nbsp;:&nbsp; <span class="fa fa-asterisk text-white"></span></label>
+                </td>
+                <td>
+                    <label class="control-label" for="cmbMethodRPMGE">Method&nbsp;:&nbsp; <span class="fa fa-asterisk text-white"></span></label>
+                </td>
+            </tr>
+            <tr>
+                <td style="padding-right:5px">
+                    <select class="form-control" id="cmbTypeRPMGE" name="cmbHkStatus"></select>
+                </td>
+                <td style="padding-left:5px">
+                    <select class="form-control" id="cmbMethodRPMGE" name="cmbHousekeeper"></select>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <label class="control-label" for="txtDateRPMGE">Date&nbsp;:&nbsp; <span class="fa fa-asterisk text-white"></span></label>
+                </td>
+                <td>
+                    <label class="control-label" for="txtAmountRPMGE">Amount&nbsp;:&nbsp; <span class="fa fa-asterisk text-white"></span></label>
+                </td>
+            </tr>
+            <tr>
+                <td style="padding-right:5px">
+                    <input class="form-control" id="txtDateRPMGE" maxlength="20" type="text" value="" />
+                </td>
+                <td style="padding-left:5px">
+                    <input class="form-control" id="txtAmountRPMGE" maxlength="10" type="text" value="" style="text-align:right" />
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2" style="height:10px">
+                    <label class="control-label" for="Comment">@Labels_Hotel.Remarks&nbsp;:&nbsp; <span class="fa fa-asterisk text-white"></span></label>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <textarea class="form-control" cols="20" id="txtCommentRPMGE" maxlength="200" name="txtRemarks" rows="4"></textarea>
+                </td>
+            </tr>
+            <tr>
+                <td style="width:50%;font-size:0.01pt;height:10px;"></td>
+            </tr>
+            <tr>
+                <td style="width:50%;font-size:0.01pt;height:15px;"></td>
+            </tr>
+            <tr>
+                <td style="height:90px;">&nbsp;</td>
+            </tr>
+            <tr>
+                <td style="padding-right:0px;text-align:right" colspan="2">
+                    <button id="btnListRPMGE" type="button" class="btn btn-primary btn-sm">
+                        <span class="glyphicon glyphicon-th-list"></span>
+                        <span>List</span>
+                    </button>
+                    <button id="btnSaveRPMGE" type="button" class="btn btn-primary btn-sm">
+                        <span class="glyphicon glyphicon-floppy-disk"></span>
+                        <span>@Common.Save</span>
+                    </button>
+                    <button id="btnCancelRPMGE" type="button" class="btn btn-primary btn-sm">
+                        <span class="glyphicon glyphicon-remove"></span>
+                        <span>@Common.Cancel</span>
+                    </button>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+<div id="divPopUp_List" style="z-index:9998;overflow-y:auto;overflow-x:hidden;padding:10px;font-size:11px">
+
+</div>
+<div id="divPopUp_ChangeStatus" style="z-index:99999;overflow-y:hidden;overflow-x:hidden;padding:10px">
+    <div class="form-horizontal">
+        <table cellpadding="0" cellspacing="0" style="width:100%;border:0px">
+            <tr>
+                <td style="width:50%;font-size:0.01pt;height:2px;"></td>
+                <td style="width:50%;font-size:0.01pt;height:2px;"></td>
+            </tr>
+            <tr>
+                <td>
+                    <label class="control-label" for="cmbStatusMGE">Status&nbsp;:&nbsp; <span class="fa fa-asterisk text-white"></span></label>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <select class="form-control" id="cmbStatusMGE" name="cmbStatusMGE"></select>
+                </td>
+            </tr>
+            <tr>
+                <td style="width:50%;font-size:0.01pt;height:15px;"></td>
+            </tr>
+            <tr>
+                <td style="height:180px;">&nbsp;</td>
+            </tr>
+            <tr>
+                <td style="padding-right:0px;text-align:right" colspan="2">
+                    <button id="btnSaveCSMGE" type="button" class="btn btn-primary btn-sm">
+                        <span class="glyphicon glyphicon-floppy-disk"></span>
+                        <span>@Common.Save</span>
+                    </button>
+                    <button id="btnCancelCSMGE" type="button" class="btn btn-primary btn-sm">
+                        <span class="glyphicon glyphicon-remove"></span>
+                        <span>@Common.Cancel</span>
+                    </button>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+<script type="text/javascript">
+    $('#divAddMofaGroupEntry').tab('show');
+    function OnSuccessEdit(data) {
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").show();
+        }
+        currentTabIndex = 1;
+        $.common.selectTab("divAddMofaGroupEntry");
+    }
+
+    var currentTabIndex = 0;
+    $('.nav-tabs a[href="#divMofaGroupEntryList"]').on("click", function (e) {
+        currentTabIndex = 0;
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    $('.nav-tabs a[href="#divAddMofaGroupEntry"]').on("click", function () {
+        if ($(this).parent().index() == 1 && currentTabIndex != 1) {
+            $('#newMofaGroupEntry').trigger('click');
+        }
+        currentTabIndex = $(this).parent().index();
+    });
+
+    function OnSuccessTab()
+    {
+    }
+
+    if ($("#hidPermission").val().split('')[1] == "0") {
+        $("#liAddTab").hide();
+    }
+
+    function updateActiveStatus(dataId, checked) {
+
+        var url = "/MofaGroupEntry/ChangeStatus";
+        var query = { id: dataId, status: checked };
+        $.common.ajax("post", url, query, function (result) {
+        }, true);
+    }
+
+    setTimeout(function () { OnCompleteGridLoading(); }, 500);
+
+    $("#btnExportToPdf").on("click", function () {
+        ExportMofaGroupEntrysToPDF();
+    });
+
+    $("#btnExportMofaGroupEntryToPdf").on("click", function () {
+        ExportMofaGroupEntryListToPDF();
+    });
+
+    function ExportMofaGroupEntrysToPDF() {
+        query = {  };
+        var url = "/MofaGroupEntry/ExportMofaGroupEntrysToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    $("#btnExportToExcel").on("click", function () {
+        var query = {
+            "_agentId": $("#cmbAgents").val(),
+            "_supplierId": $("#cmbSuppliers").val(),
+            "_fromDate": $("#txtFromDate").val(),
+            "_toDate": $("#txtToDate").val(),
+            "_subAgent": $("#cmbSubAgents").val(),
+        };
+        var url = "/MofaGroupEntry/ExportMofaGroupEntrysToEXCEL";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+
+    function ExportMofaGroupEntryListToPDF() {
+        var query = {
+            "_agentId": $("#cmbAgents").val(),
+            "_supplierId": $("#cmbSuppliers").val(),
+            "_fromDate": $("#txtFromDate").val(),
+            "_toDate": $("#txtToDate").val(),
+            "_subAgent": $("#cmbSubAgents").val(),
+        };
+        var url = "/Travel/MofaGroupEntry/ExportMofaGroupEntryListToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    $("#cmbAgents").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Customers))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+    $("#cmbAgents").val("@ViewBag.AgentId").trigger("change");
+    if (parseInt("@ViewBag.AgentId") > 0) {
+        $("#cmbAgents").prop("disabled", true);
+    }
+
+    $("#cmbSubAgents").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.SubAgents))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+    $("#cmbSubAgents").val("0").trigger("change");
+
+    $("#cmbSuppliers").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Suppliers))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+    $("#cmbSuppliers").val("0").trigger("change");
+
+    var agentChanging = false;
+    $("#cmbAgents").on("change", function () {
+        if (agentChanging) return;
+        var query = { "agentId": $(this).val() };
+        var url = "/Umrah/Arrival/GetSubAgents";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                queryResult.OtherData[0].text = "All";
+                $("#cmbSubAgents").select2('destroy').empty().select2({
+                    data: queryResult.OtherData,
+                    placeholder: "@Common.Select",
+                    width: "100%"
+                });
+                $("#cmbSubAgents").val("0").trigger("change");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            }
+        }, false);
+    });
+
+    $("#txtFromDate").datepicker({
+        changeMonth: true,
+        changeYear: true,
+        dateFormat: "dd/mm/yy",
+        //beforeShow: fnAddhijridate,
+        //onChangeMonthYear: fnAddhijridate,
+        //beforeShowDay: function (date) { var title = "" + fnGetwriteIslamicDate(0, date, "day"); return [true, "", title]; },
+        //onSelect: function () { fnUpdateAltTextBox($("#txtFromDate"), $("#txtFromDate").val()) },
+    }).on("change", function () {
+        $("#txtToDate").datepicker("option", "minDate", $(this).val());
+        $("#txtFromDate").css("background-color", "#fff");
+    });
+
+    $("#txtToDate").datepicker({
+        changeMonth: true,
+        changeYear: true,
+        dateFormat: "dd/mm/yy",
+        //beforeShow: fnAddhijridate,
+        //onChangeMonthYear: fnAddhijridate,
+        //beforeShowDay: function (date) { var title = "" + fnGetwriteIslamicDate(0, date, "day"); return [true, "", title]; },
+    }).on("change", function () {
+        $("#txtFromDate").datepicker("option", "maxDate", $(this).val());
+        $("#txtToDate").css("background-color", "#fff");
+    });
+
+    $("#txtFromDate").css("background-color", "#fff");
+    $("#txtToDate").css("background-color", "#fff");
+
+    $("#icon-txtDate1").on("click", function () {
+        $("#txtFromDate").datepicker("show");
+    });
+
+    $("#icon-txtDate2").on("click", function () {
+        $("#txtToDate").datepicker("show");
+    });
+
+    var loadNewSearchBox = true;
+    function OnCompleteGridLoading(result) {
+        $(".bgLoading").hide();
+
+        if (loadNewSearchBox) {
+
+            var parent = $('input[type="search"][data-mvcgrid-name="MofaGroupEntryGrid"]').parent();
+            //            parent.html("");
+            parent.html('<button id="btnSearch" type="button" class="btn btn-primary btn-md"  style="min-width:100px"><span class="fa fa-search"></span><span>&nbsp;@Common.Search</span></button>');
+            //$('input[type="search"][data-mvcgrid-name="HotelReservationGrid"]').after('test');
+            //$('input[type="search"][data-mvcgrid-name="HotelReservationGrid"]').hide();
+            loadNewSearchBox = false;
+
+            $("#btnSearch").on("click", function () {
+                fnSearchReservations();
+            });
+        }
+    }
+
+    setTimeout(function () { OnCompleteGridLoading(null) }, 500);
+    function fnSearchReservations() {
+        MVCGrid.setAdditionalQueryOptions('MofaGroupEntryGrid', {
+            "search": "",
+            "_agentId": $("#cmbAgents").val(),
+            "_supplierId": $("#cmbSuppliers").val(),
+            "_fromDate": $("#txtFromDate").val(),
+            "_toDate": $("#txtToDate").val(),
+            "_subAgent": $("#cmbSubAgents").val(),
+        });
+    }
+
+
+    function fnExportSalesInvoicePDF(mgeid)
+    {
+        query = { "id": mgeid };
+        var url = "/MofaGroupEntry/ExportSalesInvoiceToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    function fnExportPurchaseInvoicePDF(mgeid) {
+        query = { "id": mgeid };
+        var url = "/MofaGroupEntry/ExportPurchaseInvoiceToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+</script>
+@*Payment*@
+<script type="text/javascript">
+    $("#divPopUp_Payment").dialog({
+        autoOpen: false,
+        resizable: false,
+        closeOnEscape: true,
+        title: "Add Payment",
+        width: 350,
+        height: 450,
+        modal: true,
+        open: function (event, ui) {
+
+        },
+        close: function () {
+        }
+    });
+
+    $("#divPopUp_List").dialog({
+        autoOpen: false,
+        resizable: false,
+        closeOnEscape: true,
+        title: "Payment List",
+        width: 700,
+        height: 450,
+        modal: true,
+        open: function (event, ui) {
+        },
+        close: function () {
+        }
+    });
+
+    var lstTypes = [];
+    lstTypes.push({ 'id': '1', 'text': 'Cash' });
+    lstTypes.push({ 'id': '2', 'text': 'Bank' });
+    var lstMethods1 = [];
+    lstMethods1.push({ 'id': '1', 'text': 'Cash' });
+    var lstMethods2 = [];
+    lstMethods2.push({ 'id': '2', 'text': 'Bank Transfer' });
+    lstMethods2.push({ 'id': '3', 'text': 'BDO Bank EMI' });
+    lstMethods2.push({ 'id': '4', 'text': 'Credit Card' });
+    lstMethods2.push({ 'id': '5', 'text': 'Debit Card' });
+
+    $("#cmbTypeAPMGE").select2({
+        data: lstTypes,
+        placeholder: "@Common.Select",
+        width: "100%",
+        minimumResultsForSearch: Infinity,
+        dropdownParent: $("#divPopUp_Payment")
+    });
+
+    $("#cmbMethodAPMGE").select2({
+        data: lstMethods1,
+        placeholder: "@Common.Select",
+        width: "100%",
+    });
+
+    $("#cmbTypeAPMGE").on("change", function () {
+        var lstData = lstMethods1;
+        if ($(this).val() == "2") lstData = lstMethods2;
+        $("#cmbMethodAPMGE").select2('destroy').empty().select2({
+            data: lstData,
+            placeholder: "@Common.Select",
+            width: "100%",
+            minimumResultsForSearch: Infinity,
+            dropdownParent: $("#divPopUp_Payment")
+        });
+        $("#cmbMethodAPMGE").val("1").trigger("change");
+        if ($(this).val() == "2") $("#cmbMethodAPMGE").val("2").trigger("change");
+    });
+
+    $("#cmbTypeAPMGE").val("1").trigger("change");
+
+    $("#txtDateAPMGE").datepicker({
+        dateFormat: "dd/mm/yy",
+        changeMonth: true,
+        changeYear: true,
+    });
+
+    $("#txtAmountAPMGE").on('keypress', function (e) {
+        return $.common.inputNumbersWithNegative($(this), e);
+    });
+
+    $("#txtAmountAPMGE").on('blur', function (e) {
+        if ($(this).val() == ".") $(this).val("0");
+        if ($("#txtAmountAPMGE").val() == "" || $("#txtAmountAPMGE").val() == "0")
+            $("#txtAmountAPMGE").css("backgroundColor", "#eddddd");
+        else
+            $("#txtAmountAPMGE").css("backgroundColor", "#ffffff");
+    });
+
+    $("#txtAmountAPMGE").on('paste', function (e) {
+        e.preventDefault();
+    });
+
+    $("#txtAmountAPMGE").on('focus', function (e) {
+        $(this).select();
+    });
+
+    $("#btnListAPMGE").on("click", function () {
+        var query = {
+            'id': $.common.MGEID,
+            'type': 1,
+        };
+        var url = "/Travel/MofaGroupEntry/PaymentList";
+        $.common.ajax("post", url, query, function (result) {
+            $("#divPopUp_List").html(result);
+            $("#divPopUp_List").dialog({ title: "Payment List" });
+            $("#divPopUp_List").dialog("open");
+        }, true);
+    });
+
+    $("#btnSaveAPMGE").on("click", function () {
+        var query = {
+            'MGEID': $.common.MGEID, 'TypeId': $("#cmbTypeAPMGE").val(),
+            'MethodId': $("#cmbMethodAPMGE").val(), 'PaymentDate': $("#txtDateAPMGE").val(),
+            'Amount': $("#txtAmountAPMGE").val(), 'Comments': $("#txtCommentAPMGE").val()
+        };
+        var isValid = true;
+        if ($("#txtAmountAPMGE").val() == "") {
+            if ($("#txtAmountAPMGE").val() == "" || $("#txtAmountAPMGE").val() == "0")
+                isValid = false;
+            return;
+        }
+        var url = "/Travel/MofaGroupEntry/SaveMofaPayment";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                $("#divPopUp_Payment").dialog('close');
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            }
+        }, true);
+    });
+
+    $("#btnCancelAPMGE").on("click", function () {
+        $("#divPopUp_Payment").dialog('close');
+    });
+
+    function fnAddMofaPayment(mgeid)
+    {
+        $.common.MGEID = mgeid;
+        $("#cmbTypeAPMGE").val("1").trigger("change");
+        $("#txtAmountAPMGE").val("");
+        $("#txtDateAPMGE").val("@today");
+        $("#txtCommentAPMGE").val("");
+        $("#divPopUp_Payment").dialog("open");
+    }
+</script>
+@*receipts*@
+<script type="text/javascript">
+    $("#divPopUp_Receipt").dialog({
+        autoOpen: false,
+        resizable: false,
+        closeOnEscape: true,
+        title: "Add Receipt",
+        width: 350,
+        height: 450,
+        modal: true,
+        open: function (event, ui) {
+
+        },
+        close: function () {
+        }
+    });
+
+    var lstTypes = [];
+    lstTypes.push({ 'id': '1', 'text': 'Cash' });
+    lstTypes.push({ 'id': '2', 'text': 'Bank' });
+    var lstMethods1 = [];
+    lstMethods1.push({ 'id': '1', 'text': 'Cash' });
+    var lstMethods2 = [];
+    lstMethods2.push({ 'id': '2', 'text': 'Bank Transfer' });
+    lstMethods2.push({ 'id': '3', 'text': 'BDO Bank EMI' });
+    lstMethods2.push({ 'id': '4', 'text': 'Credit Card' });
+    lstMethods2.push({ 'id': '5', 'text': 'Debit Card' });
+
+    $("#cmbTypeRPMGE").select2({
+        data: lstTypes,
+        placeholder: "@Common.Select",
+        width: "100%",
+        minimumResultsForSearch: Infinity,
+        dropdownParent: $("#divPopUp_Receipt")
+    });
+
+    $("#cmbMethodRPMGE").select2({
+        data: lstMethods1,
+        placeholder: "@Common.Select",
+        width: "100%",
+    });
+
+    $("#cmbTypeRPMGE").on("change", function () {
+        var lstData = lstMethods1;
+        if ($(this).val() == "2") lstData = lstMethods2;
+        $("#cmbMethodRPMGE").select2('destroy').empty().select2({
+            data: lstData,
+            placeholder: "@Common.Select",
+            width: "100%",
+            minimumResultsForSearch: Infinity,
+            dropdownParent: $("#divPopUp_Receipt")
+        });
+        $("#cmbMethodRPMGE").val("1").trigger("change");
+        if ($(this).val() == "2") $("#cmbMethodRPMGE").val("2").trigger("change");
+    });
+
+    $("#cmbTypeRPMGE").val("1").trigger("change");
+
+    $("#txtDateRPMGE").datepicker({
+        dateFormat: "dd/mm/yy",
+        changeMonth: true,
+        changeYear: true,
+    });
+
+    $("#txtAmountRPMGE").on('keypress', function (e) {
+        return $.common.inputNumbersWithNegative($(this), e);
+    });
+
+    $("#txtAmountRPMGE").on('blur', function (e) {
+        if ($(this).val() == ".") $(this).val("0");
+        if ($("#txtAmountRPMGE").val() == "" || $("#txtAmountRPMGE").val() == "0")
+            $("#txtAmountRPMGE").css("backgroundColor", "#eddddd");
+        else
+            $("#txtAmountRPMGE").css("backgroundColor", "#ffffff");
+    });
+
+    $("#txtAmountRPMGE").on('paste', function (e) {
+        e.preventDefault();
+    });
+
+    $("#txtAmountRPMGE").on('focus', function (e) {
+        $(this).select();
+    });
+
+    $("#btnListRPMGE").on("click", function () {
+        var query = {
+            'id': $.common.MGEID,
+            'type': 1,
+        };
+        var url = "/Travel/MofaGroupEntry/ReceiptList";
+        $.common.ajax("post", url, query, function (result) {
+            $("#divPopUp_List").html(result);
+            $("#divPopUp_List").dialog({ title: "Receipt List" });
+            $("#divPopUp_List").dialog("open");
+        }, true);
+    });
+
+    $("#btnSaveRPMGE").on("click", function () {
+        var query = {
+            'MGEID': $.common.MGEID, 'TypeId': $("#cmbTypeRPMGE").val(),
+            'MethodId': $("#cmbMethodRPMGE").val(), 'PaymentDate': $("#txtDateRPMGE").val(),
+            'Amount': $("#txtAmountRPMGE").val(), 'Comments': $("#txtCommentRPMGE").val()
+        };
+        var isValid = true;
+        if ($("#txtAmountRPMGE").val() == "") {
+            if ($("#txtAmountRPMGE").val() == "" || $("#txtAmountRPMGE").val() == "0")
+                isValid = false;
+            return;
+        }
+        var url = "/Travel/MofaGroupEntry/SaveMofaReceipt";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                $("#divPopUp_Receipt").dialog('close');
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            }
+        }, true);
+    });
+
+    $("#btnCancelRPMGE").on("click", function () {
+        $("#divPopUp_Receipt").dialog('close');
+    });
+
+    function fnAddMofaReceipt(mgeid)
+    {
+        $.common.MGEID = mgeid;
+        $("#cmbTypeRPMGE").val("1").trigger("change");
+        $("#txtAmountRPMGE").val("");
+        $("#txtDateRPMGE").val("@today");
+        $("#txtCommentRPMGE").val("");
+        $("#divPopUp_Receipt").dialog("open");
+    }
+</script>
+@*Change Status*@
+<script type="text/javascript">
+    var lstStatuses = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Statuses)));
+    $("#divPopUp_ChangeStatus").dialog({
+        autoOpen: false,
+        resizable: false,
+        closeOnEscape: true,
+        title: "Status",
+        width: 350,
+        height:350,
+        modal: true,
+        open: function (event, ui) {
+        },
+        close: function () {
+        }
+    });
+
+    $("#cmbStatusMGE").select2({
+        data: lstStatuses,
+        placeholder: "@Common.Select",
+        width: "100%",
+        dropdownParent: $("#divPopUp_ChangeStatus")
+    });
+    $("#cmbStatusMGE").val("0").trigger("change");
+
+
+    function fnChangeStatus(mgeid,statusId)
+    {
+       $.common.MGEID = mgeid;
+       $("#cmbStatusMGE").val(statusId).trigger("change");
+       $("#divPopUp_ChangeStatus").dialog("open");
+    }
+
+    $("#btnSaveCSMGE").on("click", function () {
+        //txtDateMGE cmbTimeMGE cmbFromMGE cmbPickUpMGE cmbToMGE cmbDropOffMGE txtGroupCodeMGE txtGroupNameMGE txtRemarksMGE
+        var query = {
+            'mgeid': $.common.MGEID, 'statusId': $("#cmbStatusMGE").val()
+        };
+        var url = "/Travel/MofaGroupEntry/ChangeStatus";
+
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                fnSearchReservations();
+                $("#divPopUp_ChangeStatus").dialog("close");
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            }
+        }, true);
+    });
+
+    $("#btnCancelCSMGE").on("click", function () {
+        $("#divPopUp_ChangeStatus").dialog("close");
+    });
+
+    $("#btnExportAMGEToExcel").on("click", function () {
+        var query = {
+            "_fromDate": $("#txtFromDate").val(),
+            "_toDate": $("#txtToDate").val(),
+            "_agentId": $("#cmbAgents").val(),
+            "_supplierId": $("#cmbSuppliers").val(),
+            "_subAgent": $("#cmbSubAgents").val(),
+        };
+        var url = "/Travel/MofaGroupEntry/ExportAgentMofaGroupEntryToEXCEL";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+
+    $("#btnExportSMGEToExcel").on("click", function () {
+        var query = {
+            "_fromDate": $("#txtFromDate").val(),
+            "_toDate": $("#txtToDate").val(),
+            "_agentId": $("#cmbAgents").val(),
+            "_supplierId": $("#cmbSuppliers").val(),
+            "_subAgent": $("#cmbSubAgents").val(),
+        };
+        var url = "/Travel/MofaGroupEntry/ExportSupplierMofaGroupEntryToEXCEL";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+</script>

@@ -1,0 +1,40 @@
+@model object
+@using ALNASA.PORTAL.Common;
+@{
+    string fieldId = "" + ViewData.TemplateInfo.GetFullHtmlFieldName(string.Empty);
+    object fieldValue = ViewData.TemplateInfo.FormattedModelValue;
+
+    RouteValueDictionary htmlAttributes = new RouteValueDictionary (){ };
+    if (ViewData["htmlAttributes"] != null)
+    {
+        htmlAttributes = new RouteValueDictionary(ViewData["htmlAttributes"]);
+        htmlAttributes.Add("id", fieldId);
+    }
+
+    ModelMetadata metadata = ViewData.ModelMetadata;
+    var maxLength = Extensions.getMaxLength(metadata);
+    if (maxLength!=null)
+    {
+        htmlAttributes.Add("maxlength", maxLength.Length);
+    }
+    
+}
+@*@Html.RenderHtmlAttributes(ViewData["htmlAttributes"])*@
+@Html.TextBox(string.Empty,fieldValue, htmlAttributes)
+<script type="text/javascript">
+    $("#@(fieldId)").on('keypress', function (e) {
+        return $.common.inputNumbers(e);
+    });
+
+    $("#@(fieldId)").on('blur', function (e) {
+        if ($(this).val() == ".") $(this).val("0");
+    });
+
+    $("#@(fieldId)").on('paste', function (e) {
+        e.preventDefault();
+    });
+
+    $("#@(fieldId)").on('focus', function (e) {
+        $(this).select();
+    });
+</script>

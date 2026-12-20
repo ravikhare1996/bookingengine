@@ -1,0 +1,83 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.BOL.Resources;
+
+@{
+}
+<style type="text/css">
+    .table {
+        background-color: #dae2e8;
+    }
+
+    .table-striped > tbody > tr:nth-of-type(odd) {
+        background-color: #dae2e8;
+    }
+</style>
+<link href="~/Content/app/css/jquery.treetable.css" rel="stylesheet" />
+<script src="~/Content/app/js/jquery.treetable.js"></script>
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs">
+            <li class="active"><a href="#divCostCenterBalance" data-toggle="tab">CostCenterBalance</a></li>
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divCostCenterBalance" style="margin-bottom:-14px">
+                <div class="form-group">
+                    <div>
+                        <label class="control-label col-md-1" for="txtGroupName" style="padding-top:5px;">ChartLevel&nbsp;: </label>
+                    </div>
+                    <div class="col-md-1" style="margin-bottom:10px">
+                        <select class="form-control" id="cmbLevel" name="cmbLevel"></select>
+                    </div>
+                    <div class="col-md-10" style="text-align:right">
+                        <button class="btn btn-primary btn-md" id="btnExportToExcelCB">
+                            <span class="fa fa-file-excel-o" aria-hidden="true"></span>&nbsp;&nbsp;Export
+                        </button>
+                    </div>
+                </div>
+                <div style="height:20px">&nbsp;</div>
+                <div id="divCostCenterBalanceLevel">
+                    @await Html.PartialAsync("~/Areas/Finance/Views/Reports/CostCenterBalanceByLevel.cshtml")
+                </div>
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<script type="text/javascript">
+    $("#cmbLevel").on("change", function () {
+        var url = "/Finance/Reports/CostCenterBalanceByLevel";
+        var query = { 'level': $("#cmbLevel").val() };
+        $.common.ajax("post", url, query, function (result) {
+            $("#divCostCenterBalanceLevel").html(result);
+        }, true);
+    });
+
+    $("#cmbLevel").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ChartLevels))),
+        placeholder: "@Common.Select",
+        minimumResultsForSearch: Infinity,
+        width: "100%"
+    })
+
+    $("#btnExportToExcelCB").on("click", function () {
+        var query = { 'level': $("#cmbLevel").val() };
+        var url = "/Finance/Reports/ExportCostCenterBalanceToExcel";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $('<form></form>').attr('action', uri).appendTo('body').submit().remove();
+                $(".bgLoading").hide();
+                setTimeout(function () { $(".bgLoading").hide(); }, 100);
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Error while exporting data");
+            }
+        }, true);
+    });
+</script>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <EnableDefaultContentItems>false</EnableDefaultContentItems>
+    <ErrorOnDuplicatePublishOutputFiles>false</ErrorOnDuplicatePublishOutputFiles>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../ALNASA.PORTAL.BLL/ALNASA.PORTAL.BLL.csproj" />
+    <ProjectReference Include="../MVCGrid/MVCGrid.csproj" />
+    <ProjectReference Include="../../../HotelFlight/WebApi/WebApi.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.SystemWebAdapters.CoreServices" Version="2.1.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="8.0.21" />
+    <PackageReference Include="System.DirectoryServices" Version="8.0.0" />
+    <PackageReference Include="Twilio" Version="6.2.1" />
+    <PackageReference Include="HtmlRendererCore.PdfSharp" Version="1.0.5" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="appsettings*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="_ViewImports.cshtml;Views/**/*.cshtml;Areas/**/Views/**/*.cshtml" />
+    <Content Include="../../ALNASA.PORTAL.UI/Content/**/*" Link="Content/%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../ALNASA.PORTAL.UI/scripts/**/*" Link="scripts/%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    <Compile Remove="Global.asax.cs;App_Start/RouteConfig.cs;App_Start/WebApiConfig.cs;App_Start/FilterConfig.cs;App_Start/BundleConfig.cs;Areas/**/*AreaRegistration.cs;ActionFilters/CompressFilter.cs;ActionFilters/WhitespaceFilter.cs" />
+  </ItemGroup>
+</Project>

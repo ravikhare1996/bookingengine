@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <script language="javascript">
+
+        const iframe = document.createElement('iframe');
+
+        // create object URL for your blob or file and set it as the iframe's src
+        iframe.src = "http://wpage.unina.it/valerio.maggio/teaching/1011/Web%20Frameworks.pdf"
+        iframe.src = "test.pdf";
+
+
+        //window.URL.createObjectURL(fileOrBlob);
+        iframe.name = 'pdf';
+        iframe.hidden = true;
+
+        // call the print method in the iframe onload handler
+        iframe.onload = () => {
+            const pdfFrame = window.frames["pdf"];
+            pdfFrame.focus();
+            pdfFrame.print();
+        }
+        document.body.appendChild(iframe);
+
+    </script>
+
+</body>
+</html>

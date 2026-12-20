@@ -1,0 +1,37 @@
+@model string
+@using ALNASA.PORTAL.Common;
+@{
+    string fieldId = "" + ViewData.TemplateInfo.GetFullHtmlFieldName(string.Empty);
+    object fieldValue = ViewData.TemplateInfo.FormattedModelValue;
+
+    RouteValueDictionary htmlAttributes = new RouteValueDictionary() { };
+    if (ViewData["htmlAttributes"] != null)
+    {
+        htmlAttributes = new RouteValueDictionary(ViewData["htmlAttributes"]);
+        htmlAttributes.Add("id", fieldId);
+    }
+
+    ModelMetadata metadata = ViewData.ModelMetadata;
+    var maxLength = Extensions.getMaxLength(metadata);
+    if (maxLength != null)
+    {
+        htmlAttributes.Add("maxlength", maxLength.Length);
+        htmlAttributes["type"] = "Email";
+    }
+    Extensions.GetErrorMessage(metadata, "required");
+    Extensions.GetErrorMessage(metadata, "emailaddress");
+}
+@*@Html.RenderHtmlAttributes(ViewData["htmlAttributes"])*@
+@Html.TextBox(string.Empty, fieldValue, htmlAttributes)
+<script type="text/javascript">
+    $("#@(fieldId)").on('keypress', function (e) {
+        var keynum = $.common.getKeyNum(e);
+        var keychar = String.fromCharCode(keynum);
+        var specialChars = "{}[]/?\\!~`#$%^*()=|'";
+        if (specialChars.indexOf(keychar) >= 0) return false;
+    });
+
+    $("#@(fieldId)").on('focus', function (e) {
+        $(this).select();
+    });
+</script>

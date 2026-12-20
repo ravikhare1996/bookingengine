@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MVCGrid</AssemblyName>
+    <GenerateAssemblyInfo>False</GenerateAssemblyInfo>
+    <TargetFramework>net8.0</TargetFramework>
+  </PropertyGroup>
+  <PropertyGroup>
+    <LangVersion>12.0</LangVersion>
+    <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <PropertyGroup>
+    <RootNamespace />
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="MVCGrid.Scripts.MVCGrid.js" />
+    <None Remove="MVCGrid.Images.ajaxloader.gif" />
+    <None Remove="MVCGrid.Images.sort.png" />
+    <None Remove="MVCGrid.Images.sortdown.png" />
+    <None Remove="MVCGrid.Images.sortup.png" />
+    <EmbeddedResource Include="MVCGrid.Scripts.MVCGrid.js" LogicalName="MVCGrid.Scripts.MVCGrid.js" />
+    <EmbeddedResource Include="MVCGrid.Images.ajaxloader.gif" LogicalName="MVCGrid.Images.ajaxloader.gif" />
+    <EmbeddedResource Include="MVCGrid.Images.sort.png" LogicalName="MVCGrid.Images.sort.png" />
+    <EmbeddedResource Include="MVCGrid.Images.sortdown.png" LogicalName="MVCGrid.Images.sortdown.png" />
+    <EmbeddedResource Include="MVCGrid.Images.sortup.png" LogicalName="MVCGrid.Images.sortup.png" />
+  </ItemGroup>
+  <ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" /><PackageReference Include="Microsoft.AspNetCore.SystemWebAdapters.CoreServices" Version="2.1.0" /><PackageReference Include="System.Configuration.ConfigurationManager" Version="8.0.1" /><Compile Remove="Properties/AssemblyInfo.cs;MVCGrid.Web/GridRegistration.cs" /></ItemGroup>
+</Project>

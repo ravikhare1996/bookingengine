@@ -1,0 +1,406 @@
+@using System.Data;
+@using ALNASA.PORTAL.BOL;
+@using ALNASA.PORTAL.BOL.Resources;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.Common;
+@{
+
+}
+<style type="text/css">
+    .divAddBtn {
+        text-align: center;
+        z-index: 97;
+        display: block;
+        margin-top: 3px;
+        User: fixed;
+        font-weight: bolder;
+        font-size: 16px;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 24pt;
+        
+    }
+    .select2-container--default .select2-selection--single .select2-selection__placeholder
+    {
+        color:#000;
+        padding-left:0px;
+        /*font-weight:bold;*/
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered 
+    {
+        color: #000;
+        /*font-weight: bold;*/
+        padding-left:10PX;
+        font-size:11px;
+    }
+    .select2-container .select2-selection--single {
+        height: 33px;
+    }
+    
+</style>
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="col-md-12" >
+    <div class="divAddBtn">
+        <select class="form-control" id="cmbRegistrationStatus" name="cmbRegistrationStatus"></select>
+    </div>
+    @await Html.PartialAsync("~/Views/UserRegistrations/UserRegistrationsGrid.cshtml")
+</div>
+<div id="divAddNewUserPopUp" style="z-index:99996;overflow-y:hidden;overflow-x:hidden;padding:0px">
+    <div style="padding:10px;">
+        <div class="form-horizontal" style="font-size:12px;">
+            <div class="form-group">
+                <label class="control-label col-sm-3" style="text-align:@Common.Right;padding-@Common.Left:20px">Email <span class="fa fa-asterisk text-danger"></span>: </label>
+                <div class="col-md-6">
+                    <input class="form-control" id="txtUserEmailUR" maxlength="50" type="text" value="" />
+                </div>
+                <div class="col-md-3">
+                    <button id="btnADUR" type="button" class="btn btn-primary btnMinWidth">
+                        <span>AD</span>
+                    </button>
+                    <span id="errUserEmailUR" class="fa fa-close text-danger errorIcon-Style" data-showTooltip="yes" data-placement="left" title="@Common.PleaseEnterValue"></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-sm-3" style="text-align:@Common.Right;padding-@Common.Left:20px">User Name <span class="fa fa-asterisk text-danger"></span>: </label>
+                <div class="col-md-6">
+                    <input class="form-control" id="txtUserNameUR" maxlength="50" type="text" value="" />
+                </div>
+                <div class="col-md-3">
+                    <span id="errUserNameUR" class="fa fa-close text-danger errorIcon-Style" data-showTooltip="yes" data-placement="left" title="@Common.PleaseEnterValue"></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-sm-3" style="text-align:@Common.Right;padding-@Common.Left:20px">Full Name <span class="fa fa-asterisk text-danger"></span>: </label>
+                <div class="col-md-6">
+                    <input class="form-control" id="txtFullNameUR" maxlength="50" type="text" value="" />
+                </div>
+                <div class="col-md-3">
+                    <span id="errFullNameUR" class="fa fa-close text-danger errorIcon-Style" data-showTooltip="yes" data-placement="left" title="@Common.PleaseEnterValue"></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-sm-3" style="text-align:@Common.Right;padding-@Common.Left:20px">Employee No <span class="fa fa-asterisk text-danger" style="color:white"></span>: </label>
+                <div class="col-md-6">
+                    <input class="form-control" id="txtEmployeeNoUR" maxlength="50" type="text" value="" />
+                </div>
+                <div class="col-md-3">
+                    <span id="errEmployeeNoUR" class="fa fa-close text-danger errorIcon-Style" data-showTooltip="yes" data-placement="left" title="@Common.PleaseEnterValue"></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-sm-3" style="text-align:@Common.Right;padding-@Common.Left:20px">Job Title <span class="fa fa-asterisk text-danger" style="color:white"></span>: </label>
+                <div class="col-md-6">
+                    <input class="form-control" id="txtJobTileUR" maxlength="30" type="text" value="" />
+                </div>
+                <div class="col-md-3">
+                    <span id="errJobTileUR" class="fa fa-close text-danger errorIcon-Style" data-showTooltip="yes" data-placement="left" title="@Common.PleaseEnterValue"></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-sm-3" style="text-align:@Common.Right;padding-@Common.Left:20px">Company <span class="fa fa-asterisk text-danger" style="color:white"></span>: </label>
+                <div class="col-md-6">
+                    <input class="form-control" id="txtCompanyUR" maxlength="40" type="text" value="" />
+                </div>
+                <div class="col-md-3">
+                    <span id="errCompanyUR" class="fa fa-close text-danger errorIcon-Style" data-showTooltip="yes" data-placement="left" title="@Common.PleaseEnterValue"></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-sm-3" style="text-align:@Common.Right;padding-@Common.Left:20px">Department <span class="fa fa-asterisk text-danger" style="color:white"></span>: </label>
+                <div class="col-md-6">
+                    <input class="form-control" id="txtDepartmentUR" maxlength="40" type="text" value="" />
+                </div>
+                <div class="col-md-3">
+                    <span id="errDepartmentUR" class="fa fa-close text-danger errorIcon-Style" data-showTooltip="yes" data-placement="left" title="@Common.PleaseEnterValue"></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-sm-3" style="text-align:@Common.Right;padding-@Common.Left:20px">User Role <span class="fa fa-asterisk text-danger"></span>: </label>
+                <div class="col-md-6">
+                    <select class="form-control" id="cmbUserRoleUR" name="cmbStatusCR"></select>
+                </div>
+                <div class="col-md-3">
+                    <span id="errUserRoleUR" class="fa fa-close text-danger errorIcon-Style" data-showTooltip="yes" data-placement="left" title="@Common.PleaseSelectOption"></span>
+                </div>
+            </div>
+
+            <div class="form-group" style="height:50px">&nbsp;</div>
+        </div>
+    </div>
+    <div style="border-top:2pt solid #009aa6;padding-top:10px;text-align:right">
+        <button id="btnSaveUR" type="button" class="btn btn-primary btnMinWidth">
+            <span class="glyphicon glyphicon-save"> </span>
+            <span>@Common.Approve</span>
+        </button>
+        <button id="btnCancelUR" type="button" class="btn btn-primary btnMinWidth">
+            <span class="glyphicon glyphicon-remove"> </span>
+            <span>@Common.Cancel</span>
+        </button>
+    </div>
+</div>
+<script type="text/javascript">
+    var lstUserRoles = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.UserRoles)));
+    var lstRegistrationStatus = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.RegistrationStatus)));
+    var UserId = 0;
+    $(".divAddBtn").css("margin-left", ($("#divPartialContainer").width() / 2) - ($(".divAddBtn").width() / 2));
+    $('[data-showTooltip="yes"]').tooltip();
+    $(".errorIcon-Style").hide();
+
+    $(window).resize(function () {
+        setTimeout(function () {
+            $(".divAddBtn").css("margin-left", ($("#divPartialContainer").width() / 2) - ($(".divAddBtn").width() / 2));
+        }, 500);
+    });
+
+    $("#cmbRegistrationStatus").select2({
+        data: lstRegistrationStatus,
+        placeholder: "Select Status",
+        minimumResultsForSearch: Infinity,
+        width: "100%",
+    });
+    $("#cmbRegistrationStatus").val("Pending").trigger("change");
+
+    $("#cmbRegistrationStatus").on("change", function () {
+        MVCGrid.setAdditionalQueryOptions('UserRegistrationsGrid', { userStatus: $("#cmbRegistrationStatus").val() });
+    });
+
+    $("#cmbUserRoleUR").select2({
+        data: lstUserRoles,
+        placeholder: "Select Site",
+        width: "100%",
+        dropdownParent: $("#divAddNewUserPopUp")
+    });
+    $("#cmbUserRoleUR").val(null).trigger("change");
+
+    $("#divAddNewUserPopUp").dialog({
+        autoOpen: false,
+        resizable: false,
+        closeOnEscape: true,
+        title: "Add New User",
+        width: 600,
+        height:  $(window).height() - 100,
+        modal: true,
+        open: function (event, ui) {
+            $(".errorIcon-Style").hide();
+            $(".bgShadowPopUp").show();
+        },
+        close: function (event, ui) {
+            $(".bgShadowPopUp").hide();
+        }
+    });
+
+    function fnAddNewUser()
+    {
+        $("#txtUserEmailUR").val("");
+        $("#txtUserNameUR").val("");
+        $("#txtFullNameUR").val("");
+        $("#txtEmployeeNoUR").val("");
+        $("#txtJobTileUR").val("");
+        $("#txtCompanyUR").val("");
+        $("#txtDepartmentUR").val("");
+        $("#cmbUserRoleUR").val("0").trigger("change");
+        //txtUserEmailUR txtUserNameUR txtFullNameUR txtEmployeeNoUR txtJobTileUR txtCompanyUR txtDepartmentUR cmbUserRoleUR
+        fnEnableDisableUserForm("disable");
+        $('#divAddNewUserPopUp').dialog({ title: "Add New User" });
+        $("#divAddNewUserPopUp").dialog("open");
+        UserId = 0;
+    }
+
+    function fnEnableDisableUserForm(status) {
+        if (status == "disable") {
+            $("#txtUserEmailUR").removeAttr("disabled");
+            $("#txtUserNameUR").attr("disabled", "disabled");
+            $("#txtFullNameUR").attr("disabled", "disabled");
+            $("#txtEmployeeNoUR").attr("disabled", "disabled");
+            $("#txtJobTileUR").attr("disabled", "disabled");
+            $("#txtCompanyUR").attr("disabled", "disabled");
+            $("#txtDepartmentUR").attr("disabled", "disabled");
+            $("#cmbUserRoleUR").prop("disabled", "disabled");
+        }
+        else {
+            $("#txtUserEmailUR").attr("disabled", "disabled");
+            $("#txtUserNameUR").attr("disabled", "disabled");
+            $("#txtFullNameUR").removeAttr("disabled");
+            $("#txtEmployeeNoUR").removeAttr("disabled");
+            $("#txtJobTileUR").removeAttr("disabled");
+            $("#txtCompanyUR").removeAttr("disabled");
+            $("#txtDepartmentUR").removeAttr("disabled");
+            $("#cmbUserRoleUR").prop("disabled", "");
+        }
+    }
+    $("#btnADUR").on("click", function () {
+        if (!$.common.IsValidateEmail($("#txtUserEmailUR").val())) {
+            $.common.alert("@JavaScriptMessages.AlertMessage", "Invalid Email");
+            return false;
+        }
+        var query = { 'email': $("#txtUserEmailUR").val() };
+        var url = "/Users/GetADInfo";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var adUserInfo = $.parseJSON(queryResult.OtherData);
+                //txtUserEmailUR txtUserNameUR txtFullNameUR txtEmployeeNoUR txtJobTileUR txtCompanyUR txtDepartmentUR cmbUserRoleUR
+                $("#txtUserNameUR").val(adUserInfo.UserName);
+                $("#txtFullNameUR").val(adUserInfo.FullName);
+                $("#txtEmployeeNoUR").val(adUserInfo.EmployeeNo);
+                $("#txtJobTileUR").val(adUserInfo.JobTitle);
+                $("#txtCompanyUR").val(adUserInfo.Company);
+                $("#txtDepartmentUR").val(adUserInfo.Department);
+                fnEnableDisableUserForm("enable");
+            } else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            }
+        }, true);
+    });
+
+    $("#btnSaveUR").on("click", function () {
+        fnSaveUser();
+    });
+
+    $("#btnCancelUR").on("click", function () {
+        $("#divAddNewUserPopUp").dialog("close");
+    });
+
+    function fnEditUser(id) {
+        UserId = id;
+        var query = { 'id': id };
+        var url = "/UserRegistrations/GetUser";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var user = $.parseJSON(queryResult.OtherData);
+                //txtUserEmailUR txtUserNameUR txtFullNameUR txtEmployeeNoUR txtJobTileUR txtCompanyUR txtDepartmentUR cmbUserRoleUR
+                $("#txtUserEmailUR").val(user.Email);
+                $("#txtUserNameUR").val(user.UserName);
+                $("#txtFullNameUR").val(user.FullName);
+                $("#txtEmployeeNoUR").val(user.EmployeeNo);
+                $("#txtJobTileUR").val(user.JobTitle);
+                $("#txtCompanyUR").val(user.Company);
+                $("#txtDepartmentUR").val(user.Department);
+                $("#cmbUserRoleUR").val(user.UserRoleId).trigger("change");
+                fnEnableDisableUserForm("enable");
+                $("#btnADUR").hide();
+                $('#divAddNewUserPopUp').dialog({ title: "Edit User" });
+                $("#divAddNewUserPopUp").dialog("open");
+            } else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            }
+        }, true);
+
+    }
+
+    function fnSaveUser() {
+        if (fnIsValidFormPOS() == false) return false;
+        //txtUserEmailUR txtUserNameUR txtFullNameUR txtEmployeeNoUR txtJobTileUR txtCompanyUR txtDepartmentUR cmbUserRoleUR
+        var user={
+            "UserId": UserId,
+            "UserName": $("#txtUserNameUR").val(),
+            "FullName": $("#txtFullNameUR").val(),
+            "EmployeeNo": $("#txtEmployeeNoUR").val(),
+            "JobTitle": $("#txtJobTileUR").val(),
+            "Company": $("#txtCompanyUR").val(),
+            "Department": $("#txtDepartmentUR").val(),
+            "Email": $("#txtUserEmailUR").val(),
+            "UserRoleId": $("#cmbUserRoleUR").val(),
+            "IsActive": 1
+        }
+        var query = user;
+        var url = "/UserRegistrations/ApproveUser";
+        $.common.ajax("post", url, query, function (data) {
+            var queryResult = $.parseJSON(data);
+            if (queryResult.ErrorNo == 0) {
+                $("#divAddNewUserPopUp").dialog("close");
+                $.common.alert("@JavaScriptMessages.AlertMessage", "User Approved Successfully");
+                MVCGrid.setAdditionalQueryOptions('UserRegistrationsGrid', { userStatus: $("#cmbRegistrationStatus").val() });
+                UserId = 0;
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            }
+        }, true);
+    }
+
+    function fnIsValidFormPOS() {
+        var isValid = true;
+        $(".errorIcon-Style").hide();
+        if ($("#txtUserNameUR").val() == "") {
+            $("#errUserNameUR").show();
+            isValid = false;
+        }
+        if ($("#txtFullNameUR").val() == "") {
+            $("#errFullNameUR").show();
+            isValid = false;
+        }
+
+        if ($("#cmbUserRoleUR").val() == null || $("#cmbUserRoleUR").val() == "") {
+            $("#errUserRoleUR").show();
+            isValid = false;
+        }
+
+        return isValid;
+    }
+
+    $("#txtUserNameUR").on('keyup', function (e) {
+        if($(this).val()=="")
+            $("#errUserNameUR").show();
+        else
+            $("#errUserNameUR").hide();
+    });
+
+    $("#txtFullNameUR").on('keyup', function (e) {
+        if ($(this).val() == "")
+            $("#errFullNameUR").show();
+        else
+            $("#errFullNameUR").hide();
+    });
+
+    $("#cmbUserRoleUR").on('change', function (e) {
+        $("#errUserRoleUR").hide();
+    });
+
+    function OnCompleteGridUsers() {
+        $(".bgLoading").hide();
+        if ($("#hidPermission").val().split('')[2] == "0") {
+            $('td:nth-child(5),th:nth-child(5)').hide();
+        }
+        if ($("#hidPermission").val().split('')[3] == "0") {
+            $('td:nth-child(6),th:nth-child(6)').hide();
+        }
+
+        setTimeout(function () {
+            console.log($(".btnUserApprove"));
+            $(".btnUserApprove").each(function () {
+                console.log($(this).attr("data-status"));
+                if ($(this).attr("data-status") != "Pending")
+                    $(this).attr("disabled", "disabled")
+            });
+
+            $(".btnUserReject").each(function () {
+                if ($(this).attr("data-status") != "Pending")
+                    $(this).attr("disabled", "disabled")
+            });
+        }, 100);
+    }
+
+    OnCompleteGridUsers();
+
+
+    function fnRejectUser(id) {
+        $.common.confirm("@JavaScriptMessages.ConfirmMessage", "Are you sure, you want to reject?", function () {
+            var url = "/UserRegistrations/RejectUser";
+            var query = { id: id };
+            $.common.ajax("post", url, query, function (result) {
+                var queryResult = $.parseJSON(result);
+                if (queryResult.ErrorNo == 0) {
+                    MVCGrid.setAdditionalQueryOptions('UserRegistrationsGrid', { userStatus: $("#cmbRegistrationStatus").val() });
+                    $.common.alert("@JavaScriptMessages.AlertMessage", "User Registration Rejected Successfully.");
+                }
+                else {
+                    $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+                }
+
+            }, true);
+        }, null, "yes", "no");
+    }
+</script>
+

@@ -1,0 +1,10 @@
+global using Microsoft.AspNetCore.Mvc;
+global using Microsoft.AspNetCore.Mvc.Filters;
+global using Microsoft.AspNetCore.Routing;
+global using ALNASA.PORTAL.UI.Infrastructure;
+global using Controller = ALNASA.PORTAL.UI.Infrastructure.PortalController;
+global using IHttpActionResult = Microsoft.AspNetCore.Mvc.IActionResult;
+global using ApiController = ALNASA.PORTAL.UI.Infrastructure.PortalController;
+global using HttpStatusCodeResult = ALNASA.PORTAL.UI.Infrastructure.PortalStatusCodeResult;
+global using WebConfigurationManager = ALNASA.PORTAL.UI.Infrastructure.PortalSettings;
+global using ConfigurationManager = ALNASA.PORTAL.UI.Infrastructure.PortalSettings;

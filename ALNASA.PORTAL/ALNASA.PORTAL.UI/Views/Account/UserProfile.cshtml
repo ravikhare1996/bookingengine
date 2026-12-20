@@ -1,0 +1,139 @@
+@model ALNASA.PORTAL.BOL.Admin.tUsers
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+}
+@*<script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>*@
+@using (Ajax.BeginForm("Save", "Users", options))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.UserId)
+
+    <div class="col-md-12">
+        <div class="nav-tabs-custom">
+            <ul class="nav nav-tabs">
+                <li class="active"><a href="#divNextFinYear" data-toggle="tab">User Profile</a></li>
+            </ul>
+            <div class="tab-content">
+                <div class="active tab-pane" id="divNextFinYear">
+                    <div class="form-horizontal">
+                    @if (Model.Module == "Company")
+                    {
+                        <div class="form-group">
+                            @Html.RawLabelFor(model => model.UserType, htmlAttributes: new { @class = "control-label col-md-2" })
+                            <div class="col-md-5">
+                                @Html.EditorFor(model => model.UserType, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.UserTypes } })
+                            </div>
+                            <div class="col-md-5">
+                                @Html.ValidationMessageFor(model => model.UserType, "", new { @class = "text-danger errorIcon-Style" })
+                            </div>
+                        </div>
+                    }
+
+                        <div class="form-group" id="divUserType" style="display:none">
+                            @Html.RawLabelFor(model => model.ReferenceId, htmlAttributes: new { @class = "control-label col-md-2" })
+                            <div class="col-md-5">
+                                @Html.EditorFor(model => model.ReferenceId, new { htmlAttributes = new { @class = "form-control" } })
+                            </div>
+                            <div class="col-md-5">
+                                @Html.ValidationMessageFor(model => model.ReferenceId, "", new { @class = "text-danger errorIcon-Style" })
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.RawLabelFor(model => model.UserRoleId, htmlAttributes: new { @class = "control-label col-md-2" })
+                            <div class="col-md-5">
+                                @Html.EditorFor(model => model.UserRoleId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.UserRoles } })
+                            </div>
+                            <div class="col-md-5">
+                                @Html.ValidationMessageFor(model => model.UserRoleId, "", new { @class = "text-danger errorIcon-Style" })
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.RawLabelFor(model => model.UserName, htmlAttributes: new { @class = "control-label col-md-2" })
+                            <div class="col-md-5">
+                                @Html.EditorFor(model => model.UserName, new { htmlAttributes = new { @class = "form-control",@readonly = "readonly" } })
+                            </div>
+                            <div class="col-md-5">
+                                @Html.ValidationMessageFor(model => model.UserName, "", new { @class = "text-danger errorIcon-Style" })
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.RawLabelFor(model => model.FullName, htmlAttributes: new { @class = "control-label col-md-2" })
+                            <div class="col-md-5">
+                                @Html.EditorFor(model => model.FullName, new { htmlAttributes = new { @class = "form-control" } })
+                            </div>
+                            <div class="col-md-5">
+                                @Html.ValidationMessageFor(model => model.FullName, "", new { @class = "text-danger errorIcon-Style" })
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.RawLabelFor(model => model.Email, htmlAttributes: new { @class = "control-label col-md-2" })
+                            <div class="col-md-5">
+                                @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control" } })
+                            </div>
+                            <div class="col-md-5">
+                                @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger errorIcon-Style" })
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-md-offset-2 col-md-5">
+                                <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                                    <span class="glyphicon glyphicon-floppy-disk"> </span>
+                                    <span>@Common.Save</span>
+                                </button>
+
+                                <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                                    <span class="fa fa-refresh"></span>
+                                    <span>@Common.Reset</span>
+                                </button>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+    <!-- /.tab-pane -->
+</div>
+            <!-- /.tab-content -->
+        </div>
+        <!-- /.nav-tabs-custom -->
+    </div>
+    
+}
+<script type="text/javascript">
+    $("#UserType").prop("disabled", true);
+    $("#ReferenceId").prop("disabled", true);
+    $("#UserRoleId").prop("disabled", true);
+
+    $("#btnsubmit").on("click", function () {
+        $("#UserType").prop("disabled", false);
+        $("#ReferenceId").prop("disabled", false);
+        $("#UserRoleId").prop("disabled", false);
+    });
+
+    function OnSuccessSave(data) {
+        $("#UserType").prop("disabled", true);
+        $("#ReferenceId").prop("disabled", true);
+        $("#UserRoleId").prop("disabled", true);
+        var queryResult = $.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+        }
+        else {
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+        }
+    }
+</script>

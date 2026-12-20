@@ -1,0 +1,251 @@
+@model ALNASA.PORTAL.BOL.Admin.tUsers
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+}
+@*<script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>*@
+@using (Ajax.BeginForm("Save", "Users", options))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.UserId)
+    @Html.HiddenFor(model => model.Module)
+    <div class="form-horizontal">
+         @if (Model.Module == "Company")
+         {
+            <div class="form-group">
+                @Html.RawLabelFor(model => model.UserType, htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-5">
+                    @Html.EditorFor(model => model.UserType, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.UserTypes } })
+                </div>
+                <div class="col-md-5">
+                    @Html.ValidationMessageFor(model => model.UserType, "", new { @class = "text-danger errorIcon-Style" })
+                </div>
+            </div>
+         }
+         else
+         {
+            @Html.HiddenFor(model => model.UserType)
+         }
+
+        @*<div class="form-group" id="divUserType" style="display:none">
+            @Html.RawLabelFor(model => model.ReferenceId, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.ReferenceId, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.ReferenceId, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>*@
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.UserRoleId, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.UserRoleId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.UserRoles } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.UserRoleId, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.UserName, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.UserName, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.UserName, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.FullName, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.FullName, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.FullName, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.Email, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.Email, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-5">
+                <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                    <span class="glyphicon glyphicon-floppy-disk"> </span>
+                    <span>@Common.Save</span>
+                </button>
+                @*@if (Model.UserId > 0)
+                {
+                    <button id="btnDelete" type="submit" class="btn btn-primary btnMinWidth">
+                        <span class="glyphicon glyphicon-trash"> </span>
+                        <span>@Common.Delete</span>
+                    </button>
+                }*@
+                <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-refresh"></span>
+                    <span>@Common.Reset</span>
+                </button>
+                <button id="btnBack" type="button" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-arrow-@Common.Left"></span>
+                    <span>@Common.Back</span>
+                </button>
+            </div>
+        </div>
+    </div>
+}
+<script type="text/javascript">
+    var userRoles = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.UserRoles)));
+    function OnSuccessSave(data) {
+        var queryResult = $.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("UserGrid");
+            $.common.selectTab("divUserList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+        }
+        else {
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            //$.common.confirm("Comfirm Message", queryResult.ErrorDesc,null,null,"yes","no");
+        }
+    }
+
+    function OnSuccessDelete(data) {
+        var queryResult = $.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("UserGrid");
+            $.common.selectTab("divUserList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataDeleted");
+        }
+        else {
+            $('form').attr("action", "/Users/Save");
+            $('form').attr("data-ajax-success", "OnSuccessSave");
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+        }
+    }
+
+    $("#btnDelete").on("click", function () {
+        $('form').attr("action", "/Users/Delete/@Model.UserId");
+        $('form').attr("data-ajax-success", "OnSuccessDelete");
+    });
+
+
+    $("#btnBack").on("click", function () {
+        currentTabIndex = 0;
+        $.common.selectTab("divUserList");
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    if ($("#hidPermission").val().split('')[3] == "0") {
+        $("#btnDelete").hide();
+    }
+
+    if ("@Model.UserId" != "0") {
+        if ($("#hidPermission").val().split('')[2] == "0") {
+            $("#btnsubmit").hide();
+            $("#btnReset").hide();
+            $.common.ViewMode("divAddUser");
+        }
+        $("#UserRoleId").val("@Model.UserRoleId").trigger("change");
+        $("#UserName").attr("readonly", "readonly");
+    }
+
+    if ($("#UserType").val() != "General") {
+        $("#divUserType").show();
+    }
+    else $("#divUserType").hide();
+
+    $("#ReferenceId").select2({
+        data: [],
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+    $("#ReferenceId").val("-1").trigger("change");
+
+    var lstAgents = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Agents)));
+    var lstEmployees = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Employees)));
+    var lstHousekeepers = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Housekeepers)));
+    var lstTransportCompanys = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.TransportCompanys)));
+    var lstDrivers = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Drivers)));
+    $("#UserType").on("change", function () {
+        if ($("#UserType").val() == "Employee") {
+            $("#divUserType").show();
+            $('[for="ReferenceId"]').html("Employee : <span class='fa fa-asterisk text-danger'></span>");
+            $("#ReferenceId").select2('destroy').empty().select2({
+                data: lstEmployees,
+                placeholder: "@Common.Select",
+                width: "100%"
+            });
+            $("#ReferenceId").val("@Model.ReferenceId").trigger("change");
+        }
+        else if ($("#UserType").val() == "Agent") {
+            $("#divUserType").show();
+            $('[for="ReferenceId"]').html("Agent : <span class='fa fa-asterisk text-danger'></span>");
+            $("#ReferenceId").select2('destroy').empty().select2({
+                data: lstAgents,
+                placeholder: "@Common.Select",
+                width: "100%"
+            });
+            $("#ReferenceId").val("@Model.ReferenceId").trigger("change");
+        }
+        else if ($("#UserType").val() == "Housekeeper") {
+            $("#divUserType").show();
+            $('[for="ReferenceId"]').html("Housekeeper : <span class='fa fa-asterisk text-danger'></span>");
+            $("#ReferenceId").select2('destroy').empty().select2({
+                data: lstHousekeepers,
+                placeholder: "@Common.Select",
+                width: "100%"
+            });
+            $("#ReferenceId").val("@Model.ReferenceId").trigger("change");
+        }
+        else if ($("#UserType").val() == "Transport Company") {
+            $("#divUserType").show();
+            $('[for="ReferenceId"]').html("Transport Company : <span class='fa fa-asterisk text-danger'></span>");
+            $("#ReferenceId").select2('destroy').empty().select2({
+                data: lstTransportCompanys,
+                placeholder: "@Common.Select",
+                width: "100%"
+            });
+            $("#ReferenceId").val("@Model.ReferenceId").trigger("change");
+        }
+        else if ($("#UserType").val() == "Driver") {
+            $("#divUserType").show();
+            $('[for="ReferenceId"]').html("Driver : <span class='fa fa-asterisk text-danger'></span>");
+            $("#ReferenceId").select2('destroy').empty().select2({
+                data: lstDrivers,
+                placeholder: "@Common.Select",
+                width: "100%"
+            });
+            $("#ReferenceId").val("@Model.ReferenceId").trigger("change");
+        }
+        else {
+            $("#divUserType").hide();
+            //$("#FullName").val("");
+        }
+    });
+
+    $("#ReferenceId").on("change", function () {
+        $("#FullName").val($.common.GetTextFromSelect("ReferenceId"));
+    });
+
+    $("#UserType").val("@Model.UserType").trigger("change");
+</script>

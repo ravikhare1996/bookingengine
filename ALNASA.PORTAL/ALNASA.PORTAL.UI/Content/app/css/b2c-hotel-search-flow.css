@@ -1,0 +1,164 @@
+/* B2C hotel search landing page; isolated from partner/B2B screens. */
+.b2c-hotel-hero {
+    overflow: visible;
+    isolation: isolate;
+    background:
+        radial-gradient(ellipse at 50% 8%, rgba(37, 99, 235, .16), transparent 42%),
+        linear-gradient(135deg, #172338 0%, #0b1329 72%, #0a1022 100%) !important;
+}
+
+.b2c-hotel-hero-container {
+    width: min(1280px, 100%);
+}
+
+.b2c-hotel-intro {
+    max-width: 880px;
+    margin-bottom: 36px;
+}
+
+.b2c-hotel-title {
+    max-width: 820px;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    letter-spacing: -.045em;
+    line-height: 1.12;
+}
+
+.b2c-hotel-subtitle {
+    max-width: 760px;
+    line-height: 1.65;
+}
+
+.b2c-hotel-box {
+    position: relative;
+    max-width: 1280px;
+    margin-inline: auto;
+    border: 1px solid rgba(226, 232, 240, .95);
+    border-radius: 22px;
+    padding: clamp(18px, 2.5vw, 30px);
+    box-shadow: 0 24px 60px rgba(2, 6, 23, .28), 0 2px 8px rgba(2, 6, 23, .08);
+}
+
+.b2c-hotel-grid {
+    align-items: end;
+    gap: 14px;
+}
+
+.b2c-input-field { min-width: 0; }
+
+.b2c-input-label {
+    margin-bottom: 8px;
+    color: #43536b;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .075em;
+}
+
+.b2c-input-box {
+    min-height: 50px;
+    border-color: #d4deeb !important;
+    background: #f8fafc !important;
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.b2c-input-box:hover { border-color: #aab9cc !important; }
+
+.b2c-input-box:focus {
+    background: #fff !important;
+    border-color: #e9a514 !important;
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, .14) !important;
+}
+
+.b2c-btn-search {
+    min-height: 50px;
+    border-radius: 12px !important;
+    background: linear-gradient(110deg, #f59e0b, #ea580c) !important;
+    box-shadow: 0 9px 22px rgba(217, 119, 6, .25);
+}
+
+.b2c-btn-search:hover { filter: brightness(1.04); }
+
+.b2c-quick-tags { margin-top: 20px; }
+
+.b2c-tag-pill {
+    min-height: 34px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    transition: color .16s ease, background .16s ease, border-color .16s ease, transform .16s ease;
+}
+
+.b2c-tag-pill:hover {
+    border-color: #f4c35f;
+    background: #fffbeb;
+    transform: translateY(-1px);
+}
+
+.b2c-dropdown-list { z-index: 120; }
+
+.b2c-dest-section {
+    width: min(1280px, calc(100% - 40px));
+    margin-top: 48px;
+}
+
+.b2c-stay-grid { gap: 20px; }
+
+.b2c-stay-card {
+    border-color: #e1e8f0;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .065);
+}
+
+.b2c-stay-card:hover {
+    border-color: rgba(245, 158, 11, .6);
+    box-shadow: 0 16px 34px rgba(15, 23, 42, .12);
+}
+
+.b2c-modal-overlay { padding: 16px; }
+
+.b2c-modal-box {
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 28px 80px rgba(2, 6, 23, .28);
+}
+
+.b2c-room-card { border-color: #e2e8f0; }
+
+.b2c-counter-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    color: #92400e;
+}
+
+@media (max-width: 1200px) {
+    .b2c-hotel-grid { gap: 12px; }
+}
+
+@media (max-width: 768px) {
+    .b2c-hotel-hero { padding: 36px 16px 48px; }
+    .b2c-hotel-intro { margin-bottom: 26px; }
+    .b2c-hotel-box { border-radius: 18px; }
+    .b2c-dest-section { width: calc(100% - 32px); }
+}
+
+@media (max-width: 480px) {
+    .b2c-hotel-hero { padding: 28px 12px 38px; }
+    .b2c-hotel-intro { margin-bottom: 22px; }
+    .b2c-hotel-box { padding: 16px 13px; }
+    .b2c-hotel-subtitle { line-height: 1.55; }
+    .b2c-quick-tags { align-items: flex-start; }
+    .b2c-dest-section { width: calc(100% - 24px); margin-top: 34px; }
+    .b2c-stay-grid { gap: 15px; }
+    .b2c-stay-photo { height: 200px; }
+    .b2c-modal-overlay { align-items: flex-end; padding: 0; }
+    .b2c-modal-box {
+        max-width: none;
+        max-height: min(88vh, 720px);
+        border-radius: 20px 20px 0 0;
+        padding: 20px 16px calc(18px + env(safe-area-inset-bottom));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .b2c-stay-card,
+    .b2c-stay-photo img,
+    .b2c-tag-pill,
+    .b2c-input-box { transition: none !important; }
+}

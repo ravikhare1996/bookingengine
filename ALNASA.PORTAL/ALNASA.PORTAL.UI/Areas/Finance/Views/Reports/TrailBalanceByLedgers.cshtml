@@ -1,0 +1,51 @@
+@using ALNASA.PORTAL.BOL.Resources;
+@using ALNASA.PORTAL.BOL.Finance;
+@{
+    List<tChartBalances> chartsBalance = ViewBag.ChartsBalance;
+}
+<table class="table tree-1 table-bordered table-striped table-condensed" style="margin:0px">
+    <thead>
+        <tr>
+            <th style="width:28%">@Labels_Finance.Name</th>
+            <th style="width:12%">@Labels_Finance.OBDebit</th>
+            <th style="width:12%">@Labels_Finance.OBCredit</th>
+            <th style="width:12%">@Labels_Finance.Debit</th>
+            <th style="width:12%">@Labels_Finance.Credit</th>
+            <th style="width:12%">@Labels_Finance.CBDebit</th>
+            <th style="width:12%">@Labels_Finance.CBCredit</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (tChartBalances chart in chartsBalance)
+        {
+            string rowCss = "";
+            if (chart.ParentId == 0 && chart.Id == -1)
+            {
+                //<tr class="treegrid-2 treegrid-parent-1" rowId="2" style="display: table-row;">
+                rowCss = "class=\"treegrid-0000 treegrid-expanded\" style=\"background-color:#f0f0f0;border-top:2px solid #3e8fb8;border-bottom:2px solid #3e8fb8;font-weight:bold\"";
+            }
+            else
+            {
+                //<tr class="treegrid-2 treegrid-parent-1" rowId="2" style="display: table-row;">
+                rowCss = "class=\"treegrid-" + chart.Id + " treegrid-expanded\"";
+            }
+
+            <tr @Html.Raw(rowCss)>
+                <td><span class="treegrid-expander glyphicon glyphicon-minus"></span>@chart.Name</td>
+                <td align="right">@chart.OBDebit</td>
+                <td align="right">@chart.OBCredit</td>
+                <td align="right">@chart.Debit</td>
+                <td align="right">@chart.Credit</td>
+                <td align="right">@chart.CBDebit</td>
+                <td align="right">@chart.CBCredit</td>
+            </tr>
+        }
+    </tbody>
+</table>
+<script type="text/javascript">
+    $('.tree-1').treegrid({
+        'initialState': 'collapsed',
+        expanderExpandedClass: 'glyphicon glyphicon-minus',
+        expanderCollapsedClass: 'glyphicon glyphicon-plus'
+    });
+</script>

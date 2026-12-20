@@ -1,0 +1,1166 @@
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.BOL.Admin;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions
+    {
+        HttpMethod = "POST",
+        OnBegin = "OnBegin",
+        OnComplete = "OnComplete",
+        OnFailure = "OnFailure",
+        OnSuccess = "OnSuccessSave",
+        LoadingElementDuration = 10
+    };
+}
+
+@using (Ajax.BeginForm("Save", "ShowFlight", options))
+{
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <div id="flight-gateway-csrf" hidden>@Html.AntiForgeryToken()</div>
+<script src="@Url.Content("~/Content/app/js/flightTransport.js")"></script>
+<script src="@Url.Content("~/Content/app/js/flightBookingContract.js")"></script>
+<script src="/js/custom-card.js"></script>
+    <link href="~/Content/portal/css/customDefault.css" rel="stylesheet" />
+    <script src="@Url.Content("~/Content/app/js/flightAirportSuggestions.js")"></script>
+<script>
+window.API_BASE_URL = '@Url.Action("Call", "FlightGateway")/';
+window.FLIGHT_END_USER_IP = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(System.Configuration.ConfigurationManager.AppSettings["FlightEndUserIp"]));
+// Flight search APIs live under /api/Flight, while airport lookup is exposed by
+// GetFlightSearchController under /api/GetFlightSearch.
+        window.FLIGHT_LOOKUP_API_BASE_URL = window.API_BASE_URL.replace(/Flight\/?$/i, 'Flight/');
+    </script>
+    <style type="text/css">
+        .btn-tab:hover {
+            background-color: #034ea8;
+        }
+
+        .row {
+            margin-right: 0px;
+            margin-left: 0px;
+        }
+
+        .error {
+            color: red;
+            font-size: 12px;
+            margin-top: 3px;
+            display: none;
+        }
+
+        .container {
+            width: 100%;
+            align-items: center;
+            background-color: #E5EBF1;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: Arial, sans-serif;
+        }
+
+        .details {
+            flex-grow: 1;
+        }
+
+        .title {
+            font-size: 12px;
+            color: #444;
+        }
+
+        .route {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .info {
+            display: flex;
+            gap: 15px;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .button {
+            background-color: #034ea8;
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: #E5E5E5;
+            padding: 15px;
+        }
+
+        .header {
+            background-color: #4D4D4D;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-weight: bold;
+        }
+
+        .reset-btn {
+            background-color: #034ea8;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            cursor: pointer;
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .filter-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .filter-options {
+            margin-top: 10px;
+        }
+
+            .filter-options label {
+                display: block;
+                margin: 5px 0;
+            }
+
+        .btn-class {
+            color: #ffffff;
+            padding: 7px 10px;
+            font-weight: bold;
+            background-color: #034ea8;
+        }
+
+        #cityList {
+            position: absolute;
+            background: white;
+            border: 1px solid #ccc;
+            list-style: none;
+            padding: 0;
+            width: 250px;
+            z-index: 1000;
+        }
+
+        .city-item {
+            padding: 8px;
+            cursor: pointer;
+            color: black;
+        }
+
+            .city-item:hover {
+                background-color: #f1f1f1;
+            }
+
+        .snackbar {
+            visibility: hidden;
+            min-width: 250px;
+            margin-left: -125px;
+            background-color: red;
+            color: #fff;
+            text-align: center;
+            border-radius: 5px;
+            padding: 16px;
+            position: fixed;
+            z-index: 9999;
+            left: 50%;
+            bottom: 30px;
+            font-size: 17px;
+            box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.5s ease-in-out;
+        }
+
+            .snackbar.show {
+                visibility: visible;
+                opacity: 1;
+                transform: translateY(0);
+                transition: all 0.5s ease-in-out;
+            }
+
+        .suggestions-list {
+            display: none;
+            position: absolute;
+            width: 100%;
+            z-index: 1000;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            background: white;
+            border: 1px solid #ccc;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+            .suggestions-list li {
+                padding: 8px 12px;
+                cursor: pointer;
+            }
+
+                .suggestions-list li:hover {
+                    background-color: #f8f9fa;
+                }
+
+        .traveller-dropdown {
+            position: relative;
+            display: inline-block;
+            font-family: sans-serif;
+            outline: none;
+            width: -webkit-fill-available !important;
+        }
+
+            .traveller-dropdown .toggle {
+                padding: 0.5rem 1rem;
+                background: #f8f9fa;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+
+            .traveller-dropdown .menu {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                margin-top: 0.25rem;
+                background: #fff;
+                border: 1px solid #ddd;
+                border-radius: 8px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                padding: 1rem;
+                min-width: 360px;
+                min-height: 250px;
+                z-index: 10;
+            }
+
+            .traveller-dropdown:focus-within .menu {
+                display: block;
+            }
+
+            .traveller-dropdown .menu .header {
+                font-size: 1rem;
+                font-weight: bold;
+                margin-bottom: 1rem;
+            }
+
+            .traveller-dropdown .menu .controls {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 1.5rem;
+            }
+
+                .traveller-dropdown .menu .controls .item {
+                    text-align: center;
+                    flex: 1;
+                }
+
+                    .traveller-dropdown .menu .controls .item:not(:last-child) {
+                        margin-right: 0.5rem;
+                    }
+
+                    .traveller-dropdown .menu .controls .item span.label {
+                        display: block;
+                        font-weight: bold;
+                        color: black;
+                    }
+
+                    .traveller-dropdown .menu .controls .item small {
+                        color: #666;
+                        font-size: 1.25rem;
+                    }
+
+            .traveller-dropdown .menu .btn {
+                width: 30px;
+                height: 30px;
+                border: none;
+                border-radius: 4px;
+                background: #17a2b8;
+                color: #fff;
+                font-size: 1.2rem;
+                line-height: 1;
+                cursor: pointer;
+                font-size: larger;
+            }
+
+                .traveller-dropdown .menu .btn:active {
+                    background: #138496;
+                }
+
+            .traveller-dropdown .menu .count {
+                display: inline-block;
+                width: 30px;
+                text-align: center;
+                font-size: 1.1rem;
+                color: black;
+                font-weight: bold;
+                margin: 0 0.5rem;
+            }
+
+            .traveller-dropdown .menu .done {
+                width: 100%;
+                padding: 0.5rem;
+                background: #007bff;
+                color: #fff;
+                border: none;
+                border-radius: 4px;
+                font-size: 0.9rem;
+                cursor: pointer;
+            }
+
+                .traveller-dropdown .menu .done:active {
+                    background: #0056b3;
+                }
+
+
+        .error-border {
+            border: 2px solid red !important;
+            border-radius: 5px;
+            padding: 2px;
+        }
+
+        .error-text {
+            color: red;
+            font-size: 12px;
+            margin-top: 2px;
+            display: block;
+        }
+    </style>
+
+    <input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+    <main class="flight-experience flight-search-page" id="content" style="border:2px solid #ffb100">
+        <div class="container-fluid" style="background-repeat: no-repeat; background-size: cover; background-position: center center; height:345px; width:100%; margin: 0 auto; margin-top: 140px; background-position-y: 0px;">
+            <div class="flight-search-heading"><h1>Find your next flight</h1><p>Explore routes. Compare fares. Travel with confidence.</p></div>
+        </div>
+        <div class="backimg" style="border:0px solid #ffb100;">
+            <div class="backblur">
+                <div class="container">
+                    <div class="row m-t-30">
+                        <div class="col-md-12">
+                            <div class="tab">
+                                <ul class="nav nav-tabs tabstab" id="umratab" role="tablist">
+                                    <li class="nav-item" role="presentation">
+                                        <a href="#flight" class="nav-link active" role="tab" data-toggle="tab" aria-expanded="true">
+                                            <i class="fa fa-plane"></i>
+                                            <span>Flight</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div class="tab-content hero-tab-pane">
+                                <div class="tab-pane active" id="flight" role="tabpanel" aria-labelledby="flight-tab">
+                                    <div>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <button id="btnOneWay" aria-pressed="true" type="button" class="btn-tab flytbtn" style="color:#ffffff;padding:7px 10px;font-weight:bold;background-color:#034ea8">
+                                                    <span>One Way</span>
+                                                </button>
+                                                <button id="btnRoundTrip" type="button" class="btn-tab flytbtn" style="color:#ffffff;padding:7px 10px;font-weight:bold;margin-left:10px">
+                                                    <span>Round Trip</span>
+                                                </button>
+                                                <button id="btnMultiCity" type="button" class="btn-tab flytbtn" style="color:#ffffff;padding:7px 10px;font-weight:bold;margin-left:10px">
+                                                    <span>Multi City</span>
+                                                </button>
+                                            </div>
+                                            <div id="divOneWayRoundTrip" style="margin-top:10px">
+
+                                                <div class="row" style="margin-top:5px">
+                                                    <div class="col-md-6 position-relative">
+                                                        <label for="txtFromCity1">From</label>
+                                                        <input class="form-control" id="txtFromCity1" maxlength="50" type="text" value="" placeholder="Enter From City" autocomplete="off" />
+                                                        <ul id="fromCityList1" class="suggestions-list dropdown-menu"></ul>
+                                                        <span class="error" id="errorFrom1">Please enter From City</span>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label for="txtFromCity2">To</label>
+                                                        <input class="form-control" id="txtFromCity2" maxlength="50" type="text" value="" placeholder="Enter To City" autocomplete="off" />
+                                                        <ul id="fromCityList2" class="suggestions-list"></ul>
+                                                        <span class="error" id="errorFrom2">Please enter To City</span>
+                                                    </div>
+                                                </div>
+
+                                                <div class="row" style="margin-top:5px">
+                                                    <div class="col-md-4">
+                                                        <label for="txtDepartureDate1">Departure</label>
+                                                        <input class="form-control" id="txtDepartureDate1" maxlength="20" type="text" value="" readonly />
+                                                        <span class="error" id="errorDeparture">Please enter Departure Date</span>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label for="txtReturnDate1">Return</label>
+                                                        <input class="form-control" id="txtReturnDate1" maxlength="20" type="text" value="" readonly disabled="disabled" />
+                                                        <span class="error" id="errorReturn" style="display: none;">Please enter Return Date</span>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="traveller-dropdown" tabindex="0">
+                                                            <label for="cmbTravellers1">Travellers</label>
+                                                        <button type="button" id="cmbTravellers1" class="form-control text-start">
+                                                                Travellers: <span id="travellerSummary">1 Adult, 1 Child</span> ▾
+                                                            </button>
+                                                            <div class="menu" style="display:none;">
+                                                                <div class="controls d-flex justify-content-between">
+                                                                    <div class="item text-center">
+                                                                        <span class="label fw-bold">Adults</span><br>
+                                                                        <small class="text-muted">(12+)</small>
+                                                                        <div class="btn-counter mt-2">
+                                                                            <button type="button" class="btn minus" data-target="adults">−</button>
+                                                                            <span class="count" id="adultsCount">1</span>
+                                                                            <button type="button" class="btn plus" data-target="adults">+</button>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="item text-center">
+                                                                        <span class="label fw-bold">Children</span><br>
+                                                                        <small class="text-muted">(2–11)</small>
+                                                                        <div class="btn-counter mt-2">
+                                                                            <button type="button" class="btn minus" data-target="children">−</button>
+                                                                            <span class="count" id="childrenCount">1</span>
+                                                                            <button type="button" class="btn plus" data-target="children">+</button>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="item text-center">
+                                                                        <span class="label fw-bold">Infants</span><br>
+                                                                        <small class="text-muted">(0–2)</small>
+                                                                        <div class="btn-counter mt-2">
+                                                                            <button type="button" class="btn minus" data-target="infants">−</button>
+                                                                            <span class="count" id="infantsCount">0</span>
+                                                                            <button type="button" class="btn plus" data-target="infants">+</button>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <button type="button" class="done btn btn-primary btn-sm w-100 mt-3">Done</button>
+                                                            </div>
+                                                        </div>
+
+                                                        <input type="hidden" name="adults" id="inputAdults" value="1">
+                                                        <input type="hidden" name="children" id="inputChildren" value="1">
+                                                        <input type="hidden" name="infants" id="inputInfants" value="0">
+                                                    </div>
+
+                                                </div>
+
+                                                <div class="row" style="margin-top:5px">
+                                                    <div class="col-md-4">
+                                                        <label for="cmbClass1">Cabin class</label>
+                                                        <select class="form-control" id="cmbClass1" name="cmbClass1">
+                                                            <option value="0">All Class</option>
+                                                            <option value="Economy">Economy</option>
+                                                            <option value="Premium Economy">Premium Economy</option>
+                                                            <option value="Business">Business</option>
+                                                            <option value="Premium Business">Premium Business</option>
+                                                            <option value="First Class">First Class</option>
+                                                        </select>
+                                                        <span class="error" id="errorClass">Please select a class</span>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label for="cmbFlightType1">Flight type</label>
+                                                        <select class="form-control" id="cmbFlightType1" name="cmbFlightType1">
+                                                            <option value="0">Select Flight Type</option>
+                                                            <option value="All Flights">All Flights</option>
+                                                            <option value="Direct Flight">Direct Flight</option>
+                                                            <option value="One Stop Flight">One Stop Flight</option>
+                                                        </select>
+                                                        <span class="error" id="errorFlightType">Please select a flight type</span>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <button id="btnSearchFlights1" type="button" class="btn btn-warning" style="width:100%;height:35px;color:#ffffff;padding:0px;font-weight:bold">
+                                                            <span class="glyphicon glyphicon-search"></span>
+                                                            <span>Search</span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div id="divMultiCity" style="margin-top:10px;display:none">
+                                                <!-- First Segment -->
+
+                                                <div class="row" style="margin-top:5px">
+                                                    <div class="col-md-4">
+                                                        <label for="txtFromCity2_Multi">From</label>
+                                                        <input class="form-control" id="txtFromCity2_Multi" maxlength="50" type="text" value="" placeholder="Enter From City" autocomplete="off" />
+                                                        <ul id="fromCityList2-multi" class="suggestions-list"></ul>
+                                                        <span class="error" id="errorFromCity2">Please enter From City</span>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label for="txtToCity2">To</label>
+                                                        <input class="form-control" id="txtToCity2" maxlength="50" type="text" value="" placeholder="Enter To City" autocomplete="off" />
+                                                        <ul id="toCityList2-multi" class="suggestions-list"></ul>
+                                                        <span class="error" id="errorToCity2">Please enter To City</span>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label for="txtDepartureDate2">Departure</label>
+                                                        <input class="form-control" id="txtDepartureDate2" maxlength="20" type="text" value="" readonly />
+                                                        <span class="error" id="errorDepartureDate2">Please enter Departure Date</span>
+                                                    </div>
+                                                </div>
+                                                <!-- Second Segment -->
+
+                                                <div class="row" style="margin-top:5px">
+                                                    <div class="col-md-4">
+                                                        <label for="txtFromCity3">From</label>
+                                                        <input class="form-control" id="txtFromCity3" maxlength="50" type="text" value="" placeholder="Enter From City" autocomplete="off" />
+                                                        <ul id="fromCityList3-multi" class="suggestions-list"></ul>
+                                                        <span class="error" id="errorFromCity3">Please enter From City</span>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label for="txtToCity3">To</label>
+                                                        <input class="form-control" id="txtToCity3" maxlength="50" type="text" value="" placeholder="Enter To City" autocomplete="off" />
+                                                        <ul id="toCityList3-multi" class="suggestions-list"></ul>
+                                                        <span class="error" id="errorToCity3">Please enter To City</span>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label for="txtDepartureDate3">Departure</label>
+                                                        <input class="form-control" id="txtDepartureDate3" maxlength="20" type="text" value="" readonly />
+                                                        <span class="error" id="errorDepartureDate3">Please enter Departure Date</span>
+                                                    </div>
+                                                </div>
+                                                <!-- Third Segment -->
+
+                                                <div class="row" style="margin-top:5px">
+                                                    <div class="col-md-4">
+                                                        <label for="txtFromCity4">From</label>
+                                                        <input class="form-control" id="txtFromCity4" maxlength="50" type="text" value="" placeholder="Enter From City" autocomplete="off" />
+                                                        <ul id="fromCityList4-multi" class="suggestions-list"></ul>
+                                                        <span class="error" id="errorFromCity4">Please enter From City</span>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label for="txtToCity4">To</label>
+                                                        <input class="form-control" id="txtToCity4" maxlength="50" type="text" value="" placeholder="Enter To City" autocomplete="off" />
+                                                        <ul id="toCityList4-multi" class="suggestions-list"></ul>
+                                                        <span class="error" id="errorToCity4">Please enter To City</span>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label for="txtDepartureDate4">Departure</label>
+                                                        <input class="form-control" id="txtDepartureDate4" maxlength="20" type="text" value="" readonly />
+                                                        <span class="error" id="errorDepartureDate4">Please enter Departure Date</span>
+                                                    </div>
+                                                </div>
+                                                <!-- Class, Flight Type, Traveller Section -->
+
+                                                <div class="row" style="margin-top:5px">
+                                                    <div class="col-md-4">
+                                                        <label for="cmbClass2">Cabin class</label>
+                                                        <select class="form-control" id="cmbClass2" name="cmbClass2">
+                                                            <option value="0">All Class</option>
+                                                            <option value="Economy">Economy</option>
+                                                            <option value="Premium Economy">Premium Economy</option>
+                                                            <option value="Business">Business</option>
+                                                            <option value="Premium Business">Premium Business</option>
+                                                            <option value="First Class">First Class</option>
+                                                        </select>
+                                                        <span class="error" id="errorClass2">Please select a class</span>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label for="cmbFlightType2">Flight type</label>
+                                                        <select class="form-control" id="cmbFlightType2" name="cmbFlightType2">
+                                                            <option value="0">Select Flight Type</option>
+                                                            <option value="All Flights">All Flights</option>
+                                                            <option value="Direct Flight">Direct Flight</option>
+                                                            <option value="One Stop Flight">One Stop Flight</option>
+                                                        </select>
+                                                        <span class="error" id="errorFlightType2">Please select a flight type</span>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <div class="traveller-dropdown" tabindex="0">
+                                                            <label for="cmbTravellers2">Travellers</label>
+                                                        <button type="button" id="cmbTravellers2" class="form-control text-start">
+                                                                Travellers: <span id="travellerSummary2">1 Adult, 1 Child</span> ▾
+                                                            </button>
+                                                            <div class="menu" style="display:none;">
+                                                                <div class="controls d-flex justify-content-between">
+                                                                    <div class="item text-center">
+                                                                        <span class="label fw-bold">Adults</span><br>
+                                                                        <small class="text-muted">(12+)</small>
+                                                                        <div class="btn-counter mt-2">
+                                                                            <button type="button" class="btn minus" data-target="adults">−</button>
+                                                                            <span class="count" id="adultsCount">1</span>
+                                                                            <button type="button" class="btn plus" data-target="adults">+</button>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="item text-center">
+                                                                        <span class="label fw-bold">Children</span><br>
+                                                                        <small class="text-muted">(2–11)</small>
+                                                                        <div class="btn-counter mt-2">
+                                                                            <button type="button" class="btn minus" data-target="children">−</button>
+                                                                            <span class="count" id="childrenCount">1</span>
+                                                                            <button type="button" class="btn plus" data-target="children">+</button>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="item text-center">
+                                                                        <span class="label fw-bold">Infants</span><br>
+                                                                        <small class="text-muted">(0–2)</small>
+                                                                        <div class="btn-counter mt-2">
+                                                                            <button type="button" class="btn minus" data-target="infants">−</button>
+                                                                            <span class="count" id="infantsCount">0</span>
+                                                                            <button type="button" class="btn plus" data-target="infants">+</button>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                                <button type="button" class="done btn btn-primary btn-sm w-100 mt-3">Done</button>
+                                                            </div>
+                                                        </div>
+
+                                                        <input type="hidden" name="adults" id="inputAdults" value="1">
+                                                        <input type="hidden" name="children" id="inputChildren" value="1">
+                                                        <input type="hidden" name="infants" id="inputInfants" value="0">
+                                                    </div>
+                                                </div>
+                                                <div class="row" style="margin-top:20px">
+                                                    <div class="col-md-12">
+                                                        <button id="btnSearchFlights2" type="button" class="btn btn-warning" style="width:100%;height:35px;color:#ffffff;padding:0px;font-weight:bold">
+                                                            <span class="glyphicon glyphicon-search"></span>
+                                                            <span>Search</span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+    $(document).ready(function () {
+        let activeTab = "oneway";
+
+        // Initialize Select2 for dropdowns
+        const lstClassTypes = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ClassTypes ?? new List<object> {
+            new { id = "0", text = "All Class" },
+            new { id = "Economy", text = "Economy" },
+            new { id = "Premium Economy", text = "Premium Economy" },
+            new { id = "Business", text = "Business" },
+            new { id = "Premium Business", text = "Premium Business" },
+            new { id = "First Class", text = "First Class" }
+        }));
+        const lstFlightTypes = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.FlightTypes ?? new List<object> {
+            new { id = "0", text = "Select Flight Type" },
+            new { id = "All Flights", text = "All Flights" },
+            new { id = "Direct Flight", text = "Direct Flight" },
+            new { id = "One Stop Flight", text = "One Stop Flight" }
+        }));
+
+
+    $("#cmbClass1, #cmbClass2").select2({ data: lstClassTypes, width: "100%" }).val("0").trigger("change");
+    $("#cmbFlightType1, #cmbFlightType2").select2({ data: lstFlightTypes, width: "100%" }).val("0").trigger("change");
+
+    // Initialize datepickers
+    $("#txtDepartureDate1, #txtReturnDate1, #txtDepartureDate2, #txtDepartureDate3, #txtDepartureDate4").css("backgroundColor", "#ffffff").datepicker({
+        dateFormat: "dd/mm/yy",
+        changeMonth: true,
+        changeYear: true,
+        minDate: 0
+    });
+
+    // Tab switching logic
+    $("#btnOneWay").on("click", function () {
+        activeTab = "oneway";
+        $("#divOneWayRoundTrip").show();
+        $("#divMultiCity").hide();
+        $("#txtReturnDate1").attr("disabled", "disabled");
+        updateButtonStyles("#034ea8", "#00bcd4", "#00bcd4");
+        updateTravelerState($('#cmbTravellers1').closest('.traveller-dropdown'), 'travellerSummary', 'adultsCount', 'childrenCount', 'infantsCount');
+    });
+
+    $("#btnRoundTrip").on("click", function () {
+        activeTab = "roundtrip";
+        $("#divOneWayRoundTrip").show();
+        $("#divMultiCity").hide();
+        $("#txtReturnDate1").removeAttr("disabled");
+        updateButtonStyles("#00bcd4", "#034ea8", "#00bcd4");
+        updateTravelerState($('#cmbTravellers1').closest('.traveller-dropdown'), 'travellerSummary', 'adultsCount', 'childrenCount', 'infantsCount');
+    });
+
+    $("#btnMultiCity").on("click", function () {
+        activeTab = "multicity";
+        $("#divOneWayRoundTrip").hide();
+        $("#divMultiCity").show();
+        updateButtonStyles("#00bcd4", "#00bcd4", "#034ea8");
+        updateTravelerState($('#cmbTravellers2').closest('.traveller-dropdown'), 'travellerSummary2', 'adultsCount', 'childrenCount', 'infantsCount');
+    });
+
+    function updateButtonStyles(oneWayColor, roundTripColor, multiCityColor) {
+        $("#btnOneWay, #btnRoundTrip, #btnMultiCity").attr("aria-pressed", "false");
+        $(activeTab === "oneway" ? "#btnOneWay" : activeTab === "roundtrip" ? "#btnRoundTrip" : "#btnMultiCity").attr("aria-pressed", "true");
+    }
+
+    // City suggestions
+        function fetchCitySuggestions(inputField, listElement) {
+            const searchText = $(inputField).val().trim();
+
+            if (searchText.length >= 1) {
+                $.ajax({
+                    url: FLIGHT_LOOKUP_API_BASE_URL +
+                        `GetFlightFromCities?term=${encodeURIComponent(searchText)}`,
+                    type: "GET",
+                    headers: window.FlightTransport.ajaxHeaders(),
+                    success: function (data) {
+                        if ($(inputField).val().trim() !== searchText || !$(inputField).is(':focus')) return;
+                        if (Array.isArray(data)) data = FlightAirportSuggestions.rank(data, searchText);
+                        let suggestions = "";
+
+                        if (Array.isArray(data) && data.length > 0) {
+                            $.each(data, function (i, city) {
+                                const displayText = FlightAirportSuggestions.escape(city.flightFrom || city.flightTo);
+                                if (displayText) {
+                                    suggestions += `<li class="city-item" data-field="${$(inputField).attr('id')}" data-val="${displayText}">
+                    ${displayText}
+                </li>`;
+                                }
+                            });
+                        } else {
+                            suggestions = `<li class="no-results">No cities found</li>`;
+                        }
+
+                        $(listElement).html(suggestions).show();
+                    },
+                    error: function (xhr, status, error) {
+                        console.error(
+                            "Error fetching cities for",
+                            inputField,
+                            ":",
+                            error,
+                            xhr.status,
+                            xhr.responseText
+                        );
+                        $(listElement)
+                            .html("<li class='error'>Error fetching cities</li>")
+                            .show();
+                    }
+                });
+            } else {
+                $(listElement).hide();
+            }
+        }
+
+
+    // Event handlers for city suggestions
+    $("#txtFromCity1").on("keyup", function () { fetchCitySuggestions("#txtFromCity1", "#fromCityList1"); });
+    $("#divOneWayRoundTrip #txtFromCity2").on("keyup", function () { fetchCitySuggestions("#divOneWayRoundTrip #txtFromCity2", "#fromCityList2"); });
+    $("#divMultiCity #txtFromCity2_Multi").on("keyup", function () { fetchCitySuggestions("#divMultiCity #txtFromCity2_Multi", "#fromCityList2-multi"); });
+    $("#txtToCity2").on("keyup", function () { fetchCitySuggestions("#txtToCity2", "#toCityList2-multi"); });
+    $("#txtFromCity3").on("keyup", function () { fetchCitySuggestions("#txtFromCity3", "#fromCityList3-multi"); });
+    $("#txtToCity3").on("keyup", function () { fetchCitySuggestions("#txtToCity3", "#toCityList3-multi"); });
+    $("#txtFromCity4").on("keyup", function () { fetchCitySuggestions("#txtFromCity4", "#fromCityList4-multi"); });
+    $("#txtToCity4").on("keyup", function () { fetchCitySuggestions("#txtToCity4", "#toCityList4-multi"); });
+
+        $(document).on("click", ".city-item", function () {
+            // Better Approach: Text ki jagah data-val uthao jo tumne AJAX me set kiya tha
+            // Kyunki text me spaces ya formatting ho sakti hai
+            const selectedCity = $(this).data("val");
+
+            // OLD CODE (Error yaha tha):
+            // const inputField = $(this).data("field");
+            // $(inputField).val(selectedCity);
+
+            // FIXED CODE:
+            const inputFieldId = $(this).data("field");
+
+            // Yaha '#' lagana zaroori hai ID selector ke liye
+            $("#" + inputFieldId).val(selectedCity);
+
+            $(this).closest("ul").hide();
+
+            // Validation logic (Same as before)
+            if (activeTab !== "multicity") {
+                const fromCity1 = $("#txtFromCity1").val().trim();
+                const fromCity2 = $("#divOneWayRoundTrip #txtFromCity2").val().trim();
+
+                // Check valid cities exist before comparing
+                if (fromCity1 && fromCity2 && fromCity1 === fromCity2) {
+                    showSnackbar("From and To cities cannot be the same.");
+                }
+            }
+        });
+
+    $(document).click(function (e) {
+        if (!$(e.target).closest("#txtFromCity1, #fromCityList1, #divOneWayRoundTrip #txtFromCity2, #fromCityList2, #divMultiCity #txtFromCity2, #fromCityList2-multi, #txtToCity2, #toCityList2-multi, #txtFromCity3, #fromCityList3-multi, #txtToCity3, #toCityList3-multi, #txtFromCity4, #fromCityList4-multi, #txtToCity4, #toCityList4-multi").length) {
+            $("#fromCityList1, #fromCityList2, #fromCityList2-multi, #toCityList2-multi, #fromCityList3-multi, #toCityList3-multi, #fromCityList4-multi, #toCityList4-multi").hide();
+        }
+    });
+
+    function showSnackbar(message) {
+        const snackbar = $("<div class='snackbar'></div>").text(message);
+        $("body").append(snackbar);
+        snackbar.addClass("show");
+        setTimeout(() => snackbar.remove(), 3000);
+    }
+
+    // Traveler dropdown logic
+    const maxCount = 9;
+    const minAdults = 1;
+    const minChildren = 0; // Allow no children
+    const maxTotalTravellers = 9;
+
+    function updateTravelerState($dropdown, summaryId, adultsId, childrenId, infantsId) {
+        let adults = +$dropdown.find(`#${adultsId}`).text() || minAdults;
+        let children = +$dropdown.find(`#${childrenId}`).text() || minChildren;
+        let infants = +$dropdown.find(`#${infantsId}`).text() || 0;
+
+        if (infants > adults) {
+            infants = adults;
+            $dropdown.find(`#${infantsId}`).text(infants);
+        }
+
+        $dropdown.find('#inputAdults').val(adults);
+        $dropdown.find('#inputChildren').val(children);
+        $dropdown.find('#inputInfants').val(infants);
+
+        let summary = `${adults} Adult${adults > 1 ? 's' : ''}`;
+        if (children) summary += `, ${children} Child${children > 1 ? 'ren' : ''}`;
+        if (infants) summary += `, ${infants} Infant${infants > 1 ? 's' : ''}`;
+
+        $dropdown.find(`#${summaryId}`).text(summary);
+        return { adults, children, infants };
+    }
+
+    function validateTravelerSelection($dropdown) {
+        let adults = +$dropdown.find('#adultsCount').text();
+        let children = +$dropdown.find('#childrenCount').text();
+        let infants = +$dropdown.find('#infantsCount').text();
+        let isValid = true;
+
+        $dropdown.find('.item').removeClass('error-border');
+        $dropdown.find('.error-text').remove();
+
+        if (adults + children + infants <= 0) {
+            $dropdown.find('.controls').after('<span class="error-text">At least one traveler is required.</span>');
+            isValid = false;
+        }
+
+        if (adults + children > maxTotalTravellers) {
+            $dropdown.find('.controls').after('<span class="error-text">Total (Adults + Children) cannot exceed 9.</span>');
+            isValid = false;
+        }
+
+        if (infants > adults) {
+            $dropdown.find('#infantsCount').parent().parent().addClass('error-border')
+                .after('<span class="error-text">Infants cannot exceed adults.</span>');
+            isValid = false;
+        }
+
+        return isValid;
+    }
+
+    // Fix: Use specific IDs for traveler dropdown toggles
+    $('.traveller-dropdown').on('click', '#cmbTravellers1, #cmbTravellers2', function (e) {
+        e.stopPropagation();
+        console.log("Traveler dropdown clicked:", this.id); // Debug log
+        $(this).siblings('.menu').toggle();
+    });
+
+    $('.traveller-dropdown').on('click', '.plus, .minus', function (e) {
+        e.stopPropagation();
+        const $btn = $(this);
+        const $dropdown = $btn.closest('.traveller-dropdown');
+        const type = $btn.data('target');
+        const $count = $dropdown.find(`#${type}Count`);
+        let cur = +$count.text();
+        let next = cur + ($btn.hasClass('plus') ? 1 : -1);
+
+        if (type === 'adults') next = Math.max(minAdults, Math.min(maxCount, next));
+        else if (type === 'children') next = Math.max(minChildren, Math.min(maxCount, next));
+        else next = Math.max(0, Math.min(maxCount, next));
+
+        if (type === 'adults') {
+            const children = +$dropdown.find('#childrenCount').text();
+            if (next + children > maxTotalTravellers) return;
+        }
+        if (type === 'children') {
+            const adults = +$dropdown.find('#adultsCount').text();
+            if (adults + next > maxTotalTravellers) return;
+        }
+        if (type === 'infants') {
+            const adults = +$dropdown.find('#adultsCount').text();
+            next = Math.min(next, adults);
+        }
+
+        $count.text(next);
+        updateTravelerState($dropdown, activeTab === 'multicity' ? 'travellerSummary2' : 'travellerSummary', 'adultsCount', 'childrenCount', 'infantsCount');
+    });
+
+    $('.done').on('click', function (e) {
+        e.stopPropagation();
+        const $dropdown = $(this).closest('.traveller-dropdown');
+        if (validateTravelerSelection($dropdown)) {
+            $dropdown.find('.menu').hide();
+        }
+    });
+
+    $(document).on('click', function () {
+        $('.traveller-dropdown .menu').hide();
+    });
+
+    $('.traveller-dropdown').each(function () {
+        updateTravelerState($(this), $(this).find('#travellerSummary').length ? 'travellerSummary' : 'travellerSummary2', 'adultsCount', 'childrenCount', 'infantsCount');
+    });
+
+    // Flight search logic for One Way/Round Trip
+    if (document.getElementById('btnSearchFlights1')) {
+        document.getElementById('btnSearchFlights1').addEventListener('click', function () {
+            console.log("One-Way/Round-Trip button clicked. Starting validation...");
+            const fromCity = document.getElementById('txtFromCity1').value.trim();
+            const toCity = document.getElementById('txtFromCity2').value.trim();
+            const departureDate = document.getElementById('txtDepartureDate1').value.trim();
+            const returnDate = document.getElementById('txtReturnDate1').value.trim();
+            const classSelection = document.getElementById('cmbClass1').value.trim();
+            const flightType = document.getElementById('cmbFlightType1').value.trim();
+            const $dropdown = $('#cmbTravellers1').closest('.traveller-dropdown');
+            const { adults, children, infants } = updateTravelerState($dropdown, 'travellerSummary', 'adultsCount', 'childrenCount', 'infantsCount');
+
+            let isValid = true;
+            document.querySelectorAll('.error').forEach(el => el.style.display = 'none');
+
+            if (!fromCity) {
+                document.getElementById('errorFrom1').style.display = 'block';
+                isValid = false;
+            }
+            if (!toCity) {
+                document.getElementById('errorFrom2').style.display = 'block';
+                isValid = false;
+            }
+            if (!departureDate) {
+                document.getElementById('errorDeparture').style.display = 'block';
+                isValid = false;
+            }
+            if (activeTab === "roundtrip" && !returnDate) {
+                document.getElementById('errorReturn').style.display = 'block';
+                isValid = false;
+            }
+            if (!classSelection || classSelection === "0") {
+                document.getElementById('errorClass').style.display = 'block';
+                isValid = false;
+            }
+            if (!flightType || flightType === "0") {
+                document.getElementById('errorFlightType').style.display = 'block';
+                isValid = false;
+            }
+            if (adults + children + infants <= 0) {
+                showSnackbar('Please select at least one traveler for ' + (activeTab === "oneway" ? "One Way" : "Round Trip"));
+                isValid = false;
+            }
+            if (fromCity && toCity && fromCity === toCity) {
+                showSnackbar('From and To cities cannot be the same for ' + (activeTab === "oneway" ? "One Way" : "Round Trip"));
+                isValid = false;
+            }
+
+            if (isValid && validateTravelerSelection($dropdown)) {
+                console.log("Validation successful!");
+                postFlightSearchRequest({
+                    fromCity,
+                    toCity,
+                    departureDate,
+                    returnDate,
+                    totalAdults: adults,
+                    totalChildren: children,
+                    totalInfants: infants,
+                    classSelection,
+                    flightType
+                });
+            } else {
+                showSnackbar('Please correct the validation errors for ' + (activeTab === "oneway" ? "One Way" : "Round Trip"));
+            }
+        });
+    }
+
+    // Flight search logic for Multi City
+    if (document.getElementById('btnSearchFlights2')) {
+        document.getElementById('btnSearchFlights2').addEventListener('click', function () {
+
+            debugger
+            console.log("Multi-City button clicked. Starting validation...");
+            const segments = [
+                {
+                    fromCity: document.getElementById('txtFromCity2_Multi').value.trim(),
+                    toCity: document.getElementById('txtToCity2').value.trim(),
+                    departureDate: document.getElementById('txtDepartureDate2').value.trim(),
+                    errorFrom: 'errorFromCity2',
+                    errorTo: 'errorToCity2',
+                    errorDeparture: 'errorDepartureDate2'
+                },
+                {
+                    fromCity: document.getElementById('txtFromCity3').value.trim(),
+                    toCity: document.getElementById('txtToCity3').value.trim(),
+                    departureDate: document.getElementById('txtDepartureDate3').value.trim(),
+                    errorFrom: 'errorFromCity3',
+                    errorTo: 'errorToCity3',
+                    errorDeparture: 'errorDepartureDate3'
+                },
+                {
+                    fromCity: document.getElementById('txtFromCity4').value.trim(),
+                    toCity: document.getElementById('txtToCity4').value.trim(),
+                    departureDate: document.getElementById('txtDepartureDate4').value.trim(),
+                    errorFrom: 'errorFromCity4',
+                    errorTo: 'errorToCity4',
+                    errorDeparture: 'errorDepartureDate4'
+                }
+            ];
+            const classSelection = document.getElementById('cmbClass2').value.trim();
+            const flightType = document.getElementById('cmbFlightType2').value.trim();
+            const $dropdown = $('#cmbTravellers2').closest('.traveller-dropdown');
+            const { adults, children, infants } = updateTravelerState($dropdown, 'travellerSummary2', 'adultsCount', 'childrenCount', 'infantsCount');
+
+            let isValid = true;
+            document.querySelectorAll('.error').forEach(el => el.style.display = 'none');
+
+            segments.forEach((segment, index) => {
+                if (!segment.fromCity) {
+                    document.getElementById(segment.errorFrom).style.display = 'block';
+                    isValid = false;
+                }
+                if (!segment.toCity) {
+                    document.getElementById(segment.errorTo).style.display = 'block';
+                    isValid = false;
+                }
+                if (!segment.departureDate) {
+                    document.getElementById(segment.errorDeparture).style.display = 'block';
+                    isValid = false;
+                }
+                if (segment.fromCity && segment.toCity && segment.fromCity === segment.toCity) {
+                    showSnackbar(`Segment ${index + 1}: From and To cities cannot be the same for Multi City`);
+                    isValid = false;
+                }
+            });
+
+            if (!classSelection || classSelection === "0") {
+                document.getElementById('errorClass2').style.display = 'block';
+                isValid = false;
+            }
+            if (!flightType || flightType === "0") {
+                document.getElementById('errorFlightType2').style.display = 'block';
+                isValid = false;
+            }
+            if (adults + children + infants <= 0) {
+                showSnackbar('Please select at least one traveler for Multi City');
+                isValid = false;
+            }
+
+            if (isValid && validateTravelerSelection($dropdown)) {
+                console.log("Multi-city validation successful!");
+                postFlightSearchRequest({
+                    segments,
+                    totalAdults: adults,
+                    totalChildren: children,
+                    totalInfants: infants,
+                    classSelection,
+                    flightType
+                });
+            } else {
+                showSnackbar('Please correct the errors for Multi City');
+            }
+        });
+    }
+        //this si
+
+
+
+
+        function postFlightSearchRequest(params)
+        {
+            const formatDate = (date) =>
+            {
+            if (!date) return "";
+            const [day, month, year] = date.split('/');
+            const fullYear = year.length === 2 ? `20${year}` : year;
+            return `${fullYear}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+             };
+
+            const jsonRequest =
+            {
+            EndUserIp: window.FLIGHT_END_USER_IP,
+            AdultCount: params.totalAdults,
+            ChildCount: params.totalChildren,
+            InfantCount: params.totalInfants,
+            DirectFlight: params.flightType === "Direct Flight",
+            OneStopFlight: params.flightType === "One Stop Flight" || params.flightType === "All Flights",
+            Class: params.classSelection,
+            JourneyType: params.flightType,
+            PreferredAirlines: null,
+            Segments: [],
+            Sources: null
+            };
+
+            if (activeTab === "multicity")
+            {
+
+            //console.log("Segments before filtering:", params.segments);
+
+            jsonRequest.Segments = params.segments
+                .filter(segment => segment.fromCity && segment.toCity && segment.departureDate)
+                .map(segment => ({
+                    Origin: segment.fromCity,
+                    Destination: segment.toCity,
+                    FlightCabinClass: params.classSelection,
+                    PreferredDepartureTime: formatDate(segment.departureDate),
+                    PreferredArrivalTime: formatDate(segment.departureDate),
+                }));
+            }
+            else {
+            jsonRequest.Segments.push({
+                Origin: params.fromCity,
+                Destination: params.toCity,
+                FlightCabinClass: params.classSelection,
+                PreferredDepartureTime: formatDate(params.departureDate),
+                PreferredArrivalTime: activeTab === "roundtrip" ? formatDate(params.returnDate) : ""
+            });
+        }
+
+        if (jsonRequest.Segments.length === 0) {
+            console.error("No valid segments created");
+            showSnackbar("No valid segments provided. Please fill all required fields.");
+            return;
+        }
+
+        const queryParams = new URLSearchParams();
+        queryParams.append("TotalAdults", jsonRequest.AdultCount);
+        queryParams.append("TotalChildren", jsonRequest.ChildCount);
+        queryParams.append("TotalInfants", jsonRequest.InfantCount);
+        queryParams.append("Class", jsonRequest.Segments[0].FlightCabinClass);
+        queryParams.append("FlightType", jsonRequest.JourneyType);
+        queryParams.append("type", activeTab);
+
+        jsonRequest.Segments.forEach((segment, index) => {
+            queryParams.append(`FlightFrom${index + 1}`, segment.Origin);
+            queryParams.append(`FlightTo${index + 1}`, segment.Destination);
+            queryParams.append(`DepartureFrom${index + 1}`, segment.PreferredDepartureTime);
+            queryParams.append(`ReturnDate${index + 1}`, segment.PreferredArrivalTime);
+        });
+
+        const queryString = queryParams.toString();
+        console.log("Query String:", queryString);
+        window.location.href = "/FlightList/FlightList?" + queryString;
+    }
+});
+    </script>
+
+    <!-- Tawk.to Script -->
+    <script type="text/javascript">
+        var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
+        (function () {
+            var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
+            s1.async = true;
+            s1.src = 'https://embed.tawk.to/617f83d7f7c0440a5920df76/1fjd1m0s8';
+            s1.charset = 'UTF-8';
+            s1.setAttribute('crossorigin', '*');
+            s0.parentNode.insertBefore(s1, s0);
+        })();
+    </script>
+
+    <!-- GetButton.io widget -->
+    <script type="text/javascript">
+        (function () {
+            var options = {
+                whatsapp: "+966555534802",
+                call_to_action: "Message us",
+                position: "left"
+            };
+            var proto = document.location.protocol, host = "getbutton.io", url = proto + "//static." + host;
+            var s = document.createElement('script'); s.type = 'text/javascript'; s.async = true; s.src = url + '/widget-send-button/js/init.js';
+            s.onload = function () { WhWidgetSendButton.init(host, proto, options); };
+            var x = document.getElementsByTagName('script')[0]; x.parentNode.insertBefore(s, x);
+        })();
+    </script>
+}
+
+<link rel="stylesheet" href="@Url.Content("~/Content/app/css/flightExperience.css")?v=@(System.IO.File.GetLastWriteTimeUtc(Server.MapPath("~/Content/app/css/flightExperience.css")).Ticks)" />

@@ -1,0 +1,140 @@
+﻿/*navigation bar*/
+.navbar {
+    min-height:46px;
+    padding:0px;
+    background-color:#042955;
+}
+
+.navbar-inverse {
+    background-color:#042955;
+    border:0px;
+}
+
+.navbar-header-container {
+    width:auto;
+    float:right;
+    vertical-align:middle;
+}
+
+.navbar-header-container .app-title {
+    float:right;
+    padding:0px 15px;
+    padding-top:8px;
+    color:white;
+    font-size:15px;
+    font-weight:bolder;
+}
+
+.navbar-header-toggler {
+    width:50px;
+    float:right;
+}
+
+.navbar-toggler {
+  width:50px;
+  background-color: #034ea8;
+  background-image: none;
+  border: 0px solid transparent;
+  border-radius: 0px;
+  border-color: #333;
+  color:#ffffff;
+  font-size:20px;
+  height:46px;
+  text-align:center;
+  padding-top:10px;
+  margin:0px;
+  cursor:pointer;
+  transition:linear all;
+}
+
+.navbar-toggler:focus {
+  outline: 0;
+}
+
+.navbar-toggler:hover {
+  transition:linear all;
+  background-color: #f99736;
+  border-left:2px  solid #f99736;
+  border-bottom:2px  solid #f99736;
+  padding-top:9px;
+}
+
+.navbar-toggler .icon-bar {
+  display: block;
+  width: 22px;
+  height: 2px;
+  border-radius: 1px;
+  background-color: #fff;
+}
+
+.navbar-header-RigthNav {
+    width:auto;
+    height:46px;
+    float:left;
+    vertical-align:middle;
+}
+
+.navbar-header-RigthNav > ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+}
+
+.navbar-header-RigthNav > ul > li {
+  float: right;
+  padding-right:1pt;
+  background-color:#fff;
+}
+
+.navbar-header-RigthNav > ul > li:first-child {
+  padding-right:0px;
+}
+
+
+.dropdown-menu-right {
+    background: #03656e;
+  
+}
+
+.navbar-navItem {
+  min-width:50px;
+  background-color: #034ea8;
+  background-image: none;
+  border: 0px solid transparent;
+  border-radius: 0px;
+  border-color: #333;
+  color:#ffffff;
+  font-size:25px;
+  height:46px;
+  padding:0px;
+  margin:0px;
+  transition:background-color 600ms;  
+}
+.navbar-navItemText {
+    padding:8px;
+}
+
+.navbar-navItem:focus {
+  outline: 0;
+}
+
+.navbar-navItem:hover{
+  background-color: #f99736;
+  /*border-right:2px  solid #f99736;
+  border-bottom:2px  solid #f99736;*/
+}
+
+.navbar-navItem > div {
+   float:left; 
+   padding:8px 10px 0px 0px;
+   font-size:14px;
+   font-weight:bold;
+}
+
+.navbar-navItem > span {
+   padding:0px 10px 0px 10px;
+}
+/*--------------------- end ---------------------navigation bar*/
+
+
+

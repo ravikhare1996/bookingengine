@@ -1,0 +1,79 @@
+﻿.availableCSS_SS {
+    width:100%;
+    background-color:#bdffde;
+    border:1px solid #42ffa0;
+    border-radius:5px;
+    color:#0000ee;
+    font-weight:bold;
+    float:left;
+    padding:2px 5px;
+    font-weight:bold;
+}
+
+.compliantCSS_SS {
+    width:100%;
+    background-color:#42ffa0;
+    border:1px solid #42ffa0;
+    border-radius:5px;
+    color:#006400;
+    font-weight:bold;
+    float:left;
+    padding:2px 5px;
+    font-weight:bold;
+}
+
+.expiredCSS_SS {
+    width:100%;
+    background-color:#cd5c5c;
+    border:1px solid #cd5c5c;
+    border-radius:5px;
+    color:#ffffff;
+    font-weight:bold;
+    float:left;
+    padding:2px 5px;
+}
+
+.missingCSS_SS {
+    width:100%;
+    background-color:#ffffff;
+    border:1px solid #8b0000;
+    border-radius:5px;
+    color:#8b0000;
+    font-weight:bold;
+    float:left;
+    padding:2px 5px;
+}
+
+.notRequiredCSS {
+    width:100%;
+    background-color:#ffffff;
+    border-bottom:3px solid #42ffa0;
+    border-radius:5px;
+    color:#006400;
+    font-weight:bold;    
+    float:left;
+    padding:2px 5px;
+}
+
+.divSiteStatus {
+    font-size:11px;
+    font-weight:bolder;
+    text-align:center;
+    padding:4px 0px;
+    width:33%;
+    float:left;
+}
+
+.divPermitStatus {
+display:inline-block;
+width:110px;
+float:none;
+width:110px;
+margin-top:10px;
+margin-bottom:4px
+}
+
+table {
+    font-size:11px;
+}
+

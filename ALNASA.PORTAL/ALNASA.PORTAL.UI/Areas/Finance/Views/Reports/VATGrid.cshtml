@@ -1,0 +1,11 @@
+@using ALNASA.PORTAL.Common;
+@using MVCGrid.Web;
+@await Html.PartialAsync("_MVCGridToolbar", new MVCGridToolbarModel()
+{
+    MVCGridName = "VATGrid",
+    PageSize = false,
+    ColumnVisibility = true,
+    Export = false,
+    GlobalSearch = false
+})
+@Html.MVCGrid("VATGrid", new { CompanyId = ViewBag.CompanyId, Language = ViewBag.Language })

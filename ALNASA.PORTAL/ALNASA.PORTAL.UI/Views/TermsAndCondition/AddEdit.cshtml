@@ -1,0 +1,153 @@
+@model ALNASA.PORTAL.BOL.Admin.tTermsAndConditions
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+}
+@*<script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>*@
+@using (Ajax.BeginForm("Save", "TermsAndCondition", options))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.TACID)
+    <div class="form-horizontal" style="padding-top:15px">
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.ForId, htmlAttributes: new { @class = "control-label col-md-3" })
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.ForId, new { htmlAttributes = new { @class = "form-control",dataList=ViewBag.Fors } })
+            </div>
+            <div class="col-md-6">
+                @Html.ValidationMessageFor(model => model.ForId, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group" >
+            @Html.RawLabelFor(model => model.TermsAndConditionEn, htmlAttributes: new { @class = "control-label col-md-3" })
+            <div class="col-md-8">
+                @Html.EditorFor(model => model.TermsAndConditionEn, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-1">
+                @Html.ValidationMessageFor(model => model.TermsAndConditionEn, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.TermsAndConditionAR, htmlAttributes: new { @class = "control-label col-md-3" })
+            <div class="col-md-8">
+                @Html.EditorFor(model => model.TermsAndConditionAR, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-1">
+                @Html.ValidationMessageFor(model => model.TermsAndConditionAR, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.TextBold, htmlAttributes: new { @class = "control-label col-md-3" })
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.TextBold, new { htmlAttributes = new { @class = "form-control",dataList=ViewBag.TextBolds } })
+            </div>
+            <div class="col-md-6">
+                @Html.ValidationMessageFor(model => model.TextBold, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.SequenceNo, htmlAttributes: new { @class = "control-label col-md-3" })
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.SequenceNo, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-6">
+                @Html.ValidationMessageFor(model => model.SequenceNo, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-5">
+                <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                    <span class="glyphicon glyphicon-floppy-disk"> </span>
+                    <span>@Common.Save</span>
+                </button>
+                @if (Model.TACID > 0)
+                {
+                    <button id="btnDelete" type="submit" class="btn btn-primary btnMinWidth">
+                        <span class="glyphicon glyphicon-trash"> </span>
+                        <span>@Common.Delete</span>
+                    </button>
+                }
+                <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-refresh"></span>
+                    <span>@Common.Reset</span>
+                </button>
+                <button id="btnBack" type="button" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-arrow-@Common.Left"></span>
+                    <span>@Common.Back</span>
+                </button>
+            </div>
+        </div>
+    </div>
+}
+<script type="text/javascript">
+    function OnSuccessSave(data) {
+        var queryResult=$.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("TermsAndConditionGrid");
+            $.common.selectTab("divTermsAndConditionList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+        }
+        else {
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            //$.common.confirm("Comfirm Message", queryResult.ErrorDesc,null,null,"yes","no");
+        }
+    }
+
+    function OnSuccessDelete(data) {
+        var queryResult = $.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("TermsAndConditionGrid");
+            $.common.selectTab("divTermsAndConditionList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataDeleted");
+        }
+        else {
+            $('form').attr("action", "/TermsAndCondition/Save");
+            $('form').attr("data-ajax-success", "OnSuccessSave");
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+        }
+    }
+
+    $("#btnDelete").on("click", function () {
+        $('form').attr("action", "/TermsAndCondition/Delete/@Model.TACID");
+        $('form').attr("data-ajax-success", "OnSuccessDelete");
+    });
+
+    $("#btnBack").on("click", function () {
+        currentTabIndex = 0;
+        $.common.selectTab("divTermsAndConditionList");
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    if ($("#hidPermission").val().split('')[3] == "0") {
+        $("#btnDelete").hide();
+    }
+
+    if ("@Model.TACID" != "0") {
+        if ($("#hidPermission").val().split('')[2] == "0") {
+            $("#btnsubmit").hide();
+            $("#btnReset").hide();
+            $.common.ViewMode("divAddTermsAndCondition");
+        }
+    }
+
+    $("#ForId").on("change", function () {
+        $("#cmbFors").val($(this).val()).trigger("change");
+    });
+</script>

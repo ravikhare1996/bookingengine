@@ -1,0 +1,6 @@
+@ALNASA.PORTAL.WebAPI_HostAddress = http://localhost:5223
+
+GET {{ALNASA.PORTAL.WebAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

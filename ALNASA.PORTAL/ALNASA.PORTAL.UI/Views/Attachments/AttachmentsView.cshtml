@@ -1,0 +1,219 @@
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Resources;
+@using ALNASA.PORTAL.Common
+@{ 
+}
+<table class="table tree-cycle table-bordered table-condensed col-md-12" style="margin:0px;padding-left:0px;padding-bottom:10px;margin-bottom:10px">
+    <thead>
+        <tr>
+            <th style="width:50%">@Labels.Name</th>
+            <th style="width:40%">@Labels.File</th>
+            <th style="width:10%">&nbsp;</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr id="trAttachments">
+            <td>
+                <input class="form-control" id="txtFileDescription" maxlength="200" type="text" value="" />
+            </td>
+            <td>
+                <input class="form-control" id="txtFileUpload" type="file" value="" disabled />
+            </td>
+            <td align="right">
+                <button id="btnAddAttachments" type="button" class="btn btn-primary btn-sm">
+                    <span class="glyphicon glyphicon-plus"></span>
+                    <span>@Common.Add</span>
+                </button>
+            </td>
+        </tr>
+        <tr id="trAppendAttachments" style="border-top:1px solid #000"></tr>
+    </tbody>
+</table>
+@*Attachments*@
+<script type="text/javascript">
+    var ticketAttachments = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.JSONTicketAttachments)));
+
+    $("#divViewFileUploaded").dialog({
+        autoOpen: false,
+        resizable: false,
+        closeOnEscape: true,
+        title: "View",
+        width: $(document).width() - 150,
+        height: $(document).height() - 100,
+        modal: true,
+        open: function (event, ui) {
+            //hide close button.
+            //$(this).parent().children().children('.ui-dialog-titlebar-close').hide();
+        }
+    });
+    $("#frameFUV").height($(document).height() - 150);
+
+    function fnViewFileUpload() {
+        var viewType = $(this).attr("ViewType");
+        var path = $(this).attr("path").toLowerCase();
+        var uri = document.location.href.toLowerCase();
+        uri = uri.substring(0, uri.indexOf("home"));
+        uri += path.substring(path.indexOf("ticketfiles"))
+        $("#frameFUV").attr("src", uri + "?r=" + $.common.uniqueNumber());
+        $("#divViewFileUploaded").dialog("open");
+    }
+
+    $("#txtFileDescription").on("keyup", function () {
+        if ($("#txtFileDescription").val() == "") {
+            $("#txtFileUpload").attr("disabled", "disabled");
+        }
+        else {
+            $("#txtFileUpload").removeAttr("disabled");
+            $("#txtFileDescription").css("backgroundColor", "#fff");
+        }
+    });
+
+    $("#btnAddAttachments").on("click", function () {
+
+        debugger;
+
+        var isValid = true;
+        if ($("#txtFileDescription").val() == "") {
+            $("#txtFileDescription").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+        if ($("#txtFileUpload").val() == "") {
+            $("#txtFileUpload").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+        if (uploadedFile == null) isValid = false;
+        if (isValid) {
+            var query = { 'ticketId': parseInt("@ViewBag.TicketId"), 'name': $("#txtFileDescription").val(), 'filePath': uploadedFile };
+            var url = "/Travel/AddAttachments";
+            $.common.ajax("post", url, query, function (result) {
+                var queryResult = $.parseJSON(result);
+                if (queryResult.ErrorNo == 0) {
+                    uploadedFile = queryResult.OtherData;
+                    var sNodeTemplate = "";
+                    var uri = document.location.href.toLowerCase();
+                    uri = uri.substring(0, uri.indexOf("home"));
+                    uri += "ticketfiles/" + uploadedFile;
+
+                    var newfile = { 'TAID': $.common.uniqueNumber(), 'TicketId': '@ViewBag.TicketId', 'Name': $("#txtFileDescription").val(), 'FilePath': uploadedFile };
+                    ticketAttachments.push(newfile);
+                    sNodeTemplate = '<tr class="rowAT" rowId="' + newfile.TAID + '">'
+                    sNodeTemplate += '<td colspan="2"><b>' + (uploadedFile.split('.').length > 2 ? uploadedFile.split('.')[2].toUpperCase() : uploadedFile.split('.')[1].toUpperCase()) + "</b> - " + newfile.Name + '</td>';
+                    sNodeTemplate += '<td style="text-align:@Common.Right">';
+                    sNodeTemplate += '<button ViewType="view"  dataId="' + newfile.TAID + '" path="' + newfile.FilePath + '" type="button" class="btn btn-primary btn-xs btnViewUF"> <span class="glyphicon glyphicon-file"></span> <span>@Common.Edit</span> </button></td>';
+                    //sNodeTemplate += '<button dataId="' + newfile.TAID + '" type="button" class="btn btn-primary btn-xs btnDelete"> <span class="glyphicon glyphicon-trash"></span> <span></span> </button>'
+                    sNodeTemplate += '</tr>';
+                    $("#trAppendAttachments").before(sNodeTemplate);
+                    $(".btnDelete").unbind("click", DeleteRowItem);
+                    $(".btnDelete").bind("click", DeleteRowItem);
+                    uploadedFile = null;
+                    $("#txtFileDescription").val("");
+                    $("#txtFileUpload").val(null);
+                    $(".btnViewUF").unbind().bind("click", fnViewFileUpload);
+
+                    $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+                }
+                else {
+                    $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+                }
+            }, true);
+
+
+        }
+    });
+
+    function DeleteRowItem() {
+        var TAID = $(this).attr("dataId");
+        var rowIndex = 0;
+        $.each(ticketAttachments, function (index, data) {
+            if (data.TAID == TAID) {
+                ticketAttachments.splice(index, 1);
+                return false;
+            }
+        });
+        $('[rowId="' + TAID + '"]').remove();
+    }
+
+    var uploadedFile = null;
+    $('#txtFileUpload').on('change', function (e) {
+        var files = e.target.files;
+        uploadedFile = null;
+        if (e.target.files == null || e.target.files == undefined) {
+            $.common.alert("@JavaScriptMessages.AlertMessage", "This browser doesn't support HTML5 file uploads!");
+            return;
+        }
+        if (!fnValidFileExt($(this).val())) {
+            $("#txtFileUpload").val(null);
+            $.common.alert("@JavaScriptMessages.AlertMessage", "Only *.pdf, *.png & *.jpg files are allowed.");
+            return a;
+        }
+        if ($(this).val() == "") return;
+        var myID = 3; //uncomment this to make sure the ajax URL works
+        if (files.length > 0) {
+            if (window.FormData !== undefined) {
+                var data = new FormData();
+                for (var x = 0; x < files.length; x++) {
+                    data.append("file" + x, files[x]);
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url: '/Travel/UploadFile?id=' + myID,
+                    contentType: false,
+                    processData: false,
+                    data: data,
+                    beforeSend: function () {
+                        $(".bgLoading").show();
+                    },
+                    success: function (result) {
+                        var queryResult = $.parseJSON(result);
+                        if (queryResult.ErrorNo == 0) {
+                            uploadedFile = queryResult.OtherData;
+                        }
+                        else {
+                            $.common.alert("@JavaScriptMessages.AlertMessage", "Error while uploading file, please try again.");
+                        }
+                        $("#txtFileUpload").css("backgroundColor", "#fff");
+                    },
+                    error: function (xhr, status, p3, p4) {
+                        var err = "Error " + " " + status + " " + p3 + " " + p4;
+                        if (xhr.responseText && xhr.responseText[0] == "{")
+                            err = JSON.parse(xhr.responseText).Message;
+                        console.log(err);
+                    },
+                    complete: function () {
+                        $(".bgLoading").hide();
+                    }
+                });
+            } else {
+                alert("This browser doesn't support HTML5 file uploads!");
+            }
+        }
+    });
+
+    function fnValidFileExt(vfilePath) {
+        var vFileName = vfilePath.split('\\').pop();
+        var vFileExt = vFileName.split('.').pop();
+        //if (vFileExt.toUpperCase() == "PDF" || vFileExt.toUpperCase() == "DOC" || vFileExt.toUpperCase() == "DOCX" || vFileExt.toUpperCase() == "XLS" || vFileExt.toUpperCase() == "XLSX" || vFileExt.toUpperCase() == "PNG" || vFileExt.toUpperCase() == "JPG" || vFileExt.toUpperCase() == "JPEG") {
+        if (vFileExt.toUpperCase() == "PDF" || vFileExt.toUpperCase() == "PNG" || vFileExt.toUpperCase() == "JPG" || vFileExt.toUpperCase() == "JPEG") {
+            return true;
+        }
+        return false;
+    }
+
+    function buildAttachments() {
+        $.each(ticketAttachments, function (index, data) {
+            var sNodeTemplate = '<tr class="rowAT" rowId="' + data.TAID + '">'
+            sNodeTemplate += '<td colspan="2"><b>' + (data.FilePath.split('.').length > 2 ? data.FilePath.split('.')[2].toUpperCase() : data.FilePath.split('.')[1].toUpperCase()) + '</b> - ' + data.Name + '</td>';
+            sNodeTemplate += '<td style="text-align:@Common.Right">';
+            sNodeTemplate += '<button ViewType="view" dataId="' + data.TAID + '" path="' + data.FilePath + '" type="button" class="btn btn-primary btn-xs btnViewUF"> <span class="glyphicon glyphicon-file"></span> <span>@Common.Edit</span> </button></td>';
+            //sNodeTemplate += '<button dataId="' + data.TAID + '" type="button" class="btn btn-primary btn-xs btnDelete"> <span class="glyphicon glyphicon-trash"></span> <span></span> </button>'
+            sNodeTemplate += '</tr>';
+            $("#trAppendAttachments").before(sNodeTemplate);
+        });
+        $(".btnDelete").unbind("click", DeleteRowItem);
+        $(".btnDelete").bind("click", DeleteRowItem);
+        $(".btnViewUF").unbind().bind("click", fnViewFileUpload);
+    }
+
+    buildAttachments();
+</script>

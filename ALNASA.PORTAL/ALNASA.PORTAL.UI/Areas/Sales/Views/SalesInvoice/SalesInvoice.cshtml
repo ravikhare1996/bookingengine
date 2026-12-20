@@ -1,0 +1,280 @@
+
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common;
+@using Microsoft.AspNetCore.Mvc.Rendering;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessTab";
+    options.LoadingElementDuration = 10;
+    options.UpdateTargetId = "divAddSalesInvoice";
+    options.InsertionMode = InsertionMode.Replace;
+
+    char[] permissions = Convert.ToString(ViewBag.Permissions).ToCharArray();
+}
+@*<script src="~/MVCGridHandler.axd/script.js"></script>*@
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs bar_tabs">
+            <li class="active"><a href="#divSalesInvoiceList" data-toggle="tab">@Common_Sales.ManageSalesInvoice</a></li>
+            <li id="liAddTab">
+                <a href="#divAddSalesInvoice" data-toggle="tab">@Common_Sales.AddSalesInvoice</a>
+                @Ajax.ActionLink("New SalesInvoice", "Add", "SalesInvoice", options, htmlAttributes: new { id = "newSalesInvoice", style = "display:none" })
+            </li>
+            @if (permissions.Length >= 5 && permissions[4] == '1')
+            {
+                <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                    <button id="btnExportToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-excel-o"> </span>
+                    </button>
+                    <button id="btnExportToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-pdf-o"> </span>
+                    </button>
+                </div>
+            }
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divSalesInvoiceList">
+                @await Html.PartialAsync("~/Areas/Sales/Views/SalesInvoice/List.cshtml")
+            </div>
+            <div class="tab-pane" id="divAddSalesInvoice">
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+    <div id="divSalesOrderGridParent" style="display:none">
+        <div id="divSalesOrderGrid">
+            @await Html.PartialAsync("~/Areas/Sales/Views/SalesInvoice/PullList.cshtml")
+        </div>
+    </div>
+</div>
+<div id="divPopUp_ChangeStatus" style="z-index:99999;overflow-y:hidden;overflow-x:hidden;padding:10px">
+    <div class="form-horizontal">
+        <table cellpadding="0" cellspacing="0" style="width:100%;border:0px">
+            <tr>
+                <td style="width:50%;font-size:0.01pt;height:2px;"></td>
+                <td style="width:50%;font-size:0.01pt;height:2px;"></td>
+            </tr>
+            <tr>
+                <td>
+                    <label class="control-label" for="cmbStatusSSI">Status&nbsp;:&nbsp; <span class="fa fa-asterisk text-white"></span></label>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <select class="form-control" id="cmbStatusSSI" name="cmbStatusSSI"></select>
+                </td>
+            </tr>
+            <tr>
+                <td style="width:50%;font-size:0.01pt;height:15px;"></td>
+            </tr>
+            <tr>
+                <td style="height:180px;">&nbsp;</td>
+            </tr>
+            <tr>
+                <td style="padding-right:0px;text-align:right" colspan="2">
+                    <button id="btnSaveCSSSI" type="button" class="btn btn-primary btn-sm">
+                        <span class="glyphicon glyphicon-floppy-disk"></span>
+                        <span>@Common.Save</span>
+                    </button>
+                    <button id="btnCancelCSSSI" type="button" class="btn btn-primary btn-sm">
+                        <span class="glyphicon glyphicon-remove"></span>
+                        <span>@Common.Cancel</span>
+                    </button>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+<script type="text/javascript">
+    $('#divAddSalesInvoice').tab('show');
+    function OnSuccessEdit(data) {
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").show();
+        }
+        currentTabIndex = 1;
+        $.common.selectTab("divAddSalesInvoice");
+    }
+
+    var currentTabIndex = 0;
+    $('.nav-tabs a[href="#divSalesInvoiceList"]').on("click", function (e) {
+        currentTabIndex = 0;
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    $('.nav-tabs a[href="#divAddSalesInvoice"]').on("click", function () {
+        if ($(this).parent().index() == 1 && currentTabIndex != 1) {
+            $('#newSalesInvoice').trigger('click');
+        }
+        currentTabIndex = $(this).parent().index();
+    });
+
+    function OnSuccessTab()
+    {
+    }
+
+    if ($("#hidPermission").val().split('')[1] == "0") {
+        $("#liAddTab").hide();
+    }
+
+    function OnCompleteGridLoading() {
+        $(".bgLoading").hide();
+        //if ($("#hidPermission").val().split('')[2] == "0") {
+        //    $('td:nth-child(5),th:nth-child(5)').hide();
+        //}
+        //if ($("#hidPermission").val().split('')[3] == "0") {
+        //    $('td:nth-child(6),th:nth-child(6)').hide();
+        //}
+
+        $('input[type="checkbox"].chkActive').iCheck({
+            checkboxClass: 'icheckbox_minimal-red'
+        }).on("ifChecked", function () {
+            var dataId = 0;
+            dataId = $(this).attr("dataId");
+            updateActiveStatus(dataId, true);
+
+        }).on("ifUnchecked", function () {
+            var dataId = 0;
+            dataId = $(this).attr("dataId");
+            updateActiveStatus(dataId, false);
+        });
+
+    }
+
+    function updateActiveStatus(dataId, checked) {
+        var url = "/SalesInvoice/ChangeStatus";
+        var query = { id: dataId, status: checked };
+        $.common.ajax("post", url, query, function (result) {
+        }, true);
+    }
+
+    OnCompleteGridLoading();
+
+
+    $("#btnExportToPdf").on("click", function () {
+        ExportSalesOrdersToPDF();
+    });
+
+    function ExportSalesOrdersToPDF() {
+        query = {  };
+        var url = "/SalesInvoice/ExportSalesOrdersToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    function fnExportInvoiceToPDF(invoiceId) {
+        query = { "id": invoiceId };
+        var url = "/SalesInvoice/ExportInvoiceToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    $("#btnExportToExcel").on("click", function () {
+        var query = {};
+        var url = "/SalesInvoice/ExportSalesOrdersToEXCEL";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+</script>
+@*Change Status*@
+<script type="text/javascript">
+    var lstStatuses = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Statuses)));
+    $("#divPopUp_ChangeStatus").dialog({
+        autoOpen: false,
+        resizable: false,
+        closeOnEscape: true,
+        title: "Status",
+        width: 350,
+        height:350,
+        modal: true,
+        open: function (event, ui) {
+        },
+        close: function () {
+        }
+    });
+
+    $("#cmbStatusSSI").select2({
+        data: lstStatuses,
+        placeholder: "@Common.Select",
+        width: "100%",
+        dropdownParent: $("#divPopUp_ChangeStatus")
+    });
+    $("#cmbStatusSSI").val("0").trigger("change");
+
+
+    function fnChangeStatus(salesInvoiceId,statusId)
+    {
+       $.common.SalesInvoiceId = salesInvoiceId;
+       $("#cmbStatusSSI").val(statusId).trigger("change");
+       $("#divPopUp_ChangeStatus").dialog("open");
+    }
+
+    $("#btnSaveCSSSI").on("click", function () {
+        //txtDateSSI cmbTimeSSI cmbFromSSI cmbPickUpSSI cmbToSSI cmbDropOffSSI txtGroupCodeSSI txtGroupNameSSI txtRemarksSSI
+        var query = {
+            'salesInvoiceId': $.common.SalesInvoiceId, 'statusId': $("#cmbStatusSSI").val()
+        };
+        var url = "/Sales/SalesInvoice/ChangeStatus";
+
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                MVCGrid.reloadGrid("SalesInvoiceGrid");
+                $("#divPopUp_ChangeStatus").dialog("close");
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            }
+        }, true);
+    });
+
+    $("#btnCancelCSSSI").on("click", function () {
+        $("#divPopUp_ChangeStatus").dialog("close");
+    });
+</script>

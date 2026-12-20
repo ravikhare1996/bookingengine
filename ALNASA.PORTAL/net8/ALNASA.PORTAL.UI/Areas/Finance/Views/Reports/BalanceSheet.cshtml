@@ -1,0 +1,141 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    string day = DateTime.Now.Day.ToString();
+    if (DateTime.Now.Day < 10) { day = "0" + day; }
+    string month = DateTime.Now.Month.ToString();
+    if (DateTime.Now.Month < 10) { month = "0" + month; }
+    string today = day + "/" + month + "/" + DateTime.Now.Year;
+
+    ViewDataDictionary dateCntrl_txtFromDate = new ViewDataDictionary(ViewData);
+    dateCntrl_txtFromDate.Add("CntrlName", "txtFromDate");
+    dateCntrl_txtFromDate.Add("CntrlValue", today);
+}
+<style type="text/css">
+    .table {
+        background-color: #dae2e8;
+    }
+
+    .table-striped > tbody > tr:nth-of-type(odd) {
+        background-color: #dae2e8;
+    }
+</style>
+<link href="~/Content/app/css/jquery.treetable.css" rel="stylesheet" />
+<script src="~/Content/app/js/jquery.treetable.js"></script>
+
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs">
+            <li class="active"><a href="#divTrailBalanceByChart" data-toggle="tab">@Common_Finance.BalanceSheet</a></li>
+            <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                @*<button id="btnExportToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-excel-o"> </span>
+                </button>*@
+                <button id="btnExportToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-pdf-o"> </span>
+                </button>
+            </div>
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divTrailBalanceByChart" style="margin-bottom:-14px">
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        <table cellpadding="0" cellspacing="0" style="" class="col-md-12">
+                            <tr>
+                                <td style="width:5%;text-align:@Common.Right;">@Labels.Date :</td>
+                                <td style="width:12%;padding-left:10px;padding-right:10px">
+                                    @await Html.PartialAsync("~/Views/Shared/EditorTemplates/DateGWM.cshtml", dateCntrl_txtFromDate)
+                                </td>
+                                <td style="width:20%;text-align:@Common.Left">
+                                    <button id="btnSearch" type="button" class="btn btn-primary btnMinWidth">
+                                        <span class="fa fa-search"> </span>
+                                        <span>@Common.Search</span>
+                                    </button>
+                                    @*<button id="btnExport" type="button" class="btn btn-primary btnMinWidth">
+                                <span class="fa fa-file-pdf-o"> </span>
+                                <span>&nbsp;PDF</span>
+                            </button>
+                            <button id="btnExportToExcel" type="button" class="btn btn-primary btnMinWidth">
+                                <span class="fa fa-file-excel-o"> </span>
+                                <span>&nbsp;Excel</span>
+                            </button>
+                            <a id="aDownloadHref" target="_blank" style="display:none">Download Here</a>*@
+                                </td>
+                                <td style="width:63%"></td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="form-group">
+                        <div class="clsbb" style="font-size:0.02pt;height:1px;border-bottom:2px solid #3e8fb8;margin:15px;margin-top:0px;margin-bottom:5px;"></div>
+                    </div>
+                </div>
+                <div id="divBalanceSheetByChartLevel">
+                    @await Html.PartialAsync("~/Areas/Finance/Views/Reports/BalanceSheetByCharts.cshtml")
+                </div>
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<script type="text/javascript">
+    $("#btnSearch").on("click", function () {
+        var url = "/Finance/Reports/BalanceSheetByLevel";
+        var query = { 'date': $("#txtFromDate").val() };
+        $.common.ajax("post", url, query, function (result) {
+            $("#divBalanceSheetByChartLevel").html(result);
+        }, true);
+    });
+
+    @*$("#cmbLevel").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ChartLevels))),
+        placeholder: "@Common.Select",
+        minimumResultsForSearch: Infinity,
+        width: "100%"
+    });*@
+
+    $("#btnExportToExcel").on("click", function () {
+        var query = { 'date': $("#txtFromDate").val() };
+        var url = "/Finance/Reports/ExportBalanceSheetToExcel";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $('<form></form>').attr('action', uri).appendTo('body').submit().remove();
+                $(".bgLoading").hide();
+                setTimeout(function () { $(".bgLoading").hide(); }, 100);
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Error while exporting data");
+            }
+        }, true);
+    });
+
+
+    $("#btnExportToPdf").on("click", function () {
+        ExportBalanceSheetToPDF();
+    });
+
+    function ExportBalanceSheetToPDF() {
+        var query = {  'date': $("#txtFromDate").val()};
+        var url = "/Finance/Reports/ExportBalanceSheetToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+</script>

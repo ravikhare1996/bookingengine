@@ -1,0 +1,242 @@
+@model ALNASA.PORTAL.BOL.Travel.tAirlineBlocks
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+}
+@*<script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>*@
+@using (Ajax.BeginForm("Save", "AirlineBlock", options))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.ABID)
+    <div class="form-horizontal" style="padding-top:15px">
+        <table cellpadding="0" cellspacing="0" style="width:100%">
+            <tr>
+                <td style="width:15%">
+                    @Html.RawLabelFor(model => model.BookingDate, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:15%">
+                    @Html.RawLabelFor(model => model.SupplierId, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:15%">
+                    @Html.RawLabelFor(model => model.AgentId, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:15%">
+                    @Html.RawLabelFor(model => model.LocationId, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:15%">
+                    @Html.RawLabelFor(model => model.Days, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+            </tr>
+            <tr>
+                <td>@Html.EditorFor(model => model.BookingDate, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.BookingDate, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.SupplierId, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999, dataList = ViewBag.Suppliers } })</td>
+                <td>@Html.ValidationMessageFor(model => model.SupplierId, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.AgentId, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999, dataList = ViewBag.Agents } })</td>
+                <td>@Html.ValidationMessageFor(model => model.AgentId, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.LocationId, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999, dataList = ViewBag.Locations } })</td>
+                <td>@Html.ValidationMessageFor(model => model.LocationId, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.Days, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.Days, "", new { @class = "text-danger errorIcon-Style" })</td>
+            </tr>
+            <tr>
+                <td style="width:15%">
+                    @Html.RawLabelFor(model => model.AirlineId, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:15%">
+                    @Html.RawLabelFor(model => model.AirlineCode, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:15%">
+                    @Html.RawLabelFor(model => model.Designator, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:15%">
+                    @Html.RawLabelFor(model => model.PNRNo, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:15%">
+                    @Html.RawLabelFor(model => model.Seats, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+            </tr>
+            <tr>
+                <td>@Html.EditorFor(model => model.AirlineId, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999, dataList = ViewBag.Airlines } })</td>
+                <td>@Html.ValidationMessageFor(model => model.AirlineId, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.AirlineCode, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999, @readonly = "readonly" } })</td>
+                <td>@Html.ValidationMessageFor(model => model.AirlineCode, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.Designator, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999, @readonly = "readonly" } })</td>
+                <td>@Html.ValidationMessageFor(model => model.Designator, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.PNRNo, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999} })</td>
+                <td>@Html.ValidationMessageFor(model => model.PNRNo, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.Seats, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.Seats, "", new { @class = "text-danger errorIcon-Style" })</td>
+            </tr>
+            <tr>
+                <td style="width:15%">
+                    @Html.RawLabelFor(model => model.GoingDate, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:15%">
+                    @Html.RawLabelFor(model => model.ReturnDate, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:15%">
+                    @Html.RawLabelFor(model => model.Fare, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:15%">
+                    @Html.RawLabelFor(model => model.FirstTimeLimit, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:15%">
+                    @Html.RawLabelFor(model => model.FirstEMDAmount, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+            </tr>
+            <tr>
+                <td>@Html.EditorFor(model => model.GoingDate, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999, dataList = ViewBag.Airlines } })</td>
+                <td>@Html.ValidationMessageFor(model => model.GoingDate, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.ReturnDate, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.ReturnDate, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.Fare, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.Fare, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.FirstTimeLimit, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.FirstTimeLimit, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.FirstEMDAmount, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.FirstEMDAmount, "", new { @class = "text-danger errorIcon-Style" })</td>
+            </tr>
+            <tr>
+                <td style="width:15%">
+                    @Html.RawLabelFor(model => model.SecondTimeLimit, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:15%">
+                    @Html.RawLabelFor(model => model.SecondEMDAmount, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:15%">
+                    @Html.RawLabelFor(model => model.ThirdTimeLimit, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:15%">
+                    @Html.RawLabelFor(model => model.TotalPaid, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:15%">
+                    @Html.RawLabelFor(model => model.Sector, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+            </tr>
+            <tr>
+                <td>@Html.EditorFor(model => model.SecondTimeLimit, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999, dataList = ViewBag.Airlines } })</td>
+                <td>@Html.ValidationMessageFor(model => model.SecondTimeLimit, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.SecondEMDAmount, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.SecondEMDAmount, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.ThirdTimeLimit, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.ThirdTimeLimit, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.TotalPaid, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.TotalPaid, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.Sector, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.Sector, "", new { @class = "text-danger errorIcon-Style" })</td>
+            </tr>
+            <tr>
+                <td colspan="10" align="center" style="padding-top:20px">
+                    <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                        <span class="glyphicon glyphicon-floppy-disk"> </span>
+                        <span>@Common.Save</span>
+                    </button>
+                    @if (Model.ABID > 0)
+                    {
+                        <button id="btnDelete" type="submit" class="btn btn-primary btnMinWidth">
+                            <span class="glyphicon glyphicon-trash"> </span>
+                            <span>@Common.Delete</span>
+                        </button>
+                    }
+                    <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                        <span class="fa fa-refresh"></span>
+                        <span>@Common.Reset</span>
+                    </button>
+                    <button id="btnBack" type="button" class="btn btn-primary btnMinWidth">
+                        <span class="fa fa-arrow-@Common.Left"></span>
+                        <span>@Common.Back</span>
+                    </button>
+                </td>
+            </tr>
+        </table>
+    </div>
+}
+<script type="text/javascript">
+    $("#AirlineId").on("change", function () {
+        $("#AirlineCode").val($.common.GetVal1FromSelect("AirlineId"));
+        $("#Designator").val($.common.GetVal2FromSelect("AirlineId"));
+    });
+
+    function OnSuccessSave(data) {
+        var queryResult=$.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("AirlineBlockGrid");
+            $.common.selectTab("divAirlineBlockList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+        }
+        else {
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            //$.common.confirm("Comfirm Message", queryResult.ErrorDesc,null,null,"yes","no");
+        }
+    }
+
+    function OnSuccessDelete(data) {
+        var queryResult = $.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("AirlineBlockGrid");
+            $.common.selectTab("divAirlineBlockList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataDeleted");
+        }
+        else {
+            $('form').attr("action", "/AirlineBlock/Save");
+            $('form').attr("data-ajax-success", "OnSuccessSave");
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+        }
+    }
+
+    $("#btnDelete").on("click", function () {
+        $('form').attr("action", "/AirlineBlock/Delete/@Model.ABID");
+        $('form').attr("data-ajax-success", "OnSuccessDelete");
+    });
+
+    $("#btnBack").on("click", function () {
+        currentTabIndex = 0;
+        $.common.selectTab("divAirlineBlockList");
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    if ($("#hidPermission").val().split('')[3] == "0") {
+        $("#btnDelete").hide();
+    }
+
+    if ("@Model.ABID" != "0") {
+        if ($("#hidPermission").val().split('')[2] == "0") {
+            $("#btnsubmit").hide();
+            $("#btnReset").hide();
+            $.common.ViewMode("divAddAirlineBlock");
+        }
+    }
+</script>

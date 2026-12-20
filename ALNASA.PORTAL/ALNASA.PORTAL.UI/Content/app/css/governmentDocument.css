@@ -1,0 +1,118 @@
+﻿.availableCSS {
+    width:100%;
+    background-color:#bdffde;
+    border:1px solid #42ffa0;
+    border-radius:5px;
+    color:#0000ee;
+    font-weight:bold;
+    float:left;
+    padding:2px 5px;
+    font-weight:bold;
+}
+
+.expiredCSS {
+    width:100%;
+    background-color:#cd5c5c;
+    border:1px solid #cd5c5c;
+    border-radius:5px;
+    color:#ffffff;
+    font-weight:bold;
+    float:left;
+    padding:2px 5px;
+}
+
+.missingCSS,.notAvailableCSS {
+    width:100%;
+    background-color:#ffffff;
+    border:1px solid #8b0000;
+    border-radius:5px;
+    color:#8b0000;
+    font-weight:bold;
+    float:left;
+    padding:2px 5px;
+}
+
+.expiryDate6CSS {
+    width:100%;
+    background-color:#ffffff;
+    border:1px solid #42ffa0;
+    border-radius:5px;
+    color:#006400;
+    font-weight:bold;
+    float:left;
+    padding:2px 5px;
+}
+
+.expiryDate3CSS {
+    width:100%;
+    background-color:#ffe089;
+    border:1px solid #ffe089;
+    border-radius:5px;
+    color:#333333;
+    font-weight:bold;
+    float:left;
+    padding:2px 5px;
+}
+
+.expiryDate1CSS {
+    width:100%;
+    background-color:#ffffe0;
+    border:1px solid #ffff00;
+    border-radius:5px;
+    color:#333333;
+    font-weight:bold;
+    float:left;
+    padding:2px 5px;
+}
+
+.notRequiredCSS {
+    width:100%;
+    background-color:#ffffff;
+    border-bottom:3px solid #42ffa0;
+    border-radius:5px;
+    color:#006400;
+    font-weight:bold;    
+    float:left;
+    padding:2px 5px;
+}
+
+.activeCSS {
+    background-color:#ffffff;
+    border:1px solid #42ffa0;
+    border-radius:5px;
+    color:#006400;
+    font-weight:bold;
+    float:left;
+    padding:0px 5px;
+}
+
+.closurelistCSS {
+    background-color:#ffe089;
+    border:1px solid #ffe089;
+    border-radius:5px;
+    color:black;
+    font-weight:bold;
+    float:left;
+    padding:0px 5px;
+}
+
+
+.closedCSS {
+    background-color:#cd5c5c;
+    border:1px solid #cd5c5c;
+    border-radius:5px;
+    color:#ffffff;
+    font-weight:bold;
+    float:left;
+    padding:0px 5px;
+}
+
+.rentedCSS {
+    background-color:#ffffe0;
+    border:1px solid #ffff00;
+    border-radius:5px;
+    color:#333333;
+    font-weight:bold;
+    float:left;
+    padding:0px 5px;
+}

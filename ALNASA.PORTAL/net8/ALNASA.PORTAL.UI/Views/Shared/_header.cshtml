@@ -1,0 +1,192 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.BOL.Resources
+@using ALNASA.PORTAL.Common;
+@using System.Data;
+@inject WebApi.Services.SupplierEnvironmentService EnvService
+@{
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    //options.Confirm = "Do you wish to submit this form?";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessMenu";
+    options.LoadingElementDuration = 10;
+    //options.LoadingElementId = "divProgress";
+    options.UpdateTargetId = "divPartialContainer";
+    options.InsertionMode = InsertionMode.Replace;
+
+    string lang = Session["lang"].ToString();
+    string UserName = ViewBag.UserFullName;
+    int counter = 1;
+
+    var envStatus = EnvService?.GetStatus() ?? new WebApi.Services.SupplierEnvironmentStatus();
+}
+<div class="navbar navbar-inverse navbar-fixed-top">
+    <div class="navbar-header-toggler">
+        <button type="button" class="navbar-toggler" id="b2bMenuToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="b2bSidebar"><span class="b2b-menu-lines" aria-hidden="true"></span></button>
+    </div>
+    <div class="navbar-header-container">
+        <div class="app-title" style="padding-top:12px">
+            @*<img src="~/Content/app/img/logo.png" height="30" />*@
+            @ViewBag.CompanyName
+        </div>
+        <div style="float:left;padding-top:10px;color:white">
+            <label class="switch" >
+                <input type="checkbox" id="menuToggleMode">
+                <span class="slider round"></span>
+            </label>
+        </div>
+    </div>
+    <button type="button" class="b2b-theme-toggle" id="b2bThemeToggle" aria-label="Switch to dark mode" aria-pressed="false"><i class="fa fa-moon-o" aria-hidden="true"></i><span>Dark mode</span></button>
+    <button type="button" class="b2b-tools-toggle" id="b2bToolsToggle" aria-label="Account, balances and settings" aria-expanded="false" aria-controls="b2bAccountTools"><span class="fa fa-user" aria-hidden="true"></span><span>Account</span></button>
+    <div class="navbar-header-RigthNav" id="b2bAccountTools">
+        <ul>
+            <li>
+                <div class="navbar-navItem navbar-navItemText" style="padding: 10px 14px; height: 46px; display: inline-flex; align-items: center; justify-content: center;" title="Current Supplier Mode: Flight (@envStatus.FlightEnvironment), Hotel (@envStatus.HotelEnvironment)">
+                    @if (envStatus.IsAllLive)
+                    {
+                        <span style="background: linear-gradient(135deg, #27ae60, #2ecc71); color: #ffffff; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 12px; letter-spacing: 0.5px; box-shadow: 0 0 8px rgba(39, 174, 96, 0.7); display: inline-flex; align-items: center; gap: 4px;">
+                            <i class="fa fa-check-circle"></i> LIVE MODE
+                        </span>
+                    }
+                    else if (envStatus.IsAllTest)
+                    {
+                        <span style="background: linear-gradient(135deg, #d35400, #e67e22); color: #ffffff; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 12px; letter-spacing: 0.5px; box-shadow: 0 0 8px rgba(211, 84, 0, 0.7); display: inline-flex; align-items: center; gap: 4px;">
+                            <i class="fa fa-flask"></i> TEST MODE
+                        </span>
+                    }
+                    else
+                    {
+                        <span style="background-color: @(envStatus.IsFlightLive ? "#27ae60" : "#d35400"); color: #ffffff; font-size: 10px; font-weight: bold; padding: 3px 7px; border-radius: 8px;">
+                            Flight: @(envStatus.IsFlightLive ? "LIVE" : "TEST")
+                        </span>
+                        <span style="display: inline-block; width: 4px;"></span>
+                        <span style="background-color: @(envStatus.IsHotelLive ? "#27ae60" : "#d35400"); color: #ffffff; font-size: 10px; font-weight: bold; padding: 3px 7px; border-radius: 8px;">
+                            Hotel: @(envStatus.IsHotelLive ? "LIVE" : "TEST")
+                        </span>
+                    }
+                </div>
+            </li>
+            <li>
+                <div class="navbar-navItem navbar-navItemText">
+                    <div style="font-size:13px;">@Labels.Welcome, @UserName</div>
+                </div>
+            </li>
+            @if (ViewBag.Module == "Agent")
+            {
+                <li>
+                    <div class="navbar-navItem navbar-navItemText" style="padding-top:0px">
+                        <div style="font-size:12px;text-align:center;width:100%">Cash Balance</div>
+                        <div style="font-size:12px;text-align:center;width:100%;margin-top:-8px">@ViewBag.CashBalance</div>
+                    </div>
+                </li>
+                <li>
+                    <div class="navbar-navItem navbar-navItemText" style="padding-top:0px">
+                        <div style="font-size:12px;text-align:center;width:100%">Credit Balance</div>
+                        <div style="font-size:12px;text-align:center;width:100%;margin-top:-8px">@ViewBag.CreditBalance</div>
+                    </div>
+                </li>
+                <li class="dropdown">
+                    <button type="button" class="navbar-navItem dropdown-toggle" data-toggle="dropdown">
+                        <span class="glyphicon glyphicon-earphone"></span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right" style="min-width:300px;min-height:100px;background-color:#ffffff;margin:0px;padding:0px;font-size:12px">
+                        <div class="divRepHeader">
+                            Representatives
+                        </div>
+                        @foreach(DataRow oDr in ((DataTable)ViewBag.Representatives).Rows)
+                        {
+                            <div>
+                                <div style="padding:5px;padding-left:10px;font-weight:bold;font-size:13px">@oDr["TitleText"].ToString()</div>
+                                <div style="padding:5px;padding-left:10px">
+                                    <span style="font-weight:bold">Name&nbsp;:&nbsp;&nbsp;</span>
+                                    <span>@oDr["Name"].ToString()</span>
+                                </div>
+                                <div style="padding:5px;padding-left:10px">
+                                    <span style="font-weight:bold">Email&nbsp;:&nbsp;&nbsp;</span>
+                                    <span>@oDr["Email"].ToString()</span>
+                                </div>
+                                <div style="padding:5px;padding-left:10px">
+                                    <span style="font-weight:bold">Phone&nbsp;:&nbsp;&nbsp;</span>
+                                    <span>@oDr["PhoneNo"].ToString()</span>
+                                </div>
+                            </div>
+                            if (counter != ((DataTable)ViewBag.Representatives).Rows.Count)
+                            {
+                                <div style="height:1px;margin-top:5px;margin-bottom:5px;font-size:0.01pt;background-color:#000000"></div>
+                            }
+
+                            counter += 1;
+                        }
+                        <div class="divRepFooter">
+                        </div>
+                    </div>
+                </li>
+            }
+            <li class="dropdown">
+                <button type="button" class="navbar-navItem dropdown-toggle" data-toggle="dropdown">
+                    <span class="fa fa-language"></span>
+                </button>
+                <div class="dropdown-menu dropdown-menu-right" style="min-width:97px">
+                    <table cellpadding="0" cellspacing="0" style="width:100%;color:#fff">
+                        <tr>
+                            <td style="padding:5px;cursor:pointer;" class="liLanguageMenu" onclick="fnChangeLanguage('ar')">
+                                <div class="flag-icon flag-icon-sa" style="font-size:30px;float:left"></div>
+                                <div style="padding:5px;float:left">AR</div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="padding:5px;cursor:pointer;border-top:1px solid #fff;padding-top:10px" class="liLanguageMenu"  onclick="fnChangeLanguage('en')">
+                                <div class="flag-icon flag-icon-us" style="font-size:30px;float:left"></div>
+                                <div style="padding:5px;float:left">EN</div>
+                            </td>
+                        </tr>
+                    </table>
+                    @*<li>
+                        <i class="flag-icon flag-icon-sa" style="float:left"></i>
+                        <div  style="float:left;width:50px">AR</div>
+                    </li>
+                    <li>
+                        <i class="flag-icon flag-icon-us" style="float:left"></i>
+                        <div style="float:left;width:50px">EN</div>
+                    </li>*@
+                </div>
+            </li>
+            @*<li class="dropdown">
+                <button type="button" class="navbar-navItem dropdown-toggle" data-toggle="dropdown">
+                    <span class="fa fa-user"></span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-right" style="min-width:160px">
+                    <li>
+                        <i style="line-height:1;padding:0px;margin:0px;">
+                            <div style="height:35px;padding:5px;padding-top:11px">
+                                <span class="fa fa-user"></span>
+                                User Profile
+                            </div>
+                        </i>
+                    </li>
+                    <li>
+                        <i style="line-height:1;padding:0px;margin:0px;">
+                            <div style="height:35px;padding:5px;padding-top:11px">
+                                <span class="fa fa-lock"></span>
+                                Change Password
+                            </div>
+                        </i>
+                    </li>
+                </ul>
+            </li>*@
+            <li>
+                <button type="button" class="navbar-navItem" id="btnSignOut" aria-label="Sign out" title="Sign out">
+                    @*<div style="font-size:13px">m.user</div>*@
+                    <span class="fa fa-power-off"></span>
+                </button>
+            </li>
+            <li>
+                <button type="button" class="navbar-navItem" id="btnSettings" aria-label="Settings" title="Settings">
+                    <span class="fa fa-gears"></span>
+                </button>
+            </li>
+        </ul>
+    </div>
+</div>

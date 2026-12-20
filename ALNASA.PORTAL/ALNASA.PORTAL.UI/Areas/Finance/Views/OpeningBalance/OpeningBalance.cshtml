@@ -1,0 +1,942 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.BOL.Finance;
+@using ALNASA.PORTAL.BOL.Resources;
+@using Newtonsoft.Json
+@{
+    var openingBalances = ViewBag.OpeningBalances;
+    var ledgersJson = "[]";
+    string accountTypes = ViewBag.AccountTypes;
+    if (accountTypes == null || accountTypes == "") { accountTypes = "{}"; }
+    string ledgers = ViewBag.Ledgers;
+    if (ledgers == null || ledgers == "") { ledgers = "{}"; }
+    string branches = ViewBag.Branches;
+    if (branches == null || branches == "") { branches = "{}"; }
+    string permissions = ViewBag.Permissions;
+}
+<link href="~/Content/app/css/jquery.treegrid.css" rel="stylesheet" />
+<script src="~/Content/app/js/treeGrid.js"></script>
+<style type="text/css">
+    .table {
+        background-color: #dae2e8;
+    }
+
+    .table-striped > tbody > tr:nth-of-type(odd) {
+        background-color: #dae2e8;
+    }
+</style>
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="container col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs">
+            <li class="active"><a href="#divLedOpeningBalance" data-toggle="tab">@Common_Finance.LedgerOpeningBalance</a></li>
+            @if (permissions.Length >= 5 && permissions[4] == '1')
+            {
+                <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                    <button id="btnExportToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-excel-o"> </span>
+                    </button>
+                    <button id="btnExportToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-pdf-o"> </span>
+                    </button>
+                </div>
+            }
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divLedOpeningBalance">
+                <table class="table tree-1 table-bordered table-striped table-condensed" style="margin:0px">
+                    <thead>
+                        <tr>
+                            <th style="width:40%">@Labels_Finance.LedgerName</th>
+                            <th style="width:20%">@Labels_Finance.GroupName</th>
+                            <th style="width:10%">@Labels_Finance.Type</th>
+                            <th style="width:15%">@Labels_Finance.OpeningBalance</th>
+                            <th style="width:15%"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (LedOBJson ledger in openingBalances)
+                        {
+                            if (ledger.accountTypeCode.ToLower() == "dr")
+                            {
+                                if (Session["lang"].ToString() == "ar") { ledger.accountTypeText = "مدين"; }
+                                else { ledger.accountTypeText = "Debit"; }
+                            }
+                            else
+                            {
+                                if (Session["lang"].ToString() == "ar") { ledger.accountTypeText = "دين"; }
+                                else { ledger.accountTypeText = "Credit"; }
+                            }
+                            <tr rowId="@ledger.ledgerId" class="treegrid-@ledger.ledgerId treegrid-expanded">
+                                <td><span class="treegrid-expander glyphicon glyphicon-minus"></span>@ledger.ledgerName</td>
+                                <td>@ledger.groupName</td>
+                                <td>@ledger.accountTypeText</td>
+                                <td align="right">@Settings.ConvertToCurrency(ledger.amount)</td>
+                                <td align="right">
+                                    <button dataId="@ledger.ledgerId" type="button" class="btn btn-primary btn-xs btnSaveLed" style="display:none;margin-@Common.Right:5px;">
+                                        <span class="glyphicon glyphicon-floppy-disk"></span> <span></span>
+                                    </button>
+                                    @if (permissions.Length >= 3 && permissions[2] == '1')
+                                    {
+                                        <button dataId="@ledger.ledgerId" type="button" class="btn btn-primary btn-xs btnEditLed" style="margin-@Common.Right:5px;">
+                                            <span class="glyphicon glyphicon-edit"></span> <span></span>
+                                        </button>
+                                    }
+                                    @if (permissions.Length >= 4 && permissions[3] == '1')
+                                    {
+                                        <button dataId="@ledger.ledgerId" type="button" class="btn btn-primary btn-xs btnDelete">
+                                            <span class="glyphicon glyphicon-trash"></span> <span></span>
+                                        </button>
+                                    }
+                                    @if (permissions.Length >= 5 && permissions[4] == '1')
+                                    {
+                                        <a class='btn btn-primary btn-xs' onclick="fnOpenAuditLog('tLedgerOpeningBalances', '@(ledger.LedgerOBId)', 1)"><i class="fa fa-table"></i> <span></span></a>
+                                    }
+                                </td>
+                            </tr>
+                            foreach (LedBranchesJSON branch in ledger.branches)
+                            {
+                                string bnId="bn"+ledger.ledgerId.ToString() + branch.branchId.ToString();
+                                <tr class="treegrid-@bnId treegrid-parent-@ledger.ledgerId treegrid-expanded" style="background-color:#cbd2d6">
+                                    <td><span class="treegrid-expander glyphicon glyphicon-minus"></span>@branch.branchName</td>
+                                    <td>@ledger.accountTypeText</td>
+                                    <td align="right">@branch.amount</td>
+                                    <td align="right"></td>
+                                </tr>
+                            }
+                        }
+                        @{ ledgersJson = JsonConvert.SerializeObject(openingBalances);}
+                        <tr id="trTemplate">
+                            <td colspan="2">
+                                <select class="form-control" id="cmbLedger" name="cmbLedger"></select>
+                            </td>
+                            <td>
+                                <select class="form-control" id="cmbType" name="cmbType"></select>
+                            </td>
+                            <td>
+                                <input class="form-control" id="txtOpeningBalane" style="text-align:right" maxlength="12" type="text" value="" />
+                            </td>
+                            <td align="right">
+                                <button id="btnBranch" type="button" class="btn btn-primary btn-sm hide">
+                                    <span class="glyphicon glyphicon-plus"></span>
+                                    <span>@Labels_Finance.Branch</span>
+                                </button>
+                                <button id="btnAdd" type="button" class="btn btn-primary btn-sm">
+                                    <span class="glyphicon glyphicon-plus"></span>
+                                    <span>@Common.Add</span>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <label class="control-label" id="errorFillBranch" style="color:red">@Common_Finance.OBError1</label>
+                <label class="control-label" id="errorIncorrectBranch" style="color:red">@Common_Finance.OBError2</label>
+                <label class="control-label" id="errorIncorrectDebitCredit" style="color:red">@Common_Finance.OBError3</label>
+                <div style="padding-top:20px;font-size:18px">
+                    <label>@Common_Finance.SumOfDebit : <span id="sumOfDebit">0.00</span></label><br />
+                    <label>@Common_Finance.SumOfCredit : <span id="sumOfCredit">0.00</span></label>
+                </div><br />
+                <div style="padding-top:10px;">
+                    <button id="btnSave" type="button" class="btn btn-primary btnMinWidth" style="width:150px">
+                        <span class="glyphicon glyphicon-floppy-disk"> </span>
+                        <span>@Common.Save</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- /.tab-content -->
+    </div>
+    <div id="divBranchDetails">
+        <div style="padding:10px;">
+            <div class="form-horizontal">
+                <div style="margin-bottom:10px;">
+                    <label class="control-label">@Common_Finance.LedgerOpeningBalance : </label><label class="control-label" style="color:green" id="lblLedOpenBalance">Ledger Opening Balane : </label>
+                    <table class="table tree-2 table-bordered table-striped table-condensed" style="margin-bottom:5px;">
+                        <thead>
+                            <tr>
+                                <th style="width:60%">@Labels_Finance.BranchName</th>
+                                <th style="width:25%">@Labels_Finance.OpeningBalance</th>
+                                <th style="width:15%"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr id="trTemplateBn">
+                                <td>
+                                    <select class="form-control" id="cmbBranch" name="cmbBranch"></select>
+                                </td>
+                                <td>
+                                    <input class="form-control" id="txtOpeningBalaneBn" style="text-align:right" maxlength="12" type="text" value="" />
+                                </td>
+                                <td align="right">
+                                    <button id="btnAddBn" type="button" class="btn btn-primary btn-sm">
+                                        <span class="glyphicon glyphicon-plus"></span>
+                                        <span>@Common.Add</span>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr id="trTemplateBnSum" style="background-color:#cbd2d6">
+                                <td align="right"><label class="control-label">@Labels_Finance.Total : </label></td>
+                                <td align="right"><label class="control-label" id="lblSumOfOBBranch">0.00</label></td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <label class="control-label" id="errorBranch" style="color:red">@Common_Finance.OBError4 : <span id="lblLedOpenBalanceErr"></span> </label>
+                    <label class="control-label" id="errorNoBranch" style="color:red">@Common_Finance.OBError5 </label>
+                </div>
+                <div style="border-top:1px solid #3a87b0;padding-top:10px;text-align:right">
+                    <button id="btnSaveBranch" type="button" class="btn btn-primary btnMinWidth">
+                        <span class="glyphicon glyphicon-floppy-disk"> </span>
+                        <span>@Common.Save</span>
+                    </button>
+                    <button id="btnCancelBranch" type="button" class="btn btn-primary btnMinWidth">
+                        <span class="fa fa-close"> </span>
+                        <span>@Common.Cancel</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>    <!-- /container -->
+<script type="text/javascript">
+    var ledgers =$.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ledgersJson)));
+    var ledgerOptionsOrg = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ledgers)));
+    var ledgerOptionsFilter = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ledgers)));
+    var branchesOptionsOrg = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(branches)));
+    var branchesOptionsFilter = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(branches)));
+    $("#errorFillBranch").hide();
+    $("#errorIncorrectBranch").hide();
+    $("#errorIncorrectDebitCredit").hide();
+    $("#cmbType").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(accountTypes))),
+        placeholder: "@Common.Select",
+        minimumResultsForSearch: Infinity,
+        width: "100%"
+    })
+
+    $("#cmbLedger").select2({
+        data: ledgerOptionsFilter,
+        placeholder: "@Common.Select",
+        width: "100%"
+    })
+    $("#cmbLedger").val("-1").trigger("change");
+
+    $('.tree-1').treegrid({
+        'initialState': 'collapsed',
+        expanderExpandedClass: 'glyphicon glyphicon-minus',
+        expanderCollapsedClass: 'glyphicon glyphicon-plus'
+    });
+
+    $("#divBranchDetails").dialog({
+        autoOpen: false,
+        closeOnEscape: true,
+        resizable: false,
+        width: "600px",
+        title: "@Common_Finance.AddBranchDetails",
+        modal: true,
+        open: function (event, ui) {
+            //hide close button.
+            $(this).parent().children().children('.ui-dialog-titlebar-close').hide();
+        }
+    });
+
+    $("#txtOpeningBalane").on('keypress', function (e) {
+        $(this).val($.common.formatWithCommas($(this).val()));
+        return $.common.inputDecimals($(this), e);
+    });
+
+    $("#txtOpeningBalane").on('keyup', function (e) {
+        $(this).val($.common.formatWithCommas($(this).val()));
+    });
+
+    $("#txtOpeningBalane").on('blur', function (e) {
+        if ($(this).val() == ".") $(this).val("0");
+        if (parseFloat($(this).val())>0 ) $("#txtOpeningBalane").css("backgroundColor", "#fff");
+    });
+
+    $("#txtOpeningBalane").on('paste', function (e) {
+        e.preventDefault();
+    });
+
+    $("#txtOpeningBalane").on('focus', function (e) {
+        $(this).select();
+    });
+
+    $("#cmbLedger").on("change", function () {
+        $(this).next().find('.select2-selection').css({
+            backgroundColor: "#fff"
+        });
+    });
+
+    $("#btnAdd").on("click", function (e) {
+        if ($("#cmbLedger").val() == null) {
+            $("#cmbLedger").next().find('.select2-selection').css({
+                backgroundColor: "#eddddd"
+            });
+            return;
+        }
+        if ($("#txtOpeningBalane").val() == "") {
+            $("#txtOpeningBalane").css("backgroundColor", "#eddddd");
+            return;
+        }
+
+        //validation for branch
+        var sum = 0;
+        if (branchDetails.length > 0) {
+            $.each(branchDetails, function (index, data) {
+                sum += parseFloat(data.amount);
+            });
+        }
+        if (branchDetails.length > 0 && parseFloat(sum).toFixed(2) !== parseFloat($("#txtOpeningBalane").val()).toFixed(2))
+        {
+            $("#errorIncorrectBranch").show();
+        }
+        $("#errorIncorrectBranch").hide();
+        $("#errorFillBranch").hide();
+        var selectedLedger = getSelectedLedger();
+        var selectedType = getSelectedAccountType();
+        ledgers.push({ LedgerOBId: $.common.uniqueNumberNegative(), ledgerId: selectedLedger.id, ledgerName: selectedLedger.text, groupName: selectedLedger.val1, accountTypeCode: $("#cmbType").val(), accountTypeText: selectedType.text, amount: parseFloat($("#txtOpeningBalane").val().replace(/,/g, "")).toFixed(2), branches: branchDetails });
+        addNodetoTree(selectedLedger.id);
+        CalculateSumOfDebitCredit();
+        $("#cmbLedger").val("-1").trigger("change");
+        $("#txtOpeningBalane").val("");
+        branchDetails = [];
+    });
+
+
+    function getSelectedLedger() {
+        var selectedValue = $("#cmbLedger").val();
+        var selectedItem = null;
+        $.each(ledgerOptionsFilter, function (index, data) {
+            if (data.id == selectedValue) {
+                selectedItem = data;
+                ledgerOptionsFilter.splice(index, 1);
+                $("#cmbLedger").select2('destroy').empty().select2({
+                    data: ledgerOptionsFilter,
+                    placeholder: "@Common.Select",
+                    width: "100%"
+                })
+                return false;
+            }
+        });
+        return selectedItem;
+    }
+
+    function getSelectedAccountType() {
+        var selectedValue = $("#cmbType").val();
+        var selectedItem = null;
+        $.each($("#cmbType").select2('data'), function (index, data) {
+            if (data.id == selectedValue) {
+                selectedItem = data;
+                return false;
+            }
+        });
+
+        return selectedItem;
+    }
+
+    function getSelectedText(cmbName) {
+        var selectedValue = $("#" + cmbName + "").val();
+        if (selectedValue == "0") return "";
+        var selectedText = "";
+        var dataArr = $("#" + cmbName + "").select2('data')
+
+        $.each(dataArr, function (index, data) {
+            if (data.id == selectedValue) {
+                selectedText = data.text;
+                return false;
+            }
+        });
+        return selectedText;
+    }
+
+    function getLedgersById(ledgerId) {
+        var ledger = null;
+        $.each(ledgers, function (index, data) {
+            if (data.ledgerId == ledgerId) {
+                ledger = data;
+                return false;
+            }
+        });
+        return ledger
+    }
+
+    function addNodetoTree(ledgerId) {
+        var sNodeTemplate = "";
+        var ledger = getLedgersById(ledgerId);
+        if (ledger != null) {
+            sNodeTemplate = '<tr rowId="' + ledgerId + '" class="treegrid-' + ledgerId + ' treegrid-expanded"><td><span class="treegrid-expander glyphicon glyphicon-minus"></span>' + ledger.ledgerName + '</td><td>' + ledger.groupName + '</td><td>' + ledger.accountTypeText + '</td><td align="right">' + $.common.ConvertToCurrency(ledger.amount) + '</td>';
+            sNodeTemplate += '<td align="right"><button dataId="' + ledgerId + '" type="button" class="btn btn-primary btn-xs btnSaveLed" style="display:none;margin-@Common.Right:5px;"> <span class="glyphicon glyphicon-floppy-disk"></span> <span></span></button><button style="margin-@Common.Right:5px;" dataId="' + ledgerId + '" type="button" class="btn btn-primary btn-xs btnEditLed"> <span class="glyphicon glyphicon-edit"></span> <span></span></button><button dataId="' + ledgerId + '" type="button" class="btn btn-primary btn-xs btnDelete"><span class="glyphicon glyphicon-trash"></span> <span></span> </button></td></tr>';
+            $("#trTemplate").before(sNodeTemplate);
+            $.each(branchDetails, function (index, data) {
+                sNodeTemplate = '<tr class="treegrid-bn' + ledgerId + '' + data.branchId + ' treegrid-parent-' + ledgerId + ' treegrid-expanded" style="background-color:#cbd2d6"><td><span class="treegrid-expander glyphicon glyphicon-minus"></span>' + data.branchName + '</td><td>' + ledger.accountTypeText + '</td><td align="right">' + $.common.ConvertToCurrency(data.amount) + '</td><td align="right"></td></tr>';
+                $("#trTemplate").before(sNodeTemplate);
+            });
+            $('.tree-1').treegrid({
+                'initialState': 'collapsed',
+                expanderExpandedClass: 'glyphicon glyphicon-minus',
+                expanderCollapsedClass: 'glyphicon glyphicon-plus'
+            });
+
+            $(".btnDelete").unbind("click", DeleteLedger);
+            $(".btnDelete").bind("click", DeleteLedger);
+
+            $(".btnEditLed").unbind("click", fnEditOpeningBalance);
+            $(".btnEditLed").bind("click", fnEditOpeningBalance);
+
+            $(".btnSaveLed").unbind("click", fnSaveOpeningBalance);
+            $(".btnSaveLed").bind("click", fnSaveOpeningBalance);
+        }
+    }
+
+    function CalculateSumOfDebitCredit()
+    {
+        var sumOfDebit = 0;
+        var sumOfCredit = 0;
+        $.each(ledgers, function (index, data) {
+            if (data.accountTypeCode.toLowerCase() == "dr") {
+                sumOfDebit += parseFloat(data.amount.replace(/,/,""));
+            } else {
+                sumOfCredit += parseFloat(data.amount.replace(/,/, ""));
+            }
+        });
+        $("#sumOfDebit").html($.common.ConvertToCurrency(parseFloat(sumOfDebit).toFixed(2)));
+        $("#sumOfCredit").html($.common.ConvertToCurrency(parseFloat(sumOfCredit).toFixed(2)));
+    }
+
+    function DeleteLedger()
+    {
+        var ledgerId = $(this).attr("dataId");
+        $.each(ledgers, function (index, data) {
+            if (data.ledgerId == ledgerId) {
+                ledgers.splice(index, 1);
+                return false;
+            }
+        });
+        $(".treegrid-" + ledgerId).remove();
+        $(".treegrid-parent-" + ledgerId).remove();
+        CalculateSumOfDebitCredit();
+        $.each(ledgerOptionsOrg, function (index, data) {
+            if (data.id == ledgerId) {
+                ledgerOptionsFilter.push(data);
+                $("#cmbLedger").select2('destroy').empty().select2({
+                    data: ledgerOptionsFilter,
+                    placeholder: "@Common.Select",
+                    width: "100%"
+                });
+                $("#cmbLedger").val("-1").trigger("change");
+                return false;
+            }
+        });
+    }
+
+    //Brach details
+    $("#cmbBranch").select2({
+        data: branchesOptionsFilter,
+        placeholder: "@Common.Select",
+        minimumResultsForSearch: Infinity,
+        dropdownParent: $("#divBranchDetails"),
+        width: "100%"
+    })
+    $("#cmbBranch").val("-1").trigger("change");
+
+    $("#cmbBranch").on("change", function () {
+        $(this).next().find('.select2-selection').css({
+            backgroundColor: "#fff"
+        });
+    });
+
+    var branchDetails = [];
+
+    $("#btnBranch").on("click", function (e) {
+        if ($("#cmbLedger").val() == null) {
+            $("#cmbLedger").next().find('.select2-selection').css({
+                backgroundColor: "#eddddd"
+            });
+            return;
+        }
+        if ($("#txtOpeningBalane").val() == "") {
+            $("#txtOpeningBalane").css("backgroundColor", "#eddddd");
+            return;
+        }
+        BuildBranchDetails();
+        $("#lblLedOpenBalance").html(parseFloat($("#txtOpeningBalane").val()).toFixed(2));
+        $("#lblLedOpenBalanceErr").html(parseFloat($("#txtOpeningBalane").val()).toFixed(2));
+        $("#divBranchDetails").dialog("open");
+    });
+
+    $("#btnAddBn").on("click", function (e) {
+
+        if ($("#cmbBranch").val() == null) {
+            $("#cmbBranch").next().find('.select2-selection').css({
+                backgroundColor: "#eddddd"
+            });
+            return;
+        }
+        if ($("#txtOpeningBalaneBn").val() == "") {
+            $("#txtOpeningBalaneBn").css("backgroundColor", "#eddddd");
+            return;
+        }
+        var sNodeTemplate = "";
+        var branchId = $("#cmbBranch").val();
+        var branch = getSelectedBranch();
+        if (branch != null) {
+            branchDetails.push({ branchId: branchId, branchName: branch.text, amount: parseFloat($("#txtOpeningBalaneBn").val()).toFixed(2) });
+            sNodeTemplate = '<tr class="treegridbn-' + branchId + '"><td>' + branch.text + '</td><td align="right">' + parseFloat($("#txtOpeningBalaneBn").val()).toFixed(2).toLocaleString()  + '</td><td align="right"><button dataId="' + branchId + '" type="button" class="btn btn-primary btn-xs btnDeleteBn"><span class="glyphicon glyphicon-trash"></span> <span></span> </button></td></tr>';
+            $("#trTemplateBn").before(sNodeTemplate);
+            $(".btnDeleteBn").unbind("click", DeleteBranch);
+            $(".btnDeleteBn").bind("click", DeleteBranch);
+
+
+            $("#cmbBranch").val("-1").trigger("change");
+            $("#txtOpeningBalaneBn").val("");
+            calculateSumOfOBBranches();
+        }
+    });
+
+    function getSelectedBranch() {
+        var selectedValue = $("#cmbBranch").val();
+        var selectedItem = null;
+        $.each(branchesOptionsFilter, function (index, data) {
+            if (data.id == selectedValue) {
+                selectedItem = data;
+                branchesOptionsFilter.splice(index, 1);
+                $("#cmbBranch").select2('destroy').empty().select2({
+                    data: branchesOptionsFilter,
+                    placeholder: "@Common.Select",
+                    minimumResultsForSearch: Infinity,
+                    width: "100%"
+                });
+                return false;
+            }
+        });
+        return selectedItem;
+    }
+    function calculateSumOfOBBranches()
+    {
+        var sum = 0;
+        $.each(branchDetails, function (index, data) {
+            sum += parseFloat(data.amount);
+        });
+        $("#lblSumOfOBBranch").html(parseFloat(sum).toFixed(2));
+    }
+
+    function DeleteBranch()
+    {
+        var branchId = $(this).attr("dataId");
+        $.each(branchDetails, function (index, data) {
+            if (data.branchId == branchId) {
+                branchDetails.splice(index, 1);
+                return false;
+            }
+        });
+        $(".treegridbn-" + branchId).remove();
+        $.each(branchesOptionsOrg, function (index, data) {
+            if (data.id == branchId) {
+                branchesOptionsFilter.push(data);
+                $("#cmbBranch").select2('destroy').empty().select2({
+                    data: branchesOptionsFilter,
+                    placeholder: "@Common.Select",
+                    width: "100%"
+                });
+                $("#cmbBranch").val("-1").trigger("change");
+                return false;
+            }
+        });
+    }
+    $("#errorBranch").hide();
+    $("#errorNoBranch").hide();
+    $("#btnSaveBranch").on("click", function (e) {
+        if (parseFloat($("#lblSumOfOBBranch").html()).toFixed(2) == parseFloat($("#lblLedOpenBalance").html()).toFixed(2)) {
+            var sum = 0;
+            $.each(branchDetails, function (index, data) {
+                sum += parseFloat(data.amount);
+            });
+            if (parseFloat(sum).toFixed(2) != parseFloat($("#lblSumOfOBBranch").html()).toFixed(2))
+            {
+                $("#btnAddBn").trigger('click');
+                return;
+            }
+        }
+        if (parseFloat($("#lblSumOfOBBranch").html()).toFixed(2) != parseFloat($("#lblLedOpenBalance").html()).toFixed(2)) {
+            $("#errorBranch").show();
+            return;
+        }
+        else {
+            $("#errorBranch").hide();
+        }
+        $("#errorNoBranch").hide();
+        $("#errorFillBranch").hide();
+        $("#divBranchDetails").dialog("close");
+    });
+
+    $("#btnCancelBranch").on("click", function (e) {
+        branchDetails = [];
+        $("#divBranchDetails").dialog("close");
+    });
+
+    $("#txtOpeningBalaneBn").on('keypress', function (e) {
+        return $.common.inputDecimals($(this), e);
+    });
+
+    $("#txtOpeningBalaneBn").on('blur', function (e) {
+        if ($(this).val() == ".") $(this).val("0");
+        if (parseFloat($(this).val()) > 0) $("#txtOpeningBalaneBn").css("backgroundColor", "#fff");
+    });
+
+    $("#txtOpeningBalaneBn").on('paste', function (e) {
+        e.preventDefault();
+    });
+
+    $("#txtOpeningBalaneBn").on('focus', function (e) {
+        $(this).select();
+    });
+
+    $("#txtOpeningBalaneBn").on('keyup', function (e) {
+        var sum = 0;
+        if ($(this).val() != "")
+        {
+            sum = parseFloat($(this).val());
+        }
+        $.each(branchDetails, function (index, data) {
+            sum += parseFloat(data.amount);
+        });
+        $("#lblSumOfOBBranch").html(parseFloat(sum).toFixed(2));
+        if (parseFloat(sum) > parseFloat($("#lblLedOpenBalance").html())) {
+            $("#lblSumOfOBBranch").css("color", "red");
+            $("#btnAddBn").attr("disbled", "disabled");
+            $("#errorBranch").show();
+        }
+        else if (parseFloat(sum).toFixed(2) == parseFloat($("#lblLedOpenBalance").html()).toFixed(2))
+        {
+            $("#btnAddBn").removeAttr("disbled");
+            $("#errorBranch").hide();
+            $("#lblSumOfOBBranch").css("color", "green");
+        }
+        else {
+            $("#btnAddBn").removeAttr("disbled");
+            $("#errorBranch").hide();
+            $("#lblSumOfOBBranch").css("color", "black");
+        }
+    });
+
+    function BuildBranchDetails()
+    {
+        $("#errorBranch").hide();
+        if (branchDetails.length == 0) {
+            $('.tree-2 > tbody  > tr').each(function () {
+                if ($(this).attr("id") != "trTemplateBn" && $(this).attr("id") != "trTemplateBnSum") {
+                    $(this).remove();
+                }
+            });
+
+            branchesOptionsFilter = $.parseJSON(JSON.stringify(branchesOptionsOrg))
+            $("#cmbBranch").select2('destroy').empty().select2({
+                data: branchesOptionsOrg,
+                placeholder: "@Common.Select",
+                minimumResultsForSearch: Infinity,
+                width: "100%"
+            });
+            $("#cmbBranch").val("-1").trigger("change");
+        }
+        else {
+            return;
+            branchesOptionsFilter = $.parseJSON(JSON.stringify(branchesOptionsOrg));
+            $.each(branchDetails, function (index, data) {
+                var branchId = data.branchId;
+                $.each(branchesOptionsFilter, function (indexb, datab) {
+                    if (datab.id == branchId)
+                    {
+                        branchesOptionsFilter.splice(indexb, 1);
+                        return false;
+                    }
+                });
+
+                var sNodeTemplate = '<tr class="treegridbn-' + branchId + '"><td>' + data.branchName + '</td><td align="right">' + data.amount + '</td><td align="right"><button dataId="' + branchId + '" type="button" class="btn btn-primary btn-xs btnDeleteBn"> <span class="glyphicon glyphicon-trash"></span> <span>Delete</span> </button></td></tr>';
+                $("#trTemplateBn").before(sNodeTemplate);
+            });
+            $("#cmbBranch").select2('destroy').empty().select2({
+                data: branchesOptionsFilter,
+                placeholder: "@Common.Select",
+                minimumResultsForSearch: Infinity,
+                width: "100%"
+            });
+            $("#lblSumOfOBBranch").html("0.00");
+            $(".btnDeleteBn").unbind("click", DeleteBranch);
+            $(".btnDeleteBn").bind("click", DeleteBranch);
+            $("#cmbBranch").val("-1").trigger("change");
+            $("#txtOpeningBalaneBn").val("");
+        }
+    }
+
+    $("#btnSave").on('click', function (e) {
+        if ($("#sumOfDebit").html() == $("#sumOfCredit").html()) {
+            var url = "/OpeningBalance/SaveOpeningBalance";
+            var query = { 'ledgerDetails': JSON.stringify(ledgers) };
+            $.common.ajax("post", url, query, function (result) {
+                var queryResult = $.parseJSON(result);
+                if (queryResult.ErrorNo == 0) {
+                    $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+                }
+                else {
+                    $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+                }
+            }, true);
+        }
+        else {
+            $("#errorIncorrectDebitCredit").show();
+        }
+    });
+
+    $.each(ledgers, function (indexl, datal) {
+        var ledgerId = datal.ledgerId;
+        $.each(ledgerOptionsFilter, function (index, data) {
+            if (data.id == ledgerId) {
+                ledgerOptionsFilter.splice(index,1);
+
+                return false;
+            }
+        });
+    });
+    if (ledgers.length > 0)
+    {
+        $("#cmbLedger").select2('destroy').empty().select2({
+            data: ledgerOptionsFilter,
+            placeholder: "@Common.Select",
+            width: "100%"
+        });
+        $("#cmbLedger").val("-1").trigger("change");
+        CalculateSumOfDebitCredit();
+    }
+
+    if ($("#hidPermission").val().split('')[2] == "0" && $("#hidPermission").val().split('')[1]) {
+        $("#btnSave").hide();
+    }
+    if ($("#hidPermission").val().split('')[1] == "0") {
+        $("#trTemplate").hide();
+    }
+
+    if ($("#hidPermission").val().split('')[3] == "0") {
+        $(".btnDelete").hide();
+    }
+</script>
+<script type="text/javascript">
+    var editMode = true;
+    $.common.editRow = 0;
+    function fnEditOpeningBalance() {
+        if ($.common.editRow != 0) return;
+        if (!editMode) return;
+        $.common.editRow = parseFloat($(this).attr("dataId"));
+        var currRow = $('[rowId="' + $.common.editRow + '"]');
+        currRow.find("td").each(function (index) {
+            if (index == 0) {
+                $(this).html('<select class="form-control" id="cmbLedgerE" name="cmbLedgerE"></select>');
+            }
+            else if (index == 1) {
+                $(this).html('<select class="form-control" id="cmbTypeE" name="cmbTypeE"></select>');
+            }
+            else if (index == 2) {
+                $(this).html('<input class="form-control" id="txtOpeningBalaneE" style="text-align:right" maxlength="12" type="text" value="" />');
+            }
+        });
+
+        var currItem;
+        $.each(ledgers, function (index, data) {
+            if (data.ledgerId == $.common.editRow) {
+                currItem = data
+                return false;
+            }
+        });
+        InitialiseEditControllsLED();
+        $("#cmbLedgerE").val(currItem.ledgerId).trigger("change");
+        $("#cmbTypeE").val(currItem.accountTypeCode).trigger("change");
+        $("#txtOpeningBalaneE").val($.common.formatWithCommas(currItem.amount));
+        $('button[dataId="' + $.common.editRow + '"][class$="btnEditLed"]').hide();
+        $('button[dataId="' + $.common.editRow + '"][class$="btnSaveLed"]').show();
+    }
+
+    function InitialiseEditControllsLED() {
+        $.each(ledgerOptionsOrg, function (index, data) {
+            if (data.id == $.common.editRow) {
+                ledgerOptionsFilter.push(data);
+                return false;
+            }
+        });
+        $("#cmbLedgerE").select2({
+            data: ledgerOptionsFilter,
+            placeholder: "@Common.Select",
+            width: "100%"
+        });
+        $("#cmbLedgerE").val("-1").trigger("change");
+
+        $("#cmbTypeE").select2({
+            data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(accountTypes))),
+            placeholder: "@Common.Select",
+            width: "100%"
+        });
+        $("#cmbTypeE").val("-1").trigger("change");
+
+        $("#txtOpeningBalaneE").on('keypress', function (e) {
+            $(this).val($.common.formatWithCommas($(this).val()));
+            return $.common.inputDecimals($(this), e);
+        });
+
+        $("#txtOpeningBalaneE").on('keyup', function (e) {
+            $(this).val($.common.formatWithCommas($(this).val()));
+        });
+
+        $("#txtOpeningBalaneE").on('blur', function (e) {
+            if ($(this).val() == ".") $(this).val("0");
+            if (parseFloat($(this).val()) > 0) $("#txtOpeningBalane").css("backgroundColor", "#fff");
+        });
+
+        $("#txtOpeningBalaneE").on('paste', function (e) {
+            e.preventDefault();
+        });
+
+        $("#txtOpeningBalaneE").on('focus', function (e) {
+            $(this).select();
+        });
+
+        $("#txtOpeningBalaneE").on('keyUp', function (e) {
+            if ($.trim($(this).val()) == "" || parseFloat($(this).val()) == 0) {
+                $(this).css("backgroundColor", "#eddddd");
+            }
+            else {
+                $(this).css("backgroundColor", "#ffffff");
+            }
+        });
+
+        $("#txtOpeningBalaneE").on('keyUp', function (e) {
+            if ($.trim($(this).val()) == "") {
+                $(this).css("backgroundColor", "#eddddd");
+            }
+            else {
+                $(this).css("backgroundColor", "#ffffff");
+            }
+        });
+
+    }
+
+    function fnSaveOpeningBalance() {
+        var isValid = true;
+        if ($.trim($("#txtOpeningBalaneE").val()) == "" || parseFloat($("#txtOpeningBalaneE").val())==0) {
+            $("#txtOpeningBalaneE").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+        if (!isValid) return false;
+
+        var selectedValue = $("#cmbLedgerE").val();
+        var selectedItem = null;
+        $.each(ledgerOptionsFilter, function (index, data) {
+            if (data.id == selectedValue) {
+                selectedItem = data;
+                ledgerOptionsFilter.splice(index, 1);
+                $("#cmbLedger").select2('destroy').empty().select2({
+                    data: ledgerOptionsFilter,
+                    placeholder: "@Common.Select",
+                    width: "100%"
+                });
+                $("#cmbLedger").val("-1").trigger("change");
+                return false;
+            }
+        });
+
+        if ($.common.editRow == $("#cmbLedgerE").val()) {
+            $.each(ledgers, function (index, data) {
+                if (data.ledgerId == $.common.editRow) {
+                    data.ledgerId = $("#cmbLedgerE").val();
+                    data.accountTypeCode = $("#cmbTypeE").val();
+                    data.amount = parseFloat($("#txtOpeningBalaneE").val().replace(/,/g,"")).toFixed(2);
+                }
+            });
+        }
+        else {
+            $.each(ledgers, function (index, data) {
+                if (data.ledgerId == $.common.editRow) {
+                    ledgers.splice(index, 1);
+                    return false;
+                }
+            });
+
+            ledgers.push({ ledgerId: selectedItem.id, ledgerName: selectedItem.text, accountTypeCode: $("#cmbTypeE").val(), accountTypeText: getSelectedText("cmbTypeE"), amount: parseFloat($("#txtOpeningBalaneE").val().replace(/,/g,"")).toFixed(2), branches: [] });
+        }
+
+        CalculateSumOfDebitCredit();
+
+        var currRow = $('[rowId="' + $.common.editRow + '"]');
+        currRow.find("td").each(function (index) {
+            if (index == 0) {
+                $(this).html('<span class="treegrid-expander">&nbsp;</span>' + selectedItem.text);
+            }
+            if (index == 1) {
+                $(this).html(getSelectedText("cmbTypeE"));
+            }
+            if (index == 2) {
+                $(this).html($.common.ConvertToCurrency(parseFloat($("#txtOpeningBalaneE").val().replace(/,/g,"")).toFixed(2)));
+            }
+        });
+
+        $('button[dataId="' + $.common.editRow + '"][class$="btnEditLed"]').show();
+        $('button[dataId="' + $.common.editRow + '"][class$="btnSaveLed"]').hide();
+        $.common.editRow = 0;
+        editMode = true;
+    }
+
+    //On Load changes
+    $(".btnDelete").unbind("click", DeleteLedger);
+    $(".btnDelete").bind("click", DeleteLedger);
+
+    $(".btnEditLed").unbind("click", fnEditOpeningBalance);
+    $(".btnEditLed").bind("click", fnEditOpeningBalance);
+
+    $(".btnSaveLed").unbind("click", fnSaveOpeningBalance);
+    $(".btnSaveLed").bind("click", fnSaveOpeningBalance);
+
+
+
+
+    $("#btnExportToPdf").on("click", function () {
+        ExportOpeningBalancesToPDF();
+    });
+
+    function ExportOpeningBalancesToPDF() {
+        query = {  };
+        var url = "/OpeningBalance/ExportOpeningBalancesToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    $("#btnExportToExcel").on("click", function () {
+        var query = {};
+        var url = "/OpeningBalance/ExportOpeningBalancesToEXCEL";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+</script>
+

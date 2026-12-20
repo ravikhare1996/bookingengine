@@ -1,0 +1,261 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common
+@using Microsoft.AspNetCore.Mvc.Rendering;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessTab";
+    options.LoadingElementDuration = 10;
+    options.UpdateTargetId = "divAddAgent";
+    options.InsertionMode = InsertionMode.Replace;
+
+    char[] permissions = Convert.ToString(ViewBag.Permissions).ToCharArray();
+}
+@*<script src="~/MVCGridHandler.axd/script.js"></script>*@
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs bar_tabs">
+            <li class="active"><a href="#divAgentList" data-toggle="tab">@Common_Portal.AgentQueue</a></li>
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divAgentList">
+                @await Html.PartialAsync("~/Areas/Portal/Views/AgentQueue/List.cshtml")
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<div id="divPopUp_ViewAgentRequest" style="z-index:99999;overflow-y:hidden;overflow-x:hidden;padding:20px 30px">
+    <table cellpadding="0" cellspacing="0" style="width:100%;border:0px">
+        <tr>
+            <td style="width:25%;font-size:0.01pt;height:2px;"></td>
+            <td style="width:12%;font-size:0.01pt;height:2px;"></td>
+            <td style="width:25%;font-size:0.01pt;height:2px;"></td>
+            <td style="width:13%;font-size:0.01pt;height:2px;"></td>
+            <td style="width:25%;font-size:0.01pt;height:2px;"></td>
+        </tr>
+        <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+        <tr>
+            <td style="padding-left:5px;font-weight:bold;">@Labels_Portal.AgentName &nbsp;:&nbsp;&nbsp;</td>
+            <td></td>
+            <td style="padding-left:5px;font-weight:bold;">@Labels_Portal.LicenseNo  &nbsp;:&nbsp;&nbsp;</td>
+            <td></td>
+            <td style="padding-left:5px;font-weight:bold;">@Labels_Portal.NatureOfBusiness &nbsp;:&nbsp;&nbsp;</td>
+        </tr>
+        <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+        <tr>
+            <td><input class="form-control" id="txtAgentName" maxlength="100" type="text" value="" readonly /></td>
+            <td></td>
+            <td><input class="form-control" id="txtLicenseNo" maxlength="100" type="text" value="" readonly /></td>
+            <td></td>
+            <td><input class="form-control" id="txtNatureOfBusiness" maxlength="100" type="text" value="" readonly /></td>
+        </tr>
+        <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+        <tr>
+            <td style="padding-left:5px;font-weight:bold;">@Labels_Portal.OwnerFirstName &nbsp;:&nbsp;&nbsp;</td>
+            <td></td>
+            <td style="padding-left:5px;font-weight:bold;">@Labels_Portal.OwnerLastName  &nbsp;:&nbsp;&nbsp;</td>
+            <td></td>
+            <td style="padding-left:5px;font-weight:bold;">@Labels_Portal.MobileNo &nbsp;:&nbsp;&nbsp;</td>
+        </tr>
+        <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+        <tr>
+            <td><input class="form-control" id="txtOwnerFirstName" maxlength="100" type="text" value="" readonly /></td>
+            <td></td>
+            <td><input class="form-control" id="txtOwnerLastName" maxlength="100" type="text" value="" readonly /></td>
+            <td></td>
+            <td><input class="form-control" id="txtMobileNo" maxlength="100" type="text" value="" readonly /></td>
+        </tr>
+        <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+        <tr>
+            <td style="padding-left:5px;font-weight:bold;">@Labels_Portal.Designation &nbsp;:&nbsp;&nbsp;</td>
+            <td></td>
+            <td style="padding-left:5px;font-weight:bold;">@Labels_Portal.IATANo &nbsp;:&nbsp;&nbsp;</td>
+            <td></td>
+            <td style="padding-left:5px;font-weight:bold;">@Labels_Portal.ReservationEmail &nbsp;:&nbsp;&nbsp;</td>
+        </tr>
+        <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+        <tr>
+            <td><input class="form-control" id="txtDesignation" maxlength="100" type="text" value="" readonly /></td>
+            <td></td>
+            <td><input class="form-control" id="txtIATANo" maxlength="100" type="text" value="" readonly /></td>
+            <td></td>
+            <td><input class="form-control" id="txtReservationEmail" maxlength="100" type="text" value="" readonly /></td>
+        </tr>
+        <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+        <tr>
+            <td style="padding-left:5px;font-weight:bold;">@Labels_Portal.Address &nbsp;:&nbsp;&nbsp;</td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+        <tr>
+            <td colspan="5"><input class="form-control" id="txtAddress" maxlength="100" type="text" value="" readonly /></td>
+        </tr>
+        <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+        <tr>
+            <td style="padding-left:5px;font-weight:bold;">@Labels_Portal.Country &nbsp;:&nbsp;&nbsp;</td>
+            <td></td>
+            <td style="padding-left:5px;font-weight:bold;">@Labels_Portal.State &nbsp;:&nbsp;&nbsp;</td>
+            <td></td>
+            <td style="padding-left:5px;font-weight:bold;">@Labels_Portal.City &nbsp;:&nbsp;&nbsp;</td>
+        </tr>
+        <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+        <tr>
+            <td><input class="form-control" id="txtCountry" maxlength="100" type="text" value="" readonly /></td>
+            <td></td>
+            <td><input class="form-control" id="txtState" maxlength="100" type="text" value="" readonly /></td>
+            <td></td>
+            <td><input class="form-control" id="txtCity" maxlength="100" type="text" value="" readonly /></td>
+        </tr>
+        <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+        <tr>
+            <td style="padding-left:5px;font-weight:bold;">@Labels_Portal.ZipCode &nbsp;:&nbsp;&nbsp;</td>
+            <td></td>
+            <td style="padding-left:5px;font-weight:bold;">@Labels_Portal.PanNumber &nbsp;:&nbsp;&nbsp;</td>
+            <td></td>
+            <td style="padding-left:5px;font-weight:bold;">@Labels_Portal.NameAsPerPan &nbsp;:&nbsp;&nbsp;</td>
+        </tr>
+        <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+        <tr>
+            <td><input class="form-control" id="txtZipCode" maxlength="100" type="text" value="" readonly /></td>
+            <td></td>
+            <td><input class="form-control" id="txtPanNumber" maxlength="100" type="text" value="" readonly /></td>
+            <td></td>
+            <td><input class="form-control" id="txtNameAsPerPan" maxlength="100" type="text" value="" readonly /></td>
+        </tr>
+        <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+        <tr>
+            <td style="padding-left:5px;font-weight:bold;">@Labels_Portal.MBV &nbsp;:&nbsp;&nbsp;</td>
+            <td></td>
+            <td style="padding-left:5px;font-weight:bold;">@Labels_Portal.UserName &nbsp;:&nbsp;&nbsp;</td>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+        <tr>
+            <td><input class="form-control" id="txtMBV" maxlength="100" type="text" value="" readonly /></td>
+            <td></td>
+            <td><input class="form-control" id="txtUserName" maxlength="100" type="text" value="" readonly /></td>
+            <td></td>
+        </tr>
+        <tr><td style="font-size:0.1pt;height:30px"></td></tr>
+        <tr>
+            <td colspan="5" style="text-align:right;">
+                <button id="btnAcceptARA" type="submit" class="btn btn-primary btnMinWidth">
+                    <span class="glyphicon glyphicon-ok"> </span>
+                    <span>@Common.Approve</span>
+                </button>
+                <button id="btnRejectARA" type="reset" class="btn btn-primary btnMinWidth">
+                    <span class="glyphicon glyphicon-remove"></span>
+                    <span>@Common.Reject</span>
+                </button>
+            </td>
+        </tr>
+    </table>
+</div>
+<script type="text/javascript">
+    function OnCompleteGridLoading(result) {
+        $(".bgLoading").hide();
+    }
+    setTimeout(function () { OnCompleteGridLoading(null) }, 500);
+
+    $("#divPopUp_ViewAgentRequest").dialog({
+        autoOpen: false,
+        resizable: false,
+        closeOnEscape: true,
+        title: "View Agent Reqistration Request",
+        width: $(window).width() - 100,
+        height: $(window).height() - 80,
+        modal: true,
+        open: function (event, ui) {
+            //hide close button.
+            //$(this).parent().children().children('.ui-dialog-titlebar-close').hide();
+        },
+        close: function () {
+        }
+    });
+
+    $("#btnAcceptARA").on("click", function () {
+        var query = { "agentId": $.common.AgentId, "statusId": 1 };
+        var url = "/Portal/AgentQueue/UpdateAgentRegistration";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                MVCGrid.reloadGrid("AgentQueueGrid");
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Approved Successfully");
+                $("#divPopUp_ViewAgentRequest").dialog("close");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Error while getting Approving request");
+            }
+        }, true);
+    });
+
+    $("#btnRejectARA").on("click", function () {
+        var query = { "agentId": $.common.AgentId, "statusId": 2 };
+        var url = "/Portal/AgentQueue/UpdateAgentRegistration";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                MVCGrid.reloadGrid("AgentQueueGrid");
+                $("#divPopUp_ViewAgentRequest").dialog("close");
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Rejected Successfully");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Error while getting Rejecting request");
+            }
+        }, true);
+    });
+    //txtDate txtAgent txtCreditTowards txtCreditAmount txtDescription
+    function fnViewAgentRequest(agentId) {
+        $.common.AgentId = agentId;
+        var query = { "agentId": agentId };
+        var url = "/Portal/AgentQueue/GetAgentRegistrationInfo";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var data = queryResult.OtherData;
+                console.log(data);
+                //txtAgentName txtLicenseNo txtNatureOfBusiness  txtOwnerFirstName txtOwnerLastName
+                //txtMobileNo txtDesignation txtIATANo txtReservationEmail txtAddress
+                //txtCountry txtState txtCity txtZipCode txtPanNumber txtNameAsPerPan txtMBV txtUserName
+                $("#txtAgentName").val(data.AgentName);
+                $("#txtLicenseNo").val(data.LicenseNo);
+                $("#txtNatureOfBusiness").val(data.NatureOfBusiness);
+                $("#txtOwnerFirstName").val(data.OwnerFirstName);
+                $("#txtOwnerLastName").val(data.OwnerLastName);
+
+                $("#txtMobileNo").val(data.MobileNo);
+                $("#txtDesignation").val(data.Designation);
+                $("#txtIATANo").val(data.IATANo);
+                $("#txtReservationEmail").val(data.ReservationEmail);
+                $("#txtAddress").val(data.Address);
+
+                $("#txtCountry").val(data.CountryName);
+                $("#txtState").val(data.StateName);
+                $("#txtCity").val(data.City);
+                $("#txtZipCode").val(data.ZipCode);
+                $("#txtPanNumber").val(data.PanNumber);
+
+                $("#txtNameAsPerPan").val(data.NameAsPerPan);
+                $("#txtMBV").val(data.MBV);
+                $("#txtUserName").val(data.CreditTowardsText);
+                $("#divPopUp_ViewAgentRequest").dialog("open");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Error while getting Agent datas");
+            }
+        }, true);
+
+    }
+</script>

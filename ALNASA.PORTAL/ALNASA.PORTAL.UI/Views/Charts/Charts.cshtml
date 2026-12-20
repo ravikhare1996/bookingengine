@@ -1,0 +1,777 @@
+@using System.Data;
+@using ALNASA.PORTAL.BOL;
+@using ALNASA.PORTAL.BOL.Resources;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.Common;
+@{
+    
+}
+<style type="text/css">
+     .divChartModeSelection {
+        text-align: center;
+        z-index: 99;
+        display: block;
+        margin-top: -53px;
+        width: 1150px;
+        position: fixed;
+        font-weight: bolder;
+        font-size: 16px;
+    }
+
+    .select2-dropdown {
+        z-index: 99999;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 20pt;
+        
+    }
+    .select2-container--default .select2-selection--single .select2-selection__placeholder
+    {
+        color:#000;
+        padding-left:0px;
+        font-weight:bold;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered 
+    {
+        color: #555657;
+        font-weight: bold;
+        padding-left:10PX;
+        font-size:11px;
+    }
+    .select2-container .select2-selection--single {
+        height: 28px;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height:19px;
+    }
+</style>
+<link href="~/Content/app/css/Government.css?1=7" rel="stylesheet" />
+<div>
+    <div class="divChartModeSelection" style="min-width:1100px;width:100%">
+        <table cellpadding="0" cellspacing="0" style="width:100%">
+            <tr>
+                <td style="width:45%"></td>
+                <td style="width:10%">
+                    <select class="form-control" id="cmbChartMode" name="cmbChartMode"></select>
+                </td>
+                <td style="width:45%"></td>
+            </tr>
+        </table>
+    </div>
+    <div style="padding-top:10px;padding-bottom:10px;min-width:1000px;">
+        <table cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+                <td style="width:5%;text-align:right;font-weight:bold">
+                    By :&nbsp;
+                </td>
+                <td style="width:10%">
+                    <select class="form-control" id="cmbBy" name="cmbBy"></select>
+                </td>
+                <td style="width:2%"></td>
+                <td style="width:15%">
+                    <select class="form-control" id="cmbGroups" name="cmbGroups"></select>
+                </td>
+                <td style="width:13%;text-align:right;font-weight:bold">
+                    Document Type :&nbsp;
+                </td>
+                <td style="width:15%">
+                    <select class="form-control" id="cmbDocumentTypes" name="cmbDocumentTypes"></select>
+                </td>
+                <td style="width:10%;text-align:right;font-weight:bold">
+                    Chart Type :&nbsp;
+                </td>
+                <td style="width:10%">
+                    <select class="form-control" id="cmbChartTypes" name="cmbChartTypes"></select>
+                </td>
+                <td style="width:5%"></td>
+                <td style="width:10%">
+                    <div class="FilterButton dimensionGroup FilterButtonActive" data-value="2">2D</div>
+                    <div class="SpacerDiv15">&nbsp;</div>
+                    <div class="FilterButton dimensionGroup" data-value="3">3D</div>
+                    <div class="SpacerDiv15">&nbsp;</div>
+                </td>
+                @*<td style="width:5%">
+                    <button id="btnGenerate" type="button" class="btn btn-primary btnMinWidth">
+                        <span class="glyphicon glyphicon-refresh"> </span>
+                        <span>Generate</span>
+                    </button>
+                </td>*@
+            </tr>
+        </table>
+        <div class="col-sm-12 divHRLine"></div>
+        <div>
+            <div style="width:100%;min-width:700px;margin-top:24px">
+                <div class="divChartWindowHeader" id="divChartHeader"><span class="fa fa-pie-chart"></span>&nbsp;&nbsp;Overall Status</div>
+                <div class="divChartContent" id="divChartContentInd" style="min-height:300px">
+                    <div class="divChartLegend" id="divChartLegend" style="position:relative;float:left;width:200px"></div>
+                    <div id="divChart"  style="float:left;width:750px"></div>
+                </div>
+                <div class="divChartContent" id="divChartContentComp" style="min-height:455px;display:none;">
+                    <div>
+                        <div style="width:315px;float:left" id="divCompChart1">
+                            <div class="divChartWindowHeader" style="height:38px">
+                                <div style="width:60%">
+                                    <select class="form-control" id="cmbDocumentType1" name="cmbDocumentType1"></select>
+                                </div>
+                            </div>
+                            <div class="divChartContent" id="divChartContent1" style="height:180px">
+                                <div class="divChartLegend" id="divLegend1"></div>
+                                <div id="divChart1"></div>
+                            </div>
+                        </div>
+                        <div style="width:315px;float:left;margin-left:15px" id="divCompChart2">
+                            <div class="divChartWindowHeader" style="height:38px">
+                                <div style="width:60%">
+                                    <select class="form-control" id="cmbDocumentType2" name="cmbDocumentType2"></select>
+                                </div>
+                            </div>
+                            <div class="divChartContent" id="divChartContent2" style="height:180px">
+                                <div class="divChartLegend" id="divLegend2"></div>
+                                <div id="divChart2"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="width:315px;float:left;margin-top:15px" id="divCompChart3">
+                            <div class="divChartWindowHeader" style="height:38px">
+                                <div style="width:60%">
+                                    <select class="form-control" id="cmbDocumentType3" name="cmbDocumentType3"></select>
+                                </div>
+                            </div>
+                            <div class="divChartContent" id="divChartContent3" style="height:180px">
+                                <div class="divChartLegend" id="divLegend3"></div>
+                                <div id="divChart3"></div>
+                            </div>
+                        </div>
+                        <div style="width:315px;float:left;margin-left:15px;margin-top:15px" id="divCompChart4">
+                            <div class="divChartWindowHeader" style="height:38px">
+                                <div style="width:60%">
+                                    <select class="form-control" id="cmbDocumentType4" name="cmbDocumentType4"></select>
+                                </div>
+                            </div>
+                            <div class="divChartContent" id="divChartContent4" style="height:180px">
+                                <div class="divChartLegend" id="divLegend4"></div>
+                                <div id="divChart4"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> 
+</div>
+<script type="text/javascript">
+    var chart = null;
+    var lstChartTypes = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ChartTypes)));
+    var lstBy = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.By)));
+    var lstDocumentTypes = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.DocumentTypes)));
+    var lstGroups = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Groups)));
+    var lstCompanys = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Company)));
+    var lstSiteTypes = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.SiteTypes)));
+    var lstDefaultGroups = [];
+    lstDefaultGroups.push({ id: "0", text: "N/A" });
+    var lstChartModes = [];
+    lstChartModes.push({ id: "1", text: "Individual" });
+    lstChartModes.push({ id: "2", text: "Compare" });
+    var chartData = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ChartData)));
+    var height = ($(document).height() - 60 - 60 - 20 - 80 - 30) * .48;
+    var is3D = false;
+    var stackedChartdata = null;
+    var stackedStatuses = ["Compliant", "Not Compliant", "WIP", "Red Zone", "Renovation", "Closure"];
+    var stackedColors = ["#2c6c07", "#bc2c2c", "#ffc000", "#404040", "#bfbfbf", "#7f7f7f"];
+    var comboFalseLoad = false;
+    
+    $("#divChartContentInd").height($(window).height() - 60 - 60 - 20 - 80 - 30);
+    $("#divChartContentComp").height($(window).height() - 60 - 60 - 20 - 80 - 30);
+
+    $("#cmbChartMode").select2({
+        data: lstChartModes,
+        minimumResultsForSearch: Infinity,
+        placeholder: "Select",
+        width: "100%"
+    });
+    $("#cmbChartMode").val("1").trigger("change");
+
+    $("#cmbChartMode").on("change", function () {
+        if ($(this).val() == 1) {
+            $("#divChartContentInd").show();
+            $("#divChartContentComp").hide();
+            $("#cmbDocumentTypes").prop("disabled", false);
+        }
+        else {
+            $("#divChartContentInd").hide();
+            $("#divChartContentComp").show();
+            $("#cmbDocumentTypes").prop("disabled", true);
+        }
+        $("#cmbGroups").trigger("change");
+    });
+
+    $("#cmbBy").select2({
+        data: lstBy,
+        minimumResultsForSearch: Infinity,
+        placeholder: "All By",
+        width: "100%"
+    });
+    $("#cmbBy").val("0").trigger("change");
+
+    $("#cmbBy").on("change", function () {
+        comboFalseLoad = true;
+        $("#cmbGroups").val("0").trigger("change");
+        setTimeout(function () { comboFalseLoad = false; }, 200);
+
+        fnCheckPieChartAvailability();
+
+        fnGetChartData();
+
+        var data = null;
+        if ($(this).val() == "0") data = lstDefaultGroups
+        else if ($(this).val() == "1") data = lstGroups
+        else if($(this).val() == "2") data = lstCompanys
+        else if($(this).val() == "3") data = lstSiteTypes
+        $('#cmbGroups').empty();
+        $("#cmbGroups").select2({
+            data: data,
+            placeholder: "all",
+            width: "100%"
+        });
+        $("#cmbGroups").val("0").trigger("change");
+    });
+
+    $("#cmbGroups").select2({
+        data: lstDefaultGroups,
+        minimumResultsForSearch: Infinity,
+        placeholder: "All",
+        width: "100%"
+    });
+    $("#cmbGroups").val("0").trigger("change");
+
+    $("#cmbGroups").on("change", function () {
+        if (comboFalseLoad) return;
+        fnCheckPieChartAvailability();
+        fnGetChartData();
+    });
+
+    $("#cmbDocumentTypes").select2({
+        data: lstDocumentTypes,
+        placeholder: "All Document Types",
+        width: "100%"
+    });
+    $("#cmbDocumentTypes").val("0").trigger("change");
+
+    $("#cmbDocumentTypes").on("change", function () {
+        fnCheckPieChartAvailability();
+        fnGetChartData();
+    });
+
+    $("#cmbChartTypes").select2({
+        data: lstChartTypes,
+        minimumResultsForSearch: Infinity,
+        placeholder: "Chart Type",
+        width: "100%"
+    });
+    $("#cmbChartTypes").val("1").trigger("change");
+
+    $("#cmbChartTypes").on("change", function () {
+        if (comboFalseLoad) return;
+        if ($("#cmbChartMode").val() == "1") drawIndividualStatusChart();
+        else fnGetCompChartData();
+        if($(this).val()=="1")
+            $(".dimensionGroup").show();
+        else
+            $(".dimensionGroup").hide();
+    });
+
+    function fnGetChartData() {
+        if ($("#cmbChartMode").val() == "2") fnGetCompChartData();
+        else {
+            var url = "";
+            var query = {};
+            if ($("#cmbBy").val() == "0" && $("#cmbGroups").val() == "0" && $("#cmbDocumentTypes").val() == "0") url = "/Charts/GetOverAllStatus"
+            if ($("#cmbBy").val() == "0" && $("#cmbGroups").val() == "0" && $("#cmbDocumentTypes").val() != "0") {
+                url = "/Charts/GetStatusByDocumentType"
+                query = { documentTypeId: $("#cmbDocumentTypes").val(), groupId: 0, companyId: 0, siteTypeId: 0 };
+            }
+            else if ($("#cmbDocumentTypes").val() != "0" && $("#cmbGroups").val() != "0") {
+                if ($("#cmbBy").val() == "1") query = { documentTypeId: $("#cmbDocumentTypes").val(), groupId: $("#cmbGroups").val(), companyId: 0, siteTypeId: 0 };
+                else if ($("#cmbBy").val() == "2") query = { documentTypeId: $("#cmbDocumentTypes").val(), groupId: 0, companyId: $("#cmbGroups").val(), siteTypeId: 0 };
+                else if ($("#cmbBy").val() == "3") query = { documentTypeId: $("#cmbDocumentTypes").val(), groupId: 0, companyId: 0, siteTypeId: $("#cmbGroups").val() };
+                url = "/Charts/GetStatusByDocumentType";
+            }
+            else if ($("#cmbBy").val() == "1" && $("#cmbGroups").val() == "0") {
+                query = { documentTypeId: $("#cmbDocumentTypes").val() };
+                url = "/Charts/GetStatusByGroup";
+            }
+            else if ($("#cmbBy").val() == "2" && $("#cmbGroups").val() == "0") {
+                query = { documentTypeId: $("#cmbDocumentTypes").val() };
+                url = "/Charts/GetStatusByCompany";
+            }
+            else if ($("#cmbBy").val() == "3" && $("#cmbGroups").val() == "0") {
+                query = { documentTypeId: $("#cmbDocumentTypes").val() };
+                url = "/Charts/GetStatusBySiteType";
+            }
+            else if ($("#cmbBy").val() != "0" && $("#cmbGroups").val() != "0" && $("#cmbDocumentTypes").val() == "0") {
+                if ($("#cmbBy").val() == "1") query = { groupId: $("#cmbGroups").val(), companyId: 0, siteTypeId: 0 };
+                else if ($("#cmbBy").val() == "2") query = { groupId: 0, companyId: $("#cmbGroups").val(), siteTypeId: 0 };
+                else if ($("#cmbBy").val() == "3") query = { groupId: 0, companyId: 0, siteTypeId: $("#cmbGroups").val() };
+
+                url = "/Charts/GetStatusBy_AllBy";
+            }
+
+            $.common.ajax("post", url, query, function (data) {
+                chartData = $.parseJSON(data);
+                drawIndividualStatusChart();
+            }, true);
+        }
+    }
+
+    function fnCheckPieChartAvailability() {
+        if (parseFloat($("#cmbBy").val()) == 0 || parseFloat($("#cmbGroups").val()) > 0) {
+            $("#cmbChartTypes").prop("disabled", false);
+        }
+        else {
+            comboFalseLoad = true;
+            $("#cmbChartTypes").val("2").trigger("change");
+            $("#cmbChartTypes").prop("disabled", true);
+            $(".dimensionGroup").hide();
+        }
+
+        setTimeout(function () { comboFalseLoad = false; }, 100);
+    }
+
+
+    $(".dimensionGroup").on("click", function () {
+        $(".dimensionGroup").removeClass("FilterButtonActive");
+        $(this).addClass("FilterButtonActive");
+        if ($(this).attr("data-value") == "2") is3D = false;
+        else is3D = true;
+        if ($("#cmbChartMode").val() == "1") drawIndividualStatusChart();
+        else fnGetCompChartData();
+    });
+
+    google.charts.load('current', { 'packages': ['corechart','bar'] });
+    google.charts.setOnLoadCallback(drawIndividualStatusChart);
+
+
+
+    $(window).resize(function () {
+        setTimeout(function () { drawIndividualStatusChart();  }, 500);
+    });
+
+    function drawIndividualStatusChart() {
+        var data = null;
+        var padLeft = 125;
+        var position = "labeled";
+        $("#divChart").width(($(".divChartContent").width() - 230));
+        if ($("#cmbChartTypes").val() == "1") {
+            data = new google.visualization.DataTable();
+            data.addColumn('string', 'Compliant');
+            data.addColumn('number', 'Number');
+            var chartRows = [];
+            var chartColors = [];
+            $.each(chartData, function (index, cdata) {
+                chartRows.push([cdata.DocumentStatus, cdata.Counters]);
+                chartColors.push(cdata.DocumentColor);
+            });
+            data.addRows(chartRows);
+        }
+        else {
+            position = "none";
+            if (parseFloat($("#cmbBy").val()) > 0 && $("#cmbGroups").val()=="0")
+            {
+                fnGetDataForChart_Stacked();
+                chartColors = stackedColors;
+                data = google.visualization.arrayToDataTable(stackedChartdata);
+            }
+            else {
+                var chartRows = [];
+                chartRows.push(['Status', 'Count', { role: 'style' }, { role: 'annotation' }]);
+                $.each(chartData, function (index, cdata) {
+                    chartRows.push([cdata.DocumentStatus, cdata.Counters, cdata.DocumentColor, cdata.Counters]);
+                });
+                data = google.visualization.arrayToDataTable(chartRows);
+                padLeft = 300;
+            }
+        }
+
+        console.log(position);
+        console.log(data);
+        var options = {
+            title: '',
+            is3D: is3D,
+            width: "100%",
+            height: height,
+            legend: { position: position, textStyle: { color: "#000000", bold: true } },
+            colors: chartColors,
+            isStacked: true
+            //chartArea: { left: 30 }
+        };
+
+        if ($("#cmbChartTypes").val() == "1")
+            chart = new google.visualization.PieChart(document.getElementById('divChart'));
+        else
+            chart = new google.visualization.ColumnChart(document.getElementById('divChart'));
+
+        google.visualization.events.addListener(chart, 'error', function (err) {
+            // check error
+            console.log(err.id, err.message);
+
+            // remove error
+            google.visualization.errors.removeError(err.id);
+
+            // remove all errors
+            google.visualization.errors.removeAll(document.getElementById('divChart'));
+        });
+
+
+        chart.draw(data, options);
+
+        //calculate percentagev
+        var totalValue = 0;
+        $.each(chartData, function (index, cdata) {
+            totalValue += cdata.Counters;
+        });
+
+        $.each(chartData, function (index, cdata) {
+            if (totalValue > 0)
+                cdata.Percentage = $.common.round((parseFloat(cdata.Counters) / totalValue) * 100, 1);
+            else
+                cdata.Percentage = 0;
+        });
+        //build legend
+        var legend = "";
+        if (parseFloat($("#cmbBy").val()) > 0) {
+
+            $.each(stackedStatuses, function (index, status) {
+                var counter = 0;
+                $.each(chartData, function (row, data) {
+                    if(data.DocumentStatus==status)
+                        counter += data.Counters
+                });
+                legend += "<div style='padding:5px;font-size:12px'>"
+                legend += '<span class="fa fa-circle" style="color:' + stackedColors[index] + ';font-size:15px"></span>&nbsp;&nbsp;';
+                legend += '<span>' + status + '&nbsp;&nbsp;</span>';
+                legend += '<span style="font-weight:bolder">' + counter + '&nbsp;&nbsp;</span>';
+                legend += "</div>"
+            });
+        }
+        else {
+            $.each(chartData, function (index, cdata) {
+                legend += "<div style='padding:5px;font-size:12px'>"
+                legend += '<span class="fa fa-circle" style="color:' + cdata.DocumentColor + ';font-size:15px"></span>&nbsp;&nbsp;';
+                legend += '<span>' + cdata.DocumentStatus + '&nbsp;&nbsp;</span>';
+                legend += '<span style="font-weight:bolder">' + cdata.Counters + ' / ' + cdata.Percentage + '%&nbsp;&nbsp;</span>';
+                legend += "</div>"
+            });
+        }
+        $("#divChartLegend").html(legend);
+        //if ($("#cmbChartTypes").val() == "1")
+        //    $("#divChartLegend").show();
+        //else
+        //    $("#divChartLegend").hide();
+        fnSetChartTitle();
+    }
+
+
+    function fnSetChartTitle() {
+        var title = "";
+        if ($("#cmbGroups").val() == 0) {
+            if ($("#cmbBy").val() == "0") title = "Overall";
+            else if ($("#cmbBy").val() == "1") title = "Overall Group";
+            else if ($("#cmbBy").val() == "2") title = "Overall Company";
+            else if ($("#cmbBy").val() == "2") title = "Overall Site Type";
+        }
+        else {
+            if ($("#cmbBy").val() == "1") title = "Group (" + $.common.GetTextFromSelect("cmbGroups") + ")";
+            else if ($("#cmbBy").val() == "2") title = "Company (" + $.common.GetTextFromSelect("cmbGroups") + ")";
+            else if ($("#cmbBy").val() == "2") title = "Site Type (" + $.common.GetTextFromSelect("cmbGroups") + ")";
+        }
+
+        if ($("#cmbDocumentTypes").val() == "0") title += "";
+        else title += " - " + $.common.GetTextFromSelect('cmbDocumentTypes');
+        $("#divChartHeader").html("&nbsp;&nbsp;" + title);
+    }
+
+    function fnGetDataForChart_Stacked() {
+        stackedChartdata = [];
+        var statuses = ["group","Compliant", "Not Compliant", "WIP", "Red Zone", "Renovation", "Closure"];
+        var distinctGroup = [];
+        $.each(chartData, function (index, data) {
+            if (!distinctGroup.includes(data.GroupName)) distinctGroup.push(data.GroupName);
+        });
+        stackedChartdata.push(statuses);
+
+        $.each(distinctGroup, function (index1, data1) {
+            var stackedData = [];
+            var groupData = [];
+            $.each(statuses, function (index2, data2) {
+                if (data2 == "group") {
+                    stackedData.push(data1);
+                    groupData = [];
+                    $.each(chartData, function (index, data) {
+                        if (data.GroupName == data1)
+                            groupData.push(data);
+                    });
+                }
+                else {
+                    $.each(groupData, function (index, data) {
+                        if (data.DocumentStatus == data2) {
+                            stackedData.push(data.Counters);
+                            return false;
+                        }
+                    });
+                }
+            });
+            stackedChartdata.push(stackedData);
+        });
+    }
+
+
+</script>
+
+@*comparitive Charts*@
+<script type="text/javascript">
+    setTimeout(function () {
+        $("#divCompChart1").width(($("#divChartContentInd").width() - 20) / 2);
+        $("#divCompChart2").width(($("#divChartContentInd").width() - 20) / 2);
+        $("#divCompChart3").width(($("#divChartContentInd").width() - 20) / 2);
+        $("#divCompChart4").width(($("#divChartContentInd").width() - 20) / 2);
+    }, 500);
+
+    var lstDocumentTypesComp = $.parseJSON(JSON.stringify(lstDocumentTypes));
+    lstDocumentTypesComp.splice(0, 1);
+    
+    $("#cmbDocumentType1").select2({
+        data: lstDocumentTypesComp,
+        placeholder: "All Document Type",
+        width: "100%"
+    });
+    $("#cmbDocumentType1").val(lstDocumentTypesComp[0].id).trigger("change");
+
+    $("#cmbDocumentType2").select2({
+        data: lstDocumentTypesComp,
+        placeholder: "All Document Type",
+        width: "100%"
+    });
+    $("#cmbDocumentType2").val(lstDocumentTypesComp[1].id).trigger("change");
+
+    $("#cmbDocumentType3").select2({
+        data: lstDocumentTypesComp,
+        placeholder: "All Document Type",
+        width: "100%"
+    });
+    $("#cmbDocumentType3").val(lstDocumentTypesComp[2].id).trigger("change");
+
+    $("#cmbDocumentType4").select2({
+        data: lstDocumentTypesComp,
+        placeholder: "All Document Type",
+        width: "100%"
+    });
+    $("#cmbDocumentType4").val(lstDocumentTypesComp[3].id).trigger("change");
+
+    $("#cmbDocumentType1").on("change", function () {
+        fnGetCompChartData(1,0,0,0);
+    });
+
+    $("#cmbDocumentType2").on("change", function () {
+        fnGetCompChartData(0, 1, 0, 0);
+    });
+
+    $("#cmbDocumentType3").on("change", function () {
+        fnGetCompChartData(0, 0, 1, 0);
+    });
+
+    $("#cmbDocumentType4").on("change", function () {
+        fnGetCompChartData(0, 0, 0, 1);
+    });
+
+    function fnGetCompChartData(chart1, chart2, chart3, chart4) {
+        $("#divCompChart1").width(($("#divChartContentInd").width() - 20) / 2);
+        $("#divCompChart2").width(($("#divChartContentInd").width() - 20) / 2);
+        $("#divCompChart3").width(($("#divChartContentInd").width() - 20) / 2);
+        $("#divCompChart4").width(($("#divChartContentInd").width() - 20) / 2);
+
+        fnCompareDisableSelectedOptions();
+
+        var url = "";
+        var query = {};
+        if ($("#cmbBy").val() == "0" && $("#cmbGroups").val() == "0") {
+            url = "/Charts/GetStatusByDocumentType"
+            query = { documentTypeId: 0, groupId: 0, companyId: 0, siteTypeId: 0 };
+        }
+        else if ($("#cmbGroups").val() != "0") {
+            if ($("#cmbBy").val() == "1") query = { documentTypeId: 0, groupId: $("#cmbGroups").val(), companyId: 0, siteTypeId: 0 };
+            else if ($("#cmbBy").val() == "2") query = { documentTypeId: 0, groupId: 0, companyId: $("#cmbGroups").val(), siteTypeId: 0 };
+            else if ($("#cmbBy").val() == "3") query = { documentTypeId: 0, groupId: 0, companyId: 0, siteTypeId: $("#cmbGroups").val() };
+            url = "/Charts/GetStatusByDocumentType";
+        }
+        else if ($("#cmbBy").val() == "1" && $("#cmbGroups").val() == "0") {
+            query = { documentTypeId: $("#cmbDocumentTypes").val() };
+            url = "/Charts/GetStatusByGroup";
+        }
+        else if ($("#cmbBy").val() == "2" && $("#cmbGroups").val() == "0") {
+            query = { documentTypeId: $("#cmbDocumentTypes").val() };
+            url = "/Charts/GetStatusByCompany";
+        }
+        else if ($("#cmbBy").val() == "3" && $("#cmbGroups").val() == "0") {
+            query = { documentTypeId: $("#cmbDocumentTypes").val() };
+            url = "/Charts/GetStatusBySiteType";
+        }
+        $.common.counter = 0;
+        $(".bgLoading").show();
+        
+        //chart 1
+        if (chart1 == null || chart1 == "1") {
+            query.documentTypeId = $("#cmbDocumentType1").val();
+            setTimeout(function (url, query) {
+                $.common.ajax("post", url, query, function (data) {
+                    chartData = $.parseJSON(data);
+                    $.common.counter += 1;
+                    drawCompareStatusChart(chartData,'divChart1', 'divLegend1');
+                }, false);
+            }, 100, url, $.parseJSON(JSON.stringify(query)));
+           
+        }
+        else $.common.counter += 1;
+
+        //chart 2
+        if (chart2 == null || chart2 == "1") {
+            query.documentTypeId = $("#cmbDocumentType2").val();
+            setTimeout(function (url, query) {
+                $.common.ajax("post", url, query, function (data) {
+                    chartData = $.parseJSON(data);
+                    $.common.counter += 1;
+                    drawCompareStatusChart(chartData, 'divChart2', 'divLegend2');
+                }, false);
+            }, 200, url, $.parseJSON(JSON.stringify(query)));
+        }
+        else $.common.counter += 1;
+        //chart 3
+        if (chart3 == null || chart3 == "1") {
+            query.documentTypeId = $("#cmbDocumentType3").val();
+            setTimeout(function (url, query) {
+                $.common.ajax("post", url, query, function (data) {
+                    chartData = $.parseJSON(data);
+                    $.common.counter += 1;
+                    drawCompareStatusChart(chartData, 'divChart3', 'divLegend3');
+                }, false);
+            }, 300, url, $.parseJSON(JSON.stringify(query)));
+        }
+        else $.common.counter += 1;
+        //chart 4
+        if (chart4 == null || chart4 == "1") {
+            query.documentTypeId = $("#cmbDocumentType4").val();
+            setTimeout(function (url, query) {
+                $.common.ajax("post", url, query, function (data) {
+                    chartData = $.parseJSON(data);
+                    $.common.counter += 1;
+                    drawCompareStatusChart(chartData, 'divChart4', 'divLegend4');
+                }, false);
+            }, 400, url, $.parseJSON(JSON.stringify(query)));
+        }
+        else $.common.counter += 1;
+        
+
+        $.common.interval = setInterval(function () {
+            if ($.common.counter >= 4) {
+                $(".bgLoading").hide();
+                $.common.counter = 0;
+                clearInterval($.common.interval);
+            }
+
+        }, 200);
+    }
+
+    function drawCompareStatusChart(chartData, chartId, legendId) {
+        
+        var data = null;
+        var padLeft = 125;
+        var position = "labeled";
+
+        if ($("#cmbChartTypes").val() == "1") {
+            data = new google.visualization.DataTable();
+            data.addColumn('string', 'Compliant');
+            data.addColumn('number', 'Number');
+            var chartRows = [];
+            var chartColors = [];
+            $.each(chartData, function (index, cdata) {
+                chartRows.push([cdata.DocumentStatus, cdata.Counters]);
+                chartColors.push(cdata.DocumentColor);
+            });
+            data.addRows(chartRows);
+        }
+        else {
+            position = "none";
+            if (parseFloat($("#cmbBy").val()) > 0 && $("#cmbGroups").val() == "0") {
+                fnGetDataForChart_Stacked();
+                chartColors = stackedColors;
+                data = google.visualization.arrayToDataTable(stackedChartdata);
+            }
+            else {
+                var chartRows = [];
+                chartRows.push(['Status', 'Count', { role: 'style' }, { role: 'annotation' }]);
+                $.each(chartData, function (index, cdata) {
+                    chartRows.push([cdata.DocumentStatus, cdata.Counters, cdata.DocumentColor, cdata.Counters]);
+                });
+                data = google.visualization.arrayToDataTable(chartRows);
+                padLeft = 300;
+            }
+        }
+
+        var options = {
+            title: '',
+            is3D: is3D,
+            width: "100%",
+            height: 150,
+            legend: { position: position, textStyle: { color: "#000000", bold: true } },
+            colors: chartColors,
+            isStacked: true
+            //chartArea: { left: 30 }
+        };
+
+        if ($("#cmbChartTypes").val() == "1")
+            chart = new google.visualization.PieChart(document.getElementById(chartId));
+        else
+            chart = new google.visualization.ColumnChart(document.getElementById(chartId));
+
+        google.visualization.events.addListener(chart, 'error', function (err) {
+            // check error
+            console.log(err.id, err.message);
+
+            // remove error
+            google.visualization.errors.removeError(err.id);
+
+            // remove all errors
+            google.visualization.errors.removeAll(document.getElementById(chartId));
+        });
+
+
+        chart.draw(data, options);
+
+        //calculate percentagev
+        var totalValue = 0;
+        $.each(chartData, function (index, cdata) {
+            totalValue += cdata.Counters;
+        });
+
+        $.each(chartData, function (index, cdata) {
+            if (totalValue > 0)
+                cdata.Percentage = $.common.round((parseFloat(cdata.Counters) / totalValue) * 100, 1);
+            else
+                cdata.Percentage = 0;
+        });
+        //build legend
+        var legend = "";
+        $.each(chartData, function (index, cdata) {
+            legend += '<span class="fa fa-circle" style="font-size:16px;color:' + cdata.DocumentColor + '"></span>&nbsp;&nbsp;';
+            legend += '<span>' + cdata.Counters + '</span>&nbsp;&nbsp;';
+        });
+        //$("#"+legendId).html(legend);
+
+        fnSetChartTitle();
+    }
+
+    function fnCompareDisableSelectedOptions() {
+        
+    }
+</script>

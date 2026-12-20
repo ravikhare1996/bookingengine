@@ -1,0 +1,416 @@
+﻿@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Admin;
+@{
+    var Model = ViewData.Model;
+    var hotelApiBaseUrl = (System.Configuration.ConfigurationManager.AppSettings["HotelApiBaseUrl"] ?? "/api/").TrimEnd('/') + "/";
+}
+
+<title>Hotel Details - BookStay</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<style>
+    .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+
+    /* Hotel Main Gallery Grid */
+    .image-gallery { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; height: 400px; }
+    .main-image { grid-row: 1 / 3; }
+
+    .thumbnail { position: relative; overflow: hidden; border-radius: 8px; cursor: pointer; height: 100%; }
+    .thumbnail img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
+    .thumbnail:hover img { transform: scale(1.05); }
+
+    /* Modal Styling */
+    #galleryModal { display: none; position: fixed; inset: 0; z-index: 10000; background: rgba(0, 0, 0, 0.95); }
+
+    /* Swiper Styling */
+    .swiper { width: 100%; height: 85vh; margin-top: 2vh; }
+    .swiper-slide { display: flex; align-items: center; justify-content: center; }
+    .swiper-slide img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 4px; }
+
+    /* Room Card Styling */
+    .room-card { display: flex; flex-direction: column; overflow: hidden; background: white; border: 1px solid #e5e7eb; border-radius: 0.75rem; transition: all 0.3s ease; }
+    .room-card:hover { box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); transform: translateY(-2px); }
+
+    /* Room Image Container - Responsive Width */
+    .room-image-container { position: relative; width: 100%; height: 250px; flex-shrink: 0; cursor: pointer; overflow: hidden; }
+    .room-image-container img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+    .room-image-container:hover img { transform: scale(1.1); }
+
+    /* Overlay on Room Image */
+    .room-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.3); opacity: 0; transition: opacity 0.3s; display: flex; align-items: center; justify-content: center; }
+    .room-image-container:hover .room-overlay { opacity: 1; }
+
+    /* Desktop View adjustments */
+    @@media (min-width: 768px) {
+        .room-card { flex-direction: row; height: auto; min-height: 240px; }
+        .room-image-container { width: 320px; height: auto; } /* Fixed width for image on desktop */
+    }
+
+    #loadingSpinner { display: flex; justify-content: center; align-items: center; height: 100vh; }
+    #mainContent { display: none; }
+</style>
+
+<div id="loadingSpinner">
+    <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-blue-600"></div>
+</div>
+
+<div id="mainContent">
+    <header class="gradient-bg text-white py-4 shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-hotel text-2xl"></i>
+                <h1 class="text-2xl font-bold tracking-wide">BookStay</h1>
+            </div>
+        </div>
+    </header>
+
+    <div class="bg-gray-50 border-b">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex items-center text-sm text-gray-600">
+                <button onclick="window.history.back()" class="text-blue-600 hover:text-blue-800 flex items-center mr-3 font-medium">
+                    <i class="fas fa-arrow-left mr-1"></i> Back
+                </button>
+                <span class="text-gray-400">/</span>
+                <span id="breadcrumbHotelName" class="ml-3 font-medium text-gray-800">Loading...</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-8">
+        <div class="bg-white rounded-xl shadow-xl overflow-hidden">
+
+            <div class="p-6 border-b bg-white">
+                <div class="flex flex-col md:flex-row justify-between items-start gap-4">
+                    <div>
+                        <div class="flex items-center gap-3 mb-2">
+                            <h1 id="hotelName" class="text-3xl font-bold text-gray-900">Loading Hotel...</h1>
+                            <div id="starRating" class="text-yellow-400 text-lg tracking-widest"></div>
+                        </div>
+                        <p id="hotelAddress" class="text-gray-600 flex items-start">
+                            <i class="fas fa-map-marker-alt mt-1 mr-2 text-red-500"></i>
+                            <span id="addressText">Loading address...</span>
+                        </p>
+                    </div>
+                    <div id="topFacilities" class="flex gap-2 flex-wrap justify-start md:justify-end max-w-md"></div>
+                </div>
+            </div>
+
+            <div class="p-6 bg-gray-50">
+                <div class="image-gallery rounded-xl overflow-hidden shadow-sm" id="imageGalleryGrid" onclick="openHotelMainGallery()">
+                </div>
+            </div>
+
+            <div class="p-6 grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+                <div class="lg:col-span-2">
+                    <div class="mb-10">
+                        <h3 class="text-2xl font-bold mb-4 text-gray-800 border-b pb-2">About Property</h3>
+                        <div id="hotelDescription" class="text-gray-600 text-sm leading-7 space-y-4"></div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-2xl font-bold mb-6 text-gray-800 flex items-center">
+                            <i class="fas fa-bed mr-2 text-blue-600"></i> Available Rooms
+                        </h3>
+                        <div id="roomsContainer" class="space-y-6">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-1">
+                    <div class="bg-gray-50 rounded-xl p-6 border border-gray-100 sticky top-24">
+                        <h3 class="font-bold text-lg mb-4 text-gray-800 border-b pb-2">Hotel Amenities</h3>
+                        <ul id="facilitiesList" class="grid grid-cols-1 gap-3 text-sm text-gray-700">
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="galleryModal">
+    <div class="absolute top-0 left-0 w-full p-4 flex justify-between items-center z-50 bg-gradient-to-b from-black/80 to-transparent">
+        <h3 id="galleryTitle" class="text-white text-lg font-semibold pl-4 tracking-wide">Gallery</h3>
+        <button onclick="closeGallery()" class="text-white text-4xl hover:text-gray-300 pr-4 transition">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <div class="swiper mySwiper">
+        <div class="swiper-wrapper" id="swiperWrapper">
+        </div>
+        <div class="swiper-button-next text-white"></div>
+        <div class="swiper-button-prev text-white"></div>
+        <div class="swiper-pagination text-white"></div>
+    </div>
+</div>
+
+<script>
+    let swiperInstance = null;
+    let globalHotelImages = [];
+    let globalRoomsData = [];
+
+    // --- CONFIGURATION ---
+    const urlParams = new URLSearchParams(window.location.search);
+    const hotelCode = urlParams.get('hotelCode') || '1000171';
+    const apiUrl = '@Html.Raw(hotelApiBaseUrl)' + `hotels/${hotelCode}/details`;
+
+    document.addEventListener('DOMContentLoaded', function () {
+        fetchHotelDetails();
+    });
+
+    // --- API CALL ---
+    async function fetchHotelDetails() {
+        try {
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+
+            const checkInParam = urlParams.get('checkIn');
+            const checkOutParam = urlParams.get('checkOut');
+            const checkInDate = checkInParam ? new Date(checkInParam) : today;
+            const checkOutDate = checkOutParam ? new Date(checkOutParam) : tomorrow;
+
+            const requestBody = {
+                "checkIn": checkInDate.toISOString(),
+                "checkOut": checkOutDate.toISOString(),
+                "noOfRooms": parseInt(urlParams.get('noOfRooms')) || 1,
+                "rooms": [{
+                    "adults": parseInt(urlParams.get('adults')) || 2,
+                    "children": parseInt(urlParams.get('children')) || 0,
+                    "childrenAges": []
+                }],
+                "guestNationality": "IN"
+            };
+
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify(requestBody)
+            });
+
+            if (!response.ok) throw new Error(`API Error: ${response.status}`);
+            const data = await response.json();
+            const hotel = data.hotel || data;
+
+            // Store Data Globally
+            globalHotelImages = hotel.images || [];
+            globalRoomsData = hotel.rooms || [];
+
+            // Render All Components
+            renderBasicInfo(hotel);
+            renderMainGalleryGrid(globalHotelImages);
+            renderFacilities(hotel.facilities);
+            renderRooms(globalRoomsData);
+
+            // Hide Loader
+            document.getElementById('loadingSpinner').style.display = 'none';
+            document.getElementById('mainContent').style.display = 'block';
+
+        } catch (error) {
+            console.error('Error:', error);
+            document.getElementById('loadingSpinner').innerHTML = `<div class="text-red-500 font-bold">Error: ${error.message}</div>`;
+        }
+    }
+
+    // --- RENDER FUNCTIONS ---
+
+    function renderBasicInfo(hotel) {
+        document.getElementById('hotelName').textContent = hotel.hotelName;
+        document.getElementById('breadcrumbHotelName').textContent = hotel.hotelName;
+        document.getElementById('addressText').textContent = hotel.address;
+        document.getElementById('hotelDescription').innerHTML = hotel.description;
+
+        const starsContainer = document.getElementById('starRating');
+        let starsHtml = '';
+        for (let i = 0; i < (hotel.hotelRating || 0); i++) starsHtml += '★';
+        starsContainer.textContent = starsHtml;
+    }
+
+    function renderMainGalleryGrid(images) {
+        const galleryGrid = document.getElementById('imageGalleryGrid');
+        if (!images || images.length === 0) {
+            galleryGrid.innerHTML = '<div class="col-span-3 text-center p-10 text-gray-400">No images available</div>';
+            return;
+        }
+
+        let gridHtml = `<div class="main-image thumbnail"><img src="${images[0]}" alt="Main"></div>`;
+        if (images.length > 1) gridHtml += `<div class="thumbnail"><img src="${images[1]}" alt="Img 2"></div>`;
+        if (images.length > 2) {
+            gridHtml += `
+                <div class="thumbnail relative">
+                    <img src="${images[2]}" alt="Img 3">
+                    <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center text-white font-bold text-lg">
+                        <span>+ ${images.length - 3} Photos</span>
+                    </div>
+                </div>`;
+        }
+        galleryGrid.innerHTML = gridHtml;
+    }
+
+    function renderFacilities(facilities) {
+        if (!facilities) return;
+        document.getElementById('facilitiesList').innerHTML = facilities.map(f => `<li class="flex items-center"><i class="fas fa-check-circle text-green-500 mr-2"></i>${f}</li>`).join('');
+        document.getElementById('topFacilities').innerHTML = facilities.slice(0, 4).map(f =>
+            `<span class="bg-blue-50 text-blue-700 text-xs px-3 py-1 rounded-full border border-blue-100 font-medium">${f}</span>`
+        ).join('');
+    }
+
+    function renderRooms(rooms) {
+        const container = document.getElementById('roomsContainer');
+
+        if (!rooms || rooms.length === 0) {
+            container.innerHTML = '<p class="text-gray-500 italic p-4">No rooms information available.</p>';
+            return;
+        }
+
+        let html = '';
+        rooms.forEach((room, index) => {
+            const hasImages = room.images && room.images.length > 0;
+            const roomImg = hasImages ? room.images[0] : 'https://via.placeholder.com/400x300?text=No+Room+Image';
+            const imgCount = hasImages ? room.images.length : 0;
+
+            // Badge Logic
+            const badgeHtml = (imgCount > 1)
+                ? `<div class="absolute bottom-3 right-3 bg-black/70 text-white text-xs px-3 py-1.5 rounded-md font-semibold backdrop-blur-sm flex items-center">
+                     <i class="fas fa-camera mr-1.5"></i> ${imgCount} Photos
+                   </div>`
+                : '';
+
+            // Click Logic
+            const clickAction = hasImages ? `onclick="openRoomGallery(${index})"` : '';
+            const cursorClass = hasImages ? 'cursor-pointer' : '';
+            const hoverMessage = hasImages
+                ? '<span class="bg-white text-gray-900 px-4 py-2 rounded-full font-bold shadow-lg transform translate-y-2 group-hover:translate-y-0 transition">View Gallery</span>'
+                : '';
+
+            html += `
+                <div class="room-card group">
+                    <div class="room-image-container ${cursorClass}" ${clickAction}>
+                        <img src="${roomImg}" alt="${room.roomName}">
+
+                        <div class="room-overlay">
+                            ${hoverMessage}
+                        </div>
+
+                        ${badgeHtml}
+                    </div>
+
+                    <div class="p-5 flex flex-col justify-between flex-1">
+                        <div>
+                            <div class="flex justify-between items-start">
+                                <h3 class="text-xl font-bold text-gray-800 leading-tight mb-2">${room.roomName}</h3>
+                            </div>
+
+                            <p class="text-sm text-gray-600 mb-4 line-clamp-2">
+                                ${room.roomDescription || 'Relax in our comfortable room equipped with modern amenities.'}
+                            </p>
+
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
+                                    <i class="fas fa-ruler-combined mr-1.5 text-gray-500"></i> ${room.roomSize || 'N/A'}
+                                </span>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
+                                    <i class="fas fa-user-friends mr-1.5 text-gray-500"></i> Max Guests: 2
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between border-t border-gray-100 pt-4 mt-2">
+                            <div>
+                                <p class="text-xs text-gray-500 uppercase tracking-wide">Price per night</p>
+                                <p class="text-lg font-bold text-blue-600">Check Availability</p>
+                            </div>
+                            <button onclick="selectRoom('${room.roomId}', event)" class="bg-orange-600 hover:bg-orange-700 text-white font-semibold py-2.5 px-6 rounded-lg shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5">
+                                Select Room
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = html;
+    }
+
+    // --- GALLERY & MODAL LOGIC (FIXED SWIPER LOOP) ---
+
+    function openHotelMainGallery() {
+        if (globalHotelImages.length === 0) return;
+        updateSwiperModal(globalHotelImages, "Property Gallery");
+        openModal();
+    }
+
+    function openRoomGallery(roomIndex) {
+        const room = globalRoomsData[roomIndex];
+        if (!room || !room.images || room.images.length === 0) return;
+
+        updateSwiperModal(room.images, room.roomName);
+        openModal();
+    }
+
+    function updateSwiperModal(images, title) {
+        const swiperWrapper = document.getElementById('swiperWrapper');
+        document.getElementById('galleryTitle').textContent = title;
+
+        let slidesHtml = '';
+        images.forEach(img => {
+            slidesHtml += `<div class="swiper-slide"><img src="${img}" loading="lazy"></div>`;
+        });
+        swiperWrapper.innerHTML = slidesHtml;
+
+        // DESTROY OLD INSTANCE to prevent conflicts
+        if (swiperInstance !== null) {
+            swiperInstance.destroy(true, true);
+            swiperInstance = null;
+        }
+
+        // CREATE NEW INSTANCE with LOOP LOGIC FIX
+        // Loop should be false if images <= 1 to prevent the Swiper warning
+        const shouldLoop = images.length > 1;
+
+        swiperInstance = new Swiper(".mySwiper", {
+            loop: shouldLoop,
+            spaceBetween: 30,
+            navigation: { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" },
+            pagination: { el: ".swiper-pagination", clickable: true },
+            keyboard: { enabled: true },
+            grabCursor: true,
+            observer: true, // Crucial for dynamic content
+            observeParents: true
+        });
+    }
+
+    function openModal() {
+        document.getElementById('galleryModal').style.display = 'block';
+        document.body.style.overflow = 'hidden'; // Stop background scrolling
+    }
+
+    function closeGallery() {
+        document.getElementById('galleryModal').style.display = 'none';
+        document.body.style.overflow = 'auto'; // Resume scrolling
+    }
+
+    function selectRoom(roomId, event) {
+        if (event) event.stopPropagation(); // Stop opening gallery
+        const params = new URLSearchParams(window.location.search);
+        params.set('selectedRoomId', roomId);
+
+        try {
+            const room = (globalRoomsData || []).find(r => String(r.roomId) === String(roomId));
+            if (room) {
+                localStorage.setItem('selectedRoom', JSON.stringify(room));
+                if (room.roomName) params.set('roomType', room.roomName);
+                if (room.roomPrice) params.set('price', room.roomPrice);
+            }
+        } catch(e) { console.error(e); }
+
+        const bookingUrl = "/HotelBookDetails/HotelBookDetails";
+        window.location.href = `${bookingUrl}?${params.toString()}`;
+    }
+</script>

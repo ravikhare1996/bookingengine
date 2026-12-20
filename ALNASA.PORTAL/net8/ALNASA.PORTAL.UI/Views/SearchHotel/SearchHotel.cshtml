@@ -1,0 +1,547 @@
+
+
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Admin;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+
+
+}
+
+@using (Ajax.BeginForm("Save", "SearchHotel", options))
+{
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .image-gallery {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 8px;
+            height: 400px;
+        }
+
+        .main-image {
+            grid-row: 1 / 3;
+        }
+
+        .thumbnail {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+            .thumbnail img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                transition: transform 0.3s ease;
+            }
+
+            .thumbnail:hover img {
+                transform: scale(1.05);
+            }
+
+        .amenity-icon {
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+        }
+
+        .price-highlight {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+        }
+    </style>
+   
+    <body class="bg-gray-50">
+        <!-- Header -->
+        <header class="gradient-bg text-white py-4">
+            <div class="container mx-auto px-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <i class="fas fa-bed text-2xl"></i>
+                        <h1 class="text-2xl font-bold">BookStay</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button class="bg-white/20 px-4 py-2 rounded-lg hover:bg-white/30 transition">Login</button>
+                        <button class="bg-orange-500 px-4 py-2 rounded-lg hover:bg-orange-600 transition">Sign Up</button>
+                    </div>
+                </div>
+
+                <!-- Compact Search Bar -->
+                <div class="bg-white rounded-lg p-3 shadow-lg mt-4">
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+                        <div class="relative">
+                            <div class="relative">
+                                <input type="text" id="location" placeholder="Enter destination"
+                                       class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800 text-sm"
+                                       autocomplete="off">
+                                <div id="locationDropdown" class="absolute z-10 hidden w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg max-h-60 overflow-y-auto">
+                                    <!-- Dropdown items will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <input type="date" id="checkin"
+                                   class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800 text-sm">
+                        </div>
+                        <div>
+                            <input type="date" id="checkout"
+                                   class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800 text-sm">
+                        </div>
+                        <div>
+                            <select id="guests" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800 text-sm">
+                                <option>1 Room, 2 Guests</option>
+                                <option>1 Room, 1 Guest</option>
+                                <option>1 Room, 3 Guests</option>
+                                <option>2 Rooms, 4 Guests</option>
+                            </select>
+                        </div>
+                        <div>
+                            <button class="w-full bg-cyan-400 text-white py-2 px-4 rounded-lg hover:bg-cyan-500 transition font-semibold text-sm">
+                                Modify Search
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Breadcrumb -->
+        <div class="bg-white border-b">
+            <div class="container mx-auto px-4 py-3">
+                <div class="flex items-center text-sm text-gray-600">
+                    <button onclick="goBack()" class="text-blue-500 hover:text-blue-700 flex items-center mr-2">
+                        <i class="fas fa-arrow-left mr-1"></i>
+                        Back to Search
+                    </button>
+                    <span class="mx-2">></span>
+                    <span id="breadcrumbLocation">Bangalore, India</span>
+                    <span class="mx-2">,</span>
+                    <span id="breadcrumbDates">24 May 2025, 25 May 2025</span>
+                    <span class="mx-2">,</span>
+                    <span id="breadcrumbGuests">1 Room, 2 Guests</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="container mx-auto px-4 py-6">
+            <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+                <!-- Hotel Header -->
+                <div class="p-6 border-b">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 mb-2">
+                                <h1 id="hotelName" class="text-2xl font-bold text-gray-800">The Zuri Whitefield, Bangalore</h1>
+                                <div class="flex items-center">
+                                    <div id="starRating" class="text-yellow-400 text-lg">★★★★★</div>
+                                    <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs ml-2">Hotel</span>
+                                </div>
+                            </div>
+                            <p id="hotelAddress" class="text-gray-600 text-sm mb-2">
+                                <i class="fas fa-map-marker-alt mr-1"></i>
+                                The Zuri The Zuri Hotel Building, 244, Hoody Village, 244, Whitefield Main Rd, Maruthi Nagar, Kadbi Export Promotion Industrial Area, Whitefield, Bengaluru, Karnataka 560048
+                            </p>
+                        </div>
+                        <div class="text-right">
+                            <div class="flex items-center mb-1">
+                                <span class="bg-green-500 text-white px-3 py-1 rounded font-semibold mr-2" id="ratingScore">4.5</span>
+                                <span class="text-sm font-semibold">Excellent</span>
+                            </div>
+                            <p class="text-xs text-gray-600" id="reviewCount">223 reviews</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Image Gallery -->
+                <div class="image-gallery p-6">
+                    <div class="main-image thumbnail">
+                        <img id="mainImage" src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600" alt="Hotel Main" class="rounded-lg">
+                    </div>
+                    <div class="thumbnail">
+                        <img src="https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=300" alt="Hotel Room" class="rounded-lg">
+                    </div>
+                    <div class="thumbnail relative">
+                        <img src="https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=300" alt="Hotel Lobby" class="rounded-lg">
+                        <div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center text-white font-semibold rounded-lg">
+                            <span>+48 PHOTOS</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Room Selection and Booking -->
+                <div class="p-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Room Details -->
+                        <div class="lg:col-span-2">
+                            <div class="border rounded-lg p-4 mb-4">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold">Zuri Room with 01 King Size Bed</h3>
+                                    <div class="text-right">
+                                        <div class="flex items-center">
+                                            <span class="text-red-500 line-through text-sm mr-2" id="originalPrice">₹13,815</span>
+                                            <span class="text-2xl font-bold" id="currentPrice">₹8,240</span>
+                                        </div>
+                                        <p class="text-xs text-gray-600">₹1,890 Taxes & fees</p>
+                                        <p class="text-xs text-gray-600">Base price (Per Night)</p>
+                                    </div>
+                                </div>
+
+                                <p class="text-sm text-gray-600 mb-4">2 x Guest | 1 x Room</p>
+
+                                <!-- Amenities -->
+                                <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
+                                    <div class="flex items-center text-sm text-green-600">
+                                        <i class="fas fa-dumbbell amenity-icon text-green-500"></i>
+                                        <span>Gym</span>
+                                    </div>
+                                    <div class="flex items-center text-sm text-green-600">
+                                        <i class="fas fa-swimming-pool amenity-icon text-green-500"></i>
+                                        <span>Swimming Pool</span>
+                                    </div>
+                                    <div class="flex items-center text-sm text-green-600">
+                                        <i class="fas fa-spa amenity-icon text-green-500"></i>
+                                        <span>Spa</span>
+                                    </div>
+                                    <div class="flex items-center text-sm text-green-600">
+                                        <i class="fas fa-utensils amenity-icon text-green-500"></i>
+                                        <span>Restaurant</span>
+                                    </div>
+                                    <div class="flex items-center text-sm text-green-600">
+                                        <i class="fas fa-cocktail amenity-icon text-green-500"></i>
+                                        <span>Bar</span>
+                                    </div>
+                                    <button class="flex items-center text-sm text-blue-500 hover:text-blue-700">
+                                        <i class="fas fa-plus amenity-icon text-blue-500"></i>
+                                        <span>More Amenities</span>
+                                    </button>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="flex gap-3">
+                                    <button class="flex-1 bg-blue-100 text-blue-600 py-3 px-4 rounded-lg hover:bg-blue-200 transition font-semibold">
+                                        Select Rooms
+                                    </button>
+                                    <button onclick="bookNow()" class="flex-1 bg-orange-500 text-white py-3 px-4 rounded-lg hover:bg-orange-600 transition font-semibold">
+                                        Book Now
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Additional Info -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                                    <h4 class="font-semibold text-green-800 mb-2">Free Cancellation</h4>
+                                    <p class="text-green-700 text-sm">Cancel up to 24 hours before check-in</p>
+                                </div>
+                                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                                    <h4 class="font-semibold text-blue-800 mb-2">Instant Confirmation</h4>
+                                    <p class="text-blue-700 text-sm">Your booking is confirmed immediately</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Booking Summary -->
+                        <div class="lg:col-span-1">
+                            <div class="bg-gray-50 rounded-lg p-4 sticky top-4">
+                                <h3 class="font-semibold mb-4">Booking Summary</h3>
+
+                                <div class="space-y-3 mb-4">
+                                    <div class="flex justify-between text-sm">
+                                        <span>Check-in:</span>
+                                        <span id="summaryCheckin">24 May 2025</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span>Check-out:</span>
+                                        <span id="summaryCheckout">25 May 2025</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span>Duration:</span>
+                                        <span>1 Night</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span>Guests:</span>
+                                        <span id="summaryGuests">2 Adults</span>
+                                    </div>
+                                </div>
+
+                                <div class="border-t pt-3 space-y-2">
+                                    <div class="flex justify-between text-sm">
+                                        <span>Room Rate:</span>
+                                        <span id="summaryRoomRate">₹8,240</span>
+                                    </div>
+                                    <div class="flex justify-between text-sm">
+                                        <span>Taxes & Fees:</span>
+                                        <span>₹1,890</span>
+                                    </div>
+                                    <div class="flex justify-between font-semibold text-lg border-t pt-2">
+                                        <span>Total:</span>
+                                        <span id="summaryTotal">₹10,130</span>
+                                    </div>
+                                </div>
+
+                                <button onclick="proceedToPayment()" class="w-full bg-orange-500 text-white py-3 rounded-lg hover:bg-orange-600 transition font-semibold mt-4">
+                                    Proceed to Payment
+                                </button>
+
+                                <p class="text-xs text-gray-600 text-center mt-2">
+                                    Free cancellation until 23 May 2025
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            // Parse URL parameters and populate page
+            document.addEventListener('DOMContentLoaded', function () {
+                const urlParams = new URLSearchParams(window.location.search);
+                populateHotelDetails(urlParams);
+                populateSearchForm(urlParams);
+            });
+
+            function populateHotelDetails(params) {
+                // Hotel basic info
+                if (params.get('hotelName')) {
+                    document.getElementById('hotelName').textContent = params.get('hotelName');
+                }
+
+                if (params.get('hotelLocation')) {
+                    document.getElementById('hotelAddress').innerHTML =
+                        `<i class="fas fa-map-marker-alt mr-1"></i>${params.get('hotelLocation')}`;
+                }
+
+                // Rating and reviews
+                if (params.get('rating')) {
+                    const rating = parseFloat(params.get('rating'));
+                    document.getElementById('ratingScore').textContent = rating.toFixed(1);
+                    document.getElementById('starRating').textContent = '★'.repeat(Math.floor(rating));
+                }
+
+                if (params.get('reviews')) {
+                    document.getElementById('reviewCount').textContent = `${params.get('reviews')} reviews`;
+                }
+
+                // Pricing
+                if (params.get('price')) {
+                    const price = parseInt(params.get('price'));
+                    document.getElementById('currentPrice').textContent = `₹${price.toLocaleString()}`;
+                    document.getElementById('summaryRoomRate').textContent = `₹${price.toLocaleString()}`;
+
+                    // Calculate total with taxes
+                    const taxes = Math.round(price * 0.18); // 18% tax example
+                    const total = price + taxes;
+                    document.getElementById('summaryTotal').textContent = `₹${total.toLocaleString()}`;
+                }
+
+                if (params.get('originalPrice')) {
+                    document.getElementById('originalPrice').textContent = `₹${parseInt(params.get('originalPrice')).toLocaleString()}`;
+                }
+
+                // Main image
+                if (params.get('image')) {
+                    document.getElementById('mainImage').src = params.get('image');
+                }
+            }
+
+            function populateSearchForm(params) {
+                // Search form fields
+                if (params.get('location')) {
+                    document.getElementById('location').value = params.get('location');
+                    document.getElementById('breadcrumbLocation').textContent = params.get('location');
+                }
+
+                if (params.get('checkin')) {
+                    document.getElementById('checkin').value = params.get('checkin');
+                    document.getElementById('summaryCheckin').textContent = formatDate(params.get('checkin'));
+                }
+
+                if (params.get('checkout')) {
+                    document.getElementById('checkout').value = params.get('checkout');
+                    document.getElementById('summaryCheckout').textContent = formatDate(params.get('checkout'));
+                }
+
+                if (params.get('guests')) {
+                    document.getElementById('guests').value = params.get('guests');
+                    document.getElementById('breadcrumbGuests').textContent = params.get('guests');
+                    document.getElementById('summaryGuests').textContent = params.get('guests').split(',')[1].trim();
+                }
+
+                // Update breadcrumb dates
+                if (params.get('checkin') && params.get('checkout')) {
+                    const checkinDate = formatDate(params.get('checkin'));
+                    const checkoutDate = formatDate(params.get('checkout'));
+                    document.getElementById('breadcrumbDates').textContent = `${checkinDate}, ${checkoutDate}`;
+                }
+            }
+
+            function formatDate(dateString) {
+                const date = new Date(dateString);
+                return date.toLocaleDateString('en-GB', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            }
+
+            function goBack() {
+                // Go back to search results or create new search URL
+                const params = new URLSearchParams(window.location.search);
+                const searchParams = new URLSearchParams({
+                    location: params.get('location') || 'Bangalore, India',
+                    checkin: params.get('checkin') || '',
+                    checkout: params.get('checkout') || '',
+                    guests: params.get('guests') || '1 Room, 2 Guests'
+                });
+
+                window.location.href = `index.html?${searchParams.toString()}`;
+            }
+
+            function bookNow() {
+                const params = new URLSearchParams(window.location.search);
+
+                // Create booking URL with all necessary parameters
+                const bookingParams = new URLSearchParams({
+                    hotelId: params.get('hotelId'),
+                    hotelName: params.get('hotelName'),
+                    checkin: params.get('checkin'),
+                    checkout: params.get('checkout'),
+                    guests: params.get('guests'),
+                    price: params.get('price'),
+                    roomType: 'Zuri Room with 01 King Size Bed'
+                });
+
+                // Redirect to booking page
+                window.location.href = `booking.html?${bookingParams.toString()}`;
+            }
+
+            function proceedToPayment() {
+                bookNow(); // Same as book now for this demo
+            }
+
+            // Modify search functionality
+            document.querySelector('.bg-cyan-400').addEventListener('click', function () {
+                const newParams = new URLSearchParams({
+                    location: document.getElementById('location').value,
+                    checkin: document.getElementById('checkin').value,
+                    checkout: document.getElementById('checkout').value,
+                    guests: document.getElementById('guests').value
+                });
+
+                window.location.href = `index.html?${newParams.toString()}`;
+            });
+
+
+            // Add this script to handle the searchable dropdown
+            document.addEventListener('DOMContentLoaded', function () {
+                const locationInput = document.getElementById('location');
+                const locationDropdown = document.getElementById('locationDropdown');
+                let debounceTimer;
+
+                // Event listener for input changes
+                locationInput.addEventListener('input', function (e) {
+                    clearTimeout(debounceTimer);
+                    const query = e.target.value.trim();
+
+                    if (query.length < 2) {
+                        locationDropdown.classList.add('hidden');
+                        return;
+                    }
+
+                    debounceTimer = setTimeout(() => {
+                        fetchLocations(query);
+                    }, 300);
+                });
+
+                // Close dropdown when clicking outside
+                document.addEventListener('click', function (e) {
+                    if (!locationInput.contains(e.target) && !locationDropdown.contains(e.target)) {
+                        locationDropdown.classList.add('hidden');
+                    }
+                });
+
+                // Function to fetch locations from API
+                function fetchLocations(query) {
+                    // Replace this with your actual API endpoint
+                    const apiUrl = `https://api.example.com/locations?query=${encodeURIComponent(query)}`;
+
+                    // For demo purposes, we'll use mock data
+                    // In production, replace this with actual API call
+                    console.log(`Fetching locations for: ${query}`);
+
+                    // Mock API response (replace with actual fetch)
+                    const mockLocations = [
+                        { id: 1, name: "Bangalore, India", type: "City" },
+                        { id: 2, name: "Bangalore International Airport (BLR), India", type: "Airport" },
+                        { id: 3, name: "Bangalore Palace, India", type: "Landmark" },
+                        { id: 4, name: "Whitefield, Bangalore, India", type: "District" },
+                        { id: 5, name: "MG Road, Bangalore, India", type: "Area" }
+                    ];
+
+                    // Filter mock data based on query
+                    const filteredLocations = mockLocations.filter(location =>
+                        location.name.toLowerCase().includes(query.toLowerCase())
+                    );
+
+                    displayLocations(filteredLocations);
+
+                    // Actual API call would look like this:
+                    /*
+                    fetch(apiUrl)
+                        .then(response => response.json())
+                        .then(data => displayLocations(data))
+                        .catch(error => {
+                            console.error('Error fetching locations:', error);
+                            locationDropdown.classList.add('hidden');
+                        });
+                    */
+                }
+
+                // Function to display locations in dropdown
+                function displayLocations(locations) {
+                    if (locations.length === 0) {
+                        locationDropdown.innerHTML = '<div class="p-2 text-gray-500">No locations found</div>';
+                        locationDropdown.classList.remove('hidden');
+                        return;
+                    }
+
+                    locationDropdown.innerHTML = '';
+                    locations.forEach(location => {
+                        const item = document.createElement('div');
+                        item.className = 'p-2 hover:bg-gray-100 cursor-pointer flex justify-between items-center';
+                        item.innerHTML = `
+                            <span>${location.name}</span>
+                            <span class="text-xs text-gray-500">${location.type}</span>
+                        `;
+
+                        item.addEventListener('click', () => {
+                            locationInput.value = location.name;
+                            locationDropdown.classList.add('hidden');
+                        });
+
+                        locationDropdown.appendChild(item);
+                    });
+
+                    locationDropdown.classList.remove('hidden');
+                }
+            });
+
+        </script>
+    </body>
+}

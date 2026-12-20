@@ -1,0 +1,96 @@
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    string fromDate = DateTime.Now.Day + "/" + DateTime.Now.Month + "/" + DateTime.Now.Year;
+    string toDate = DateTime.Now.Day + "/" + DateTime.Now.Month + "/" + DateTime.Now.Year;
+
+}
+@*<script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>*@
+    
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs">
+            <li class="active"><a href="#divAuditLog" data-toggle="tab">Audit Log</a></li>
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divAuditLog" style="margin-bottom:-4px">
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        <table cellpadding="0" cellspacing="0" style="" class="col-md-12">
+                            <tr>
+                                <td style="width:8%;text-align:@Common.Right;">@Labels.UserName :</td>
+                                <td style="width:15%;padding-left:10px;padding-right:10px">
+                                    <select class="form-control" id="cmbUserName" name="cmbUserName"></select>
+                                </td>
+                                <td style="width:8%;text-align:@Common.Right;">@Labels.Date :</td>
+                                <td style="width:30%;padding-left:10px;padding-right:10px">
+                                    @await Html.PartialAsync("~/Views/Shared/EditorTemplates/DateRangeWM.cshtml")
+                                </td>
+                                <td style="width:20%;padding-left:15px;padding-right:15px">
+                                    <button id="btnSearch" type="button" class="btn btn-primary btnMinWidth">
+                                        <span class="fa fa-search"> </span>
+                                        <span>@Common.Search</span>
+                                    </button>
+                                </td>
+                                <td style="width:5%"></td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="form-group">
+                        <div style="font-size:0.02pt;height:1px;border-bottom:2px solid #3e8fb8;margin:15px;margin-top:0px;margin-bottom:5px;"></div>
+                    </div>
+                </div>
+                @await Html.PartialAsync("~/Views/Company/AuditList.cshtml")
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<script type="text/javascript">
+    var lstUsers = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Users)));
+    $("#cmbUserName").select2({
+        data: lstUsers,
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+    $("#cmbUserName").val("@ViewBag.UserId").trigger("change");
+
+
+    
+    $("#btnSearch").on("click", function () {
+        var isValid = true;
+        if ($.trim($("#txtFromDate").val()) == "") {
+            $("#txtFromDate").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+        if ($.trim($("#txtToDate").val()) == "") {
+            $("#txtToDate").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+        if (!isValid) return false;
+        MVCGrid.setAdditionalQueryOptions('AuditUserLogGrid',
+        {
+            search: $('input[type="search"]').val(),
+            userId :$("#cmbUserName").val(),
+            fromDate: $("#txtFromDate").val(),
+            toDate: $("#txtToDate").val()
+        });
+
+    });
+
+    $('input[type="search"][data-mvcgrid-name="AuditUserLogGrid"]').removeAttr("data-mvcgrid-apply-additional");
+    $('input[type="search"][data-mvcgrid-name="AuditUserLogGrid"]').on("keyup", function () {
+        var searchVal = $('input[type="search"][data-mvcgrid-name="AuditUserLogGrid"]').val();
+        MVCGrid.setAdditionalQueryOptions('AuditUserLogGrid',
+          {
+              search: searchVal,
+              userId: $("#cmbUserName").val(),
+              fromDate: $("#txtFromDate").val(),
+              toDate: $("#txtToDate").val()
+          });
+    });
+
+</script>

@@ -1,0 +1,120 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    font-family: Arial, sans-serif;
+}
+.container2 {
+    width: 100%;
+    /* margin: auto; */
+    display: flex;
+    flex-direction: column;
+}
+.filter-bar2 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    background: #f1f1f1;
+    padding: 10px;
+    border-radius: 5px;
+}
+.airline-filter2 {
+    display: flex;
+    align-items: center;
+    /* gap: 10px; */
+    width: 100%;
+    justify-content: space-between;
+}
+.airline-filter2 button {
+    background: #007bff;
+    color: white;
+    border: none;
+/*    padding: 5px 10px;*/
+    cursor: pointer;
+    border-radius: 5px;
+    height: 50px;
+    width: 37px;
+}
+.airline-logos2{
+    display: flex;
+    width: 100%;
+    justify-content: space-evenly;
+
+}
+.row2{
+    width: 100%;
+}
+.airline-logos2 img {
+    width: 40px;
+    height: 30px;
+    margin: 0 5px;
+}
+.filter-options2{
+    display: flex;
+    /* gap: 10px; */
+    align-items: center;
+    justify-content: space-between;
+}
+select {
+    padding: 5px;
+    border-radius: 3px;
+    width: -webkit-fill-available;
+    height: 45px ;
+}
+.search-bar2 {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.search-bar2 input {
+    padding: 5px;
+    border-radius: 3px;
+    border: 1px solid #ccc;
+}
+.date-navigation2 {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+    .date-navigation2 button {
+        background: #034ea8;
+        color: white;
+        padding: 8px 15px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+.one-section{
+    width: 100%;
+}
+.row1{
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+}
+.row1{
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+}
+.row3{
+    display: flex;
+    justify-content: space-between;
+
+}
+@media (max-width: 768px) {
+    .filter-bar2 {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .filter-options2, .search-bar2 {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .date-navigation2 {
+        justify-content: center;
+    }
+}

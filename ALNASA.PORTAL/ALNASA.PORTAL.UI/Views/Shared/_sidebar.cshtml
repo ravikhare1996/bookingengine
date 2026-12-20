@@ -1,0 +1,168 @@
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.BOL.Resources
+@using System.Data;
+@using System.Linq;
+@using ALNASA.PORTAL.BOL.Admin;
+@{
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    //options.Confirm = "Do you wish to submit this form?";
+    options.OnBegin = "OnBeginMenu";
+    options.OnComplete = "OnCompleteGrid";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessMenu";
+    options.LoadingElementDuration = 10;
+    //options.LoadingElementId = "divProgress";
+    options.UpdateTargetId = "divPartialContainer";
+    options.InsertionMode = InsertionMode.Replace;
+
+    DataTable oDtMenuGroups = ((DataTable)ViewBag.MenuGroups).Copy();
+    DataTable oDtMenus = ((DataTable)ViewBag.Menus).Copy();
+    // Put account and role grants in the normal Search navigation, exactly once.
+    foreach (DataRow row in oDtMenus.Select("Controller = 'AdminHotelReports'"))
+    {
+        oDtMenus.Rows.Remove(row);
+    }
+    var searchRows = oDtMenus.Rows.Cast<DataRow>().Where(r =>
+        (r["Action"].ToString() == "ShowHotel" || r["Action"].ToString() == "ShowFlight")
+        && r["Permission"].ToString() != "0").ToList();
+    var reportActions = new[] { "SyncReport", "BookingReport" }.Where(action =>
+        ALNASA.PORTAL.UI.Controllers.HotelReportAccess.CanView(Session, action)).ToList();
+    if (reportActions.Any())
+    {
+        int searchGroup = searchRows.Any() ? Convert.ToInt32(searchRows.Last()["MenuGroup"]) : -6403;
+        if (!oDtMenuGroups.Rows.Cast<DataRow>().Any(r => Convert.ToInt32(r["MenuGroupId"]) == searchGroup))
+        {
+            var group = oDtMenuGroups.NewRow();
+            group["MenuGroupId"] = searchGroup;
+            group["MenuGroupNameEn"] = "Search Area";
+            group["MenuGroupNameAr"] = "Search Area";
+            group["ParentGroup"] = 0;
+            group["HasSubMenu"] = "no";
+            oDtMenuGroups.Rows.Add(group);
+        }
+        foreach (DataRow group in oDtMenuGroups.Rows)
+        {
+            if (Convert.ToInt32(group["MenuGroupId"]) == searchGroup)
+            {
+                group["MenuGroupNameEn"] = "Search Area";
+            }
+        }
+        int insertAt = searchRows.Any() ? oDtMenus.Rows.IndexOf(searchRows.Last()) + 1 : oDtMenus.Rows.Count;
+        foreach (string action in reportActions)
+        {
+            var row = oDtMenus.NewRow();
+            row["MenuId"] = action == "SyncReport" ? 6403 : 6404;
+            row["MenuGroup"] = searchGroup;
+            row["MenuNameEn"] = action == "SyncReport" ? "Hotel Master Sync Report" : "Hotel Booking Details Report";
+            row["MenuNameAr"] = row["MenuNameEn"];
+            row["Controller"] = "AdminHotelReports";
+            row["Action"] = action;
+            row["Icon"] = action == "SyncReport" ? "fa fa-refresh" : "fa fa-file-text-o";
+            row["Permission"] = "1";
+            row["Permissions"] = "1";
+            oDtMenus.Rows.InsertAt(row, insertAt++);
+        }
+    }
+
+    string menuItemIcon = "fa fa-angle-" + @Common.Right;
+
+}
+<aside class="sidePanel">
+    <div class="nav-side-menu">
+        <div class="menu-list">
+            <div id="divMenuTab1">
+                <ul id="sidebar-menu" class="menu-content collapse out">
+                    <li id="hrefHotelRoomInfo" style="display:none">
+                        @Ajax.RawActionLink("<i class=\"" + @menuItemIcon + "\"></i><span>Arrival List</span>", "ArrivalListReport", "Umrah/Report", options)
+                        @*<i class="fa fa-desktop fa-lg btn pull-right menuRightIcon"></i>*@
+                    </li>
+                    <li id='hrefDashboard'>
+                        @Ajax.RawActionLink("<i class=\"" + @menuItemIcon + "\"></i> <span>" + Labels.Home + "</span>", "Dashboard", "Home", options)
+                        @*<i class="fa fa-desktop fa-lg btn pull-right menuRightIcon"></i>*@
+                    </li>
+
+                    @if (ViewBag.CompanyId == 0)
+                    {
+                        <li>
+                            @Ajax.RawActionLink("<i class=\"fa fa-angle-right\"></i> <span>Company</span>", "Company", "Company", options)
+                            @*<i class="fa fa-desktop fa-lg btn pull-right menuRightIcon"></i>*@
+                        </li>
+                    }
+                    @foreach (DataRow oDrGroup in oDtMenuGroups.Rows)
+                    {
+                        string menuGroupName = oDrGroup["MenuGroupNameEn"].ToString();
+                        if (ViewBag.Language == "ar") { menuGroupName = oDrGroup["MenuGroupNameAr"].ToString(); }
+                        if (oDrGroup["ParentGroup"].ToString() == "0" && oDrGroup["HasSubMenu"].ToString() == "no")
+                        {
+                            <li data-toggle="collapse" data-target="#subMenu_@oDrGroup["MenuGroupId"].ToString()" class="collapsed" menulevel="1">
+                                <i class="fa fa-level-down"></i>
+                                @menuGroupName
+                                <i class="fa fa-share-alt fa-lg btn pull-right menuRightIcon"></i>
+                            </li>
+                            <ul class="sub-menu collapse" id="subMenu_@oDrGroup["MenuGroupId"].ToString()">
+                                @foreach (DataRow oDrMenu in oDtMenus.Select("MenuGroup = " + oDrGroup["MenuGroupId"].ToString()))
+                                {
+                                    string menuName = oDrMenu["MenuNameEn"].ToString();
+                                    if (ViewBag.Language == "ar") { menuName = oDrMenu["MenuNameAr"].ToString(); }
+                                    if (oDrMenu["Permission"].ToString() == "0") { continue; }
+                                    <li>
+                                        @Ajax.RawActionLink("<i class=\"" + oDrMenu["Icon"].ToString().Replace("right", @Common.Right) + "\"></i> <span>" + menuName + "</span>", oDrMenu["Action"].ToString(), oDrMenu["Controller"].ToString(), options)
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else if (oDrGroup["ParentGroup"].ToString() == "0" && oDrGroup["HasSubMenu"].ToString() == "yes")
+                        {
+                            <li data-toggle="collapse" data-target="#subMenu_@oDrGroup["MenuGroupId"].ToString()" class="collapsed" menulevel="1">
+                                <i class="fa fa-level-down"></i>
+                                @menuGroupName
+                                <i class="fa fa-share-alt fa-lg btn pull-right menuRightIcon"></i>
+                            </li>
+                            <ul class="sub-sub-menu collapse" id="subMenu_@oDrGroup["MenuGroupId"].ToString()">
+                                @foreach (DataRow oDrSubGroup in oDtMenuGroups.Select("ParentGroup=" + oDrGroup["MenuGroupId"].ToString()))
+                                {
+                                    menuGroupName = oDrSubGroup["MenuGroupNameEn"].ToString();
+                                    if (ViewBag.Language == "ar") { menuGroupName = oDrSubGroup["MenuGroupNameAr"].ToString(); }
+                                    <li data-toggle="collapse" data-target="#subMenu_sub_@oDrSubGroup["MenuGroupId"].ToString()" class="collapsed" menulevel="2" style="color:white;padding-@Common.Left:15px">
+                                        <i class="fa fa-level-down"></i>
+                                        @menuGroupName
+                                        <i class="fa fa-share-alt fa-lg btn pull-right menuRightIcon"></i>
+                                    </li>
+                                    <ul class="sub-menu collapse" id="subMenu_sub_@oDrSubGroup["MenuGroupId"].ToString()">
+                                        @foreach (DataRow oDrMenu in oDtMenus.Select("MenuGroup = " + oDrSubGroup["MenuGroupId"].ToString()))
+                                        {
+                                            string menuName = oDrMenu["MenuNameEn"].ToString();
+                                            if (ViewBag.Language == "ar") { menuName = oDrMenu["MenuNameAr"].ToString(); }
+                                            if (oDrMenu["Permission"].ToString() == "0") { continue; }
+                                            <li style="padding-@Common.Left:30px">
+                                                @Ajax.RawActionLink("<i class=\"" + oDrMenu["Icon"].ToString().Replace("right", @Common.Right) + "\"></i> <span>" + menuName + "</span>", oDrMenu["Action"].ToString(), oDrMenu["Controller"].ToString(), options)
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                            </ul>
+                        }
+                    }
+                </ul>
+            </div>
+            <div  id="divMenuTab2"  style="display:none">
+                <div style="padding:5px;padding-@Common.Left:8px">
+                    <input class="form-control" id="txtSearchMenu" maxlength="50" type="text" value="" />
+                </div>
+                <ul id="sideBarMenu" class="menu-content collapse out">
+                    @foreach (DataRow oDrMenu in oDtMenus.Rows)
+                    {
+                        string menuName = oDrMenu["MenuNameEn"].ToString();
+                        if (ViewBag.Language == "ar") { menuName = oDrMenu["MenuNameAr"].ToString(); }
+                        if (oDrMenu["Permission"].ToString() == "0") { continue; }
+                        <li style="padding-@Common.Left:5px">
+                            @Ajax.RawActionLink("<i class=\"" + oDrMenu["Icon"].ToString().Replace("right", @Common.Right) + "\"></i> <span>" + menuName + "</span>", oDrMenu["Action"].ToString(), oDrMenu["Controller"].ToString(), options)
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+</aside>

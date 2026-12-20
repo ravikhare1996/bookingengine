@@ -1,0 +1,271 @@
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.BOL.Resources;
+@using ALNASA.PORTAL.UI.Resources;
+@{
+}
+
+<div>
+    <div class="CustomAccordionHeader" container="divSearch">
+        @Labels_HR.Documents
+        @*<div style="float:@Common.Right;"><span class="glyphicon glyphicon-chevron-down"></span></div>*@
+    </div>
+    <div class="CustomAccordionContent" id="divEmployeeSubContainer" style="overflow-x:hidden;overflow-y:auto;background-color:white;padding:10px">
+
+        <table class="table tree-cycle table-bordered table-condensed col-md-12" style="margin:0px;padding-left:0px;padding-bottom:10px;margin-bottom:10px">
+            <thead>
+                <tr>
+                    <th style="width:30%">@Labels_HR.DocumentType</th>
+                    <th style="width:20%">@Labels_HR.ExpiryDate</th>
+                    <th style="width:40%">@Labels.File</th>
+                    <th style="width:10%">&nbsp;</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr id="trAttachments">
+                    <td>
+                        <select class="form-control" id="cmbDocumentType" name="cmbDocumentType"></select>
+                    </td>
+                    <td>
+                        <input class="form-control" id="txtExpiryDate" maxlength="20" type="text" value="" readonly="readonly" />
+                    </td>
+                    <td>
+                        <input class="form-control" id="txtFileUpload" type="file" value="" disabled />
+                    </td>
+                    <td align="right" style="min-width:110px">
+                        <button id="btnAddDocuments" type="button" class="btn btn-primary btn-sm">
+                            <span class="glyphicon glyphicon-plus"></span>
+                            <span>@Common.Add</span>
+                        </button>
+                    </td>
+                </tr>
+                <tr id="trAppendDocuments" style="border-top:1px solid #000"></tr>
+            </tbody>
+        </table>
+        <button id="btnSaveED" type="button" class="btn btn-primary btnMinWidth">
+            <span class="glyphicon glyphicon-save"> </span>
+            <span>@Common.Save</span>
+        </button>
+        <div id="divViewFileUploaded" style="z-index:99999;overflow-y:hidden;overflow-x:hidden;padding:0px">
+            <div>
+                <iframe id="frameFUV" src="../Account/Empty" style="width:100%;height:100%" frameborder="0"></iframe>
+            </div>
+        </div>
+        @*Attachments*@
+        
+    </div>
+</div>
+<script type="text/javascript">
+    var lstDocumentTypes = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.DocumentTypes)));
+    //var lstDocuments = [];
+    var lstDocuments =  $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.JSONDocuments)));
+    $("#cmbDocumentType").select2({
+        data: lstDocumentTypes,
+        placeholder: "@Common.Select",
+        width: "100%"
+    }).on("change", function () {
+        $("#txtFileUpload").removeAttr("disabled");
+        $("#cmbDocumentType").next().find('.select2-selection').css({
+            backgroundColor: "#ffffff"
+        });
+    });
+    $("#cmbDocumentType").val("-1").trigger("change");
+
+    $("#txtExpiryDate").datepicker({
+        changeMonth: true,
+        changeYear: true,
+        dateFormat: "dd/mm/yy",
+    }).on("change", function () {
+        $("#txtExpiryDate").css("backgroundColor", "#ffffff");
+    });
+
+    $("#txtExpiryDate").css("background-color", "#fff");
+
+
+    $("#divViewFileUploaded").dialog({
+        autoOpen: false,
+        resizable: false,
+        closeOnEscape: true,
+        title: "View",
+        width: $(window).width() - 150,
+        height: $(window).height() - 100,
+        modal: true,
+        open: function (event, ui) {
+            //hide close button.
+            //$(this).parent().children().children('.ui-dialog-titlebar-close').hide();
+        }
+    });
+    $("#frameFUV").height($(document).height() - 150);
+
+    function fnViewFileUpload() {
+        var path = $(this).attr("path").toLowerCase();
+        var uri = document.location.href.toLowerCase();
+        uri = uri.substring(0, uri.indexOf("home"));
+        if ($(this).attr("saved") == "no")
+            uri += "userfiles/" + path;
+        else
+            uri += path;
+        $("#frameFUV").attr("src", uri + "?r=" + $.common.uniqueNumber());
+        $("#divViewFileUploaded").dialog("open");
+    }
+
+    $("#btnAddDocuments").on("click", function () {
+        var isValid = true;
+        if ($("#cmbDocumentType").val() == null) {
+            $("#cmbDocumentType").next().find('.select2-selection').css({
+                backgroundColor: "#eddddd"
+            });
+            isValid = false;
+        }
+        if ($("#txtExpiryDate").val() == "") {
+            $("#txtExpiryDate").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+        if ($("#txtFileUpload").val() == "") {
+            $("#txtFileUpload").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+        if (uploadedFile == null) isValid = false;
+        if (isValid) {
+            var sNodeTemplate = "";
+            var uri = document.location.href.toLowerCase();
+            uri = uri.substring(0, uri.indexOf("home"));
+            uri += "userfiles/" + uploadedFile;
+
+            var newfile = { 'EDID': $.common.uniqueNumber(), DocumentTypeId: $("#cmbDocumentType").val(), DocumentType: $.common.GetTextFromSelect("cmbDocumentType"), 'ExpiryDate': $("#txtExpiryDate").val(), 'DocumentPath': uploadedFile, 'New': true };
+            console.log(lstDocuments);
+            lstDocuments.push(newfile);
+            sNodeTemplate = '<tr class="rowAT" rowId="' + newfile.EDID + '">'
+            sNodeTemplate += '<td colspan="3">' + '<b><span style="color:#03c203">' + (newfile.DocumentPath.split('.').length > 2 ? newfile.DocumentPath.split('.')[2].toUpperCase() : newfile.DocumentPath.split('.')[1].toUpperCase()) + '</span> - ' + newfile.DocumentType + ' (' + newfile.ExpiryDate + ')</b></td>';
+            sNodeTemplate += '<td style="text-align:@Common.Right">';
+            sNodeTemplate += '<button dataId="' + newfile.EDID + '" path="' + newfile.DocumentPath + '" saved="no" type="button" class="btn btn-primary btn-xs btnViewUF"> <span class="glyphicon glyphicon-eye-open"></span> <span></span> </button>&nbsp;&nbsp;';
+            sNodeTemplate += '<button dataId="' + newfile.EDID + '" type="button" class="btn btn-primary btn-xs btnDelete"> <span class="glyphicon glyphicon-trash"></span> <span></span> </button></td>'
+            sNodeTemplate += '</tr>';
+            $("#trAppendDocuments").before(sNodeTemplate);
+            $(".btnDelete").unbind("click", DeleteRowItem);
+            $(".btnDelete").bind("click", DeleteRowItem);
+            uploadedFile = null;
+            $("#cmbDocumentType").val("0").trigger("change");
+            $("#txtExpiryDate").val("");
+            $("#txtFileUpload").val(null);
+            $(".btnViewUF").unbind().bind("click", fnViewFileUpload);
+        }
+    });
+
+    function DeleteRowItem() {
+        var EDID = $(this).attr("dataId");
+        var rowIndex = 0;
+        $.each(lstDocuments, function (index, data) {
+            if (data.EDID == EDID) {
+                data.Deleted = true;
+                return false;
+            }
+        });
+        $('[rowId="' + EDID + '"]').remove();
+    }
+
+    var uploadedFile = null;
+    $('#txtFileUpload').on('change', function (e) {
+        var files = e.target.files;
+        uploadedFile = null;
+        if (e.target.files == null || e.target.files == undefined) {
+            $.common.alert("@JavaScriptMessages.AlertMessage", "This browser doesn't support HTML5 file uploads!");
+            return;
+        }
+        if (!fnValidFileExt($(this).val())) {
+            $("#txtFileUpload").val(null);
+            $.common.alert("@JavaScriptMessages.AlertMessage", "Only *.pdf, *.png & *.jpg files are allowed.");
+            return a;
+        }
+        if ($(this).val() == "") return;
+        var myID = 3; //uncomment this to make sure the ajax URL works
+        if (files.length > 0) {
+            if (window.FormData !== undefined) {
+                var data = new FormData();
+                for (var x = 0; x < files.length; x++) {
+                    data.append("file" + x, files[x]);
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url: '/Account/UploadFile?id=' + myID,
+                    contentType: false,
+                    processData: false,
+                    data: data,
+                    beforeSend: function () {
+                        $(".bgLoading").show();
+                    },
+                    success: function (result) {
+                        var queryResult = $.parseJSON(result);
+                        if (queryResult.ErrorNo == 0) {
+                            uploadedFile = queryResult.OtherData;
+                        }
+                        else {
+                            $.common.alert("@JavaScriptMessages.AlertMessage", "Error while uploading file, please try again.");
+                        }
+                        $("#txtFileUpload").css("backgroundColor", "#fff");
+                    },
+                    error: function (xhr, status, p3, p4) {
+                        var err = "Error " + " " + status + " " + p3 + " " + p4;
+                        if (xhr.responseText && xhr.responseText[0] == "{")
+                            err = JSON.parse(xhr.responseText).Message;
+                        console.log(err);
+                    },
+                    complete: function () {
+                        $(".bgLoading").hide();
+                    }
+                });
+            } else {
+                alert("This browser doesn't support HTML5 file uploads!");
+            }
+        }
+    });
+
+    function fnValidFileExt(vfilePath) {
+        var vFileName = vfilePath.split('\\').pop();
+        var vFileExt = vFileName.split('.').pop();
+        //if (vFileExt.toUpperCase() == "PDF" || vFileExt.toUpperCase() == "DOC" || vFileExt.toUpperCase() == "DOCX" || vFileExt.toUpperCase() == "XLS" || vFileExt.toUpperCase() == "XLSX" || vFileExt.toUpperCase() == "PNG" || vFileExt.toUpperCase() == "JPG" || vFileExt.toUpperCase() == "JPEG") {
+        if (vFileExt.toUpperCase() == "PDF" || vFileExt.toUpperCase() == "PNG" || vFileExt.toUpperCase() == "JPG" || vFileExt.toUpperCase() == "JPEG") {
+            return true;
+        }
+        return false;
+    }
+
+    $("#btnSaveED").on("click", function () {
+        if (lstDocuments.length <= 0) return;
+        var query = { 'employeeDocuments': lstDocuments, 'employeeId': "@ViewBag.EmployeeId" };
+        var url = "/HR/Employee/SaveEmployeeDocuments";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            }
+        }, false);
+    });
+
+    function buildDocuments() {
+        $.each(lstDocuments, function (index, data) {
+            var sNodeTemplate = '<tr class="rowAT" rowId="' + data.EDID + '">'
+            sNodeTemplate += '<td colspan="3"><b><span style="color:#03c203">' + (data.DocumentPath.split('.').length > 2 ? data.DocumentPath.split('.')[2].toUpperCase() : data.DocumentPath.split('.')[1].toUpperCase()) + '</span> - ' + data.DocumentType + ' ('+data.ExpiryDate+')'+ '</b></td>';
+            sNodeTemplate += '<td style="text-align:@Common.Right">';
+            sNodeTemplate += '<button ViewType="view" dataId="' + data.EDID + '" path="' + data.DocumentPath + '" saved="yes" type="button" class="btn btn-primary btn-xs btnViewUF"> <span class="glyphicon glyphicon-eye-open"></span> <span></span> </button>&nbsp;&nbsp;';
+            sNodeTemplate += '<button dataId="' + data.EDID + '" type="button" class="btn btn-primary btn-xs btnDelete"> <span class="glyphicon glyphicon-trash"></span> <span></span> </button></td>'
+            sNodeTemplate += '</tr>';
+            $("#trAppendDocuments").before(sNodeTemplate);
+        });
+        $(".btnDelete").unbind("click", DeleteRowItem);
+        $(".btnDelete").bind("click", DeleteRowItem);
+        $(".btnViewUF").unbind().bind("click", fnViewFileUpload);
+    }
+
+    buildDocuments();
+
+</script>
+<script type="text/javascript">
+    var minHeight = $(window).height() - 324;
+    $("#divEmployeeSubContainer").css("min-height", minHeight + "px")
+</script>
+
+        

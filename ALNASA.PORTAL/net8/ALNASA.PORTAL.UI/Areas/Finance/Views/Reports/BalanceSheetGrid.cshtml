@@ -1,0 +1,8 @@
+@using ALNASA.PORTAL.Common;
+@using MVCGrid.Web;
+@await Html.PartialAsync("_MVCGridToolbar", new MVCGridToolbarModel()
+{
+    MVCGridName = "BalanceSheetGrid",
+    PageSize = false
+})
+@Html.MVCGrid("BalanceSheetGrid", new { UserId = ViewBag.UserId})

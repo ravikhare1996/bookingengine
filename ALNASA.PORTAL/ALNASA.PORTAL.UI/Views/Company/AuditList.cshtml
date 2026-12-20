@@ -1,0 +1,10 @@
+@using ALNASA.PORTAL.Common;
+@await Html.PartialAsync("_MVCGridToolbar", new MVCGridToolbarModel()
+{
+    MVCGridName = "AuditUserLogGrid",
+    PageSize = true,
+    ColumnVisibility = true,
+    Export = false,
+    GlobalSearch = true
+})
+@Html.MVCGrid("AuditUserLogGrid",new { UserId = ViewBag.UserId })

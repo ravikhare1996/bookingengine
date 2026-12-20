@@ -1,0 +1,11 @@
+@using ALNASA.PORTAL.Common;
+@using MVCGrid.Web;
+@await Html.PartialAsync("_MVCGridToolbar", new MVCGridToolbarModel()
+{
+    MVCGridName = "StockSummaryGrid",
+    PageSize = false,
+    ColumnVisibility = true,
+    Export = false,
+    GlobalSearch = false
+})
+@Html.MVCGrid("StockSummaryGrid", new { CompanyId = ViewBag.CompanyId, Language = ViewBag.Language})

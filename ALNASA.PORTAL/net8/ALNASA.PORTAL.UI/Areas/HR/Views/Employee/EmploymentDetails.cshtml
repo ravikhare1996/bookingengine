@@ -1,0 +1,161 @@
+@model ALNASA.PORTAL.BOL.HR.tEmployeeEmploymentDetails
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.BOL.Resources;
+@using ALNASA.PORTAL.UI.Resources;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+}
+
+<div>
+    <div class="CustomAccordionHeader" container="divSearch">
+        @Labels_HR.OfficialInformation
+        @*<div style="float:@Common.Right;"><span class="glyphicon glyphicon-chevron-down"></span></div>*@
+    </div>
+    <div class="CustomAccordionContent" id="divEmployeeSubContainer" style="overflow-x:hidden;overflow-y:auto;background-color:white">
+        @using (Ajax.BeginForm("SaveEmploymentDetails", "Employee", options))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(model => model.EEDID)
+            @Html.HiddenFor(model => model.EmployeeId)
+            @Html.HiddenFor(model => model.UserId)
+            <div class="col-md-12">
+                <div class="form-horizontal" style="padding-top:15px">
+                    <div class="form-group">
+                        @Html.RawLabelFor(model => model.JoiningDate, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.JoiningDate, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.JoiningDate, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+
+                        @Html.RawLabelFor(model => model.ConfirmationDate, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.ConfirmationDate, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.ConfirmationDate, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.RawLabelFor(model => model.ProbationMonths, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.ProbationMonths, new { htmlAttributes = new { @class = "form-control"} })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.ProbationMonths, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+
+                        @Html.RawLabelFor(model => model.NoticeDays, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.NoticeDays, new { htmlAttributes = new { @class = "form-control"} })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.NoticeDays, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.RawLabelFor(model => model.JobTitleId, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.JobTitleId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.JobTitles } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.JobTitleId, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+
+                        @Html.RawLabelFor(model => model.ReportingToId, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.ReportingToId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Employees } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.ReportingToId, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.RawLabelFor(model => model.GradeId, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.GradeId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Grades } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.GradeId, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+
+                        @Html.RawLabelFor(model => model.ManagementLevelId, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.ManagementLevelId, new { htmlAttributes = new { @class = "form-control",dataList=ViewBag.ManagementLevels } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.ManagementLevelId, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-offset-2 col-md-7">
+                            <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                                <span class="glyphicon glyphicon-floppy-disk"> </span>
+                                <span>@Common.Save</span>
+                            </button>
+                            <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                                <span class="fa fa-refresh"></span>
+                                <span>@Common.Reset</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        }
+        <script type="text/javascript">
+            function OnSuccessSave(data) {
+                var queryResult = $.parseJSON(data);
+                if (queryResult.ErrorNo == 0) {
+                    $.common.selectTab("divEmployeeList");
+                    $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+                }
+                else {
+                    $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+                    //$.common.confirm("Comfirm Message", queryResult.ErrorDesc,null,null,"yes","no");
+                }
+            }
+
+            $("#btnBack").on("click", function () {
+                currentTabIndex = 0;
+                $.common.selectTab("divEmployeeList");
+                if ($("#hidPermission").val().split('')[1] == "0") {
+                    $("#liAddTab").hide();
+                }
+            });
+
+            if ($("#hidPermission").val().split('')[3] == "0") {
+                $("#btnDelete").hide();
+            }
+
+            if ("@Model.EmployeeId" != "0") {
+                if ($("#hidPermission").val().split('')[2] == "0") {
+                    $("#btnsubmit").hide();
+                    $("#btnReset").hide();
+                    $.common.ViewMode("divAddEmployee");
+                }
+            }
+
+            $("#btnImageUploadST").on("click", function () {
+                $("#txtImgUploadST").click();
+            });
+        </script>
+    </div>
+</div>
+<script type="text/javascript">
+    var minHeight = $(window).height() - 324;
+    $("#divEmployeeSubContainer").css("min-height", minHeight + "px")
+</script>
+
+        

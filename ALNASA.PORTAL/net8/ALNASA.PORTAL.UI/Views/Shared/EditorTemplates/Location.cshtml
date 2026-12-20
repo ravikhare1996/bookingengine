@@ -1,0 +1,31 @@
+@model object
+@using ALNASA.PORTAL.Common;
+@{
+    string fieldId = "" + ViewData.TemplateInfo.GetFullHtmlFieldName(string.Empty);
+    object fieldValue = ViewData.TemplateInfo.FormattedModelValue;
+
+    RouteValueDictionary htmlAttributes = new RouteValueDictionary() { };
+    if (ViewData["htmlAttributes"] != null)
+    {
+        htmlAttributes = new RouteValueDictionary(ViewData["htmlAttributes"]);
+        htmlAttributes.Add("id", fieldId);
+        htmlAttributes.Add("readonly", "readonly");
+    }
+    ModelMetadata metadata = ViewData.ModelMetadata;
+    var maxLength = Extensions.getMaxLength(metadata);
+    if (maxLength != null)
+    {
+        htmlAttributes.Add("maxlength", maxLength.Length);
+    }
+
+}
+@*@Html.RenderHtmlAttributes(ViewData["htmlAttributes"])*@
+<div class="input-group date">
+    @Html.TextBox(string.Empty, fieldValue, htmlAttributes)
+    <div class="input-group-addon" id="icon-@fieldId" style="cursor:pointer">
+        <i class="glyphicon glyphicon-flag"></i>
+    </div>
+</div>
+
+<script type="text/javascript">
+</script>

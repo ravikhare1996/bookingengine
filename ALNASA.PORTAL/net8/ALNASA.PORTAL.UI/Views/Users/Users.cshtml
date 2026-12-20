@@ -1,0 +1,188 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessTab";
+    options.LoadingElementDuration = 10;
+    options.UpdateTargetId = "divAddUser";
+    options.InsertionMode = InsertionMode.Replace;
+    string action = "Add/0";
+    if (ViewBag.Module == "Company")
+    {
+        action = "Add/1";
+    }
+    else if (ViewBag.Module == "Agent")
+    {
+        action = "Add/2";
+    }
+    else if (ViewBag.Module == "Supplier")
+    {
+        action = "Add/3";
+    }
+}
+@*<script src="~/MVCGridHandler.axd/script.js"></script>*@
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs">
+            <li class="active"><a href="#divUserList" data-toggle="tab">@Common.ManageUser</a></li>
+            <li id="liAddTab">
+                <a href="#divAddUser" data-toggle="tab">@Common.AddUser</a>
+                @Ajax.ActionLink("New User", action, "Users", options, htmlAttributes: new { id = "newUser", style = "display:none" })
+            </li>
+            <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                <button id="btnExportToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-excel-o"> </span>
+                </button>
+                <button id="btnExportToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-pdf-o"> </span>
+                </button>
+            </div>
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divUserList">
+                @await Html.PartialAsync("~/Views/Users/List.cshtml")
+            </div>
+            <div class="tab-pane" id="divAddUser"  style="margin-bottom:-14px">
+                @*@await Html.PartialAsync("~/Views/User/AddEdit.cshtml")*@
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<script type="text/javascript">
+    $('#divAddUser').tab('show');
+    function OnSuccessEdit(data) {
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").show();
+        }
+        currentTabIndex = 1;
+        $.common.selectTab("divAddUser");
+    }
+
+    var currentTabIndex = 0;
+    $('.nav-tabs a[href="#divUserList"]').on("click", function (e) {
+        currentTabIndex = 0;
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    $('.nav-tabs a[href="#divAddUser"]').on("click", function () {
+        if ($(this).parent().index() == 1 && currentTabIndex != 1) {
+            $('#newUser').trigger('click');
+        }
+        currentTabIndex = $(this).parent().index();
+    });
+
+    function OnSuccessTab()
+    {
+    }
+
+    if ($("#hidPermission").val().split('')[1] == "0") {
+        $("#liAddTab").hide();
+    }
+
+    function OnCompleteGridUsers() {
+        $(".bgLoading").hide();
+        if ($("#hidPermission").val().split('')[2] == "0") {
+            $('td:nth-child(5),th:nth-child(5)').hide();
+        }
+        if ($("#hidPermission").val().split('')[3] == "0") {
+            $('td:nth-child(6),th:nth-child(6)').hide();
+        }
+
+        $('input[type="checkbox"].minimal').iCheck({
+            checkboxClass: 'icheckbox_minimal-red'
+        }).on("ifChecked", function () {
+            var dataId = 0;
+            dataId = $(this).attr("dataId");
+            updateActiveStatus(dataId, 1);
+
+        }).on("ifUnchecked", function () {
+            var dataId = 0;
+            dataId = $(this).attr("dataId");
+            updateActiveStatus(dataId, 0);
+        });
+
+        $('.passReset').unbind("click", fnResetPassword);
+        $('.passReset').bind("click", fnResetPassword);
+    }
+
+    OnCompleteGridUsers();
+
+    function fnResetPassword() {
+        var dataId = $(this).attr("dataId");
+        var userType = $(this).attr("userType");
+        islocalPostBack = true;
+        var url = "/Users/resetPassword";
+        var query = { userId: dataId, userType: userType };
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Password Reset Successfully");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            }
+        }, true);
+    }
+
+    function updateActiveStatus(dataId, checked) {
+        islocalPostBack = true;
+        var url = "/Users/setUserStatus";
+        var query = { userId: dataId, status: checked };
+        $.common.ajax("post", url, query, function (result) {
+        }, true);
+    }
+
+    $("#btnExportToPdf").on("click", function () {
+        ExportUsersToPDF();
+    });
+
+    function ExportUsersToPDF() {
+        query = {
+        };
+        var url = "/Users/ExportUsersToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    $("#btnExportToExcel").on("click", function () {
+        var query = {};
+        var url = "/Users/ExportUsersToEXCEL";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+</script>

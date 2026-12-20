@@ -1,0 +1,2456 @@
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Resources;
+@inject WebApi.Services.SupplierEnvironmentService EnvService
+
+@{
+    Layout = null;
+    var portalEnvStatus = EnvService?.GetStatus() ?? new WebApi.Services.SupplierEnvironmentStatus();
+    var currentPath = Context.Request.Path.Value ?? string.Empty;
+    var isHotelPage = currentPath.StartsWith("/B2CHotel", System.StringComparison.OrdinalIgnoreCase);
+    var isFlightPage = currentPath.StartsWith("/B2C/Home", System.StringComparison.OrdinalIgnoreCase)
+        || currentPath.StartsWith("/B2CFlight", System.StringComparison.OrdinalIgnoreCase)
+        || currentPath.StartsWith("/FlightList", System.StringComparison.OrdinalIgnoreCase)
+        || currentPath.StartsWith("/FlightDetails", System.StringComparison.OrdinalIgnoreCase)
+        || currentPath.StartsWith("/FlightListDetails", System.StringComparison.OrdinalIgnoreCase)
+        || currentPath.StartsWith("/BookFlight", System.StringComparison.OrdinalIgnoreCase)
+        || currentPath.StartsWith("/ModifySearch", System.StringComparison.OrdinalIgnoreCase)
+        || currentPath.StartsWith("/ShowFlight", System.StringComparison.OrdinalIgnoreCase)
+        || currentPath.StartsWith("/Home/ShowFlight", System.StringComparison.OrdinalIgnoreCase);
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <script>
+    (function () {
+        function createSafeStorage(type) {
+            var mem = {};
+            return {
+                getItem: function (k) { try { if (window[type]) { var val = window[type].getItem('b2c-flight:' + k); if (val !== null && val !== undefined) return val; return window[type].getItem(k); } } catch(e){} return mem[k] !== undefined ? mem[k] : null; },
+                setItem: function (k, v) { try { if (window[type]) { window[type].setItem('b2c-flight:' + k, v); window[type].setItem(k, v); } } catch(e){} mem[k] = v; },
+                removeItem: function (k) { try { if (window[type]) { window[type].removeItem('b2c-flight:' + k); window[type].removeItem(k); } } catch(e){} delete mem[k]; }
+            };
+        }
+        window.B2CFlightSessionStorage = window.B2CFlightSessionStorage || createSafeStorage('sessionStorage');
+        window.B2CFlightLocalStorage = window.B2CFlightLocalStorage || createSafeStorage('localStorage');
+    })();
+    </script>
+    <!-- Page Title -->
+    <title>ALNASA PORTAL</title>
+    <!-- Meta Tags -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="shortcut icon" href="~/Content/app/img/logo.ico">
+    <!-- Theme Styles -->
+    @*<%--Latest css style for flyzone--%>*@
+    <!-- CSS Implementing Plugins -->
+    <!-- Gulf Voyager Styles -->
+    <link href="~/Content/portal/css/bootstrap.css" rel="stylesheet" />
+    <link rel="stylesheet" type="text/css" href="~/Content/portal/css/main_styles.css" />
+    @*<link rel="stylesheet" type="text/css" href="~/Content/portal/css/bootstrap.css" />*@
+    <link rel="stylesheet" href="~/Content/app/css/bootstrap.css"  />
+    <link href="~/Content/portal/plugins/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" type="text/css" href="~/Content/portal/plugins/OwlCarousel2-2.2.1/owl.carousel.css" />
+    <link rel="stylesheet" type="text/css" href="~/Content/portal/plugins/OwlCarousel2-2.2.1/owl.theme.default.css" />
+    <link rel="stylesheet" type="text/css" href="~/Content/portal/plugins/OwlCarousel2-2.2.1/animate.css" />
+    <link rel="stylesheet" type="text/css" href="~/Content/portal/plugins/tabs/tabss/js/opentabby.js" />
+    <link rel="stylesheet" type="text/css" href="~/Content/portal/plugins/tabs/tabss/css/opentabby.css" />
+    <link rel="stylesheet" type="text/css" href="~/Content/portal/css/responsive.css" />
+    <link rel="stylesheet" type="text/css" href="~/Content/portal/css/util.css" />
+    <link rel="stylesheet" href="~/Content/app/css/jquery.ui.min.css"/>
+    <link rel="stylesheet" href="~/Content/portal/css/icomoon.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/typicons/2.0.9/typicons.min.css" />
+    <link href="~/Content/portal/css/jqx.base.css" rel="stylesheet" />
+    <link href="~/Content/portal/css/commonMaster.css" rel="stylesheet" />  
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/modernizr/2.8.2/modernizr.js"></script>
+    <link href="~/Content/portal/css/login3-style.css" rel="stylesheet" />
+    <link href="~/Content/portal/css/style.css" rel="stylesheet" />
+    <link href="~/Content/app/css/layoutPortal.css" rel="stylesheet" />
+    <style>
+        /* Refined portal chrome shared by customer and agent pages. */
+        body { font-family:Inter,"Segoe UI",Arial,sans-serif; color:#263e52; }
+        /* ================= ALNASA MODERN LUXURY NAVBAR STYLES ================= */
+        .aln-nav-header {
+            position: sticky;
+            top: 0;
+            z-index: 9999;
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        .aln-nav-container {
+            box-sizing: border-box;
+            max-width: 1440px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .aln-nav-header *, .aln-nav-header *::before, .aln-nav-header *::after { box-sizing: border-box; }
+        .aln-nav-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 74px;
+            flex-wrap: nowrap !important;
+            gap: 16px;
+        }
+        .aln-nav-left {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            flex-wrap: nowrap !important;
+            flex-shrink: 0;
+            min-width: 0;
+        }
+        .aln-nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none !important;
+            color: #ffffff;
+            transition: transform 0.2s ease;
+            white-space: nowrap !important;
+            flex-shrink: 0;
+        }
+        .aln-nav-brand:hover {
+            transform: scale(1.02);
+            text-decoration: none !important;
+        }
+        .aln-nav-brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0f172a;
+            font-size: 19px;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+        }
+        .aln-nav-brand-text {
+            display: flex;
+            flex-direction: column;
+            white-space: nowrap !important;
+            flex-shrink: 0;
+        }
+        .aln-nav-brand-title {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            white-space: nowrap !important;
+        }
+        .aln-nav-brand-title span.dot-rstpms {
+            color: #fbbf24;
+        }
+        .aln-nav-brand-sub {
+            font-size: 10.5px;
+            font-weight: 500;
+            color: #94a3b8;
+            letter-spacing: 0.01em;
+            margin-top: 2px;
+            white-space: nowrap !important;
+        }
+        .aln-nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            flex-wrap: nowrap !important;
+        }
+        .aln-nav-item {
+            display: flex;
+            align-items: center;
+            white-space: nowrap !important;
+            flex-shrink: 0;
+        }
+        .aln-nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #cbd5e1 !important;
+            text-decoration: none !important;
+            transition: all 0.2s ease;
+            white-space: nowrap !important;
+            flex-shrink: 0;
+        }
+        .aln-nav-link span {
+            white-space: nowrap !important;
+        }
+        .aln-nav-link i {
+            font-size: 12.5px;
+            color: #94a3b8;
+            transition: color 0.2s ease;
+            flex-shrink: 0;
+        }
+        .aln-nav-link:hover {
+            color: #ffffff !important;
+            background: rgba(255, 255, 255, 0.06);
+            text-decoration: none !important;
+        }
+        .aln-nav-link:hover i {
+            color: #fbbf24;
+        }
+        .aln-nav-link.active-pill {
+            background: #1e293b;
+            color: #fbbf24 !important;
+            border: 1px solid rgba(251, 191, 36, 0.2);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+        .aln-nav-link.active-pill i {
+            color: #fbbf24;
+        }
+        .aln-nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-wrap: nowrap !important;
+            flex-shrink: 0;
+            white-space: nowrap !important;
+        }
+        .aln-nav-dropdown {
+            position: relative;
+            flex-shrink: 0;
+            white-space: nowrap !important;
+        }
+        .aln-nav-btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #e2e8f0;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap !important;
+            flex-shrink: 0;
+        }
+        .aln-nav-header .aln-nav-btn-secondary {
+            background: #1e293b !important;
+            color: #e2e8f0 !important;
+        }
+        .aln-nav-header .aln-nav-btn-secondary:hover,
+        .aln-nav-header .aln-nav-btn-secondary:focus,
+        .aln-nav-header .aln-nav-dropdown.active > .aln-nav-btn-secondary {
+            background: #334155 !important;
+            color: #ffffff !important;
+            border-color: #64748b;
+        }
+        .aln-nav-header .aln-nav-btn-secondary:focus-visible {
+            outline: 2px solid #fbbf24;
+            outline-offset: 3px;
+        }
+        .aln-nav-btn-secondary i.fa-chevron-down {
+            font-size: 10px;
+            color: #94a3b8;
+            transition: transform 0.2s ease;
+        }
+        .aln-nav-dropdown.active .aln-nav-btn-secondary i.fa-chevron-down {
+            transform: rotate(180deg);
+        }
+        .aln-nav-dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            min-width: 220px;
+            background: #ffffff;
+            color: #0f172a;
+            border-radius: 14px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            padding: 8px;
+            z-index: 10000;
+        }
+        .aln-nav-dropdown-menu.show {
+            display: block;
+            animation: alnFadeDown 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @@keyframes alnFadeDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .aln-nav-drop-header {
+            padding: 6px 10px 4px;
+            font-size: 10px;
+            font-weight: 750;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .aln-nav-drop-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 9px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b;
+            background: none;
+            border: none;
+            border-radius: 10px;
+            text-align: left;
+            text-decoration: none !important;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .aln-nav-drop-item:hover {
+            background: #f8fafc;
+            color: #0f172a;
+        }
+        .aln-nav-drop-item .aln-icon-box {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+        .aln-nav-drop-item .aln-drop-text {
+            display: flex;
+            flex-direction: column;
+        }
+        .aln-nav-drop-item .aln-drop-sub {
+            font-size: 10.5px;
+            font-weight: 450;
+            color: #64748b;
+        }
+        .aln-nav-drop-divider {
+            height: 1px;
+            background: #e2e8f0;
+            margin: 6px 0;
+        }
+        .aln-nav-curr-menu {
+            min-width: 170px;
+        }
+        .aln-nav-curr-menu .aln-nav-drop-item {
+            justify-content: space-between;
+        }
+        .aln-nav-cta-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 18px;
+            border-radius: 11px;
+            font-size: 12.5px;
+            font-weight: 750;
+            color: #0b1120 !important;
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+            text-decoration: none !important;
+            transition: all 0.2s ease;
+            white-space: nowrap !important;
+            flex-shrink: 0;
+        }
+        .aln-nav-cta-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 22px rgba(245, 158, 11, 0.5);
+            background: linear-gradient(135deg, #fbbf24 0%, #f97316 100%);
+            color: #0b1120 !important;
+            text-decoration: none !important;
+        }
+        .aln-nav-cta-btn:active {
+            transform: scale(0.98);
+        }
+        .aln-env-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .aln-env-live {
+            background: #dcfce7;
+            color: #15803d;
+        }
+        .aln-env-test {
+            background: #ffedd5;
+            color: #c2410c;
+        }
+        .aln-env-mixed {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+        .aln-nav-toggle {
+            display: none;
+            width: 42px !important;
+            height: 42px !important;
+            min-width: 42px !important;
+            min-height: 42px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-sizing: border-box;
+            transition: all 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .aln-nav-toggle:hover {
+            background: rgba(255, 255, 255, 0.18);
+            border-color: rgba(251, 191, 36, 0.5);
+            color: #fbbf24;
+        }
+        .aln-nav-toggle:hover .hamburger-line {
+            background-color: #fbbf24 !important;
+        }
+        .aln-nav-toggle .hamburger-box {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 4px !important;
+            width: 20px !important;
+            height: 16px !important;
+            margin: 0 auto !important;
+            padding: 0 !important;
+            box-sizing: border-box !important;
+        }
+        .aln-nav-toggle .hamburger-line {
+            display: block !important;
+            width: 18px !important;
+            height: 2px !important;
+            background-color: #ffffff !important;
+            border-radius: 2px !important;
+            transition: all 0.2s ease !important;
+            margin: 0 auto !important;
+        }
+        .aln-nav-toggle i {
+            display: none !important;
+        }
+        .aln-nav-mobile-drawer {
+            display: none;
+            background: #0f172a;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 16px 20px 24px;
+        }
+        .aln-nav-mobile-drawer.show {
+            display: block;
+        }
+        .aln-nav-mobile-links {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .aln-nav-mobile-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #cbd5e1 !important;
+            text-decoration: none !important;
+        }
+        .aln-nav-mobile-link.active {
+            background: #1e293b;
+            color: #fbbf24 !important;
+        }
+        /* Completely hide legacy Select2 elements generated for #cmbCurrency */
+        .aln-nav-actions .select2,
+        .aln-nav-actions .select2-container,
+        .select2-container:has(#cmbCurrency),
+        #cmbCurrency + .select2-container,
+        span.select2[class*="select2"] {
+            display: none !important;
+            visibility: hidden !important;
+            width: 0 !important;
+            height: 0 !important;
+            opacity: 0 !important;
+            position: absolute !important;
+            pointer-events: none !important;
+        }
+        @@media (max-width: 1080px) {
+            .aln-nav-menu { display: none !important; }
+            .aln-nav-toggle { display: inline-flex !important; }
+        }
+        @@media (max-width: 768px) {
+            .aln-nav-row {
+                height: 64px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+            }
+            .aln-nav-actions > .aln-nav-cta-btn { display: none !important; }
+            .aln-nav-actions > .aln-nav-btn-secondary { display: none !important; }
+            .aln-nav-actions .aln-nav-dropdown { display: none !important; }
+            .aln-nav-actions {
+                height: 64px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .aln-nav-toggle {
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: 42px !important;
+                height: 42px !important;
+                min-width: 42px !important;
+                min-height: 42px !important;
+                border-radius: 12px !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-sizing: border-box !important;
+                vertical-align: middle !important;
+                background: rgba(255, 255, 255, 0.08) !important;
+                border: 1px solid rgba(255, 255, 255, 0.16) !important;
+            }
+            .aln-nav-toggle .hamburger-box {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: 4px !important;
+                width: 20px !important;
+                height: 16px !important;
+                margin: 0 auto !important;
+                padding: 0 !important;
+                box-sizing: border-box !important;
+            }
+            .aln-nav-toggle .hamburger-line {
+                display: block !important;
+                width: 18px !important;
+                height: 2px !important;
+                background-color: #ffffff !important;
+                border-radius: 2px !important;
+                margin: 0 auto !important;
+            }
+            .aln-nav-toggle i {
+                display: none !important;
+            }
+        }
+        @@media (max-width: 640px) {
+            .aln-nav-container { padding: 0 14px; }
+            .aln-nav-row { gap: 8px; }
+            .aln-nav-left { gap: 8px; flex-shrink: 1; }
+            .aln-nav-brand { gap: 8px; }
+            .aln-nav-brand-icon { width: 34px; height: 34px; }
+            .aln-nav-brand-title { font-size: 16px; }
+            .aln-nav-brand-sub { display: none !important; }
+            .aln-nav-mobile-drawer { padding: 16px 14px 20px; }
+        }
+        section.footer, .footer { padding:52px 0 36px; border-top:1px solid rgba(255,255,255,.1); background:linear-gradient(145deg,#0b1329,#0f172a) !important; background-color:#0b1329 !important; color:rgba(255,255,255,.76) !important; width:100% !important; display:block !important; clear:both !important; }
+        section.footer .container, section.footer .container.cont1, .footer .container, .footer .container.cont1 { display:block !important; background:transparent !important; background-color:transparent !important; border-radius:0 !important; box-shadow:none !important; border:none !important; max-width:1360px !important; width:100% !important; margin:0 auto !important; padding:0 15px !important; box-sizing:border-box !important; }
+        section.footer .row, .footer .row { display:flex !important; flex-wrap:wrap !important; margin-left:-15px !important; margin-right:-15px !important; background:transparent !important; }
+        section.footer [class*="col-"], .footer [class*="col-"] { position:relative !important; padding-left:15px !important; padding-right:15px !important; box-sizing:border-box !important; background:transparent !important; }
+        .footer, section.footer { background:#0b1329 !important; background-color:#0b1329 !important; border-top:1px solid rgba(255,255,255,.08) !important; color:#cbd5e1 !important; padding:45px 0 30px !important; }
+        .footer .container, section.footer .container, .footer .container.cont1, section.footer .container.cont1 { background:transparent !important; background-color:transparent !important; border:none !important; border-radius:0 !important; box-shadow:none !important; }
+        .footer h4,.footer h4 strong { margin:0 0 17px; color:#fbbf24 !important; font-family:Inter,"Segoe UI",Arial,sans-serif; font-size:14px; font-weight:750; letter-spacing:.08em; text-transform:uppercase; }
+        .footer ul { padding:0; }
+        .footer li { margin:0 0 10px; color:rgba(255,255,255,.75); font-size:13px; line-height:1.65; }
+        .footer li a { color:rgba(255,255,255,.78) !important; text-decoration:none; transition:color .18s; }
+        .footer li a:hover { color:#fbbf24 !important; }
+        .footer .payment { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding-top:24px; border-top:1px solid rgba(255,255,255,.14); }
+        .footer .payment li { display:grid; min-height:48px; padding:5px 10px; place-items:center; border-radius:8px; background:#fff; }
+        .footer .payment img { max-width:80px; max-height:38px; object-fit:contain; }
+        .copyright, div.copyright { padding:18px 0; border-top:1px solid rgba(255,255,255,.12); background:#090e1a !important; background-color:#090e1a !important; color:rgba(255,255,255,.76) !important; font-size:12.5px; width:100% !important; margin:0 !important; }
+        .copyright .container, div.copyright .container { background:transparent !important; background-color:transparent !important; border:none !important; border-radius:0 !important; box-shadow:none !important; padding:0 15px !important; display:flex !important; align-items:center !important; justify-content:space-between !important; max-width:1400px !important; width:100% !important; color:rgba(255,255,255,.76) !important; }
+        .copyright [style*="color: #000000"], .copyright div, .copyright span, .copyright p { color:rgba(255,255,255,.76) !important; background:transparent !important; background-color:transparent !important; }
+        .copyright a { color:#fbbf24 !important; font-weight:600; text-decoration:none !important; }
+        .copyright a:hover { color:#f59e0b !important; text-decoration:underline !important; }
+        .copyright .socialopyright { display:flex !important; align-items:center !important; gap:10px !important; margin:0 !important; padding:0 !important; list-style:none !important; }
+        .copyright .socialopyright li { display:inline-flex !important; width:30px !important; height:30px !important; min-width:30px !important; margin:0 !important; place-items:center; justify-content:center; align-items:center; border-radius:50% !important; border:1px solid rgba(255,255,255,.25) !important; background:rgba(255,255,255,.06) !important; color:#fff !important; cursor:pointer; transition:.18s; }
+        .copyright .socialopyright li:hover { border-color:#fbbf24 !important; color:#fbbf24 !important; background:rgba(251,191,36,.15) !important; transform:translateY(-2px); }
+        /* ================= LUXURY B2C LOGIN DIALOG STYLES ================= */
+        .ui-widget-overlay {
+            background: rgba(11, 19, 41, 0.78) !important;
+            backdrop-filter: blur(8px) saturate(180%);
+            opacity: 1 !important;
+        }
+
+        .ui-dialog.b2c-login-window {
+            position: fixed !important;
+            top: 50% !important;
+            left: 50% !important;
+            right: auto !important;
+            bottom: auto !important;
+            translate: -50% -50% !important;
+            width: min(780px, calc(100vw - 28px)) !important;
+            max-width: 780px;
+            max-height: calc(100vh - 24px) !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            z-index: 100001 !important;
+            border: 1px solid rgba(255, 255, 255, 0.22) !important;
+            border-radius: 24px !important;
+            overflow: hidden !important;
+            background: #0f172a !important;
+            box-shadow: 
+                0 35px 90px -15px rgba(0, 0, 0, 0.65),
+                0 0 0 1px rgba(255, 255, 255, 0.12) inset,
+                0 0 45px rgba(245, 158, 11, 0.12) !important;
+            animation: alnB2cDialogEntrance 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @@keyframes alnB2cDialogEntrance {
+            0% { opacity: 0; transform: scale(0.95) translateY(16px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* Close Button (Top-Right Circle) */
+        .ui-dialog.b2c-login-window .ui-dialog-titlebar {
+            position: absolute;
+            z-index: 30;
+            top: 14px;
+            right: 14px;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+            border-radius: 50% !important;
+            background: rgba(255, 255, 255, 0.12) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+            transition: all 0.25s ease;
+        }
+        .ui-dialog.b2c-login-window .ui-dialog-titlebar:hover {
+            background: rgba(255, 255, 255, 0.22) !important;
+            border-color: rgba(245, 158, 11, 0.5) !important;
+            transform: rotate(90deg) scale(1.05);
+        }
+        .ui-dialog.b2c-login-window .ui-dialog-titlebar .ui-dialog-title { display: none; }
+        .ui-dialog.b2c-login-window .ui-dialog-titlebar-close {
+            position: absolute;
+            top: 0;
+            right: 0;
+            margin: 0;
+            padding: 0;
+            width: 36px;
+            height: 36px;
+            border: 0;
+            border-radius: 50%;
+            background: transparent !important;
+            cursor: pointer;
+        }
+        .ui-dialog.b2c-login-window .ui-dialog-titlebar-close .ui-icon,
+        .ui-dialog.b2c-login-window .ui-dialog-titlebar-close .ui-button-text { display: none; }
+        .ui-dialog.b2c-login-window .ui-dialog-titlebar-close::before,
+        .ui-dialog.b2c-login-window .ui-dialog-titlebar-close::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 14px;
+            height: 2px;
+            margin: 0;
+            background: #ffffff;
+            border-radius: 2px;
+            transform: translate(-50%, -50%) rotate(45deg);
+            transition: background 0.2s ease;
+        }
+        .ui-dialog.b2c-login-window .ui-dialog-titlebar-close::after {
+            transform: translate(-50%, -50%) rotate(-45deg);
+        }
+        .ui-dialog.b2c-login-window .ui-dialog-titlebar:hover .ui-dialog-titlebar-close::before,
+        .ui-dialog.b2c-login-window .ui-dialog-titlebar:hover .ui-dialog-titlebar-close::after {
+            background: #fbbf24;
+        }
+
+        /* Dialog Body */
+        #divPopUp_B2CLogin.b2c-login-dialog {
+            width: 100% !important;
+            max-height: min(640px, calc(100vh - 32px));
+            padding: 0 !important;
+            overflow: auto !important;
+            background: transparent;
+        }
+        #divPopUp_B2CLogin .b2c-login-shell {
+            display: grid;
+            grid-template-columns: 0.88fr 1.12fr;
+            min-height: 480px;
+        }
+
+        /* Left Panel */
+        #divPopUp_B2CLogin .authfy-panel-left {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 0;
+            padding: 38px 30px;
+            border: 0;
+            border-right: 1px solid rgba(226, 232, 240, 0.8);
+            background: 
+                radial-gradient(circle at 10% 15%, rgba(245, 158, 11, 0.08) 0%, transparent 45%),
+                linear-gradient(160deg, #ffffff 0%, #f8fafc 60%, #edf2f7 100%);
+            box-shadow: none;
+            position: relative;
+            overflow: hidden;
+        }
+        #divPopUp_B2CLogin .authfy-panel-left .brand-col {
+            display: block;
+            width: 100%;
+            height: auto;
+            padding: 0;
+            text-align: center;
+        }
+        #divPopUp_B2CLogin .brand-logo { margin: 0 auto 16px; }
+        #divPopUp_B2CLogin .brand-logo img {
+            width: auto;
+            max-width: 155px;
+            height: auto;
+            max-height: 85px;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+        #divPopUp_B2CLogin .brand-logo img:hover { transform: scale(1.05); }
+        #divPopUp_B2CLogin .authfy-panel-left .headline > p {
+            max-width: 230px;
+            margin: 0 auto 20px;
+            color: #475569;
+            font-size: 13.5px;
+            font-weight: 500;
+            line-height: 1.55;
+        }
+        #divPopUp_B2CLogin .social-buttons { display: grid; gap: 12px; margin: 0; }
+        #divPopUp_B2CLogin .social-buttons > div { width: 100%; padding: 0; }
+
+        #divPopUp_B2CLogin .btn-facebook {
+            min-height: 44px;
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #1877f2 0%, #1558b0 100%);
+            color: #ffffff !important;
+            font-size: 13.5px;
+            font-weight: 650;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            box-shadow: 0 4px 14px rgba(24, 119, 242, 0.28);
+            transition: all 0.22s ease;
+            cursor: pointer;
+        }
+        #divPopUp_B2CLogin .btn-facebook:hover {
+            transform: translateY(-1.5px);
+            box-shadow: 0 8px 20px rgba(24, 119, 242, 0.4);
+            filter: brightness(1.05);
+            color: #ffffff !important;
+        }
+
+        #divPopUp_B2CLogin .btn-google {
+            min-height: 44px;
+            padding: 10px 16px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 11px;
+            background: #ffffff;
+            color: #1e293b !important;
+            font-size: 13.5px;
+            font-weight: 650;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+            transition: all 0.22s ease;
+            cursor: pointer;
+        }
+        #divPopUp_B2CLogin .btn-google:hover {
+            transform: translateY(-1.5px);
+            border-color: #cbd5e1;
+            background: #f8fafc;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.09);
+            color: #0f172a !important;
+        }
+
+        /* Right Panel */
+        #divPopUp_B2CLogin .authfy-panel-right {
+            min-width: 0;
+            padding: 44px 36px 32px;
+            border: 0;
+            background: 
+                radial-gradient(circle at 90% 10%, rgba(245, 158, 11, 0.2) 0%, transparent 40%),
+                radial-gradient(circle at 10% 90%, rgba(37, 99, 235, 0.12) 0%, transparent 45%),
+                linear-gradient(155deg, #0b1329 0%, #0f172a 60%, #172554 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        #divPopUp_B2CLogin .authfy-login { width: 100%; margin: 0; }
+        #divPopUp_B2CLogin .authfy-heading { margin-bottom: 22px; text-align: center; }
+        #divPopUp_B2CLogin .authfy-login .hdtitle,
+        #divPopUp_B2CLogin .authfy-login .auth-title {
+            margin: 0 0 6px;
+            color: #ffffff !important;
+            font-family: "Plus Jakarta Sans", Inter, sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+        #divPopUp_B2CLogin .authfy-heading p {
+            margin: 0;
+            color: rgba(226, 232, 240, 0.8);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        #divPopUp_B2CLogin .authfy-heading a,
+        #divPopUp_B2CLogin .forgotPwd a,
+        #divPopUp_B2CLogin .panel-signup a,
+        #divPopUp_B2CLogin .panel-forgot a {
+            color: #fbbf24 !important;
+            font-weight: 700;
+            text-decoration: none;
+            position: relative;
+            transition: color 0.2s ease;
+        }
+        #divPopUp_B2CLogin .authfy-heading a:hover,
+        #divPopUp_B2CLogin .forgotPwd a:hover,
+        #divPopUp_B2CLogin .panel-signup a:hover,
+        #divPopUp_B2CLogin .panel-forgot a:hover {
+            color: #f59e0b !important;
+            text-decoration: underline;
+        }
+
+        #divPopUp_B2CLogin .loginForm .form-group,
+        #divPopUp_B2CLogin .signupForm .form-group,
+        #divPopUp_B2CLogin .forgetForm .form-group {
+            position: relative;
+            margin-bottom: 14px;
+        }
+        #divPopUp_B2CLogin .form-control {
+            width: 100%;
+            height: 46px;
+            padding: 10px 40px 10px 15px;
+            border: 1.5px solid rgba(255, 255, 255, 0.18);
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(8px);
+            color: #ffffff !important;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: none;
+            outline: none;
+            transition: all 0.22s ease;
+        }
+        #divPopUp_B2CLogin .form-control::placeholder {
+            color: rgba(226, 232, 240, 0.5) !important;
+            font-weight: 400;
+        }
+        #divPopUp_B2CLogin .form-control:focus {
+            border-color: #f59e0b;
+            background: rgba(255, 255, 255, 0.14);
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+        }
+
+        #divPopUp_B2CLogin .pwdMask { position: relative; width: 100%; }
+        #divPopUp_B2CLogin .pwdMask .pwd-toggle {
+            position: absolute;
+            top: 50%;
+            right: 12px;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 15px;
+            transition: color 0.2s ease;
+            z-index: 5;
+        }
+        #divPopUp_B2CLogin .pwdMask .pwd-toggle:hover { color: #fbbf24; }
+
+        #divPopUp_B2CLogin .remember-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 4px 0 16px;
+        }
+        #divPopUp_B2CLogin .remember-row .checkbox {
+            margin: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+        }
+        #divPopUp_B2CLogin .remember-row .checkbox input[type="checkbox"] {
+            accent-color: #f59e0b;
+            width: 15px;
+            height: 15px;
+            margin: 0;
+            cursor: pointer;
+        }
+        #divPopUp_B2CLogin .remember-row .label-text {
+            color: rgba(226, 232, 240, 0.85);
+            font-size: 12.5px;
+            font-weight: 500;
+        }
+        #divPopUp_B2CLogin .authfy-login .forgotPwd { margin: 0; font-size: 12.5px; }
+
+        #divPopUp_B2CLogin .authfy-login .btn.btn-lg {
+            position: relative;
+            width: 100%;
+            min-height: 47px;
+            border: 0;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+            color: #ffffff !important;
+            font-family: "Plus Jakarta Sans", Inter, sans-serif;
+            font-size: 14.5px;
+            font-weight: 750;
+            letter-spacing: 0.02em;
+            box-shadow: 0 8px 20px -3px rgba(245, 158, 11, 0.42);
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        #divPopUp_B2CLogin .authfy-login .btn.btn-lg::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.75s ease;
+        }
+        #divPopUp_B2CLogin .authfy-login .btn.btn-lg:hover {
+            transform: translateY(-1.5px);
+            box-shadow: 0 12px 28px -4px rgba(245, 158, 11, 0.55);
+        }
+        #divPopUp_B2CLogin .authfy-login .btn.btn-lg:hover::after { left: 140%; }
+        #divPopUp_B2CLogin .authfy-login .btn.btn-lg:active { transform: translateY(0); }
+
+        @@media (max-width: 650px) {
+            .ui-dialog.b2c-login-window { width: calc(100vw - 20px) !important; border-radius: 18px !important; }
+            #divPopUp_B2CLogin .b2c-login-shell { grid-template-columns: 1fr; min-height: auto; }
+            #divPopUp_B2CLogin .authfy-panel-left { padding: 24px 20px 18px; border-right: 0; border-bottom: 1px solid rgba(226, 232, 240, 0.8); }
+            #divPopUp_B2CLogin .brand-logo img { max-height: 55px; }
+            #divPopUp_B2CLogin .social-buttons { grid-template-columns: 1fr 1fr; gap: 8px; }
+            #divPopUp_B2CLogin .authfy-panel-right { padding: 28px 20px 24px; }
+            #divPopUp_B2CLogin .authfy-login .hdtitle { font-size: 22px; }
+        }
+    </style>
+    @*control css*@
+    <link href="~/Content/app/css/select2.min.css" rel="stylesheet" />
+    <link href="~/Content/app/css/icheck.min.css" rel="stylesheet" />
+    <style type="text/css">
+        .select2-container .select2-selection--single .select2-selection__rendered {
+            padding-left:10px;
+        }
+        .headerCurrency> .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height:24px;
+        }
+        .headerCurrency> .select2-container .select2-selection--single {
+            height:25px;
+        }
+        .headerCurrency> .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height:15px;
+        }
+        .ui-widget.ui-widget-content {
+            border-radius:5px;
+        }
+        .ui-dialog .ui-dialog-titlebar-close:after {
+            top: -5px;
+            left: 4px;
+        }
+        /* Session confirmation keeps the existing OK/Cancel callbacks. */
+        #confirm-box {
+            box-sizing:border-box; position:fixed !important; top:50% !important; left:50% !important;
+            transform:translate(-50%,-50%); width:min(480px,calc(100vw - 32px)); max-height:calc(100dvh - 32px);
+            overflow:auto; margin:0; padding:0; border:1px solid #e2e8f0; outline:0; border-radius:20px;
+            background:#fff; color:#0f172a; box-shadow:0 24px 80px rgba(2,6,23,.38); font-family:Inter,"Segoe UI",sans-serif;
+        }
+        #confirm-text {
+            display:flex; align-items:center; gap:12px; margin:0; padding:22px 24px 16px;
+            background:#fff; color:#0f172a; border-radius:0; font-size:18px; font-weight:750; line-height:1.4;
+        }
+        #confirm-text::before {
+            content:"!"; display:grid; place-items:center; flex:0 0 36px; width:36px; height:36px;
+            border-radius:12px; background:#fef3c7; color:#92400e; font-size:22px; font-weight:800;
+        }
+        #confirm-message { padding:0 24px 24px; color:#475569; font-size:14px; line-height:1.75; overflow-wrap:anywhere; }
+        #confirm-btn { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:10px; padding:16px 24px; border-top:1px solid #e2e8f0; background:#f8fafc; }
+        #confirm-btn input {
+            width:auto !important; min-width:100px; min-height:44px; margin:0; padding:10px 20px;
+            border:1px solid transparent; border-radius:11px; box-shadow:none; font-family:inherit; font-size:14px; font-weight:700; cursor:pointer;
+        }
+        #confirm-btn #confirm-btn-ok { background:#f59e0b !important; color:#0f172a !important; border-color:#f59e0b; }
+        #confirm-btn #confirm-btn-ok:hover { background:#fbbf24 !important; border-color:#fbbf24; }
+        #confirm-btn #confirm-btn-cancel { background:#fff !important; color:#334155 !important; border-color:#cbd5e1; }
+        #confirm-btn #confirm-btn-cancel:hover { background:#e2e8f0 !important; }
+        #confirm-btn input:focus-visible { outline:3px solid #92400e; outline-offset:3px; }
+        @@media(max-width:480px) {
+            #confirm-text { padding:20px 18px 14px; font-size:17px; }
+            #confirm-message { padding:0 18px 20px; }
+            #confirm-btn { padding:14px 18px; }
+            #confirm-btn input { flex:1; min-width:0; }
+        }
+        .dropdown-content {
+            min-width:180px;
+            margin-top:5px;
+        }
+        /* Luxury Modern Aviation Orbit Loader */
+        #bgLoading1 {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            padding: 0 !important;
+            background: rgba(15, 23, 42, 0.65) !important;
+            opacity: 1 !important;
+            backdrop-filter: blur(8px) !important;
+            -webkit-backdrop-filter: blur(8px) !important;
+            z-index: 99998 !important;
+        }
+        #bgLoading2 {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            padding: 0 !important;
+            background: transparent !important;
+            opacity: 1 !important;
+            z-index: 99999 !important;
+            pointer-events: none !important;
+        }
+        .b2b-loader-card {
+            position: fixed !important;
+            top: 50% !important;
+            left: 50% !important;
+            transform: translate(-50%, -50%) !important;
+            width: min(340px, calc(100vw - 40px)) !important;
+            max-height: calc(100vh - 32px) !important;
+            overflow: hidden !important;
+            border: 1px solid rgba(255, 255, 255, 0.16) !important;
+            border-radius: 24px !important;
+            padding: 32px 26px !important;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 41, 59, 0.94) 100%) !important;
+            color: #ffffff !important;
+            text-align: center !important;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.15) !important;
+            backdrop-filter: blur(16px) !important;
+            -webkit-backdrop-filter: blur(16px) !important;
+            pointer-events: auto !important;
+            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            box-sizing: border-box !important;
+        }
+        .b2b-loader-orbit {
+            position: relative !important;
+            display: grid !important;
+            place-items: center !important;
+            width: 66px !important;
+            height: 66px !important;
+            margin: 0 auto 20px !important;
+            border: 2px solid rgba(255, 255, 255, 0.12) !important;
+            border-radius: 50% !important;
+            color: #fbbf24 !important;
+            font-size: 28px !important;
+            box-shadow: 0 0 25px rgba(251, 191, 36, 0.15) !important;
+        }
+        .b2b-loader-orbit::before {
+            content: "" !important;
+            position: absolute !important;
+            inset: -2px !important;
+            border: 2px solid transparent !important;
+            border-top-color: #fbbf24 !important;
+            border-right-color: #fbbf24 !important;
+            border-radius: 50% !important;
+            animation: alnLoaderOrbit 1.2s linear infinite !important;
+        }
+        .b2b-loader-orbit span {
+            display: inline-block !important;
+            animation: alnLoaderFloat 2s ease-in-out infinite !important;
+        }
+        .b2b-loader-card strong {
+            display: block !important;
+            font-size: 16px !important;
+            font-weight: 750 !important;
+            color: #ffffff !important;
+            letter-spacing: -0.01em !important;
+            margin-bottom: 6px !important;
+        }
+        .b2b-loader-card p {
+            margin: 0 0 22px !important;
+            color: #94a3b8 !important;
+            font-size: 12.5px !important;
+            line-height: 1.55 !important;
+        }
+        .b2b-loader-track {
+            height: 4px !important;
+            background: rgba(255, 255, 255, 0.12) !important;
+            overflow: hidden !important;
+            border-radius: 99px !important;
+        }
+        .b2b-loader-track span {
+            display: block !important;
+            width: 45% !important;
+            height: 100% !important;
+            background: linear-gradient(90deg, #f59e0b, #fbbf24) !important;
+            border-radius: 99px !important;
+            animation: alnLoaderProgress 1.4s ease-in-out infinite !important;
+            box-shadow: 0 0 10px rgba(251, 191, 36, 0.5) !important;
+        }
+        @@keyframes alnLoaderOrbit {
+            to { transform: rotate(360deg); }
+        }
+        @@keyframes alnLoaderFloat {
+            50% { transform: translateY(-3px); }
+        }
+        @@keyframes alnLoaderProgress {
+            from { transform: translateX(-110%); }
+            to { transform: translateX(360%); }
+        }
+    </style>
+    <!-- jQuery 2.2.3 -->
+    <script src="~/content/app/js/jquery-2.2.3.min.js"></script>
+    <!-- jQuery UI -->
+    <script src="~/content/app/js/jquery-ui.min.js"></script>
+    <!-- Bootstrap 3.3.6 -->
+    <script src="~/content/app/js/bootstrap.min.js"></script>
+    <script type="text/javascript" src="~/Content/portal/js/modernizr.2.7.1.min.js"></script>
+    <script type="text/javascript" src="~/Content/portal/js/jquery.placeholder.js"></script>
+    @*<script type="text/javascript" src="~/Content/portal/js/jquery.noconflict.js"></script>
+
+        <script type="text/javascript" src="~/Content/portal/js/jquery-migrate-1.2.1.min.js"></script>
+    *@
+
+    <script type="text/javascript">
+        var enableChaser = 0;
+    </script>
+
+    <!-- load revolution slider scripts -->
+    @* Unused slider scripts commented out to avoid runtime console syntax error
+    <script type="text/javascript" src="~/Content/portal/js/components/revolution_slider/js/jquery.themepunch.tools.min.js"></script>
+    <script type="text/javascript" src="~/Content/portal/js/components/revolution_slider/js/jquery.themepunch.revolution.min.js"></script>
+    *@
+
+    <!-- load BXSlider scripts -->
+    <script type="text/javascript" src="~/Content/portal/js/components/jquery.bxslider/jquery.bxslider.min.js"></script>
+
+    <!-- Flex Slider -->
+    <script type="text/javascript" src="~/Content/portal/js/components/flexslider/jquery.flexslider-min.js"></script>
+
+    <!-- parallax -->
+    <script type="text/javascript" src="~/Content/portal/js/jquery.stellar.min.js"></script>
+    <!-- waypoint -->
+    <script type="text/javascript" src="~/Content/portal/js/waypoints.min.js"></script>
+    <!-- load page Javascript -->
+    <script type="text/javascript" src="~/Content/portal/js/theme-scripts.js"></script>
+    <script type="text/javascript" src="~/Content/portal/js/scripts.js"></script>
+    <script src="~/Content/portal/JS/ScrollMagic.min.js"></script>
+    @*<script src="~/Content/portal/js/jquery.noconflict.js"></script>*@
+    <script src="~/Content/app/js/layoutPortal.js"></script>
+    <script src="~/Content/portal/js/about_custom.js"></script>
+    <!-- Select2 (custom drop down list) -->
+    <script src="~/content/app/js/select2.full.min.js"></script>
+    <!-- check box  -->
+    <script src="~/content/app/js/icheck.min.js"></script>
+    <!-- Tooltip-->
+    <script src="~/content/App/JS/tooltip.min.js" type="text/javascript"></script>
+    <!-- All Common functions -->
+    <script src="~/Content/app/js/common.js"></script>
+    <!-- MVC Ajax Calls-->
+    <script src="~/Content/app/js/jquery.unobtrusive-ajax.min.js"></script>
+    <!-- Form Validations-->
+    <script src="~/Content/app/js/jquery.validate.min.js"></script>
+    <script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>
+    <!-- Timepicker-->
+    <script src="~/Content/app/js/jquery-ui-timepicker-addon.min.js"></script>
+</head>
+<body style="margin:0px;padding:0px">
+    <!--loading div -->
+    <div class="bgLoading" id="bgLoading1" style="display:inline">
+    </div>
+    <div class="bgLoading bgLoadingSub" id="bgLoading2" style="display:inline" role="status" aria-live="polite" aria-label="Loading...">
+        <div class="b2b-loader-card">
+            <div class="b2b-loader-orbit" aria-hidden="true"><span>&#9992;</span></div>
+            <strong id="b2bLoaderTitle">Connecting to ALNASA</strong>
+            <p id="b2bLoaderSubtitle">Just a moment. We're getting things ready.</p>
+            <div class="b2b-loader-track" aria-hidden="true"><span></span></div>
+        </div>
+    </div>
+    <div class="bgShadowPopUp">
+
+    </div>
+    <div class="bgShadowPopUpAlert">
+
+    </div>
+    <div class="bgSessionTimeOut">
+        <div class="bgSessionTimeOutSub">
+            <div>
+                <span class="fa fa-hourglass-end" style="font-size:40px;"></span>
+            </div>
+        </div>
+    </div>
+    <!--confirm box -->
+    <div id="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="confirm-text" aria-describedby="confirm-message">
+        <div id="confirm-text">Confirm Message</div>
+        <div id="confirm-message">
+
+        </div>
+        <div id="confirm-btn">
+            <input type="button" id="confirm-btn-ok" value="@Common.Ok" style="width:80px" class="btn btn-primary" />
+            <input type="button" id="confirm-btn-cancel" value="@Common.Cancel" style="width:80px" class="btn btn-primary" />
+        </div>
+    </div>
+    <!--alert div -->
+    <div id="alert-box" style="">
+        <div id="alert-text">&nbsp;&nbsp;&nbsp;Alert Message</div>
+        <div id="alert-message">
+
+        </div>
+        <div id="alert-btn">
+            <input type="button" id="alert-btn-ok" value="@Common.Ok" style="width:80px" class="btn btn-primary" />
+        </div>
+    </div>
+    <div class="se-pre-con"></div>
+    <div id="page-wrapper">
+        <!-- ========== MODERN LUXURY NAVBAR ========== -->
+        <header class="aln-nav-header">
+            <div class="aln-nav-container">
+                <div class="aln-nav-row">
+                    
+                    <!-- Left: Brand Logo & Navigation Links -->
+                    <div class="aln-nav-left">
+                        <!-- Brand -->
+                        <a href="/B2C/Home" class="aln-nav-brand">
+                            <div class="aln-nav-brand-icon">
+                                <i class="fa-solid fa-plane-departure"></i>
+                            </div>
+                            <div class="aln-nav-brand-text">
+                                <div class="aln-nav-brand-title">
+                                    Flight<span class="dot-rstpms">.rstpms</span>
+                                </div>
+                                <span class="aln-nav-brand-sub">by Real Space Technologies</span>
+                            </div>
+                        </a>
+
+                        <!-- Navigation Links -->
+                        <nav>
+                            <ul class="aln-nav-menu">
+                                <li class="aln-nav-item">
+                                    <a href="/B2C/Home#search-section" onclick="alnNavSwitchTab('flight')" class="aln-nav-link @(isFlightPage ? "active-pill" : "")">
+                                        <i class="fa-solid fa-plane"></i>
+                                        <span>Flights</span>
+                                    </a>
+                                </li>
+                                <li class="aln-nav-item">
+                                    <a href="/B2CHotel/Search" class="aln-nav-link @(isHotelPage ? "active-pill" : "")">
+                                        <i class="fa-solid fa-hotel"></i>
+                                        <span>Hotels</span>
+                                    </a>
+                                </li>
+                                <li class="aln-nav-item">
+                                    <a href="/B2C/Home#umrah-search" onclick="return alnNavSwitchTab('umrah');" class="aln-nav-link">
+                                        <i class="fa-solid fa-kaaba" style="color: #fbbf24;"></i>
+                                        <span>Umrah Packages</span>
+                                    </a>
+                                </li>
+                                <li class="aln-nav-item">
+                                    <a href="/B2C/Home" class="aln-nav-link">
+                                        <i class="fa-solid fa-umbrella-beach"></i>
+                                        <span>Holidays</span>
+                                    </a>
+                                </li>
+                                <li class="aln-nav-item">
+                                    <a href="/B2C/ContactUs" class="aln-nav-link">
+                                        <i class="fa-solid fa-passport"></i>
+                                        <span>Visa</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+
+                    <!-- Right: Currency, Partner Portal & Auth CTA -->
+                    <div class="aln-nav-actions">
+                        <!-- Hidden Select to keep Select2 & legacy currency scripts intact without rendering in navbar -->
+                        <div style="display:none !important; position:absolute; width:0; height:0; overflow:hidden; visibility:hidden; pointer-events:none;">
+                            <select id="cmbCurrency" name="cmbCurrency"></select>
+                        </div>
+
+                        <!-- Currency Dropdown -->
+                        <div class="aln-nav-dropdown" id="alnCurrencyDropdownContainer">
+                            <button type="button" class="aln-nav-btn-secondary" onclick="alnToggleNavDropdown('alnCurrencyDropdown')">
+                                <span id="alnSelectedCurrencyLabel">INR &#8377;</span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div class="aln-nav-dropdown-menu aln-nav-curr-menu" id="alnCurrencyDropdown">
+                                <div class="aln-nav-drop-header">Currency</div>
+                                <button type="button" class="aln-nav-drop-item" onclick="alnSetNavCurrency('INR &#8377;', 'INR')">
+                                    <span>Indian Rupee</span> <span style="color:#64748b; font-weight:700;">&#8377; INR</span>
+                                </button>
+                                <button type="button" class="aln-nav-drop-item" onclick="alnSetNavCurrency('SAR ï·¼', 'SAR')">
+                                    <span>Saudi Riyal</span> <span style="color:#64748b; font-weight:700;">ï·¼ SAR</span>
+                                </button>
+                                <button type="button" class="aln-nav-drop-item" onclick="alnSetNavCurrency('AED Ø¯.Ø¥', 'AED')">
+                                    <span>UAE Dirham</span> <span style="color:#64748b; font-weight:700;">Ø¯.Ø¥ AED</span>
+                                </button>
+                                <button type="button" class="aln-nav-drop-item" onclick="alnSetNavCurrency('USD $', 'USD')">
+                                    <span>US Dollar</span> <span style="color:#64748b; font-weight:700;">$ USD</span>
+                                </button>
+                                <button type="button" class="aln-nav-drop-item" onclick="alnSetNavCurrency('EUR €', 'EUR')">
+                                    <span>Euro</span> <span style="color:#64748b; font-weight:700;">&euro; EUR</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Partner Portal Dropdown -->
+                        <div class="aln-nav-dropdown" id="alnPartnerDropdownContainer">
+                            <button type="button" class="aln-nav-btn-secondary" onclick="alnToggleNavDropdown('alnPartnerDropdown')">
+                                <i class="fa-solid fa-briefcase" style="color: #fbbf24;"></i>
+                                <span>Partner Portal</span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div class="aln-nav-dropdown-menu" id="alnPartnerDropdown" style="min-width: 250px;">
+                                <div class="aln-nav-drop-header">
+                                    <span>B2B &amp; Enterprise</span>
+                                    @if (portalEnvStatus.IsAllLive)
+                                    {
+                                        <span class="aln-env-badge aln-env-live"><i class="fa fa-check-circle"></i> LIVE</span>
+                                    }
+                                    else if (portalEnvStatus.IsAllTest)
+                                    {
+                                        <span class="aln-env-badge aln-env-test"><i class="fa fa-flask"></i> TEST</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="aln-env-badge aln-env-mixed">@(portalEnvStatus.IsFlightLive ? "L" : "T")/@(portalEnvStatus.IsHotelLive ? "L" : "T")</span>
+                                    }
+                                </div>
+                                <a href="/Agent/Login" class="aln-nav-drop-item">
+                                    <div class="aln-icon-box" style="background: rgba(15, 23, 42, 0.08); color: #0f172a;">
+                                        <i class="fa-solid fa-user-tie"></i>
+                                    </div>
+                                    <div class="aln-drop-text">
+                                        <div>Agent Login</div>
+                                        <span class="aln-drop-sub">Access agent booking desk</span>
+                                    </div>
+                                </a>
+                                <a href="/Agent/Register" class="aln-nav-drop-item">
+                                    <div class="aln-icon-box" style="background: rgba(245, 158, 11, 0.15); color: #d97706;">
+                                        <i class="fa-solid fa-user-plus"></i>
+                                    </div>
+                                    <div class="aln-drop-text">
+                                        <div>Agent Register</div>
+                                        <span class="aln-drop-sub">Zero-fee B2B account</span>
+                                    </div>
+                                </a>
+                                <div class="aln-nav-drop-divider"></div>
+                                <a href="https://flight.rstpms.com/" target="_blank" class="aln-nav-drop-item">
+                                    <div class="aln-icon-box" style="background: rgba(30, 41, 59, 0.08); color: #334155;">
+                                        <i class="fa-solid fa-server"></i>
+                                    </div>
+                                    <div class="aln-drop-text">
+                                        <div>PMS Login</div>
+                                        <span class="aln-drop-sub">Property Management System</span>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Auth CTA Button or User Profile Dropdown -->
+                        @if (Session["B2CUserId"] != null)
+                        {
+                            <div class="aln-nav-dropdown" id="alnUserDropdownContainer">
+                                <button type="button" class="aln-nav-btn-secondary" onclick="alnToggleNavDropdown('alnUserDropdown')">
+                                    <i class="fa-solid fa-circle-user" style="color: #fbbf24; font-size: 15px;"></i>
+                                    <span>@(Session["B2CUserName"] ?? "My Account")</span>
+                                    <i class="fa-solid fa-chevron-down"></i>
+                                </button>
+                                <div class="aln-nav-dropdown-menu" id="alnUserDropdown" style="min-width: 180px;">
+                                    <a href="/B2C/Dashboard" class="aln-nav-drop-item">
+                                        <i class="fa-solid fa-gauge" style="color:#64748b; width:16px;"></i> My Account
+                                    </a>
+                                    <a href="/B2C/ChangePassword" class="aln-nav-drop-item">
+                                        <i class="fa-solid fa-key" style="color:#64748b; width:16px;"></i> Change Password
+                                    </a>
+                                    <div class="aln-nav-drop-divider"></div>
+                                    <a href="javascript:void(0)" onclick="fnLogOut()" class="aln-nav-drop-item" style="color:#ef4444;">
+                                        <i class="fa-solid fa-right-from-bracket" style="color:#ef4444; width:16px;"></i> Log Out
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <button type="button" onclick="fnOpenB2CLoginPopUp()" class="aln-nav-cta-btn">
+                                <i class="fa-regular fa-circle-user" style="font-size: 15px;"></i>
+                                <span>Login / Sign Up</span>
+                            </button>
+                        }
+
+                        <!-- Mobile Toggle -->
+                        <button type="button" class="aln-nav-toggle" onclick="alnToggleNavMobile()" aria-label="Toggle navigation">
+                            <span class="hamburger-box">
+                                <span class="hamburger-line"></span>
+                                <span class="hamburger-line"></span>
+                                <span class="hamburger-line"></span>
+                            </span>
+                            <i class="fa-solid fa-bars"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Drawer -->
+            <div class="aln-nav-mobile-drawer" id="alnNavMobileDrawer">
+                <div class="aln-nav-mobile-links">
+                    <a href="/B2C/Home#search-section" onclick="alnNavSwitchTab('flight'); alnToggleNavMobile();" class="aln-nav-mobile-link @(isFlightPage ? "active" : "")">
+                        <i class="fa-solid fa-plane"></i>
+                        <span>Flights</span>
+                    </a>
+                    <a href="/B2CHotel/Search" onclick="alnToggleNavMobile();" class="aln-nav-mobile-link @(isHotelPage ? "active" : "")">
+                        <i class="fa-solid fa-hotel"></i>
+                        <span>Hotels</span>
+                    </a>
+                    <a href="/B2C/Home#umrah-search" onclick="alnToggleNavMobile(); return alnNavSwitchTab('umrah');" class="aln-nav-mobile-link">
+                        <i class="fa-solid fa-kaaba" style="color: #fbbf24;"></i>
+                        <span>Umrah</span>
+                    </a>
+                    <a href="/B2C/Home" onclick="alnToggleNavMobile();" class="aln-nav-mobile-link">
+                        <i class="fa-solid fa-umbrella-beach"></i>
+                        <span>Holidays</span>
+                    </a>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1);">
+                    <a href="/Agent/Login" class="aln-nav-mobile-link" style="justify-content: center; background: rgba(255,255,255,0.08);">
+                        <i class="fa-solid fa-briefcase" style="color:#fbbf24;"></i> Partner Portal (Agent / PMS Login)
+                    </a>
+                    @if (Session["B2CUserId"] != null)
+                    {
+                        <a href="/B2C/Dashboard" class="aln-nav-cta-btn" style="justify-content: center; width: 100%;">
+                            <i class="fa-solid fa-gauge"></i> My Dashboard
+                        </a>
+                        <a href="javascript:void(0)" onclick="fnLogOut()" class="aln-nav-mobile-link" style="justify-content: center; color: #ef4444 !important;">
+                            <i class="fa-solid fa-right-from-bracket"></i> Log Out
+                        </a>
+                    }
+                    else
+                    {
+                        <button type="button" onclick="alnToggleNavMobile(); fnOpenB2CLoginPopUp();" class="aln-nav-cta-btn" style="justify-content: center; width: 100%;">
+                            <i class="fa-regular fa-circle-user"></i> Login / Sign Up
+                        </button>
+                    }
+                </div>
+            </div>
+        </header>
+        <!-- ========== End HEADER ========== -->
+        @RenderBody()
+        <!-- ========== FOOTER ========== -->
+        <section class="footer">
+            <div class="container cont1">
+                <div class="row">
+                    <div class="col-xs-6 col-sm-6 col-md-3 mobb-none">
+                        <h4 style="color: #ffffff!important"><strong style="color: #ffffff!important">Services</strong></h4>
+                        <ul class="listnone arrow-footer">
+                            <li><a href="#" style="color:#f5f5f5"><i class="fa fa-angle-double-right"></i>&nbsp;Umrah Package from Bangalore</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><i class="fa fa-angle-double-right"></i>&nbsp; Umrah Flight Blocks</a></li>
+                            <li><a href="/B2CHotel/Search" style="color:#f5f5f5"><i class="fa fa-angle-double-right"></i>&nbsp; Book Hotels in Makkah & Madinah</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><i class="fa fa-angle-double-right"></i>&nbsp;Umrah Visa Agents</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><i class="fa fa-angle-double-right"></i>&nbsp;Umrah Transportation</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><i class="fa fa-angle-double-right"></i>&nbsp;Umrah Catering</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><i class="fa fa-angle-double-right"></i>&nbsp;Umrah Guide</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><i class="fa fa-angle-double-right"></i>&nbsp;Ziyarat in Makkah & Madinah</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-xs-6 col-sm-6 col-md-3 mobb-none">
+                        <h4 style="color: #ffffff!important"><strong style="color: #ffffff!important">Umrah Packages</strong></h4>
+                        <ul class="listnone arrow-footer">
+                            <li><a href="#" style="color:#f5f5f5"><i class="fa fa-angle-double-right"></i>&nbsp;Budget Umrah Packages</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><i class="fa fa-angle-double-right"></i>&nbsp;Standard Umrah Packages</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><i class="fa fa-angle-double-right"></i>&nbsp;Delux Umrah Packages</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><i class="fa fa-angle-double-right"></i>&nbsp;Royal Umrah Packages</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><i class="fa fa-angle-double-right"></i>&nbsp;Corporate Umrah Packages</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><i class="fa fa-angle-double-right"></i>&nbsp;Ramadan Umrah Packages</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><i class="fa fa-angle-double-right"></i>&nbsp;Muharram Umrah Packages</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><i class="fa fa-angle-double-right"></i>&nbsp;Shabaan Umrah Packages</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><i class="fa fa-angle-double-right"></i>&nbsp;Milad Un Nabi Umrah Packages</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-xs-6 col-sm-6 col-md-3 mobb-none">
+                        <h4 style="color: #ffffff!important"><strong style="color: #ffffff!important">Guest Services</strong></h4>
+                        <ul>
+                            <li><a href="#" style="color:#f5f5f5"><span><i class="fa fa-angle-double-right"></i></span>&nbsp;E-Brochure</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><span><i class="fa fa-angle-double-right"></i></span>&nbsp;Blog</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><span><i class="fa fa-angle-double-right"></i></span>&nbsp;Travel Guide</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><span><i class="fa fa-angle-double-right"></i></span>&nbsp;Print Ticket</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><span><i class="fa fa-angle-double-right"></i></span>&nbsp;Gallery</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><span><i class="fa fa-angle-double-right"></i></span>&nbsp;FAQ</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><span><i class="fa fa-angle-double-right"></i></span>&nbsp;Feedback</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><span><i class="fa fa-angle-double-right"></i></span>&nbsp;Site Map</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><span><i class="fa fa-angle-double-right"></i></span>&nbsp;Privacy Policy</a></li>
+                            <li><a href="#" style="color:#f5f5f5"><span><i class="fa fa-angle-double-right"></i></span>&nbsp;Terms & Conditions</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-xs-12 col-sm-6 col-md-3">
+                        <h4 style="color: #ffffff!important"><strong style="color: #ffffff!important">Get In Touch</strong></h4>
+                        @*<%-- <h5 style="color: #ffffff!important">Gulf Voyager Services</h5>--%>*@
+                        <ul>
+                            <li>
+                                <a href="#" style="color:#f5f5f5">
+                                    <span>
+                                        <i class="fa fa-map-marker"></i>
+                                    </span>&nbsp;&nbsp;&nbsp;
+                                    King Fahad street Al Masaniah District 3228 Madinah Al Munawarah KSA
+                            </li>
+
+                            <li><a href="tel:+966566308644" style="color:#f5f5f5"><span><i class="fa fa-phone"></i></span>&nbsp;&nbsp;&nbsp;+966554358384</a></li>
+
+                            <li><a href="#" style="color:#f5f5f5"><span><i class="fa fa-envelope-o"></i></span>&nbsp;&nbsp;&nbsp;info@duaalmadinah.com</a></li>
+
+                            <li><a href="#" style="color:#f5f5f5"><span><i class="fa fa-globe"></i></span>&nbsp;&nbsp;&nbsp;Website : www.araek.admirabletechno.com</a></li>
+
+                            <li><a href="https://www.facebook.com/basmatransport786" style="color:#f5f5f5"><span><i class="fa fa-facebook"></i></span>&nbsp;&nbsp;&nbsp;Follow us on Facebook</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <!-- rowends -->
+
+            </div>
+            <div class="container">
+
+                <div class="row">
+
+                    <div class=" col-md-8 col-sm-8 col-xs-12">
+
+                        <ul class="payment">
+
+                            <li>
+                                <img src="~/Content/portal/img/visalogo.png" alt="" width="80px" style="width: 80px">
+                            </li>
+                            <li>
+                                <img src="~/Content/portal/img/cc-avenue2.jpg" alt="" width="80px" style="width: 80px; height: 47px;">
+                            </li>
+                            <li>
+                                <img src="~/Content/portal/img/payu.png" alt="" width="80px" style="width: 80px">
+                            </li>
+                            <li>
+                                <img src="~/Content/portal/img/american_express.png" alt="" width="80px" style="width: 80px">
+                            </li>
+                            <li>
+                                <img src="~/Content/portal/img/mastercard.png" alt="" width="80px" style="width: 80px">
+                            </li>
+                            <li>
+                                <img src="~/Content/portal/img/maestro.png" alt="" width="80px" style="width: 80px">
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="col-md-4 col-sm-4 col-xs-12">
+                        <!--<ul class="payment ">-->
+                        <!--  <li class="copyrigtimgvission pull-right"><img src="#" alt="" style="width: 220px"></li>-->
+                        <!--</ul>-->
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+        <div class="copyright">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-7 col-sm-12 col-xs-12">
+                        <div class="copyright_content d-flex flex-row align-items-center">
+                            <div style="color: rgba(255,255,255,0.78) !important;">
+                                &copy; Copyright
+                                <script>document.write(/\d{4}/.exec(Date())[0])</script>
+                                . All Rights Reserved by Eo Operation Group. Designed By <a href="#" target="_blank">Alnasa Technology</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-5 col-sm-12 col-xs-12" style="margin-top: 14px;">
+                        <ul class=" socialopyright float_right d-flex flex-row space-between">
+                            <li onclick="window.location.href='https://www.facebook.com'"><i class="fa-brands fa-facebook-f"></i></li>
+                            <li onclick="window.location.href='https://twitter.com'"><i class="fa-brands fa-x-twitter"></i></li>
+                            <li onclick="window.location.href='https://www.instagram.com/'"><i class="fa-brands fa-instagram"></i></li>
+                            <li onclick="window.location.href='https://google.com'"><i class="fa-brands fa-google"></i></li>
+                        </ul>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--sign up popup-->
+    <div id="signUpDropdown" class="dropdown-menu dropdown-unfold dropdown-menu-right py-0 mt-0 u-unfold--css-animation slideInUp u-unfold--reverse-y" aria-labelledby="signUpDropdownInvoker" style="min-width: 500px; animation-duration: 300ms; right: 0px; display: none">
+        <div class="card rounded-xs">
+            <div class="js-validate" novalidate="novalidate" method="post">
+                <!-- Login -->
+                <div id="login" style="opacity: 1;" data-target-group="idForm" class="animated fadeIn">
+                    <!-- Header -->
+                    <div class="card-header text-center">
+                        <h3 class="h5 mb-0 font-weight-semi-bold">Login</h3>
+                    </div>
+                    <!-- End Header -->
+                    <div class="card-body pt-6 pb-4">
+                        <!-- Form Group -->
+                        <div class="form-group pb-1">
+                            <div class="js-form-message js-focus-state border border-width-2 border-color-8 rounded-sm">
+                                <label class="sr-only" for="signinSrEmail">Email</label>
+                                <div class="input-group input-group-tranparent input-group-borderless input-group-radiusless">
+                                    <input type="email" class="form-control" name="email" id="signinSrEmail" placeholder="Email Or Username" aria-label="Email Or Username" aria-describedby="signinEmail" required="" data-msg="Please enter a valid email address." data-error-class="u-has-error" data-success-class="u-has-success">
+                                    <div class="input-group-append">
+                                        <span class="input-group-text" id="signinEmail">
+                                            <span class="far fa-envelope font-size-20"></span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- End Form Group -->
+                        <!-- Form Group -->
+                        <div class="form-group pb-1">
+                            <div class="js-form-message js-focus-state border border-width-2 border-color-8 rounded-sm">
+                                <label class="sr-only" for="signinSrPassword">Password</label>
+                                <div class="input-group input-group-tranparent input-group-borderless input-group-radiusless">
+                                    <input type="password" class="form-control" name="password" id="signinSrPassword" placeholder="Password" aria-label="Password" aria-describedby="signinPassword" required="" data-msg="Your password is invalid. Please try again." data-error-class="u-has-error" data-success-class="u-has-success">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text" id="signinPassword">
+                                            <span class="flaticon-password font-size-20"></span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- End Form Group -->
+                        <div class="mb-3 pb-1">
+                            <button type="submit" class="btn btn-md btn-block btn-#7a369a-1 rounded-xs font-weight-bold transition-3d-hover">Login</button>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <div class="custom-control custom-checkbox custom-control-inline">
+                                <input type="checkbox" id="customCheckboxInline1" name="customCheckboxInline1" class="custom-control-input">
+                                <label class="custom-control-label" for="customCheckboxInline1">Remember me</label>
+                            </div>
+                            <a class="js-animation-link text-primary font-size-14" href="javascript:;" data-target="#forgotPassword" data-link-group="idForm" data-animation-in="fadeIn"><u>Forgot Password?</u></a>
+                        </div>
+                    </div>
+                    <div class="card-footer p-0">
+                        <div class="card-footer__top border-bottom border-color-8 py-3">
+                            <div class="text-center mt-2 mb-4 pb-1">
+                                <span class="d-block text-gray-1 fontsize-14">or continue with</span>
+                            </div>
+                            <div class="d-flex mb-3">
+                                <a class="btn btn-block btn-sm btn-facebook transition-3d-hover" href="#">
+                                    <span class="fab fa-facebook-f mr-2"></span>
+                                    Facebook
+                                </a>
+                                <a class="btn btn-block btn-sm btn-twitter transition-3d-hover ml-5 mt-0" href="#">
+                                    <span class="fab fa-twitter mr-2"></span>
+                                    Twitter
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card-footer__bottom p-4 text-center font-size-14">
+                            <span class="text-gray-1">Do not have an account?</span>
+                            <a class="js-animation-link font-weight-bold" href="javascript:;" data-target="#signup" data-link-group="idForm" data-animation-in="fadeIn">Sign Up</a>
+                        </div>
+                    </div>
+                </div>
+                <!-- End Login -->
+                <!-- Signup -->
+                <div id="signup" style="opacity: 0; display: none;" data-target-group="idForm">
+                    <!-- Header -->
+                    <div class="card-header text-center">
+                        <h3 class="h5 mb-0 font-weight-semi-bold">Register</h3>
+                    </div>
+                    <!-- End Header -->
+                    <div class="card-body pt-5 pb-4">
+                        <ul class="nav nav-default nav-pills nav-white nav-justified nav-rounded-pill font-weight-medium px-6 pb-5" role="tablist">
+                            <li class="nav-item">
+                                <a class="nav-link active" id="pills-one-code-sample-tab" data-toggle="pill" href="#pills-one-code-sample" role="tab" aria-controls="pills-one-code-sample" aria-selected="true">Normal User</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" id="pills-two-code-sample-tab" data-toggle="pill" href="#pills-two-code-sample" role="tab" aria-controls="pills-two-code-sample" aria-selected="false">Partner User</a>
+                            </li>
+                        </ul>
+                        <div class="tab-content">
+                            <div class="tab-pane fade active show" id="pills-one-code-sample" role="tabpanel" aria-labelledby="pills-one-code-sample-tab">
+                                <!-- Form Group -->
+                                <div class="form-group pb-1">
+                                    <div class="js-form-message js-focus-state border border-width-2 border-color-8 rounded-sm">
+                                        <label class="sr-only" for="uname">User Name</label>
+                                        <div class="input-group input-group-tranparent input-group-borderless input-group-radiusless">
+                                            <input type="text" class="form-control" name="uname" id="uname" placeholder="User Name" aria-label="User Name" aria-describedby="username" required="" data-msg="Please enter a valid user name." data-error-class="u-has-error" data-success-class="u-has-success">
+                                            <div class="input-group-append">
+                                                <span class="input-group-text" id="username">
+                                                    <span class="flaticon-user font-size-20"></span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- End Form Group -->
+                                <!-- Form Group -->
+                                <div class="form-group pb-1">
+                                    <div class="js-form-message js-focus-state border border-width-2 border-color-8 rounded-sm">
+                                        <label class="sr-only" for="name">Full Name</label>
+                                        <div class="input-group input-group-tranparent input-group-borderless input-group-radiusless">
+                                            <input type="text" class="form-control" name="name" id="name" placeholder="Full Name" aria-label="Full Name" aria-describedby="normalname" required="" data-msg="Please enter a valid name." data-error-class="u-has-error" data-success-class="u-has-success">
+                                            <div class="input-group-append">
+                                                <span class="input-group-text" id="normalname">
+                                                    <span class="flaticon-browser-1 font-size-20"></span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- End Form Group -->
+                                <!-- Form Group -->
+                                <div class="form-group pb-1">
+                                    <div class="js-form-message js-focus-state border border-width-2 border-color-8 rounded-sm">
+                                        <label class="sr-only" for="signupSrEmail">Email</label>
+                                        <div class="input-group input-group-tranparent input-group-borderless input-group-radiusless">
+                                            <input type="email" class="form-control" name="email" id="signupSrEmail" placeholder="Email" aria-label="Email" aria-describedby="signupEmail" required="" data-msg="Please enter a valid email address." data-error-class="u-has-error" data-success-class="u-has-success">
+                                            <div class="input-group-append">
+                                                <span class="input-group-text" id="signupEmail">
+                                                    <span class="far fa-envelope font-size-20"></span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- End Form Group -->
+                                <!-- Form Group -->
+                                <div class="form-group pb-1">
+                                    <div class="js-form-message js-focus-state border border-width-2 border-color-8 rounded-sm">
+                                        <label class="sr-only" for="signupSrPassword">Password</label>
+                                        <div class="input-group input-group-tranparent input-group-borderless input-group-radiusless">
+                                            <input type="password" class="form-control" name="password" id="signupSrPassword" placeholder="Password" aria-label="Password" aria-describedby="signupPassword" required="" data-msg="Your password is invalid. Please try again." data-error-class="u-has-error" data-success-class="u-has-success">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text" id="signupPassword">
+                                                    <span class="flaticon-password font-size-20"></span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- End Form Group -->
+                                <div class="mb-3 pb-1">
+                                    <button type="submit" class="btn btn-md btn-block btn-#7a369a-1 rounded-xs font-weight-bold transition-3d-hover">Register</button>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <div class="custom-control custom-checkbox custom-control-inline">
+                                        <input type="checkbox" id="customCheckboxInline2" name="customCheckboxInline2" class="custom-control-input">
+                                        <label class="custom-control-label" for="customCheckboxInline2">
+                                            I have read and accept the <a href="#">Terms and Privacy Policy</a>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="pills-two-code-sample" role="tabpanel" aria-labelledby="pills-two-code-sample-tab">
+                                <!-- Form Group -->
+                                <div class="form-group pb-1">
+                                    <div class="js-form-message js-focus-state border border-width-2 border-color-8 rounded-sm">
+                                        <label class="sr-only" for="puname">User Name</label>
+                                        <div class="input-group input-group-tranparent input-group-borderless input-group-radiusless">
+                                            <input type="text" class="form-control" name="puname" id="puname" placeholder="User Name" aria-label="User Name" aria-describedby="partnerusername" required="" data-msg="Please enter a valid user name." data-error-class="u-has-error" data-success-class="u-has-success">
+                                            <div class="input-group-append">
+                                                <span class="input-group-text" id="partnerusername">
+                                                    <span class="flaticon-user font-size-20"></span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- End Form Group -->
+                                <!-- Form Group -->
+                                <div class="form-group pb-1">
+                                    <div class="js-form-message js-focus-state border border-width-2 border-color-8 rounded-sm">
+                                        <label class="sr-only" for="pname">Full Name</label>
+                                        <div class="input-group input-group-tranparent input-group-borderless input-group-radiusless">
+                                            <input type="text" class="form-control" name="pname" id="pname" placeholder="Full Name" aria-label="Full Name" aria-describedby="partnername" required="" data-msg="Please enter a valid name." data-error-class="u-has-error" data-success-class="u-has-success">
+                                            <div class="input-group-append">
+                                                <span class="input-group-text" id="partnername">
+                                                    <span class="flaticon-browser-1 font-size-20"></span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- End Form Group -->
+                                <!-- Form Group -->
+                                <div class="form-group pb-1">
+                                    <div class="js-form-message js-focus-state border border-width-2 border-color-8 rounded-sm">
+                                        <label class="sr-only" for="signupPartnerSrEmail">Email</label>
+                                        <div class="input-group input-group-tranparent input-group-borderless input-group-radiusless">
+                                            <input type="email" class="form-control" name="pemail" id="signupPartnerSrEmail" placeholder="Email" aria-label="Email" aria-describedby="signupPartnerEmail" required="" data-msg="Please enter a valid email address." data-error-class="u-has-error" data-success-class="u-has-success">
+                                            <div class="input-group-append">
+                                                <span class="input-group-text" id="signupPartnerEmail">
+                                                    <span class="far fa-envelope font-size-20"></span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- End Form Group -->
+                                <!-- Form Group -->
+                                <div class="form-group pb-1">
+                                    <div class="js-form-message js-focus-state border border-width-2 border-color-8 rounded-sm">
+                                        <label class="sr-only" for="signupPartnerSrPassword">Password</label>
+                                        <div class="input-group input-group-tranparent input-group-borderless input-group-radiusless">
+                                            <input type="password" class="form-control" name="Partnerpassword" id="signupPartnerSrPassword" placeholder="Password" aria-label="PartnerPassword" aria-describedby="signupPartnerPassword" required="" data-msg="Your password is invalid. Please try again." data-error-class="u-has-error" data-success-class="u-has-success">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text" id="signupPartnerPassword">
+                                                    <span class="flaticon-password font-size-20"></span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- End Form Group -->
+                                <!-- Form Group -->
+                                <div class="form-group pb-1">
+                                    <div class="js-form-message js-focus-state border border-width-2 border-color-8 rounded-sm">
+                                        <label class="sr-only" for="signupPartnerSrConfirmPassword">Confirm Password</label>
+                                        <div class="input-group input-group-tranparent input-group-borderless input-group-radiusless">
+                                            <input type="password" class="form-control" name="confirmpartnerpassword" id="signupPartnerSrConfirmPassword" placeholder="Confirm Password" aria-label="Confirm Password" aria-describedby="signupPartnerConfirmPassword" required="" data-msg="Your password is invalid. Please try again." data-error-class="u-has-error" data-success-class="u-has-success">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text" id="signupPartnerConfirmPassword">
+                                                    <span class="fas fa-key font-size-20"></span>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- End Form Group -->
+                                <div class="mb-3 pb-1">
+                                    <button type="submit" class="btn btn-md btn-block btn-#7a369a-1 rounded-xs font-weight-bold transition-3d-hover">Register</button>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <div class="custom-control custom-checkbox custom-control-inline">
+                                        <input type="checkbox" id="customCheckboxInline3" name="customCheckboxInline3" class="custom-control-input">
+                                        <label class="custom-control-label" for="customCheckboxInline3">
+                                            I have read and accept the <a href="#">Terms and Privacy Policy</a>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer p-0">
+                        <div class="card-footer__top border-bottom border-color-8 py-3">
+                            <div class="text-center mt-2 mb-4 pb-1">
+                                <span class="d-block text-gray-1 fontsize-14">or continue with</span>
+                            </div>
+                            <div class="d-flex mb-3">
+                                <a class="btn btn-block btn-sm btn-facebook transition-3d-hover" href="#">
+                                    <span class="fab fa-facebook-f mr-2"></span>
+                                    Facebook
+                                </a>
+                                <a class="btn btn-block btn-sm btn-twitter transition-3d-hover ml-5 mt-0" href="#">
+                                    <span class="fab fa-twitter mr-2"></span>
+                                    Twitter
+                                </a>
+                            </div>
+                        </div>
+                        <div class="card-footer__bottom p-4 text-center font-size-14">
+                            <span class="text-gray-1">Already have an account?</span>
+                            <a class="js-animation-link font-weight-bold" href="javascript:;" data-target="#login" data-link-group="idForm" data-animation-in="fadeIn">Log In</a>
+                        </div>
+                    </div>
+                </div>
+                <!-- End Signup -->
+                <!-- Forgot Passwrd -->
+                <div id="forgotPassword" style="opacity: 0; display: none;" data-target-group="idForm">
+                    <!-- Header -->
+                    <div class="card-header bg-light text-center py-3 px-5">
+                        <h3 class="h6 mb-0 font-weight-semi-bold">Recover password</h3>
+                    </div>
+                    <!-- End Header -->
+                    <div class="card-body px-10 py-5">
+                        <!-- Form Group -->
+                        <div class="form-group">
+                            <div class="js-form-message js-focus-state border border-width-2 border-color-8 rounded-sm">
+                                <label class="sr-only" for="recoverSrEmail">Your email</label>
+                                <div class="input-group input-group-tranparent input-group-borderless input-group-radiusless">
+                                    <input type="email" class="form-control" name="email" id="recoverSrEmail" placeholder="Your email" aria-label="Your email" aria-describedby="recoverEmail" required="" data-msg="Please enter a valid email address." data-error-class="u-has-error" data-success-class="u-has-success">
+                                    <div class="input-group-append">
+                                        <span class="input-group-text" id="recoverEmail">
+                                            <span class="far fa-envelope font-size-20"></span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- End Form Group -->
+                        <div class="mb-2">
+                            <button type="submit" class="btn btn-sm btn-block btn-#7a369a-1 rounded-xs font-weight-bold transition-3d-hover">Recover Password</button>
+                        </div>
+                        <div class="text-center font-size-14">
+                            <span class="text-gray-1">Remember your password?</span>
+                            <a class="js-animation-link font-weight-bold" href="javascript:;" data-target="#login" data-link-group="idForm" data-animation-in="fadeIn">Log In</a>
+                        </div>
+                    </div>
+                </div>
+                <!-- End Forgot Passwrd -->
+            </div>
+        </div>
+    </div>
+    <!--sign up ended-->
+
+    <div id="divPopUp_B2CLogin" class="b2c-login-dialog">
+        <div class="b2c-login-shell">
+            <div class="authfy-panel-left">
+                <div class="brand-col">
+                    <div class="headline">
+                        <!-- brand-logo start -->
+                        <div class="brand-logo">
+                            <img src="~/Content/portal/img/logo.png" width="150" alt="ALNASA" onerror="this.src='/Content/portal/img/logo.png'">
+                        </div>
+                        <!-- ./brand-logo -->
+                        <p>Sign in quickly using your preferred social account</p>
+                        <!-- social login buttons start -->
+                        <div class="row social-buttons">
+                            <div class="col-xs-12 col-sm-12">
+                                <button type="button" id="btnfbLogin" class="btn btn-block btn-facebook" onclick="javascript:return false;">
+                                    <i class="fab fa-facebook-f" aria-hidden="true" style="margin-right:8px;font-size:15px"></i><span>Login with Facebook</span>
+                                </button>
+                            </div>
+                            <div class="col-xs-12 col-sm-12">
+                                <button type="button" id="btngmail" class="btn btn-block btn-google" onclick="OpenGoogleLoginPopup()">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" style="margin-right:8px;vertical-align:middle"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg><span>Sign in with Google</span>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- ./social-buttons -->
+                        <div style="margin-top:22px;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#64748b;font-weight:600;letter-spacing:0.02em;">
+                            <i class="fa fa-shield-alt" style="color:#10b981;font-size:13px"></i>
+                            <span>256-bit Secure Verification</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="authfy-panel-right">
+                <div class="authfy-login">
+                    <div class="authfy-panel panel-login text-center active">
+                        <div class="authfy-heading">
+                            <h3 class="hdtitle text-center">Welcome back</h3>
+                            <p class="text-white">
+                                Don't have an account? <br>
+                                <a class="lnk-toggler" data-panel=".panel-signup" href="/B2C/SignUp">Create one</a>
+                            </p>
+                        </div>
+                        <div class="row">
+                            <div class="col-xs-12 col-sm-12">
+                                <div class="loginForm">
+                                    <div class="form-group" style="position:relative">
+                                        <i class="fa fa-user" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:rgba(226,232,240,0.55);font-size:14px;pointer-events:none;z-index:2"></i>
+                                        <input type="text" id="txtUsername" class="form-control" placeholder="Enter username" autocomplete="username" style="padding-left:40px">
+                                    </div>
+                                    <div class="form-group" style="position:relative">
+                                        <i class="fa fa-lock" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:rgba(226,232,240,0.55);font-size:14px;pointer-events:none;z-index:2"></i>
+                                        <div class="pwdMask">
+                                            <input type="password" id="txtPassword" autocomplete="current-password" class="form-control" placeholder="Enter password" style="padding-left:40px">
+                                            <span class="fa fa-eye-slash pwd-toggle"></span>
+                                        </div>
+                                    </div>
+                                    <!-- start remember-row -->
+                                    <div class="row remember-row">
+                                        <div class="col-xs-6 col-sm-6 nopad">
+                                            <label class="checkbox text-left">
+                                                <input type="checkbox" value="remember-me" checked>
+                                                <span class="label-text">Remember me</span>
+                                            </label>
+                                        </div>
+                                        <div class="col-xs-6 col-sm-6 nopad" style="text-align:right">
+                                            <p class="forgotPwd">
+                                                <a class="lnk-toggler" data-panel=".panel-forgot" href="/B2C/forgotpassword.aspx">Forgot password?</a>
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <!-- ./remember-row -->
+                                    <div class="form-group" style="margin-top:18px">
+                                        <button type="button" name="btnLogin1" id="btnLogin" class="btn btn-lg btn-primary btn-block" style="display:flex;align-items:center;justify-content:center;gap:8px">
+                                            <span>Login</span>
+                                            <i class="fa fa-arrow-right" style="font-size:13px"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- panel-signup start -->
+                    <div class="authfy-panel panel-signup text-center">
+                        <div class="row">
+                            <div class="col-xs-12 col-sm-12">
+                                <div class="authfy-heading">
+                                    <h3 class="auth-title">Sign up for free!</h3>
+                                </div>
+                                <div class="signupForm">
+                                    <div class="form-group">
+                                        <input name="ctl00$ContentPlaceHolder1$txtEmails" id="ctl00_ContentPlaceHolder1_txtEmails" type="email" class="form-control" placeholder="Email address">
+                                    </div>
+                                    <div class="form-group">
+                                        <input name="ctl00$ContentPlaceHolder1$txtUsernames" id="ctl00_ContentPlaceHolder1_txtUsernames" type="text" class="form-control" placeholder="Full name">
+                                    </div>
+                                    <div class="form-group">
+                                        <div class="pwdMask">
+                                            <input name="ctl00$ContentPlaceHolder1$txtPasswords" id="ctl00_ContentPlaceHolder1_txtPasswords" type="password" class="form-control" placeholder="Password">
+                                            <span class="fa fa-eye-slash pwd-toggle"></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <p class="term-policy text-muted small">I agree to the <a href="#">privacy policy</a> and <a href="#">terms of service</a>.</p>
+                                    </div>
+                                    <div class="form-group">
+                                        <input type="submit" name="ctl00$ContentPlaceHolder1$btnLogin" value="Sign up with email" onclick="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;ctl00$ContentPlaceHolder1$btnLogin&quot;, &quot;&quot;, true, &quot;&quot;, &quot;&quot;, false, false))" id="ctl00_ContentPlaceHolder1_btnLogin" class="btn btn-lg btn-primary btn-block">
+                                    </div>
+                                </div>
+                                <a class="lnk-toggler" data-panel=".panel-login" href="#">Already have an account?</a>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- ./panel-signup -->
+                    <!-- panel-forget start -->
+                    <div class="authfy-panel panel-forgot">
+                        <div class="row">
+                            <div class="col-xs-12 col-sm-12">
+                                <div class="authfy-heading">
+                                    <h3 class="auth-title">Recover your password</h3>
+                                    <p>Fill in your e-mail address below and we will send you an email with further instructions.</p>
+                                </div>
+                                <div class="forgetForm">
+                                    <div class="form-group">
+                                        <input name="txtEmail" id="txtEmail" type="email" class="form-control" placeholder="Email address">
+
+                                    </div>
+                                    <div class="form-group">
+                                        <input type="submit" value="Recover your password" onclick="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;ctl00$ContentPlaceHolder1$btnSend&quot;, &quot;&quot;, true, &quot;&quot;, &quot;&quot;, false, false))" id="ctl00_ContentPlaceHolder1_btnSend" class="btn btn-lg btn-primary btn-block">
+                                    </div>
+                                    <div class="form-group">
+                                        <a class="lnk-toggler" data-panel=".panel-login" href="#">Already have an account?</a>
+                                    </div>
+                                    <div class="form-group">
+                                        <a class="lnk-toggler" data-panel=".panel-signup" href="#">Don't have an account?</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- ./panel-forgot -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        $('body,html').animate({
+            scrollTop: 0                       // Scroll to top of body
+        }, 1);
+        function myFunctionhamberger(x) {
+            x.classList.toggle("change");
+        }
+        var lstCurrencies = [];
+        lstCurrencies.push({ "id": "INR", "text": "INR" });
+        lstCurrencies.push({ "id": "SAR", "text": "SAR" });
+        lstCurrencies.push({ "id": "AUD", "text": "AUD" });
+        lstCurrencies.push({ "id": "EGP", "text": "EGP" });
+        lstCurrencies.push({ "id": "EUR", "text": "EUR" });
+        lstCurrencies.push({ "id": "PHP", "text": "PHP" });
+        lstCurrencies.push({ "id": "OMR", "text": "OMR" });
+        lstCurrencies.push({ "id": "BDT", "text": "BDT" });
+        lstCurrencies.push({ "id": "YER", "text": "YER" });
+        lstCurrencies.push({ "id": "QAR", "text": "QAR" });
+        lstCurrencies.push({ "id": "BHD", "text": "BHD" });
+        lstCurrencies.push({ "id": "KWD", "text": "KWD" });
+        lstCurrencies.push({ "id": "LYD", "text": "LYD" });
+        lstCurrencies.push({ "id": "AED", "text": "AED" });
+        lstCurrencies.push({ "id": "MYR", "text": "MYR" });
+        lstCurrencies.push({ "id": "CAD", "text": "CAD" });
+        lstCurrencies.push({ "id": "PKR", "text": "PKR" });
+        lstCurrencies.push({ "id": "EUR", "text": "EUR" });
+        lstCurrencies.push({ "id": "GHS", "text": "GHS" });
+        lstCurrencies.push({ "id": "MVR", "text": "MVR" });
+        lstCurrencies.push({ "id": "CNY", "text": "CNY" });
+        lstCurrencies.push({ "id": "KPW", "text": "KPW" });
+        lstCurrencies.push({ "id": "ETB", "text": "ETB" });
+        lstCurrencies.push({ "id": "SDG", "text": "SDG" });
+        lstCurrencies.push({ "id": "TRY", "text": "TRY" });
+        setTimeout(function () {
+            $("#cmbCurrency").select2({
+                data: lstCurrencies,
+                width: "100%"
+            });
+            $("#cmbCurrency").val("INR").trigger("change");
+        }, 10);
+    </script>
+    <script>
+
+        $(window).scroll(function () {
+            if ($(this).scrollTop() >= 500) {        // If page is scrolled more than 50px
+                $('#return-to-top').fadeIn(200);    // Fade in the arrow
+            } else {
+                $('#return-to-top').fadeOut(200);   // Else fade out the arrow
+            }
+        });
+        $('#return-to-top').click(function () {      // When arrow is clicked
+            $('body,html').animate({
+                scrollTop: 0                       // Scroll to top of body
+            }, 500);
+        });
+    </script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            if ($('.revolution-slider').length && typeof $.fn.revolution === 'function') {
+                $('.revolution-slider').revolution(
+            {
+                sliderType: "standard",
+                sliderLayout: "auto",
+                dottedOverlay: "none",
+                delay: 10000,
+                navigation: {
+                    keyboardNavigation: "off",
+                    keyboard_direction: "horizontal",
+                    mouseScrollNavigation: "off",
+                    mouseScrollReverse: "default",
+                    onHoverStop: "on",
+                    touch: {
+                        touchenabled: "on",
+                        swipe_threshold: 75,
+                        swipe_min_touches: 1,
+                        swipe_direction: "horizontal",
+                        drag_block_vertical: false
+                    }
+                    ,
+                    arrows: {
+                        style: "default",
+                        enable: true,
+                        hide_onmobile: false,
+                        hide_onleave: false,
+                        tmp: '',
+                        left: {
+                            h_align: "left",
+                            v_align: "center",
+                            h_offset: 20,
+                            v_offset: 0
+                        },
+                        right: {
+                            h_align: "right",
+                            v_align: "center",
+                            h_offset: 20,
+                            v_offset: 0
+                        }
+                    }
+                },
+                visibilityLevels: [1240, 1024, 778, 480],
+                gridwidth: 1170,
+                gridheight: 646,
+                lazyType: "none",
+                shadow: 0,
+                spinner: "spinner4",
+                stopLoop: "off",
+                stopAfterLoops: -1,
+                stopAtSlide: -1,
+                shuffle: "off",
+                autoHeight: "off",
+                hideThumbsOnMobile: "off",
+                hideSliderAtLimit: 0,
+                hideCaptionAtLimit: 0,
+                hideAllCaptionAtLilmit: 0,
+                debugMode: false,
+                fallbacks: {
+                    simplifyAll: "off",
+                    nextSlideOnWindowFocus: "off",
+                    disableFocusListener: false,
+                }
+                });
+            }
+            //if ($("#divPopUp_B2CLogin").length > 0) $("#divPopUp_B2CLogin").remove();
+            $("#divPopUp_B2CLogin").dialog({
+                autoOpen: false,
+                appendTo: "body",
+                resizable: false,
+                closeOnEscape: true,
+                title: "",
+                width: Math.min(760, window.innerWidth - 28),
+                height: "auto",
+                modal: true,
+                dialogClass: "b2c-login-window",
+                position: { my: "center", at: "center", of: window },
+                create: function () {
+                    var widget = $(this).dialog("widget");
+                    widget.find(".ui-dialog-titlebar-close").attr("aria-label", "Close login popup").attr("title", "Close");
+                    if (!widget.find(".b2c-dialog-glare").length) {
+                        widget.prepend('<div class="b2c-dialog-glare" style="position:absolute;inset:0;pointer-events:none;z-index:25;border-radius:inherit;opacity:0;transition:opacity 0.3s;mix-blend-mode:overlay;"></div>');
+                    }
+                    var card = widget[0];
+                    var glare = card.querySelector('.b2c-dialog-glare');
+                    var isHovered = false;
+                    var rect = null;
+                    function updateRect() { rect = card.getBoundingClientRect(); }
+                    card.addEventListener('mouseenter', function () {
+                        if (window.innerWidth <= 768) return;
+                        isHovered = true;
+                        updateRect();
+                        card.style.transition = 'transform 0.15s ease-out, box-shadow 0.25s ease';
+                        if (glare) glare.style.opacity = '1';
+                    });
+                    card.addEventListener('mousemove', function (e) {
+                        if (!isHovered || window.innerWidth <= 768 || !rect) return;
+                        var x = e.clientX - rect.left;
+                        var y = e.clientY - rect.top;
+                        var centerX = rect.width / 2;
+                        var centerY = rect.height / 2;
+                        var maxTilt = 6;
+                        var rotateX = ((centerY - y) / centerY) * maxTilt;
+                        var rotateY = ((x - centerX) / centerX) * maxTilt;
+                        card.style.transform = 'perspective(1200px) rotateX(' + rotateX.toFixed(2) + 'deg) rotateY(' + rotateY.toFixed(2) + 'deg) scale3d(1.01, 1.01, 1.01)';
+                        card.style.boxShadow = (-rotateY * 2) + 'px ' + (rotateX * 2 + 25) + 'px 70px -10px rgba(0, 0, 0, 0.7), 0 0 45px rgba(245, 158, 11, 0.18)';
+                        if (glare) {
+                            var gx = (x / rect.width) * 100;
+                            var gy = (y / rect.height) * 100;
+                            glare.style.background = 'radial-gradient(circle at ' + gx.toFixed(1) + '% ' + gy.toFixed(1) + '%, rgba(255, 255, 255, 0.28) 0%, transparent 65%)';
+                        }
+                    });
+                    card.addEventListener('mouseleave', function () {
+                        isHovered = false;
+                        card.style.transition = 'transform 0.6s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.6s ease';
+                        card.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+                        card.style.boxShadow = '0 35px 90px -15px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.12) inset, 0 0 45px rgba(245, 158, 11, 0.12)';
+                        if (glare) glare.style.opacity = '0';
+                    });
+                },
+                close: function () {
+                    restoreB2CLoginPageScroll();
+                }
+            });
+
+            $(window).on("resize.b2cLoginDialog", function () {
+                var dialog = $("#divPopUp_B2CLogin");
+                if (!dialog.hasClass("ui-dialog-content") || !dialog.dialog("isOpen")) return;
+                dialog.dialog("option", "width", Math.min(760, window.innerWidth - 28));
+            });
+
+            
+
+        });
+        
+        
+    </script>
+    <script type="text/javascript">
+    function lockB2CLoginPageScroll() {
+        if (window.alnB2CLoginScrollState) return;
+
+        var html = document.documentElement;
+        var body = document.body;
+        var scrollY = window.pageYOffset || html.scrollTop || 0;
+        window.alnB2CLoginScrollState = {
+            scrollY: scrollY,
+            htmlOverflow: html.style.overflow,
+            bodyPosition: body.style.position,
+            bodyTop: body.style.top,
+            bodyLeft: body.style.left,
+            bodyRight: body.style.right,
+            bodyWidth: body.style.width,
+            bodyOverflowY: body.style.overflowY
+        };
+
+        html.style.overflow = "hidden";
+        body.style.position = "fixed";
+        body.style.top = (-scrollY) + "px";
+        body.style.left = "0";
+        body.style.right = "0";
+        body.style.width = "100%";
+        body.style.overflowY = "hidden";
+    }
+
+    function restoreB2CLoginPageScroll() {
+        var state = window.alnB2CLoginScrollState;
+        if (!state) return;
+
+        var html = document.documentElement;
+        var body = document.body;
+        html.style.overflow = state.htmlOverflow;
+        body.style.position = state.bodyPosition;
+        body.style.top = state.bodyTop;
+        body.style.left = state.bodyLeft;
+        body.style.right = state.bodyRight;
+        body.style.width = state.bodyWidth;
+        body.style.overflowY = state.bodyOverflowY;
+        window.alnB2CLoginScrollState = null;
+        window.scrollTo(0, state.scrollY);
+    }
+
+    function ensureB2CLoginDialogInitialized(dialog) {
+        if (!dialog || !dialog.length || typeof dialog.dialog !== "function") return false;
+        if (!dialog.hasClass("ui-dialog-content")) {
+            dialog.dialog({
+                autoOpen: false,
+                appendTo: "body",
+                resizable: false,
+                closeOnEscape: true,
+                title: "",
+                width: Math.min(760, window.innerWidth - 28),
+                height: "auto",
+                modal: true,
+                dialogClass: "b2c-login-window",
+                position: { my: "center", at: "center", of: window },
+                close: function () {
+                    restoreB2CLoginPageScroll();
+                }
+            });
+        }
+        return true;
+    }
+
+    function fnOpenB2CLoginPopUp()
+    {
+        if('@Session["B2CUserId"]'=="") {
+            var dialog = $("#divPopUp_B2CLogin");
+            if (!ensureB2CLoginDialogInitialized(dialog) || dialog.dialog("isOpen")) return;
+            lockB2CLoginPageScroll();
+            dialog.dialog("open");
+        }
+    }
+    $("#btnLogin").on("click", function () {
+        var query = {
+            "userName": $("#txtUsername").val(),
+            "password": $("#txtPassword").val()
+        };
+        var url = "/B2C/CheckB2CUser";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                document.location.href = "/B2C/Home";
+            }
+            else {
+                $.common.alert("Alert Message", queryResult.ErrorDesc);
+            }
+        }, true);
+    });
+
+    $(document).on("click", "#divPopUp_B2CLogin .pwdMask .pwd-toggle", function () {
+        var $input = $(this).siblings("input");
+        if ($input.attr("type") === "password") {
+            $input.attr("type", "text");
+            $(this).removeClass("fa-eye-slash").addClass("fa-eye");
+        } else {
+            $input.attr("type", "password");
+            $(this).removeClass("fa-eye").addClass("fa-eye-slash");
+        }
+    });
+
+    function fnLogOut()
+    {
+        var query = {
+        };
+        var url = "/B2C/SignOut";
+        $.common.ajax("post", url, query, function (result) {
+            if (result == "success") {
+                document.location.href = "/B2C/Home";
+            }
+            else {
+                $.common.alert("Alert Message", "Error while Logout");
+            }
+        }, true);
+    }
+
+    /* Modern Luxury Navbar Helpers */
+    function alnToggleNavDropdown(menuId) {
+        var menu = document.getElementById(menuId);
+        if (!menu) return;
+        var isShown = menu.classList.contains('show');
+        alnCloseAllDropdowns();
+        if (!isShown) {
+            menu.classList.add('show');
+            if (menu.parentElement) menu.parentElement.classList.add('active');
+        }
+    }
+
+    function alnCloseAllDropdowns() {
+        var menus = document.querySelectorAll('.aln-nav-dropdown-menu');
+        for (var i = 0; i < menus.length; i++) {
+            menus[i].classList.remove('show');
+            if (menus[i].parentElement) menus[i].parentElement.classList.remove('active');
+        }
+    }
+
+    function alnSetNavCurrency(label, code) {
+        var lbl = document.getElementById('alnSelectedCurrencyLabel');
+        if (lbl) lbl.textContent = label;
+        alnCloseAllDropdowns();
+        var cmb = document.getElementById('cmbCurrency');
+        if (cmb && window.jQuery) {
+            window.jQuery(cmb).val(code).trigger('change');
+        }
+    }
+
+    function alnToggleNavMobile() {
+        var drawer = document.getElementById('alnNavMobileDrawer');
+        if (drawer) drawer.classList.toggle('show');
+    }
+
+    function alnSetPortalNavService(type) {
+        var desktopLinks = document.querySelectorAll('.aln-nav-link');
+        var mobileLinks = document.querySelectorAll('.aln-nav-mobile-link');
+        desktopLinks.forEach(function (link) { link.classList.remove('active-pill'); });
+        mobileLinks.forEach(function (link) { link.classList.remove('active'); });
+
+        var suffix = type === 'umrah' ? '#umrah-search' : '#search-section';
+        var desktopLink = document.querySelector('.aln-nav-link[href$="' + suffix + '"]');
+        var mobileLink = document.querySelector('.aln-nav-mobile-link[href$="' + suffix + '"]');
+        if (desktopLink) desktopLink.classList.add('active-pill');
+        if (mobileLink) mobileLink.classList.add('active');
+    }
+
+    function alnNavSwitchTab(type) {
+        var targetId = 'search-section';
+        var target = document.getElementById(targetId);
+        if (!target) return true;
+
+        if (typeof window.alnSwitchTab === 'function') window.alnSwitchTab(type);
+        alnSetPortalNavService(type);
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (window.history && window.history.replaceState) {
+            var targetHash = type === 'umrah' ? '#umrah-search' : '#search-section';
+            window.history.replaceState(null, '', targetHash);
+        }
+        return false;
+    }
+
+    if (window.location.hash === '#umrah-search' || window.location.hash === '#umrah-section') alnSetPortalNavService('umrah');
+
+    // Auto-close on click outside
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.aln-nav-dropdown')) {
+            alnCloseAllDropdowns();
+        }
+    });
+    </script>
+</body>
+</html>

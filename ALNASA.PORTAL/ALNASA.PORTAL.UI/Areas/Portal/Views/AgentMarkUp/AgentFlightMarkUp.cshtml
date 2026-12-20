@@ -1,0 +1,216 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common
+@using Microsoft.AspNetCore.Mvc.Rendering;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessTab";
+    options.LoadingElementDuration = 10;
+    options.UpdateTargetId = "divAddAgentFlightMarkUp";
+    options.InsertionMode = InsertionMode.Replace;
+
+    char[] permissions = Convert.ToString(ViewBag.Permissions).ToCharArray();
+}
+@*<script src="~/MVCGridHandler.axd/script.js"></script>*@
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs bar_tabs">
+            <li class="active"><a href="#divAgentFlightMarkUpList" data-toggle="tab">@Common_Portal.ManageAgentFlightMarkUp</a></li>
+            <li id="liAddTab">
+                <a href="#divAddAgentFlightMarkUp" data-toggle="tab">@Common_Portal.AddAgentFlightMarkUp</a>
+                @Ajax.ActionLink("New AgentFlightMarkUp", "Add", "AgentMarkUp", options, htmlAttributes: new { id = "newAgentFlightMarkUp", style = "display:none" })
+            </li>
+            @if (permissions.Length >= 6 && permissions[5] == '1')
+            {
+                <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                    <button id="btnExportToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-excel-o"> </span>
+                    </button>
+                    <button id="btnExportToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-pdf-o"> </span>
+                    </button>
+                </div>
+            }
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divAgentFlightMarkUpList">
+                @await Html.PartialAsync("~/Areas/Portal/Views/AgentMarkUp/FlightList.cshtml")
+            </div>
+            <div class="tab-pane" id="divAddAgentFlightMarkUp">
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<script type="text/javascript">
+    $('#divAddAgentFlightMarkUp').tab('show');
+    function OnSuccessEdit(data) {
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").show();
+        }
+        currentTabIndex = 1;
+        $.common.selectTab("divAddAgentFlightMarkUp");
+    }
+
+    var currentTabIndex = 0;
+    $('.nav-tabs a[href="#divAgentFlightMarkUpList"]').on("click", function (e) {
+        currentTabIndex = 0;
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    $('.nav-tabs a[href="#divAddAgentFlightMarkUp"]').on("click", function () {
+        if ($(this).parent().index() == 1 && currentTabIndex != 1) {
+            $('#newAgentFlightMarkUp').trigger('click');
+        }
+        currentTabIndex = $(this).parent().index();
+    });
+
+    function OnSuccessTab()
+    {
+    }
+
+    if ($("#hidPermission").val().split('')[1] == "0") {
+        $("#liAddTab").hide();
+    }
+
+    function OnCompleteGridLoading(result) {
+        $(".bgLoading").hide();
+
+        //if ($("#hidPermission").val().split('')[2] == "0") {
+        //    $('td:nth-child(5),th:nth-child(5)').hide();
+        //}
+        //if ($("#hidPermission").val().split('')[3] == "0") {
+        //    $('td:nth-child(6),th:nth-child(6)').hide();
+        //}
+
+        $('input[type="checkbox"].chkActive').iCheck({
+            checkboxClass: 'icheckbox_minimal-red'
+        }).on("ifChecked", function () {
+            var dataId = 0;
+            dataId = $(this).attr("dataId");
+            updateActiveStatus(dataId, true);
+
+        }).on("ifUnchecked", function () {
+            var dataId = 0;
+            dataId = $(this).attr("dataId");
+            updateActiveStatus(dataId, false);
+        });
+
+    }
+    setTimeout(function () { OnCompleteGridLoading(null) }, 500);
+    function updateActiveStatus(dataId, checked) {
+        var url = "/AgentMarkUp/ChangeStatus";
+        var query = { id: dataId, status: checked };
+        $.common.ajax("post", url, query, function (result) {
+        }, true);
+    }
+
+
+    $("#btnExportToPdf").on("click", function () {
+        ExportAgentFlightMarkUpsToPDF();
+    });
+
+    function ExportAgentFlightMarkUpsToPDF() {
+        query = {  };
+        var url = "/AgentMarkUp/ExportAgentFlightMarkUpsToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    $("#btnExportToExcel").on("click", function () {
+        var query = {};
+        var url = "/AgentMarkUp/ExportAgentFlightMarkUpsToEXCEL";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+
+
+    $.common.EditRow = false;
+    function fnEditMarkUpValue(fmid, markUpValue) {
+        if ($.common.EditRow == false) {
+            $("#divMarkUpValue_" + fmid).html('<input class="form-control" id="txtMarkUpValue_' + fmid + '" style="text-align:center;height:26px;padding:0px" maxlength="10" type="text" value="' +parseFloat(markUpValue).toFixed(2) + '" />');
+            $("#btnEdit_" + fmid).hide();
+            $("#btnSave_" + fmid).show();
+            $.common.EditRow = true;
+        }
+    }
+
+    function fnSaveMarkUpValue(fmid) {
+        var markupvalue = $("#txtMarkUpValue_" + fmid).val() == "" ? "0.00" : $("#txtMarkUpValue_" + fmid).val();
+        if (parseFloat(markupvalue) == 0)
+        {
+            $.common.alert("@JavaScriptMessages.AlertMessage", "Markup value should be greater than zero");
+            return;
+        }
+        var query = {
+            'id': fmid,
+            'markUpValue': markupvalue,
+        };
+        var url = "/Portal/AgentMarkUp/UpdateFlightMarkUp";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                $("#divMarkUpValue_" + fmid).html(parseFloat(markupvalue).toFixed(2));
+                $("#btnEdit_" + fmid).show();
+                $("#btnSave_" + fmid).hide();
+                $.common.EditRow = false;
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Error while saving, please try again");
+            }
+        }, false);
+    }
+
+    function fnDeleteAgentFlightMarkUp(fmid) {
+        $.common.confirm("@JavaScriptMessages.ConfirmMessage", "Are you sure, you want to delete?", function () {
+            var query = {
+                'id': fmid,
+            };
+            var url = "/Portal/AgentMarkUp/Delete";
+            $.common.ajax("post", url, query, function (result) {
+                var queryResult = $.parseJSON(result);
+                if (queryResult.ErrorNo == 0) {
+                    MVCGrid.reloadGrid("AgentFlightMarkUpGrid");
+                    $.common.alert("@JavaScriptMessages.AlertMessage", "Deleted Successfully");
+                }
+                else {
+                    $.common.alert("@JavaScriptMessages.AlertMessage", "Error while saving, please try again");
+                }
+            }, false);
+        }, null, "yes", "no");
+        
+    }
+</script>

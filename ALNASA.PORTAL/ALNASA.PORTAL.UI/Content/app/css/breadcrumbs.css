@@ -1,0 +1,67 @@
+﻿.breadcrumbs {
+    font-size:15px;
+    display: inline-block;
+    counter-reset: flag;
+    margin:0px;
+    padding:0px;
+    z-index:101;
+}
+
+.breadcrumbs a {
+    position: relative;
+    float: left;
+    padding-left: 36px;
+    padding-right: 10px;
+    text-decoration: none;
+    line-height: 26.5pt;
+    color: #656464;
+    background: white;
+    transition: all 0.5s;
+}
+
+.breadcrumbs a::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: -18px;
+    z-index: 1;
+    width: 34px;
+    height: 34px;
+    border-color:transparent;
+    background: white;
+    box-shadow: 1pt 1pt 0px 1pt #2e878f;
+    border-radius: 50px 0 0 0;
+    transform: rotate(-45deg) scale(0.75);
+    transition: all 0.5s;
+}
+
+.breadcrumbs a:hover,
+.breadcrumbs a:hover::after,
+.breadcrumbs a.active,
+.breadcrumbs a.active::after{
+    text-decoration: none;
+    background-color:#fab609;
+    color:#fff;
+}
+
+/*.breadcrumbs a::before {
+    content: counter(flag);
+    counter-increment: flag;
+    position: absolute;
+    top: 8px;
+    left: 30px;
+    line-height: 20px;
+    box-shadow: 0 0 2px #ccc;
+    width: 20px;
+    height: 20px;
+    background: #fff;
+    border-radius: 50%;
+}*/
+
+.breadcrumbs a:first-child {
+    padding-left: 16px;
+}
+
+.breadcrumbs a:first-child::before {
+    left: 4px;
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "outputFileName": "Content/app/js/jquery.validate.unobtrusive.min.js",
+    "inputFiles": [
+      "Content/app/js/jquery.validate.unobtrusive.js"
+    ]
+  },
+  {
+    "outputFileName": "Content/bootstrap/css/bootstrap.min.css",
+    "inputFiles": [
+      "Content/bootstrap/css/bootstrap.css"
+    ]
+  },
+  {
+    "outputFileName": "Content/bootstrap/css/bootstrap.ar.min.css",
+    "inputFiles": [
+      "Content/bootstrap/css/bootstrap.ar.css"
+    ]
+  },
+  {
+    "outputFileName": "Content/app/css/flaticon.min.css",
+    "inputFiles": [
+      "Content/app/css/flaticon.css"
+    ]
+  },
+  {
+    "outputFileName": "Content/app/css/flaticon.ar.min.css",
+    "inputFiles": [
+      "Content/app/css/flaticon.ar.css"
+    ]
+  },
+  {
+    "outputFileName": "Content/app/css/layout.ar.min.css",
+    "inputFiles": [
+      "Content/app/css/layout.ar.css"
+    ]
+  },
+  {
+    "outputFileName": "Content/app/css/layout.min.css",
+    "inputFiles": [
+      "Content/app/css/layout.css"
+    ]
+  },
+  {
+    "outputFileName": "Content/app/css/jquery.ui.min.css",
+    "inputFiles": [
+      "Content/app/css/jquery.ui.css"
+    ]
+  },
+  {
+    "outputFileName": "Content/app/css/skin-blue.min.css",
+    "inputFiles": [
+      "Content/app/css/skin-blue.css"
+    ]
+  },
+  {
+    "outputFileName": "Content/app/css/jquery-ui-timepicker-addon.min.css",
+    "inputFiles": [
+      "Content/app/css/jquery-ui-timepicker-addon.css"
+    ]
+  },
+  {
+    "outputFileName": "Content/app/css/style.ar.min.css",
+    "inputFiles": [
+      "Content/app/css/style.ar.css"
+    ]
+  },
+  {
+    "outputFileName": "Content/app/css/style.min.css",
+    "inputFiles": [
+      "Content/app/css/style.css"
+    ]
+  },
+  {
+    "outputFileName": "Content/app/js/jquery.cookie.min.js",
+    "inputFiles": [
+      "Content/app/js/jquery.cookie.js"
+    ]
+  },
+  {
+    "outputFileName": "Content/app/js/singletab.min.js",
+    "inputFiles": [
+      "Content/app/js/singletab.js"
+    ]
+  },
+  {
+    "outputFileName": "Content/app/js/app.min.js",
+    "inputFiles": [
+      "Content/app/js/app.js"
+    ]
+  },
+  {
+    "outputFileName": "Content/app/js/layout.min.js",
+    "inputFiles": [
+      "Content/app/js/layout.js"
+    ]
+  },
+  {
+    "outputFileName": "Content/app/js/tooltip.min.js",
+    "inputFiles": [
+      "Content/app/js/tooltip.js"
+    ]
+  },
+  {
+    "outputFileName": "Content/app/js/common.min.js",
+    "inputFiles": [
+      "Content/app/js/common.js"
+    ]
+  },
+  {
+    "outputFileName": "Content/app/js/jquery.unobtrusive-ajax.min.js",
+    "inputFiles": [
+      "Content/app/js/jquery.unobtrusive-ajax.js"
+    ]
+  },
+  {
+    "outputFileName": "Content/app/js/jquery-ui-timepicker-addon.min.js",
+    "inputFiles": [
+      "Content/app/js/jquery-ui-timepicker-addon.js"
+    ]
+  },
+  {
+    "outputFileName": "Content/app/js/graphics.min.js",
+    "inputFiles": [
+      "Content/app/js/graphics.js"
+    ]
+  },
+  {
+    "outputFileName": "Content/app/js/theme.min.js",
+    "inputFiles": [
+      "Content/app/js/theme.js"
+    ]
+  },
+  {
+    "outputFileName": "Content/app/css/font-awesome.min.css",
+    "inputFiles": [
+      "Content/app/css/font-awesome.css"
+    ]
+  },
+  {
+    "outputFileName": "Content/app/css/skin.min.css",
+    "inputFiles": [
+      "Content/app/css/skin.css"
+    ]
+  }
+]

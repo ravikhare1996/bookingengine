@@ -1,0 +1,276 @@
+/* B2C hotel results only. Keep responsive overrides isolated from B2B pages. */
+.b2c-hotel-results-page {
+    --results-ink: #10203b;
+    --results-muted: #64748b;
+    --results-line: #e2e8f0;
+    --results-surface: #fff;
+    background: #f5f7fb !important;
+    color: var(--results-ink);
+    padding-bottom: 48px;
+}
+
+.b2c-hotel-results-page .b2c-hotel-search-bar > .container,
+.b2c-hotel-results-page .b2c-results-content,
+.b2c-hotel-results-page .b2c-results-recent-wrap {
+    width: calc(100% - 40px) !important;
+    max-width: 1480px !important;
+    margin-inline: auto !important;
+    padding-inline: 0 !important;
+}
+
+.b2c-hotel-results-page .b2c-hotel-search-bar {
+    padding-block: 22px !important;
+}
+
+.b2c-hotel-results-page .b2c-results-search-grid {
+    display: grid !important;
+    grid-template-columns: repeat(14, minmax(0, 1fr));
+    gap: 14px !important;
+}
+
+.b2c-hotel-results-page .b2c-search-field { min-width: 0; }
+.b2c-hotel-results-page .b2c-search-destination { grid-column: span 3; }
+.b2c-hotel-results-page .b2c-search-nationality,
+.b2c-hotel-results-page .b2c-search-checkin,
+.b2c-hotel-results-page .b2c-search-checkout { grid-column: span 2; }
+.b2c-hotel-results-page .b2c-search-nights { grid-column: span 1; }
+.b2c-hotel-results-page .b2c-search-guests,
+.b2c-hotel-results-page .b2c-search-submit { grid-column: span 2; }
+
+.b2c-hotel-results-page .b2c-results-search-grid label {
+    display: block;
+    margin-bottom: 7px;
+    color: #475569 !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    letter-spacing: .055em;
+}
+
+.b2c-hotel-results-page .b2c-results-search-grid input,
+.b2c-hotel-results-page .b2c-results-search-grid select {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 11px !important;
+    background: #f8fafc !important;
+    color: #10203b !important;
+    box-shadow: none !important;
+}
+
+.b2c-hotel-results-page .b2c-search-submit button {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 12px !important;
+    white-space: nowrap;
+}
+
+.b2c-hotel-results-page .b2c-results-recent-wrap { min-height: 0; }
+.b2c-hotel-results-page .hx-recent { margin: 18px 0 2px; }
+.b2c-hotel-results-page .hx-recent-heading { margin-bottom: 10px; }
+.b2c-hotel-results-page .hx-recent-list { gap: 10px; }
+.b2c-hotel-results-page .hx-recent-card {
+    min-width: 225px;
+    max-width: 300px;
+    border-color: var(--results-line);
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, .045);
+}
+#hotelRecentSearches .hx-recent-card button[data-recent] {
+    display: block !important;
+    width: 100%;
+    min-height: 0;
+    padding: 12px 38px 12px 14px !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    color: var(--results-ink) !important;
+    text-align: left;
+}
+#hotelRecentSearches .hx-recent-heading button[data-clear-history],
+#dynamicHotelFilters .hx-filter-heading button {
+    display: inline-flex !important;
+    min-height: 36px;
+    padding: 8px 13px !important;
+    border: 1px solid #d8e1ec !important;
+    border-radius: 9px !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    color: #475569 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+}
+#hotelRecentSearches .hx-recent-heading button[data-clear-history]:hover,
+#dynamicHotelFilters .hx-filter-heading button:hover {
+    border-color: #f2bd57 !important;
+    background: #fffbeb !important;
+    color: #92400e !important;
+}
+#hotelRecentSearches .hx-recent-card button[data-recent] strong,
+#hotelRecentSearches .hx-recent-card button[data-recent] span { max-width: 100%; }
+#hotelRecentSearches .hx-remove {
+    display: grid !important;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    min-height: 26px;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: #f1f5f9 !important;
+    box-shadow: none !important;
+    color: #64748b !important;
+}
+#activeHotelFilters .hx-chip {
+    display: inline-flex !important;
+    min-height: 0;
+    padding: 6px 11px !important;
+    border: 1px solid #dbeafe !important;
+    border-radius: 999px !important;
+    background: #eff6ff !important;
+    box-shadow: none !important;
+    color: #1d4ed8 !important;
+}
+
+.b2c-hotel-results-page .b2c-results-content { padding-top: 24px !important; }
+.b2c-hotel-results-page .b2c-results-layout {
+    display: grid !important;
+    grid-template-columns: minmax(250px, 290px) minmax(0, 1fr);
+    gap: 24px !important;
+    align-items: start;
+    width: 100%;
+    max-width: 1480px;
+    margin-inline: auto;
+}
+.b2c-hotel-results-page .b2c-results-filter-column,
+.b2c-hotel-results-page .b2c-results-list {
+    width: auto !important;
+    min-width: 0;
+    max-width: none !important;
+}
+.b2c-hotel-results-page .b2c-results-filter-column #dynamicHotelFilters {
+    position: sticky;
+    top: 104px;
+    max-height: calc(100vh - 124px);
+    overflow: auto;
+    border: 1px solid var(--results-line);
+    border-radius: 16px;
+    box-shadow: 0 8px 26px rgba(15, 23, 42, .055);
+}
+.b2c-hotel-results-page .b2c-results-toolbar { margin-bottom: 18px !important; }
+.b2c-hotel-results-page .b2c-results-toolbar h2 { font-size: clamp(20px, 2vw, 25px); }
+.b2c-hotel-results-page .b2c-results-toolbar > div:last-child {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+.b2c-hotel-results-page .b2c-results-toolbar select {
+    min-height: 42px;
+    border: 1px solid #d5deea;
+    border-radius: 10px;
+    background: #fff;
+}
+.b2c-hotel-results-page .b2c-results-toolbar button { min-height: 42px; border-radius: 10px; }
+#toggleHotelFilters {
+    display: none !important;
+    min-height: 42px;
+    border: 1px solid #d8e1ec !important;
+    border-radius: 11px !important;
+    background: #fff !important;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, .04) !important;
+    color: #243b5a !important;
+    text-align: left;
+}
+.b2c-hotel-results-page .b2c-results-list > .bg-gradient-to-r {
+    border-radius: 16px;
+    box-shadow: 0 8px 22px rgba(37, 99, 235, .12);
+}
+.b2c-hotel-results-page #filterScope { margin: 8px 0 12px !important; line-height: 1.5; }
+.b2c-hotel-results-page #favoriteOnly { accent-color: #d97706; }
+.b2c-hotel-results-page .hotel-card {
+    padding: 0 !important;
+    border: 1px solid var(--results-line);
+    border-radius: 18px !important;
+    box-shadow: 0 8px 26px rgba(15, 23, 42, .055) !important;
+}
+.b2c-hotel-results-page .hotel-card:hover {
+    transform: translateY(-2px);
+    border-color: #f3c46e;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, .09) !important;
+}
+.b2c-hotel-results-page .hx-card-head { gap: 18px; padding: 20px; }
+.b2c-hotel-results-page .hx-card-image { width: 228px; height: 164px; border-radius: 12px; }
+.b2c-hotel-results-page .hx-card-content { min-width: 0; }
+.b2c-hotel-results-page .hx-card-content h3 { overflow-wrap: anywhere; }
+.b2c-hotel-results-page .hx-card-actions { align-items: center; gap: 8px 14px; }
+.b2c-hotel-results-page .hx-card-actions a { color: #1d4ed8; font-weight: 650; }
+.b2c-hotel-results-page .hx-card-actions label { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+.b2c-hotel-results-page .hx-room { gap: 20px; padding: 18px 20px; }
+.b2c-hotel-results-page .hx-room-info { min-width: 0; }
+.b2c-hotel-results-page .hx-room-price { min-width: 190px; }
+.b2c-hotel-results-page .hx-room-price strong { color: #0f2341; }
+.b2c-hotel-results-page .hx-action,
+.b2c-hotel-results-page .hx-card-more { border-radius: 10px; }
+.b2c-hotel-results-page #searchStatus { border-radius: 12px; }
+.b2c-hotel-results-page .hx-mobile-filter-toggle { border-radius: 11px; }
+
+@media (max-width: 1439px) {
+    .b2c-hotel-results-page .b2c-results-search-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .b2c-hotel-results-page .b2c-search-field { grid-column: auto; }
+    .b2c-hotel-results-page .b2c-search-destination { grid-column: span 2; }
+    .b2c-hotel-results-page .b2c-search-submit { grid-column: span 2; }
+}
+
+@media (max-width: 1023px) {
+    .b2c-hotel-results-page .b2c-results-layout { grid-template-columns: minmax(0, 1fr); gap: 16px !important; }
+    #toggleHotelFilters {
+        display: flex !important;
+        width: 100%;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .b2c-hotel-results-page .b2c-results-filter-column #dynamicHotelFilters {
+        position: static;
+        max-height: min(65vh, 560px);
+    }
+    .b2c-hotel-results-page .b2c-results-toolbar { align-items: flex-start; }
+}
+
+@media (max-width: 767px) {
+    .b2c-hotel-results-page .b2c-hotel-search-bar > .container,
+    .b2c-hotel-results-page .b2c-results-content,
+    .b2c-hotel-results-page .b2c-results-recent-wrap { width: calc(100% - 28px) !important; }
+    .b2c-hotel-results-page .b2c-results-search-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px !important; }
+    .b2c-hotel-results-page .b2c-search-field,
+    .b2c-hotel-results-page .b2c-search-destination,
+    .b2c-hotel-results-page .b2c-search-submit { grid-column: span 2; }
+    .b2c-hotel-results-page .b2c-search-nationality,
+    .b2c-hotel-results-page .b2c-search-checkin,
+    .b2c-hotel-results-page .b2c-search-checkout,
+    .b2c-hotel-results-page .b2c-search-nights,
+    .b2c-hotel-results-page .b2c-search-guests { grid-column: span 1; }
+    .b2c-hotel-results-page .b2c-results-toolbar { display: grid !important; grid-template-columns: 1fr; }
+    .b2c-hotel-results-page .b2c-results-toolbar > div:last-child { width: 100%; }
+    .b2c-hotel-results-page .b2c-results-toolbar select,
+    .b2c-hotel-results-page .b2c-results-toolbar button { flex: 1 1 145px; }
+    .b2c-hotel-results-page .hx-card-head { flex-direction: column; padding: 14px; }
+    .b2c-hotel-results-page .hx-card-image { width: 100%; height: clamp(170px, 48vw, 240px); }
+    .b2c-hotel-results-page .hx-room { flex-direction: column; gap: 12px; padding: 16px; }
+    .b2c-hotel-results-page .hx-room-price { min-width: 0; text-align: left; }
+    .b2c-hotel-results-page .hx-room-price .hx-action { width: 100%; }
+    .b2c-hotel-results-page .hx-recent-card { min-width: min(245px, 78vw); }
+}
+
+@media (max-width: 420px) {
+    .b2c-hotel-results-page .b2c-results-search-grid { grid-template-columns: minmax(0, 1fr); }
+    .b2c-hotel-results-page .b2c-search-field,
+    .b2c-hotel-results-page .b2c-search-destination,
+    .b2c-hotel-results-page .b2c-search-nationality,
+    .b2c-hotel-results-page .b2c-search-checkin,
+    .b2c-hotel-results-page .b2c-search-checkout,
+    .b2c-hotel-results-page .b2c-search-nights,
+    .b2c-hotel-results-page .b2c-search-guests,
+    .b2c-hotel-results-page .b2c-search-submit { grid-column: 1; }
+}

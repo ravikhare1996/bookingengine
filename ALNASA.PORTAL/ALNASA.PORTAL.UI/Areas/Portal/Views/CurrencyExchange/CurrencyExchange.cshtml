@@ -1,0 +1,239 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common
+@using Microsoft.AspNetCore.Mvc.Rendering;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessTab";
+    options.LoadingElementDuration = 10;
+    options.UpdateTargetId = "divAddCurrencyExchange";
+    options.InsertionMode = InsertionMode.Replace;
+
+    char[] permissions = Convert.ToString(ViewBag.Permissions).ToCharArray();
+}
+@*<script src="~/MVCGridHandler.axd/script.js"></script>*@
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs bar_tabs">
+            <li class="active"><a href="#divCurrencyExchangeList" data-toggle="tab">@Common_Portal.ManageCurrencyExchange</a></li>
+            <li id="liAddTab">
+                <a href="#divAddCurrencyExchange" data-toggle="tab">@Common_Portal.AddCurrencyExchange</a>
+                @Ajax.ActionLink("New CurrencyExchange", "Add", "CurrencyExchange", options, htmlAttributes: new { id = "newCurrencyExchange", style = "display:none" })
+            </li>
+            @if (permissions.Length >= 6 && permissions[5] == '1')
+            {
+                <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                    <button id="btnExportToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-excel-o"> </span>
+                    </button>
+                    <button id="btnExportToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-pdf-o"> </span>
+                    </button>
+                </div>
+            }
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divCurrencyExchangeList">
+                @await Html.PartialAsync("~/Areas/Portal/Views/CurrencyExchange/List.cshtml")
+            </div>
+            <div class="tab-pane" id="divAddCurrencyExchange">
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<script type="text/javascript">
+    $('#divAddCurrencyExchange').tab('show');
+    function OnSuccessEdit(data) {
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").show();
+        }
+        currentTabIndex = 1;
+        $.common.selectTab("divAddCurrencyExchange");
+    }
+
+    var currentTabIndex = 0;
+    $('.nav-tabs a[href="#divCurrencyExchangeList"]').on("click", function (e) {
+        currentTabIndex = 0;
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    $('.nav-tabs a[href="#divAddCurrencyExchange"]').on("click", function () {
+        if ($(this).parent().index() == 1 && currentTabIndex != 1) {
+            $('#newCurrencyExchange').trigger('click');
+        }
+        currentTabIndex = $(this).parent().index();
+    });
+
+    function OnSuccessTab()
+    {
+    }
+
+    if ($("#hidPermission").val().split('')[1] == "0") {
+        $("#liAddTab").hide();
+    }
+
+    function OnCompleteGridLoading(result) {
+        $(".bgLoading").hide();
+
+        //if ($("#hidPermission").val().split('')[2] == "0") {
+        //    $('td:nth-child(5),th:nth-child(5)').hide();
+        //}
+        //if ($("#hidPermission").val().split('')[3] == "0") {
+        //    $('td:nth-child(6),th:nth-child(6)').hide();
+        //}
+
+        $('input[type="checkbox"].chkActive').iCheck({
+            checkboxClass: 'icheckbox_minimal-red'
+        }).on("ifChecked", function () {
+            var dataId = 0;
+            dataId = $(this).attr("dataId");
+            updateActiveStatus(dataId, true);
+
+        }).on("ifUnchecked", function () {
+            var dataId = 0;
+            dataId = $(this).attr("dataId");
+            updateActiveStatus(dataId, false);
+        });
+
+    }
+    setTimeout(function () { OnCompleteGridLoading(null) }, 500);
+    function updateActiveStatus(dataId, checked) {
+        var url = "/CurrencyExchange/ChangeStatus";
+        var query = { id: dataId, status: checked };
+        $.common.ajax("post", url, query, function (result) {
+        }, true);
+    }
+
+
+    $("#btnExportToPdf").on("click", function () {
+        ExportCurrencyExchangesToPDF();
+    });
+
+    function ExportCurrencyExchangesToPDF() {
+        query = {  };
+        var url = "/CurrencyExchange/ExportCurrencyExchangesToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    $("#btnExportToExcel").on("click", function () {
+        var query = {};
+        var url = "/CurrencyExchange/ExportCurrencyExchangesToEXCEL";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+
+
+    $.common.EditRow = false;
+    function fnEditExchangeRate(hmid, markUpValue) {
+        if ($.common.EditRow == false) {
+            $("#divCurrencyExchange_" + hmid).html('<input class="form-control" id="txtCurrencyExchange_' + hmid + '" style="text-align:center;height:26px;padding:0px" maxlength="10" type="text" value="' +parseFloat(markUpValue).toFixed(2) + '" />');
+            $("#btnEdit_" + hmid).hide();
+            $("#btnSave_" + hmid).show();
+            $.common.EditRow = true;
+        }
+
+        $('#txtCurrencyExchange_' + hmid).off('keypress');
+        $('#txtCurrencyExchange_' + hmid).on('keypress', function (e) {
+            var txtDec = $(this);
+            var keynum = $.common.getKeyNum(e);
+            var txtId = txtDec.attr("id");
+            if (keynum) {
+                if (txtDec.val().indexOf('.') !== -1) {
+                    if (txtDec.val().split('.')[1].length == 8 && $.common.ShowSelection(txtId) != txtDec.val()) return false;
+                }
+                if (keynum == 8) return true;
+                if (keynum == 13) return false;
+                else {
+                    var newVal = txtDec.val();
+                    var keychar = String.fromCharCode(keynum);
+                    var numcheck = /\d/;
+                    if (keychar == '.' && $.common.ShowSelection(txtId) != "") return false;
+                    return (numcheck.test(keychar) || (keychar == '.' && newVal.indexOf('.') < 0 && newVal != ""));
+                }
+            }
+            return true;
+        });
+    }
+
+    function fnSaveExchangeRate(hmid) {
+        var markupvalue = $("#txtCurrencyExchange_" + hmid).val() == "" ? "0.00" : $("#txtCurrencyExchange_" + hmid).val();
+        if (parseFloat(markupvalue) == 0)
+        {
+            $.common.alert("@JavaScriptMessages.AlertMessage", "Markup value should be greater than zero");
+            return;
+        }
+        var query = {
+            'id': hmid,
+            'markUpValue': markupvalue,
+        };
+        var url = "/Portal/CurrencyExchange/Update";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                $("#divCurrencyExchange_" + hmid).html(parseFloat(markupvalue).toFixed(2));
+                $("#btnEdit_" + hmid).show();
+                $("#btnSave_" + hmid).hide();
+                $.common.EditRow = false;
+                MVCGrid.reloadGrid("CurrencyExchangeGrid");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Error while saving, please try again");
+            }
+        }, false);
+    }
+
+    function fnDeleteCurrencyExchange(hmid) {
+        $.common.confirm("@JavaScriptMessages.ConfirmMessage", "Are you sure, you want to delete?", function () {
+            var query = {
+                'id': hmid,
+            };
+            var url = "/Portal/CurrencyExchange/Delete";
+            $.common.ajax("post", url, query, function (result) {
+                var queryResult = $.parseJSON(result);
+                if (queryResult.ErrorNo == 0) {
+                    MVCGrid.reloadGrid("CurrencyExchangeGrid");
+                    $.common.alert("@JavaScriptMessages.AlertMessage", "Deleted Successfully");
+                }
+                else {
+                    $.common.alert("@JavaScriptMessages.AlertMessage", "Error while saving, please try again");
+                }
+            }, false);
+        }, null, "yes", "no");
+        
+    }
+</script>

@@ -1,0 +1,20 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build UI",
+      "type": "shell",
+      "command": "& 'C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\MSBuild.exe' '${workspaceFolder}\\ALNASA.PORTAL.UI\\ALNASA.PORTAL.UI.csproj' /p:Configuration=Debug /p:Platform=AnyCPU /m",
+      "group": "build",
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "Run UI (IIS Express)",
+      "type": "shell",
+      "command": "& 'C:\\Program Files\\IIS Express\\iisexpress.exe' /path:'${workspaceFolder}\\ALNASA.PORTAL.UI' /port:6316 /clr:v4.0",
+      "dependsOn": "Build UI",
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    }
+  ]
+}

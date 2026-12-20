@@ -1,0 +1,1721 @@
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Admin;
+@{
+    var Model = ViewData.Model;
+}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<style>
+    .flight-checkout .back-to-search-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        min-height: 40px !important;
+        padding: 8px 22px !important;
+        background: linear-gradient(135deg, #087f9a 0%, #06667c 100%) !important;
+        color: #ffffff !important;
+        border: 1px solid #06667c !important;
+        border-radius: 999px !important;
+        font-size: 13.5px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.2px !important;
+        box-shadow: 0 4px 12px rgba(8, 127, 154, 0.28) !important;
+        cursor: pointer !important;
+        text-decoration: none !important;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        vertical-align: middle !important;
+    }
+    .flight-checkout .back-to-search-btn:hover {
+        background: linear-gradient(135deg, #076b82 0%, #054e5f 100%) !important;
+        color: #ffffff !important;
+        box-shadow: 0 6px 16px rgba(8, 127, 154, 0.4) !important;
+        transform: translateY(-1.5px) !important;
+    }
+    .flight-checkout .back-to-search-btn:active {
+        transform: translateY(0) scale(0.98) !important;
+    }
+    .flight-checkout .back-to-search-btn i {
+        font-size: 13px !important;
+        color: #ffffff !important;
+        transition: transform 0.2s ease !important;
+    }
+    .flight-checkout .back-to-search-btn:hover i {
+        transform: translateX(-3px) !important;
+    }
+    .flight-checkout .back-to-search-btn-bottom {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        min-height: 46px !important;
+        padding: 10px 24px !important;
+        background: #ffffff !important;
+        color: #087f9a !important;
+        border: 2px solid #087f9a !important;
+        border-radius: 8px !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        cursor: pointer !important;
+        box-shadow: 0 2px 8px rgba(8, 127, 154, 0.12) !important;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+        vertical-align: middle !important;
+    }
+    .flight-checkout .back-to-search-btn-bottom:hover {
+        background: #f0f8fa !important;
+        color: #06667c !important;
+        border-color: #06667c !important;
+        box-shadow: 0 4px 14px rgba(8, 127, 154, 0.22) !important;
+        transform: translateY(-1px) !important;
+    }
+    .flight-checkout .back-to-search-btn-bottom:active {
+        transform: translateY(0) scale(0.99) !important;
+    }
+    .flight-checkout .back-to-search-btn-bottom i {
+        font-size: 13px !important;
+        color: #087f9a !important;
+        transition: transform 0.2s ease !important;
+    }
+    .flight-checkout .back-to-search-btn-bottom:hover i {
+        transform: translateX(-3px) !important;
+    }
+</style>
+<div class="flight-checkout">
+<div class="checkout-toolbar">
+    <div class="toolbar-nav">
+        <button type="button" class="back-to-search-btn" onclick="returnToSearchPage()" title="Back to Search results" style="display:inline-flex !important;align-items:center !important;gap:8px !important;min-height:40px !important;padding:8px 22px !important;background:linear-gradient(135deg, #087f9a 0%, #06667c 100%) !important;color:#ffffff !important;border:1px solid #06667c !important;border-radius:999px !important;font-size:13.5px !important;font-weight:700 !important;box-shadow:0 4px 12px rgba(8,127,154,0.28) !important;cursor:pointer !important;">
+            <i class="fa fa-arrow-left" style="color:#ffffff !important;"></i> <span>Back to Search</span>
+        </button>
+        <h1 style="margin:0;">Complete your flight booking</h1>
+    </div>
+    <a href="@Url.Action("BookFlight", "BookFlight")?history=1" class="saved-attempts-link">
+        <i class="fa fa-clock-rotate-left me-1"></i> Saved booking attempts
+    </a>
+</div>
+<div id="flight-gateway-csrf" hidden>@Html.AntiForgeryToken()</div>
+<div id="flight-fresh-search" hidden role="alert" style="padding:12px;background:#fff4df;border:1px solid #ecd39d">Your flight search session expired. <a href="@Url.Action("ShowFlight", "ShowFlight")" style="color:#087e9b;font-weight:600">Start a fresh search</a></div>
+<script src="@Url.Content("~/Content/app/js/flightTransport.js")"></script>
+<script src="@Url.Content("~/Content/app/js/flightBookingContract.js")"></script>
+<script src="@Url.Content("~/Content/app/js/flightBookingFlow.js")"></script>
+<script src="@Url.Content("~/Content/app/js/flightCheckoutPresentation.js")"></script>
+<script>
+    window.FLIGHT_CUSTOMER_SCOPE = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Convert.ToString(Session["CompanyId"]) + ":" + Convert.ToString(Session["UserId"])));
+window.API_BASE_URL = '@Url.Action("Call", "FlightGateway")/';
+window.FLIGHT_END_USER_IP = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(System.Configuration.ConfigurationManager.AppSettings["FlightEndUserIp"]));
+
+function returnToSearchPage() {
+    try {
+        var lastSearch = sessionStorage.getItem("lastFlightSearchUrl");
+        if (lastSearch && (lastSearch.indexOf('/FlightList') !== -1 || lastSearch.indexOf('/ShowFlight') !== -1)) {
+            window.location.href = lastSearch;
+            return;
+        }
+        if (document.referrer && (document.referrer.indexOf('/FlightList') !== -1 || document.referrer.indexOf('/ShowFlight') !== -1)) {
+            window.location.href = document.referrer;
+            return;
+        }
+    } catch (e) {
+        console.warn('Navigation error:', e);
+    }
+    window.location.href = '@Url.Action("ShowFlight", "ShowFlight")';
+}
+</script>
+
+<link rel="stylesheet" href="@Url.Content("~/Content/app/css/flightCheckout.css")?v=20261024-2000" />
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay" role="status" aria-live="polite">
+    <div class="loading-spinner">
+        <div class="spinner"></div>
+        <h5 id="loadingText">Processing your booking...</h5>
+        <p class="text-muted small" id="loadingSubText">Please wait, this may take a few moments</p>
+    </div>
+</div>
+
+<!-- Custom Alert -->
+<div class="custom-alert" id="customAlert" role="alert">
+    <button class="close-btn" onclick="this.parentElement.style.display='none'">&times;</button>
+    <span id="alertMessage">Error message</span>
+</div>
+
+<main id="content">
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <div class="logo" id="headerLogo">Selected flight</div>
+                <div class="flight-info">
+                    <div class="flight-route">
+                        <div class="city-code" id="fromCity">--</div>
+                        <div class="city-time" id="fromTime">--</div>
+                    </div>
+                    <div class="flight-duration" id="flightDuration">--</div>
+                    <div class="flight-route">
+                        <div class="city-code" id="toCity">--</div>
+                        <div class="city-time" id="toTime">--</div>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="travelers-info">Travelers: <span class="travelers-count" id="travelerSummary">--</span></div>
+                <button class="back-btn" onclick="returnToSearchPage()"><i class="fa fa-arrow-left me-1"></i> Back to Search</button>
+                <button class="details-btn" data-bs-toggle="modal" data-bs-target="#bookingModal">Flight Details</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="form-section">
+                <div class="instruction-text">Enter passenger names exactly as shown on their travel document. Fields marked * are required.</div>
+<div id="checkoutItinerary"></div>
+
+                <form id="bookingForm" novalidate>
+                    <div id="passengersContainer"></div>
+
+                    <div class="gstin-section">
+                        <div class="gstin-header">GST details</div>
+                        <label id="gstOptionalChoice" class="gst-optional-choice" hidden>
+                            <input type="checkbox" id="gstAllowedToggle" />
+                            Add GST details to this booking
+                        </label>
+                        <p id="gstMandatoryNote" class="checkout-note" hidden>GST details are required by the latest fare quote.</p>
+                        <div id="gstinFields" class="gstin-fields" hidden>
+                        <div class="gstin-row">
+                            <div class="form-group">
+                                <label for="gstCompanyName">GST Company Name <span class="required">*</span></label>
+                                <input type="text" id="gstCompanyName" name="gstCompanyName" placeholder="Company Name" />
+                            </div>
+                            <div class="form-group">
+                                <label for="gstEmail">GST Company Email <span class="required">*</span></label>
+                                <input type="email" id="gstEmail" name="gstEmail" placeholder="E-mail" />
+                            </div>
+                            <div class="form-group">
+                                <label for="gstContact">GST Company Contact No. <span class="required">*</span></label>
+                                <input type="tel" id="gstContact" name="gstContact" placeholder="Mobile" />
+                            </div>
+                        </div>
+                        <div class="gstin-row-2">
+                            <div class="form-group">
+                                <label for="gstNumber">GST Number <span class="required">*</span></label>
+                                <input type="text" id="gstNumber" name="gstNumber" placeholder="GST No" />
+                            </div>
+                            <div class="form-group">
+                                <label for="gstAddress">GST Company Address <span class="required">*</span></label>
+                                <input type="text" id="gstAddress" name="gstAddress" placeholder="Address" />
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+
+                    <div class="form-container">
+                        <h3 class="section-title">Contact & booking details</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="mobile">Mobile <span class="required">*</span></label>
+                                <input type="tel" id="mobile" name="mobile" placeholder="Mobile Number" required>
+                                <span class="error-message">Please enter a valid 10-digit mobile number</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email <span class="required">*</span></label>
+                                <input type="email" id="email" name="email" placeholder="Email" required>
+                                <span class="error-message">Please enter a valid email address</span>
+                            </div>
+                        </div>
+                        <p class="disclaimer" style="font-size: 0.8rem; color: #666; margin-top: 5px;">
+                            Your mobile number will be used only for sending flight-related communication.
+                        </p>
+                        <div class="payment-section" style="margin-top: 15px;">
+                            <h4 class="payment-title">Select Payment Type<span class="required">*</span></h4>
+                            <div class="form-group">
+                                <select id="paymentType" name="paymentType" required>
+                                    <option value="online">Online Payment</option>
+                                    <option value="card">Credit/Debit Card</option>
+                                    <option value="netbanking">Net Banking</option>
+                                    <option value="upi">UPI</option>
+                                    <option value="wallet">Digital Wallet</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="contact-group" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+                            <button type="button" class="proceed-btn" id="proceedBtn">
+                                Submit booking
+                            </button>
+                            <button type="button" class="back-to-search-btn-bottom" onclick="returnToSearchPage()" title="Return to Search results" style="display:inline-flex !important;align-items:center !important;gap:8px !important;min-height:46px !important;padding:10px 24px !important;background:#ffffff !important;color:#087f9a !important;border:2px solid #087f9a !important;border-radius:8px !important;font-size:14px !important;font-weight:700 !important;cursor:pointer !important;box-shadow:0 2px 8px rgba(8,127,154,0.12) !important;">
+                                <i class="fa fa-arrow-left" style="color:#087f9a !important;"></i> <span>Back to Search</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="fare-summary">
+                <div class="fare-header">
+                    <div class="fare-title">Fare Summary</div>
+                </div>
+                <div class="fare-content" id="fare-summary-container"></div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="bookingModal" tabindex="-1" aria-hidden="true" aria-labelledby="modalHeaderRoute">
+            <div class="modal-dialog modal-xl modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fas fa-plane me-2"></i><span id="modalHeaderRoute"></span></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <ul class="nav nav-tabs" id="bookingTabs">
+                            <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#itinerary">Itinerary</a></li>
+                            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#fareRules">Fare Rules</a></li>
+                            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#baggage">Baggage</a></li>
+                        </ul>
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="itinerary"><div id="modalItineraryContent"></div></div>
+                            <div class="tab-pane fade" id="fareRules"><p class="mt-3">Open this tab to load the supplier fare rules.</p></div>
+                            <div class="tab-pane fade" id="baggage"><div class="table-responsive"><p class="mt-3">Baggage allowances are shown for each selected segment.</p></div></div>
+                        </div>
+                    </div>
+                    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button></div>
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="flightStatusModal" tabindex="-1" aria-labelledby="flightStatusTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content" style="border-radius:12px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.18);border:0;">
+                    <div class="modal-header" id="flightStatusModalHeader" style="background:#087f9a;color:#fff;padding:16px 20px;">
+                        <h5 class="modal-title" id="flightStatusTitle" style="font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px;">
+                            <i class="fa fa-info-circle" id="flightStatusTitleIcon"></i>
+                            <span id="flightStatusTitleText">Booking status</span>
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter:brightness(0) invert(1);"></button>
+                    </div>
+                    <div class="modal-body" id="flightStatusSummary" aria-live="polite" style="padding:22px;"></div>
+                    <div class="modal-footer" style="padding:14px 20px;background:#f8fafc;border-top:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" style="min-height:42px;font-weight:600;display:inline-flex;align-items:center;gap:6px;">
+                            <i class="fa fa-arrow-left"></i> Return to booking details
+                        </button>
+                        <div id="modalFooterActions" style="display:inline-flex;gap:10px;align-items:center;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <datalist id="globalCountryDataList"></datalist>
+</main>
+<script>
+    window.masterCountryList = [];
+
+    function getApiUrl(endpoint) {
+        let base = (window.API_BASE_URL) ? window.API_BASE_URL : '';
+        if (!base.endsWith('/')) base += '/';
+        return base + endpoint;
+    }
+
+    function apiList(result) {
+        if (Array.isArray(result)) return result;
+        const data = result && (result.data || result.Data);
+        return Array.isArray(data) ? data : [];
+    }
+
+    function showAlert(message, type = 'error') {
+        const alert = document.getElementById('customAlert');
+        const msg = document.getElementById('alertMessage');
+        alert.className = 'custom-alert ' + type;
+        msg.textContent = message;
+        alert.style.display = 'block';
+
+        // Auto hide after 8 seconds
+        clearTimeout(window.alertTimeout);
+        window.alertTimeout = setTimeout(() => {
+            alert.style.display = 'none';
+        }, 8000);
+    }
+
+    function showLoading(text = 'Processing your booking...', subText = 'Please wait, this may take a few moments') {
+        document.getElementById('loadingText').textContent = text;
+        document.getElementById('loadingSubText').textContent = subText;
+        document.getElementById('loadingOverlay').classList.add('show');
+    }
+
+    function hideLoading() {
+        document.getElementById('loadingOverlay').classList.remove('show');
+    }
+
+    function validateDOB(dob, paxType) {
+        if (!dob) return { valid: false, message: 'Date of Birth is required' };
+
+        const birthDate = new Date(dob);
+        const today = new Date();
+        let age = today.getFullYear() - birthDate.getFullYear();
+        const m = today.getMonth() - birthDate.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+            age--;
+        }
+
+        if (paxType === 1) { // Adult
+            if (age < 12) return { valid: false, message: 'Adult must be 12 years or older' };
+            if (age > 150) return { valid: false, message: 'Adult age must be less than 150 years' };
+            return { valid: true };
+        } else if (paxType === 2) { // Child
+            if (age < 2) return { valid: false, message: 'Child must be at least 2 years old' };
+            if (age > 12) return { valid: false, message: 'Child must be 12 years or younger' };
+            return { valid: true };
+        } else if (paxType === 3) { // Infant
+            if (age < 0 || age >= 2) return { valid: false, message: 'Infant must be less than 2 years old' };
+            return { valid: true };
+        }
+        return { valid: true };
+    }
+
+    function validateEmail(email) {
+        const re = /^[^\s]+[^\s]+\.[^\s]+$/;
+        return re.test(email);
+    }
+
+    function validateMobile(mobile) {
+        const re = /^[0-9]{10}$/;
+        return re.test(mobile);
+    }
+
+    function readBookingFlag(bookingData, key) {
+        return FlightBookingContract.quoteFlag(bookingData, key);
+    }
+
+    function getFareQuoteSettings(bookingData) {
+        const gst = FlightBookingContract.gstRequirement(bookingData);
+        return {
+            isPanRequired: Boolean(readBookingFlag(bookingData, 'isPanRequiredAtBook') || readBookingFlag(bookingData, 'isPanRequiredAtTicket')),
+            isPassportRequired: Boolean(readBookingFlag(bookingData, 'isPassportRequiredAtBook') || readBookingFlag(bookingData, 'isPassportRequiredAtTicket')),
+            isPassportFullDetailRequired: Boolean(
+                readBookingFlag(bookingData, 'isPassportFullDetailRequiredAtBook') ||
+                readBookingFlag(bookingData, 'isPassportFullDetailRequiredAtTicket')
+            ),
+            isGstMandatory: gst.mandatory,
+            isGstAllowed: gst.allowed,
+            isGstEnabled: gst.enabled,
+            isMealMandatory: Boolean(readBookingFlag(bookingData, 'ismealmandatory')),
+            isSeatMandatory: Boolean(readBookingFlag(bookingData, 'isseatmandatory')),
+            isBaggageMandatory: Boolean(readBookingFlag(bookingData, 'isBaggageMandatory'))
+        };
+    }
+
+    function initializeGstFields(bookingData) {
+        const settings = getFareQuoteSettings(bookingData);
+        const fields = document.getElementById('gstinFields');
+        const optionalChoice = document.getElementById('gstOptionalChoice');
+        const mandatoryNote = document.getElementById('gstMandatoryNote');
+        const toggle = document.getElementById('gstAllowedToggle');
+        const section = document.querySelector('.gstin-section');
+        if (!section || !fields || !optionalChoice || !toggle) return;
+
+        section.hidden = !settings.isGstEnabled;
+        fields.hidden = !settings.isGstMandatory;
+        optionalChoice.hidden = !settings.isGstAllowed || settings.isGstMandatory;
+        if (mandatoryNote) mandatoryNote.hidden = !settings.isGstMandatory;
+        toggle.checked = false;
+        toggle.addEventListener('change', function () {
+            fields.hidden = !settings.isGstMandatory && toggle.checked !== true;
+        });
+    }
+
+    function getBookingAirlineCode(bookingData) {
+        return (bookingData?.AirlineCode || bookingData?.FullFlightData?.airlineCode || bookingData?.FullFlightData?.AirlineCode || bookingData?.FullFlightData?.segments?.[0]?.[0]?.airline?.airlineCode || bookingData?.onwardFlight?.segments?.[0]?.[0]?.airline?.airlineCode || '').toString().toUpperCase();
+    }
+
+    function isLccBooking(bookingData) {
+        return Boolean(bookingData?.IsLCC || bookingData?.FullFlightData?.isLCC || bookingData?.FullFlightData?.IsLCC || bookingData?.onwardFlight?.isLCC);
+    }
+
+    function getPassengerCounts(bookingData) {
+        if (bookingData.SearchProfile) return Object.assign({}, bookingData.SearchProfile);
+        const isRoundTrip = FlightBookingContract.selection(bookingData).mode === 'separateReturn';
+        const bd = isRoundTrip ? (bookingData.onwardFlight?.fareBreakdown || []) : (bookingData.FullFlightData?.fareBreakdown || []);
+        const getVal = (obj, key) => obj ? (obj[key] || obj[key.charAt(0).toUpperCase() + key.slice(1)] || 0) : 0;
+        return { adults: getVal(bd.find(x => x.passengerType == 1), 'passengerCount') || 1, children: getVal(bd.find(x => x.passengerType == 2), 'passengerCount') || 0, infants: getVal(bd.find(x => x.passengerType == 3), 'passengerCount') || 0 };
+    }
+
+    function validatePassengerName(value) { const trimmed = (value || '').trim(); return !!trimmed && !/[.,/]/.test(trimmed); }
+    function validatePanNumber(value) { return /^[A-Z]{5}[0-9]{4}[A-Z]$/.test((value || '').trim().toUpperCase()); }
+    function validatePassportNumber(value) { return /^[A-Z0-9]{6,20}$/.test((value || '').trim().toUpperCase()); }
+    function validateCountryCode(value) { return /^[A-Z]{2}$/.test((value || '').trim().toUpperCase()); }
+    function isFutureDate(value) { if (!value) return false; const d = new Date(value); const t = new Date(); t.setHours(0, 0, 0, 0); d.setHours(0, 0, 0, 0); return d >= t; }
+    function isPastOrToday(value) { if (!value) return false; const d = new Date(value); const t = new Date(); t.setHours(0, 0, 0, 0); d.setHours(0, 0, 0, 0); return d <= t; }
+
+    function validateAllPassengers() {
+        let isValid = true;
+        const errors = [];
+        const bookingData = JSON.parse(sessionStorage.getItem('bookingData') || '{}');
+        const counts = getPassengerCounts(bookingData);
+        const fareSettings = getFareQuoteSettings(bookingData);
+        const quotes = FlightBookingContract.selection(bookingData).mode === 'separateReturn' ? [bookingData.onwardFlight,bookingData.returnFlight] : [bookingData];
+        if (!FlightBookingContract.currency(bookingData) || quotes.some(quote => { const fare = FlightBookingContract.fare(quote); const total = FlightBookingContract.value(fare,'offeredFare') ?? FlightBookingContract.value(fare,'publishedFare'); return total == null || !Number.isFinite(Number(total)); })) { isValid = false; errors.push('A current quoted supplier fare and currency are required before booking.'); }
+        const isIntl = isInternationalBooking(bookingData);
+        const airlineCode = getBookingAirlineCode(bookingData);
+        const isLcc = isLccBooking(bookingData);
+        const requiresPassport = fareSettings.isPassportRequired || isIntl;
+        const requiresPassportFullDetails = fareSettings.isPassportFullDetailRequired || isIntl;
+        const markInvalid = (selector, message) => { const formGroup = document.querySelector(selector)?.closest('.form-group'); if (formGroup) formGroup.classList.add('invalid'); isValid = false; errors.push(message); };
+        const pax = []; for (let i = 1; i <= counts.adults; i++) pax.push({ prefix: `adult-${i}`, label: `Adult ${i}`, paxType: 1 }); for (let i = 1; i <= counts.children; i++) pax.push({ prefix: `child-${i}`, label: `Child ${i}`, paxType: 2 }); for (let i = 1; i <= counts.infants; i++) pax.push({ prefix: `infant-${i}`, label: `Infant ${i}`, paxType: 3 });
+        pax.forEach((p, index) => {
+            const firstName = document.querySelector(`input[name="firstName_${p.prefix}"]`)?.value || ''; const lastName = document.querySelector(`input[name="lastName_${p.prefix}"]`)?.value || ''; const dob = document.querySelector(`input[name="dob_${p.prefix}"]`)?.value || ''; const address = document.querySelector(`input[name="address_${p.prefix}"]`)?.value || ''; const country = document.querySelector(`input[name="country_${p.prefix}"]`)?.value || ''; const city = document.querySelector(`input[name="city_${p.prefix}"]`)?.value || '';
+            if (!validatePassengerName(firstName)) markInvalid(`input[name="firstName_${p.prefix}"]`, `${p.label}: First name is required and cannot contain . , /`);
+            if (!validatePassengerName(lastName)) markInvalid(`input[name="lastName_${p.prefix}"]`, `${p.label}: Last name is required and cannot contain . , /`);
+            const gender = document.querySelector(`select[name="gender_${p.prefix}"]`)?.value;
+
+            if (!gender) {
+                markInvalid(
+                    `select[name="gender_${p.prefix}"]`,
+                    `${p.label}: Gender is required`
+                );
+            }
+            if (!dob) markInvalid(`input[name="dob_${p.prefix}"]`, `${p.label}: Date of Birth is required`); else { const dobResult = validateDOB(dob, p.paxType); if (!dobResult.valid) markInvalid(`input[name="dob_${p.prefix}"]`, `${p.label}: ${dobResult.message}`); }
+            if (!address.trim()) markInvalid(`input[name="address_${p.prefix}"]`, `${p.label}: Address is required`); if (!country.trim()) markInvalid(`input[name="country_${p.prefix}"]`, `${p.label}: Country is required`); if (!city.trim()) markInvalid(`input[name="city_${p.prefix}"]`, `${p.label}: City is required`);
+            if (airlineCode === 'SG' && firstName.trim() && lastName.trim() && firstName.trim().toUpperCase() === lastName.trim().toUpperCase()) markInvalid(`input[name="lastName_${p.prefix}"]`, `${p.label}: SpiceJet requires first and last name to be different`);
+            if (isIntl && ['2T', 'Z9'].includes(airlineCode) && /\s/.test(lastName.trim())) markInvalid(`input[name="lastName_${p.prefix}"]`, `${p.label}: Spaces are not allowed in last name for this airline`);
+            const passengerPan = (document.querySelector(`input[name="pan_${p.prefix}"]`)?.value || '').trim().toUpperCase();
+            if (p.paxType === 1 && (fareSettings.isPanRequired || passengerPan)) { if (!passengerPan) markInvalid(`input[name="pan_${p.prefix}"]`, `${p.label}: PAN is required by this fare`); else if (!validatePanNumber(passengerPan)) markInvalid(`input[name="pan_${p.prefix}"]`, `${p.label}: Enter a valid PAN`); }
+            if (p.paxType !== 1) { const gt = document.querySelector(`select[name="guardianTitle_${p.prefix}"]`)?.value || ''; const gf = document.querySelector(`input[name="guardianFirstName_${p.prefix}"]`)?.value || ''; const gl = document.querySelector(`input[name="guardianLastName_${p.prefix}"]`)?.value || ''; const gp = (document.querySelector(`input[name="guardianPan_${p.prefix}"]`)?.value || '').trim().toUpperCase(); const hasGuardian = Boolean(gf.trim() || gl.trim() || gp.trim()); if (fareSettings.isPanRequired || hasGuardian) { if (!gt) markInvalid(`select[name="guardianTitle_${p.prefix}"]`, `${p.label}: Guardian title is required`); if (!validatePassengerName(gf)) markInvalid(`input[name="guardianFirstName_${p.prefix}"]`, `${p.label}: Guardian first name is required and cannot contain . , /`); if (!validatePassengerName(gl)) markInvalid(`input[name="guardianLastName_${p.prefix}"]`, `${p.label}: Guardian last name is required and cannot contain . , /`); if (!gp) markInvalid(`input[name="guardianPan_${p.prefix}"]`, `${p.label}: Guardian PAN is required`); else if (!validatePanNumber(gp)) markInvalid(`input[name="guardianPan_${p.prefix}"]`, `${p.label}: Enter a valid guardian PAN`); } }
+            const passportNo = (document.querySelector(`input[name="passportNo_${p.prefix}"]`)?.value || '').trim().toUpperCase(); const passportExpiry = document.querySelector(`input[name="passportExpiry_${p.prefix}"]`)?.value || ''; const passportIssueDate = document.querySelector(`input[name="passportIssueDate_${p.prefix}"]`)?.value || ''; const passportIssueCountryCode = (document.querySelector(`input[name="passportIssueCountryCode_${p.prefix}"]`)?.value || '').trim().toUpperCase(); const hasPassport = Boolean(passportNo || passportExpiry || passportIssueDate || passportIssueCountryCode);
+            if (requiresPassport || hasPassport) { if (!passportNo) markInvalid(`input[name="passportNo_${p.prefix}"]`, `${p.label}: Passport number is required`); else if (!validatePassportNumber(passportNo)) markInvalid(`input[name="passportNo_${p.prefix}"]`, `${p.label}: Enter a valid passport number`); if (!passportExpiry) markInvalid(`input[name="passportExpiry_${p.prefix}"]`, `${p.label}: Passport expiry date is required`); else if (!isFutureDate(passportExpiry)) markInvalid(`input[name="passportExpiry_${p.prefix}"]`, `${p.label}: Passport expiry must be today or a future date`); if (requiresPassportFullDetails) { if (!passportIssueDate) markInvalid(`input[name="passportIssueDate_${p.prefix}"]`, `${p.label}: Passport issue date is required`); else if (!isPastOrToday(passportIssueDate)) markInvalid(`input[name="passportIssueDate_${p.prefix}"]`, `${p.label}: Passport issue date cannot be in the future`); if (!passportIssueCountryCode) markInvalid(`input[name="passportIssueCountryCode_${p.prefix}"]`, `${p.label}: Passport issue country code is required`); else if (!validateCountryCode(passportIssueCountryCode)) markInvalid(`input[name="passportIssueCountryCode_${p.prefix}"]`, `${p.label}: Passport issue country code must be a 2-letter code`); } }
+            const requirements = FlightBookingContract.selection(bookingData).mode === 'separateReturn'
+                ? [['Onward',getFareQuoteSettings(bookingData.onwardFlight)],['Return',getFareQuoteSettings(bookingData.returnFlight)]] : [['Flight',fareSettings]];
+            for (const [leg,settings] of requirements) for (const [kind, required] of [['meal',settings.isMealMandatory],['seat',settings.isSeatMandatory],['baggage',settings.isBaggageMandatory]]) {
+                const choices = document.querySelectorAll('select[data-pax-prefix="' + p.prefix + '"][data-ssr-kind="' + kind + '"][data-ssr-leg="'+leg+'"]');
+                if (required && !choices.length) { isValid = false; errors.push(p.label + ': Required ' + leg + ' ' + kind + ' options are unavailable. Refresh the fare before booking.'); }
+                choices.forEach(select => {
+                    if (required && !select.value) markInvalid('select[name="' + select.name + '"]', p.label + ': Select ' + kind + ' for this flight segment');
+                    const option = select.selectedOptions[0];
+                    if (select.value && option?.dataset.currency && option.dataset.currency !== FlightBookingContract.currency(bookingData)) markInvalid('select[name="' + select.name + '"]', 'A supplier quote in one currency is required before adding these services.');
+                });
+            }
+            if (index === 0 && airlineCode === 'AK') { const cc = (document.querySelector(`input[name="countryCode_${p.prefix}"]`)?.value || '').trim(); const cn = (document.querySelector(`input[name="countryName_${p.prefix}"]`)?.value || '').trim(); if (!cc || !cn) markInvalid(`input[name="country_${p.prefix}"]`, `${p.label}: Country code and country name are mandatory for AirAsia`); }
+        });
+        if (!validateMobile(document.getElementById('mobile')?.value || '')) markInvalid('#mobile', 'Please enter a valid 10-digit mobile number');
+        if (!validateEmail(document.getElementById('email')?.value || '')) markInvalid('#email', 'Please enter a valid email address');
+        const paymentType = document.getElementById("paymentType")?.value;
+
+        if (!paymentType) {
+            markInvalid("#paymentType", "Please select payment type");
+        }
+        const gstFields = [{ id: 'gstCompanyName', label: 'GST Company Name' }, { id: 'gstEmail', label: 'GST Company Email' }, { id: 'gstContact', label: 'GST Company Contact No.' }, { id: 'gstNumber', label: 'GST Number' }, { id: 'gstAddress', label: 'GST Company Address' }];
+        const gstEnabled = fareSettings.isGstMandatory || fareSettings.isGstAllowed && document.getElementById('gstAllowedToggle')?.checked === true;
+        if (gstEnabled) {
+            gstFields.forEach(field => {
+                const value = (document.getElementById(field.id)?.value || '').trim();
+                if (!value) markInvalid(`#${field.id}`, `${field.label} is required`);
+            });
+            const gstEmail = (document.getElementById('gstEmail')?.value || '').trim();
+            if (gstEmail && !validateEmail(gstEmail)) markInvalid('#gstEmail', 'Enter a valid GST company email address');
+        }
+        if (!isValid) {
+            showAlert(
+                `Please fix the following errors:\n• ${errors.join('\n• ')}`,
+                'error'
+            );
+        }
+
+        return isValid;
+    }
+
+    function validateBuiltBookingPayload(payload, bookingData) {
+        const fareSettings = getFareQuoteSettings(bookingData);
+        const requiresPassportFullDetails = fareSettings.isPassportFullDetailRequired;
+        if (!requiresPassportFullDetails) return true;
+
+        const passengers = Array.isArray(payload?.Passengers) ? payload.Passengers : [];
+        const hasMissingPassportDetails = passengers.length === 0 || passengers.some(passenger => {
+            const issueDate = (passenger?.PassportIssueDate || '').toString().trim();
+            const issueCountryCode = (passenger?.PassportIssueCountryCode || '').toString().trim().toUpperCase();
+            return !issueDate || !validateCountryCode(issueCountryCode);
+        });
+
+        if (hasMissingPassportDetails) {
+            showAlert('Passport issue date and 2-letter issue country code are required for every international passenger.', 'error');
+            return false;
+        }
+
+        return true;
+    }
+
+    window.loadMasterCountries = async function () {
+        const apiUrl = getApiUrl("Country");
+        const response = await flightFetch(apiUrl);
+        if (!response.ok) {
+            throw new Error(`Country lookup failed (HTTP ${response.status}).`);
+        }
+
+        const countries = apiList(await response.json()).map(country => ({
+            countryName: country.countryName || country.CountryName || country.name || country.Name,
+            countryCode: country.countryCode || country.CountryCode || country.code || country.Code
+        })).filter(country => country.countryName && country.countryCode);
+
+        if (countries.length === 0) {
+            throw new Error('The country lookup returned no usable countries.');
+        }
+
+        window.masterCountryList = countries;
+        return countries;
+    };
+
+
+    function setCustomSelectText(customSelect, text) {
+        const label = customSelect?.querySelector(".custom-select-text");
+        if (label) label.textContent = text;
+    }
+
+    function setCustomSelectValue(customSelect, value, text) {
+        const hiddenInput = customSelect?.parentElement?.querySelector(`input[type="hidden"][name="${customSelect.id}"]`);
+        if (hiddenInput) hiddenInput.value = value || "";
+        setCustomSelectText(customSelect, text || value || "");
+    }
+
+    function clearCustomSelectValue(customSelect, placeholder) {
+        const hiddenInput = customSelect?.parentElement?.querySelector(`input[type="hidden"][name="${customSelect.id}"]`);
+        if (hiddenInput) hiddenInput.value = "";
+        setCustomSelectText(customSelect, placeholder);
+    }
+
+    function setCustomSelectDisabled(customSelect, isDisabled) {
+        const toggle = customSelect?.querySelector(".custom-select-toggle");
+        if (toggle) toggle.disabled = isDisabled;
+        if (customSelect) customSelect.dataset.disabled = isDisabled ? "true" : "false";
+    }
+
+    function renderCustomSelectOptions(customSelect, options, emptyText) {
+        const list = customSelect?.querySelector(".custom-select-list");
+        if (!list) return;
+
+        list.innerHTML = "";
+
+        if (!options || options.length === 0) {
+            const emptyOption = document.createElement("button");
+            emptyOption.type = "button";
+            emptyOption.className = "custom-select-option";
+            emptyOption.disabled = true;
+            emptyOption.textContent = emptyText;
+            list.appendChild(emptyOption);
+            return;
+        }
+
+        options.forEach(option => {
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className = "custom-select-option";
+            item.dataset.value = option.value;
+            if (option.code) item.dataset.code = option.code;
+            item.textContent = option.text;
+            list.appendChild(item);
+        });
+    }
+
+    function initCustomSelect(customSelect, onChange) {
+        if (!customSelect || customSelect.dataset.ready === "true") return;
+
+        const toggle = customSelect.querySelector(".custom-select-toggle");
+        const search = customSelect.querySelector(".custom-select-search");
+        const list = customSelect.querySelector(".custom-select-list");
+
+        toggle?.addEventListener("click", function () {
+            if (customSelect.dataset.disabled === "true") return;
+            document.querySelectorAll(".custom-select.open").forEach(openSelect => {
+                if (openSelect !== customSelect) openSelect.classList.remove("open");
+            });
+            customSelect.classList.toggle("open");
+            if (customSelect.classList.contains("open")) {
+                search.value = "";
+                list.querySelectorAll(".custom-select-option").forEach(option => option.style.display = "");
+                search.focus();
+            }
+        });
+
+        search?.addEventListener("input", function () {
+            const filter = search.value.toLowerCase();
+            list.querySelectorAll(".custom-select-option").forEach(option => {
+                option.style.display = option.textContent.toLowerCase().includes(filter) ? "" : "none";
+            });
+        });
+
+        list?.addEventListener("click", function (e) {
+            const option = e.target.closest(".custom-select-option");
+            if (!option || option.disabled) return;
+
+            const value = option.dataset.value || option.textContent;
+            setCustomSelectValue(customSelect, value, option.textContent);
+            customSelect.classList.remove("open");
+            if (onChange) onChange(value, option);
+        });
+
+        customSelect.dataset.ready = "true";
+    }
+
+    document.addEventListener("click", function (e) {
+        if (e.target.closest(".custom-select")) return;
+        document.querySelectorAll(".custom-select.open").forEach(customSelect => customSelect.classList.remove("open"));
+    });
+
+    window.handleCountryChange = async function (countryName, prefix) {
+        const matched = window.masterCountryList.find(
+            c => c.countryName.toLowerCase() === countryName.toLowerCase()
+        );
+        if (!matched) return;
+
+        document.querySelector(
+            `input[name="countryCode_${prefix}"]`
+        ).value = matched.countryCode;
+
+        document.querySelector(
+            `input[name="countryName_${prefix}"]`
+        ).value = matched.countryName;
+
+        const citySelect = document.getElementById(`city_${prefix}`);
+
+        try {
+            // Loading state
+            setCustomSelectDisabled(citySelect, true);
+            clearCustomSelectValue(citySelect, "Loading cities...");
+            renderCustomSelectOptions(citySelect, [], "Loading cities...");
+
+            const apiUrl = getApiUrl(`cities?countryCode=${matched.countryCode}`);
+
+            const response = await flightFetch(apiUrl);
+
+            if (!response.ok) {
+                throw new Error(`Failed to fetch cities - Status: ${response.status}`);
+            }
+
+            const result = await response.json();
+
+            // ✅ Har possible response shape handle - array, {data:[]}, {Data:[]}
+            const cities = apiList(result).map(city => ({
+                cityName: city.cityName || city.CityName || city.name || city.Name,
+                cityCode: city.cityCode || city.CityCode || city.code || city.Code
+            })).filter(city => city.cityName);
+
+            if (cities.length === 0) {
+                renderCustomSelectOptions(citySelect, [], "No cities found");
+                clearCustomSelectValue(citySelect, "No cities found");
+                setCustomSelectDisabled(citySelect, true);
+                return;
+            }
+
+            renderCustomSelectOptions(citySelect, cities.map(city => ({
+                value: city.cityName,
+                text: city.cityName,
+                code: city.cityCode
+            })), "No cities found");
+
+            clearCustomSelectValue(citySelect, "Select City");
+            setCustomSelectDisabled(citySelect, false);
+
+        } catch (err) {
+            renderCustomSelectOptions(citySelect, [], "Failed to load cities");
+            clearCustomSelectValue(citySelect, "Failed to load cities");
+            setCustomSelectDisabled(citySelect, true);
+            showAlert(`City lookup failed: ${err.message}`, 'error');
+        }
+    };
+
+    function isInternationalBooking(bookingData) {
+        // Check explicit flag first (set by handleIntlBooking)
+        if (bookingData.isInternational === true) return true;
+
+        try {
+            if (FlightBookingContract.selection(bookingData).mode === 'separateReturn') {
+                const o = bookingData.onwardFlight?.segments?.[0]?.[0];
+                const r = bookingData.returnFlight?.segments?.[0]?.[0];
+                return o?.origin?.airport?.countryCode !== "IN"
+                    || r?.destination?.airport?.countryCode !== "IN";
+            } else {
+                const s = bookingData.FullFlightData?.segments?.[0]?.[0];
+                return s?.origin?.airport?.countryCode !== "IN"
+                    || s?.destination?.airport?.countryCode !== "IN";
+            }
+        } catch (e) {
+            // If anything crashes, default to checking the flag
+            return bookingData.isInternational === true;
+        }
+    }
+
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const masterCountriesPromise = window.loadMasterCountries().catch(error => {
+            showAlert(`Country lookup failed: ${error.message} Reload the page to retry.`, 'error');
+            return [];
+        });
+
+        const bookingData = JSON.parse(sessionStorage.getItem('bookingData') || '{}');
+        initializeGstFields(bookingData);
+
+
+        const formatCurrency = (amount, currency = FlightBookingContract.currency(bookingData)) => `${currency} ${Number(amount ?? 0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+        const formatTime = timeStr => FlightCheckoutPresentation.stamp(timeStr).time;
+        const formatDate = dateStr => FlightCheckoutPresentation.stamp(dateStr).date;
+        const calculateDuration = (minutes) => {
+            if (minutes === null || isNaN(minutes)) return '--';
+            const h = Math.floor(minutes / 60);
+            const m = minutes % 60;
+            return `${h}h ${m}m`;
+        };
+        function buildPassportPayload(tboPaxList, localPassengers) {
+            if (!Array.isArray(tboPaxList) || tboPaxList.length === 0) return [];
+            if (!Array.isArray(localPassengers) || localPassengers.length === 0) return [];
+
+            const norm = (s) => (s || '').toString().trim().toUpperCase();
+
+            return tboPaxList.map(tboPax => {
+                const match = localPassengers.find(lp =>
+                    norm(lp.FirstName) === norm(tboPax.FirstName) &&
+                    norm(lp.LastName) === norm(tboPax.LastName) &&
+                    Number(lp.PaxType) === Number(tboPax.PaxType)
+                );
+
+                if (!match) {
+                    return null;
+                }
+
+                // ✅ CHECK: Passport fields must exist and be non-null
+                const passportNo = (match.PassportNo || '').toString().trim();
+                const passportExpiry = (match.PassportExpiry || '').toString().trim();
+                const dateOfBirth = (match.DateOfBirth || '').toString().trim();
+                const passportIssueDate = (match.PassportIssueDate || '').toString().trim();
+                const passportIssueCountryCode = norm(match.PassportIssueCountryCode);
+
+                // ✅ If passport info is missing, log it
+                if (!passportNo) {
+                }
+                if (!passportExpiry) {
+                }
+
+                // ✅ Only include if ALL fields are present
+                if (passportNo && passportExpiry && dateOfBirth) {
+                    return {
+                        PaxId: tboPax.PaxId,
+                        PassportNo: passportNo,           // ✅ Non-null
+                        PassportExpiry: passportExpiry,   // ✅ Non-null
+                        DateOfBirth: dateOfBirth,          // ✅ Non-null
+                        PassportIssueDate: passportIssueDate || null,
+                        PassportIssueCountryCode: passportIssueCountryCode || null
+                    };
+                }
+
+                // ✅ If passport info is incomplete, skip this passenger
+                return null;
+
+            }).filter(Boolean);
+        }
+
+
+
+        function buildMasterPayload() {
+            const form = document.getElementById('bookingForm');
+            if (!form) return null;
+
+            const formData = new FormData(form);
+            const bookingData = JSON.parse(sessionStorage.getItem('bookingData') || '{}');
+            const isRoundTrip = (FlightBookingContract.selection(bookingData).mode === 'separateReturn');
+            const tokenId = sessionStorage.getItem('globalTokenId') || bookingData.Token || bookingData.tokenId;
+            const traceId = bookingData.TraceId || bookingData.traceId || sessionStorage.getItem('globalTraceId');
+            const fareSettings = getFareQuoteSettings(bookingData);
+            const counts = getPassengerCounts(bookingData);
+
+            if (!traceId) {
+                showAlert("Session Expired. Please Search Again.", 'error');
+                return null;
+            }
+
+            const gstEnabled = fareSettings.isGstMandatory || fareSettings.isGstAllowed && document.getElementById('gstAllowedToggle')?.checked === true;
+            const gstCompanyName = gstEnabled ? (formData.get('gstCompanyName') || '').toString().trim() : '';
+            const gstEmail = (formData.get('gstEmail') || '').toString().trim();
+            const gstContact = (formData.get('gstContact') || '').toString().trim();
+            const gstNumber = gstEnabled ? (formData.get('gstNumber') || '').toString().trim().toUpperCase() : '';
+            const gstAddress = (formData.get('gstAddress') || '').toString().trim();
+
+            // FIX: Get SEPARATE fareBreakdown for onward and return
+            const onwardBd = isRoundTrip
+                ? (bookingData.onwardFlight?.fareBreakdown || [])
+                : (bookingData.FullFlightData?.fareBreakdown || []);
+            const returnBd = isRoundTrip ? (bookingData.returnFlight?.fareBreakdown || []) : [];
+
+            const getFareForPax = (bd, paxCode) => {
+                const item = bd.find(x => parseInt(x.passengerType) === paxCode);
+                const passengerCount = parseInt(item?.passengerCount || 1, 10) || 1;
+                const baseFare = parseFloat(item?.baseFare || 0) / passengerCount;
+                const tax = parseFloat(item?.tax || 0) / passengerCount;
+                const publishedFare = item?.publishedFare != null ? Number(item.publishedFare) / passengerCount : baseFare + tax;
+                const offeredFare = item?.offeredFare != null ? Number(item.offeredFare) / passengerCount : publishedFare;
+                return {
+                    Currency: item?.currency || FlightBookingContract.currency(bookingData),
+                    BaseFare: baseFare,
+                    Tax: tax,
+                    TransactionFee: parseFloat(item?.transactionFee || 0) / passengerCount,
+                    YQTax: parseFloat(item?.yqTax || 0) / passengerCount,
+                    AdditionalTxnFeeOfrd: 0,
+                    AdditionalTxnFeePub: parseFloat(item?.additionalTxnFeePub || 0) / passengerCount,
+                    AirTransFee: parseFloat(item?.airTransFee || 0) / passengerCount,
+                    PublishedFare: publishedFare,
+                    OfferedFare: offeredFare
+                };
+            };
+
+            const passengersOnward = [];
+            const passengersReturn = [];
+            let isLeadPassenger = true;
+
+            const addPax = (paxCode, typeStr, count) => {
+                for (let i = 1; i <= count; i++) {
+                    const prefix = `${typeStr}-${i}`;
+                    const genderVal = parseInt(formData.get(`gender_${prefix}`) || 1, 10);
+                    let title = (formData.get(`title_${prefix}`) || '').toString().toUpperCase();
+                    if (paxCode === 3) title = genderVal === 1 ? 'MSTR' : 'MS';
+                    else if (paxCode === 1 && genderVal === 1) title = 'MR';
+                    else if (!title) title = genderVal === 1 ? 'MR' : 'MS';
+
+                    const selectedServices = (kind, field) => Array.from(document.querySelectorAll('select[data-pax-prefix="' + prefix + '"][data-ssr-kind="' + kind + '"]'))
+                        .filter(select => select.value && (select.getAttribute?.('data-ssr-field') || (kind === 'meal' ? 'MealDynamic' : kind === 'seat' ? 'SeatDynamic' : 'Baggage')) === field).map(select => JSON.parse(select.selectedOptions[0].getAttribute('data-ssr')));
+                    const mealDynamicList = selectedServices('meal','MealDynamic');
+                    const staticMeals = selectedServices('meal','Meal');
+                    const baggageList = selectedServices('baggage','Baggage');
+                    const seatList = selectedServices('seat','SeatDynamic');
+                    const staticSeats = selectedServices('seat','Seat');
+                    for (const items of [staticMeals,staticSeats]) if (items.length > 1 && items.some(item => JSON.stringify(item) !== JSON.stringify(items[0]))) throw new Error('Different unpriced supplier options cannot be represented by the shared return passenger field. Select an option valid for both directions or refresh the supplier quote.');
+
+                    const dobRaw = formData.get(`dob_${prefix}`);
+                    const passportExpiryRaw = formData.get(`passportExpiry_${prefix}`);
+                    const passportIssueDateRaw = formData.get(`passportIssueDate_${prefix}`);
+
+                    const basePax = {
+                        _localKey: prefix,
+                        Title: title,
+                        FirstName: (formData.get(`firstName_${prefix}`) || '').toString().trim(),
+                        LastName: (formData.get(`lastName_${prefix}`) || '').toString().trim(),
+                        PaxType: paxCode,
+                        DateOfBirth: dobRaw ? `${dobRaw}T00:00:00` : null,
+                        Gender: genderVal,
+                        AddressLine1: (formData.get(`address_${prefix}`) || '').toString().trim(),
+                        AddressLine2: null,
+                        City: (formData.get(`city_${prefix}`) || '').toString().trim(),
+                        CountryCode: formData.get(`countryCode_${prefix}`) || 'IN',
+                        CountryName: formData.get(`countryName_${prefix}`) || 'India',
+                        Nationality: formData.get(`countryCode_${prefix}`) || 'IN',
+                        ContactNo: formData.get('mobile'),
+                        CellCountryCode: '+91',
+                        Email: formData.get('email'),
+                        IsLeadPax: isLeadPassenger,
+                        PAN: paxCode === 1 ? ((formData.get(`pan_${prefix}`) || '').toString().trim().toUpperCase() || null) : null,
+                        GuardianDetails: null,
+                        PassportNo: ((formData.get(`passportNo_${prefix}`) || '').toString().trim().toUpperCase() || null),
+                        PassportExpiry: passportExpiryRaw ? `${passportExpiryRaw}T00:00:00` : null,
+                        // Keep values entered by the user. These two fields were
+                        // previously gated by the fare flag, which converted
+                        // valid international passport data to null whenever
+                        // the supplier did not send that flag.
+                        PassportIssueDate: passportIssueDateRaw
+                            ? `${passportIssueDateRaw}T00:00:00`
+                            : null,
+                        PassportIssueCountryCode: (((formData.get(`passportIssueCountryCode_${prefix}`) || '').toString().trim().toUpperCase()) || null),
+                        // FIX: Use null instead of empty array for SSR
+                        MealDynamic: mealDynamicList.length > 0 ? mealDynamicList : null,
+                        Baggage: baggageList.length > 0 ? baggageList : null,
+                        SeatDynamic: seatList.length > 0 ? seatList : null,
+                        Meal: staticMeals[0] || null,
+                        Seat: staticSeats[0] || null,
+                    };
+                    if (isLeadPassenger && gstEnabled) {
+                        Object.assign(basePax, {
+                            GSTCompanyAddress: gstAddress,
+                            GSTCompanyContactNumber: gstContact,
+                            GSTCompanyName: gstCompanyName,
+                            GSTNumber: gstNumber,
+                            GSTCompanyEmail: gstEmail
+                        });
+                    }
+
+                    // FIX: For roundtrip, use SEPARATE fare for onward and return
+                    passengersOnward.push({
+                        ...basePax,
+                        Fare: getFareForPax(onwardBd, paxCode)
+                    });
+
+                    if (isRoundTrip) {
+                        passengersReturn.push({
+                            ...basePax,
+                            Fare: getFareForPax(returnBd, paxCode)
+                        });
+                    }
+
+                    if (isLeadPassenger) isLeadPassenger = false;
+                }
+            };
+
+            addPax(1, 'adult', counts.adults);
+            addPax(2, 'child', counts.children);
+            addPax(3, 'infant', counts.infants);
+
+            const payload = {
+                EndUserIp: window.FLIGHT_END_USER_IP,
+                TokenId: tokenId || "server-managed",
+                TraceId: traceId,
+                Passengers: passengersOnward
+            };
+
+            const selection = FlightBookingContract.selection(bookingData);
+            Object.assign(payload, selection.fields);
+            payload._clientIntentId = bookingData.clientIntentId || (bookingData.clientIntentId = crypto.randomUUID());
+            sessionStorage.setItem('bookingData', JSON.stringify(bookingData));
+            payload._passengersByLeg = isRoundTrip ? { onward: passengersOnward, return: passengersReturn } : { oneway: passengersOnward };
+            payload.IsLCC = bookingData.IsLCC ?? FlightBookingContract.value(bookingData.FullFlightData,'isLCC');
+            if (isRoundTrip) { payload.OnwardIsLCC = FlightBookingContract.value(bookingData.onwardFlight,'isLCC'); payload.ReturnIsLCC = FlightBookingContract.value(bookingData.returnFlight,'isLCC'); }
+            payload.IsPriceChangedAccepted = true;
+            payload.IsPriceChangeAccepted = true;
+            payload.IsTimeChangedAccepted = true;
+            return payload;
+        }
+
+
+        let submittedFlightPayload = null;
+        let latestOutcome = null;
+        let stopFlightPolling = null;
+        const recoverySelection = JSON.parse(sessionStorage.getItem('bookingData') || '{}');
+        let activeSelection = FlightBookingContract.selection(recoverySelection);
+        const recoveryTrace = recoverySelection.TraceId || recoverySelection.traceId;
+        const referenceStorage = window.localStorage || window.sessionStorage;
+        const recoveryKey = Object.keys(referenceStorage).find(key => key.startsWith(FlightBookingContract.intentPrefix(recoveryTrace)) && JSON.parse(referenceStorage.getItem(key) || '{}').submitted);
+        let activeHandle = recoveryKey ? { key: recoveryKey, attempt: JSON.parse(referenceStorage.getItem(recoveryKey)) } : null;
+        function recoveryEnvelope() {
+            return Object.assign({ TraceId: recoveryTrace, _clientIntentId: recoverySelection.clientIntentId,
+                IsLCC: recoverySelection.IsLCC ?? FlightBookingContract.value(recoverySelection.FullFlightData,'isLCC'),
+                OnwardIsLCC: FlightBookingContract.value(recoverySelection.onwardFlight,'isLCC'), ReturnIsLCC: FlightBookingContract.value(recoverySelection.returnFlight,'isLCC'),
+                Passengers: [] }, activeSelection.fields);
+        }
+        async function renderFlightOutcome(outcome, traceId) {
+            latestOutcome = outcome;
+            const titles = {Ticketed:'Ticket Confirmed',Held:'Reservation held',PendingVerification:'Verification in progress',InProgress:'Booking in progress',Unknown:'Status not yet verified',NeedsReview:'Booking needs review',Rejected:'Booking rejected'};
+            const appendFailureDetails = (container, details) => {
+                if (!details) return;
+                const box = document.createElement('section');
+                box.className = 'flight-error-details';
+                const heading = document.createElement('strong');
+                heading.textContent = 'Why this booking action did not complete';
+                box.appendChild(heading);
+                if (details.message) {
+                    const message = document.createElement('p');
+                    message.className = 'flight-error-message';
+                    message.textContent = details.message;
+                    box.appendChild(message);
+                }
+                const metadata = [
+                    ['Supplier action', details.supplierOperation],
+                    ['Error code', details.errorCode],
+                    ['Category', details.category],
+                    ['HTTP status', details.httpStatus]
+                ];
+                metadata.forEach(([label, value]) => {
+                    if (value === undefined || value === null || value === '') return;
+                    const line = document.createElement('p');
+                    line.textContent = label + ': ' + value;
+                    box.appendChild(line);
+                });
+                if (details.action) {
+                    const action = document.createElement('p');
+                    action.className = 'flight-error-action';
+                    action.textContent = details.action;
+                    box.appendChild(action);
+                } else if (details.retryable === false) {
+                    const action = document.createElement('p');
+                    action.className = 'flight-error-action';
+                    action.textContent = 'Do not retry yet. Check booking status before taking another action.';
+                    box.appendChild(action);
+                }
+                container.appendChild(box);
+            };
+            const modalHeader = document.getElementById('flightStatusModalHeader');
+            const titleIcon = document.getElementById('flightStatusTitleIcon');
+            const titleText = document.getElementById('flightStatusTitleText');
+            const footerActions = document.getElementById('modalFooterActions');
+            if (footerActions) footerActions.replaceChildren();
+
+            const isTicketed = outcome.status === 'Ticketed';
+            const isHeld = outcome.status === 'Held';
+
+            if (modalHeader && titleIcon && titleText) {
+                if (isTicketed) {
+                    modalHeader.style.background = '#15803d';
+                    titleIcon.className = 'fa fa-check-circle';
+                    titleText.textContent = outcome.partial ? 'Journey Partially Confirmed' : 'Booking Confirmed & Ticket Issued';
+                } else if (isHeld) {
+                    modalHeader.style.background = '#b45309';
+                    titleIcon.className = 'fa fa-clock';
+                    titleText.textContent = 'Booking Held (Pending Ticketing)';
+                } else if (outcome.status === 'NeedsReview') {
+                    modalHeader.style.background = '#b91c1c';
+                    titleIcon.className = 'fa fa-triangle-exclamation';
+                    titleText.textContent = 'Booking Needs Review';
+                } else {
+                    modalHeader.style.background = '#087f9a';
+                    titleIcon.className = 'fa fa-info-circle';
+                    titleText.textContent = titles[outcome.status] || 'Booking Status';
+                }
+            }
+
+            const popup = document.getElementById('flightStatusSummary'); popup.replaceChildren();
+
+            const ticketedLeg = (outcome.legs || []).find(l => l.status === 'Ticketed' && l.attemptId) || (outcome.legs || [])[0];
+
+            if (isTicketed) {
+                const pnr = (ticketedLeg && ticketedLeg.pnr) || outcome.pnr || 'CONFIRMED';
+                const bookingId = (ticketedLeg && ticketedLeg.bookingId) || outcome.bookingId || '';
+                const ticketNumbers = (ticketedLeg && ticketedLeg.ticketNumbers && ticketedLeg.ticketNumbers.length)
+                    ? ticketedLeg.ticketNumbers.join(', ')
+                    : '';
+
+                const successHero = document.createElement('div');
+                successHero.style.cssText = 'background:linear-gradient(135deg,#f0fdf4 0%,#dcfce7 100%);border:1.5px solid #86efac;border-radius:12px;padding:22px 20px;text-align:center;margin-bottom:20px;box-shadow:0 4px 14px rgba(34,197,94,0.12);';
+
+                successHero.innerHTML = `
+                    <div style="width:64px;height:64px;margin:0 auto 12px;background:#22c55e;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 4px 14px rgba(34,197,94,0.35);">
+                        <i class="fa fa-check"></i>
+                    </div>
+                    <h3 style="font-size:22px;font-weight:750;color:#15803d;margin:0 0 6px;">Congratulations! Your Flight is Booked</h3>
+                    <p style="font-size:13px;color:#166534;margin:0 0 16px;">Ticket has been issued and confirmed with the airline.</p>
+
+                    <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;">
+                        <div style="background:#fff;padding:8px 20px;border-radius:8px;border:1px solid #bbf7d0;box-shadow:0 2px 4px rgba(0,0,0,0.04);">
+                            <div style="font-size:11px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Airline PNR</div>
+                            <div style="font-size:22px;font-weight:800;color:#0f172a;letter-spacing:1px;">${pnr}</div>
+                        </div>
+                        ${bookingId ? `
+                        <div style="background:#fff;padding:8px 20px;border-radius:8px;border:1px solid #bbf7d0;box-shadow:0 2px 4px rgba(0,0,0,0.04);">
+                            <div style="font-size:11px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;">Booking ID</div>
+                            <div style="font-size:22px;font-weight:800;color:#0f172a;">${bookingId}</div>
+                        </div>` : ''}
+                    </div>
+
+                    ${ticketNumbers ? `<div style="font-size:13px;color:#334155;margin-bottom:16px;"><strong>E-Ticket Number:</strong> <span style="font-family:monospace;font-weight:700;color:#0f172a;">${ticketNumbers}</span></div>` : ''}
+
+                    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-success btn-lg download-pdf-hero-btn" style="min-height:46px;padding:10px 26px;font-size:15px;font-weight:700;border-radius:8px;box-shadow:0 4px 12px rgba(34,197,94,0.3);display:inline-flex;align-items:center;gap:8px;">
+                            <i class="fa fa-file-pdf"></i> <span>Download Ticket (PDF)</span>
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary print-ticket-btn" style="min-height:46px;padding:10px 20px;font-size:14px;font-weight:600;border-radius:8px;display:inline-flex;align-items:center;gap:8px;">
+                            <i class="fa fa-print"></i> <span>Print</span>
+                        </button>
+                    </div>
+                `;
+                popup.appendChild(successHero);
+
+                if (ticketedLeg) {
+                    const triggerDownload = async (btn) => {
+                        const originalHtml = btn.innerHTML;
+                        btn.disabled = true;
+                        btn.innerHTML = '<i class="fa fa-spinner fa-spin me-2"></i> Downloading PDF...';
+                        try {
+                            await FlightBookingFlow.download(ticketedLeg);
+                            showAlert('Ticket PDF downloaded successfully!', 'success');
+                        } catch (err) {
+                            showAlert('PDF download error: ' + err.message, 'error');
+                        } finally {
+                            btn.disabled = false;
+                            btn.innerHTML = originalHtml;
+                        }
+                    };
+
+                    const heroBtn = successHero.querySelector('.download-pdf-hero-btn');
+                    if (heroBtn) heroBtn.onclick = () => triggerDownload(heroBtn);
+
+                    const printBtn = successHero.querySelector('.print-ticket-btn');
+                    if (printBtn) printBtn.onclick = () => window.print();
+
+                    if (footerActions) {
+                        const footerBtn = document.createElement('button');
+                        footerBtn.type = 'button';
+                        footerBtn.className = 'btn btn-success';
+                        footerBtn.style.cssText = 'font-weight:700;display:inline-flex;align-items:center;gap:8px;padding:9px 22px;border-radius:6px;box-shadow:0 2px 6px rgba(34,197,94,0.25);';
+                        footerBtn.innerHTML = '<i class="fa fa-file-pdf"></i> Download Ticket (PDF)';
+                        footerBtn.onclick = () => triggerDownload(footerBtn);
+                        footerActions.appendChild(footerBtn);
+                    }
+
+                    // Automatic PDF download on success
+                    if (!window._ticketPdfAutoDownloaded) {
+                        window._ticketPdfAutoDownloaded = true;
+                        setTimeout(async () => {
+                            try {
+                                console.log('Auto-downloading ticket PDF...');
+                                await FlightBookingFlow.download(ticketedLeg);
+                                showAlert('Your ticket PDF has been downloaded.', 'success');
+                            } catch (e) {
+                                console.warn('Auto-download info:', e);
+                            }
+                        }, 1200);
+                    }
+                }
+            }
+            if (outcome.existingAttempt) {
+                const existing = document.createElement('section');
+                existing.className = 'flight-existing-attempt';
+                const title = document.createElement('strong');
+                title.textContent = 'Existing booking attempt';
+                existing.appendChild(title);
+                for (const [label, value] of [
+                    ['Attempt ID', outcome.existingAttempt.attemptId],
+                    ['Existing state', outcome.existingAttempt.state],
+                    ['Message', outcome.existingAttempt.message]
+                ]) {
+                    if (!value) continue;
+                    const line = document.createElement('p');
+                    line.textContent = label + ': ' + value;
+                    existing.appendChild(line);
+                }
+                popup.appendChild(existing);
+            }
+            const explanation = document.createElement('p');
+            explanation.textContent = outcome.partial ? 'Only part of this journey is complete. Existing reservations are preserved; review every leg below.' : outcome.status === 'Ticketed' ? 'The supplier has verified ticket issuance. Download the verified PDF from booking details.' : outcome.status === 'Held' ? 'Your reservation is held. A held reservation is not an issued ticket. Review the ticketing action in booking details.' : outcome.status === 'Rejected' ? 'The supplier rejected this attempt. Review the response and any requested changes in booking details before continuing.' : outcome.status === 'NeedsReview' ? 'This booking needs a review. Contact support with the references below before making another booking.' : 'Review the current status below. Do not submit another booking while verification is pending.';
+            popup.appendChild(explanation);
+            for (const leg of outcome.legs || []) { const line = document.createElement('p'); line.className = 'checkout-status-leg'; const label = leg.status === 'Ticketed' && !FlightBookingContract.issued(leg) ? 'Ticket number awaiting verification' : titles[leg.status] || leg.status; line.textContent = (leg.type || 'Flight')+' · '+label+(leg.pnr ? ' · PNR: '+leg.pnr : '')+(leg.ticketNumbers?.length ? ' · Tickets: '+leg.ticketNumbers.join(', ') : ''); popup.appendChild(line); }
+            const popupReference = document.createElement('p'); popupReference.className = 'checkout-note'; popupReference.textContent = 'Trace: '+traceId+(outcome.correlationId ? ' · Reference: '+outcome.correlationId : ''); popup.appendChild(popupReference);
+            if (outcome.message && !outcome.errorDetails) { const message = document.createElement('p'); message.textContent = outcome.message; popup.appendChild(message); }
+            appendFailureDetails(popup, outcome.errorDetails);
+            let panel = document.getElementById('flightBookingOutcome');
+            if (!panel) { panel = document.createElement('div'); panel.id = 'flightBookingOutcome'; panel.setAttribute('role','status'); panel.style.cssText = 'padding:16px;margin-top:14px;border:1px solid #dce5ee;background:#fff'; document.getElementById('proceedBtn').parentNode.appendChild(panel); }
+            panel.replaceChildren();
+            const heading = document.createElement('strong'); heading.textContent = (outcome.status === 'Ticketed' ? 'Ticket Confirmed' : 'Booking status: ' + outcome.status) + (outcome.partial ? ' · Partial journey; existing reservations are preserved' : ''); panel.appendChild(heading);
+            const reference = document.createElement('p'); reference.textContent = 'Trace: ' + traceId + (outcome.correlationId ? ' | Correlation: ' + outcome.correlationId : ''); panel.appendChild(reference);
+            if (outcome.message && !outcome.errorDetails) { const message = document.createElement('p'); message.textContent = outcome.message; panel.appendChild(message); }
+            appendFailureDetails(panel, outcome.errorDetails);
+            for (const leg of outcome.legs || []) {
+                const row = document.createElement('p'); row.textContent = (leg.type || 'Flight') + ': ' + leg.status + (leg.pnr ? ' | PNR: ' + leg.pnr : '') + (leg.bookingId ? ' | Booking: ' + leg.bookingId : '') + (leg.message ? ' | ' + leg.message : ''); panel.appendChild(row);
+                if (leg.ticketNumbers?.length) { const tickets = document.createElement('p'); tickets.textContent = 'Passenger ticket numbers: ' + leg.ticketNumbers.join(', '); panel.appendChild(tickets); }
+                if (FlightBookingContract.issued(leg) && leg.attemptId) {
+                    const download = document.createElement('button'); download.type = 'button'; download.className = 'btn btn-primary btn-sm'; download.textContent = 'Download verified ticket';
+                    download.onclick = async () => { download.disabled = true; try { await FlightBookingFlow.download(leg); } catch (error) { showAlert(error.message,'error'); } finally { download.disabled = false; } }; panel.appendChild(download);
+                }
+            }
+            const envelope = submittedFlightPayload || recoveryEnvelope();
+            const nonLccHeld = (outcome.legs || []).some(leg => leg.status === 'Held' && (leg.isLCC ?? (String(leg.type).toLowerCase() === 'return' ? envelope.ReturnIsLCC : activeSelection.expected === 2 ? envelope.OnwardIsLCC : envelope.IsLCC)) === false);
+            if (nonLccHeld) {
+                const confirm = document.createElement('button'); confirm.type = 'button'; confirm.className = 'btn btn-primary btn-sm'; confirm.textContent = 'Confirm held tickets';
+                confirm.onclick = async () => {
+                    confirm.disabled = true; if (stopFlightPolling) stopFlightPolling();
+                    const proceed = document.getElementById('proceedBtn'); proceed.disabled = true;
+                    try {
+                        const payload = submittedFlightPayload || recoveryEnvelope();
+                        const state = await FlightBookingFlow.confirmHeld(payload, activeSelection, buildPassportPayload);
+                        activeHandle = FlightBookingFlow.handleFor(payload,activeSelection);
+                        await showFlightState(state, payload.TraceId);
+                    } catch (error) { showAlert(error.message,'error'); }
+                    finally { proceed.disabled = false; confirm.disabled = false; }
+                }; panel.appendChild(confirm);
+            }
+        }
+        async function showFlightState(outcome, traceId) {
+            if (stopFlightPolling) stopFlightPolling();
+            await renderFlightOutcome(outcome, traceId);
+            const modalEl = document.getElementById('flightStatusModal');
+            if (modalEl) {
+                try {
+                    if (window.bootstrap && window.bootstrap.Modal) {
+                        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+                    } else {
+                        modalEl.classList.add('show');
+                        modalEl.style.display = 'block';
+                        modalEl.removeAttribute('aria-hidden');
+                    }
+                } catch(e) {
+                    console.warn('Modal open fallback:', e);
+                    modalEl.classList.add('show');
+                    modalEl.style.display = 'block';
+                }
+            }
+            const button = document.getElementById('proceedBtn');
+            if (button) {
+                button.textContent = outcome.status === 'Rejected' ? 'Review changes and retry same intent' : 'Refresh booking status';
+                button.disabled = false;
+            }
+            if (outcome.status === 'PendingVerification' && activeHandle) {
+                const pollStatus = outcome.syncPending ? FlightBookingFlow.pollSync : FlightBookingFlow.poll;
+                stopFlightPolling = pollStatus(traceId, activeHandle, state => {
+                    renderFlightOutcome(state,traceId);
+                    if (button) button.textContent = state.status === 'Ticketed' ? 'Refresh ticket status' : 'Refresh booking status';
+                });
+            }
+        }
+        async function handleProceedToPayment(event) {
+            if (event) event.preventDefault();
+            if (stopFlightPolling) stopFlightPolling();
+            const button = document.getElementById('proceedBtn'); button.disabled = true;
+            try {
+                if (activeHandle?.attempt.submitted) {
+                    if (activeHandle.attempt.blockedExistingAttempt) {
+                        const recovered = await FlightBookingFlow.recoverExistingAttempt(
+                            activeHandle.attempt.blockedExistingAttempt,
+                            submittedFlightPayload || recoveryEnvelope());
+                        if (recovered.recoveredPayload && recovered.recoveredSelection) {
+                            submittedFlightPayload = recovered.recoveredPayload;
+                            activeSelection = recovered.recoveredSelection;
+                            activeHandle = FlightBookingFlow.handleFor(submittedFlightPayload,activeSelection);
+                        }
+                        const existingTrace = recovered.recoveredPayload?.TraceId || recovered.legs?.[0]?.traceId || recoveryTrace;
+                        await showFlightState(recovered,existingTrace);
+                        return;
+                    }
+                    const traceId = submittedFlightPayload?.TraceId || recoveryTrace;
+                    const state = FlightBookingFlow.hasPendingSync(activeHandle)
+                        ? await FlightBookingFlow.syncPendingOnce(traceId, activeHandle)
+                        : await FlightBookingFlow.refresh(traceId,activeHandle);
+                    await showFlightState(state,traceId); return;
+                }
+                if (!validateAllPassengers()) return;
+                const payload = buildMasterPayload();
+                const selectionData = JSON.parse(sessionStorage.getItem('bookingData') || '{}');
+                if (!payload || !validateBuiltBookingPayload(payload,selectionData)) return;
+                submittedFlightPayload = payload; activeHandle = FlightBookingFlow.handleFor(payload,FlightBookingContract.selection(selectionData));
+                button.textContent = 'Submitting booking once...'; showLoading('Submitting your reservation','Please keep this page open.');
+                const state = await FlightBookingFlow.submit(payload,FlightBookingContract.selection(selectionData));
+                if (state.recoveredPayload && state.recoveredSelection) {
+                    submittedFlightPayload = state.recoveredPayload;
+                    activeSelection = state.recoveredSelection;
+                    activeHandle = FlightBookingFlow.handleFor(submittedFlightPayload,activeSelection);
+                } else {
+                    activeHandle = FlightBookingFlow.handleFor(payload,FlightBookingContract.selection(selectionData));
+                }
+                await showFlightState(state,payload.TraceId);
+            } catch (error) {
+                showAlert(error.message + ' Preserve your references and refresh status before taking further action.','error');
+                button.textContent = 'Refresh booking status';
+            } finally { hideLoading(); button.disabled = false; }
+        }
+        window.addEventListener('pagehide', () => { if (stopFlightPolling) stopFlightPolling(); });
+
+        function normalizeBookingData(data) {
+            const selected = FlightBookingContract.selection(data);
+            const raw = selected.mode === 'separateReturn' ? data.onwardFlight : data.FullFlightData;
+            const groups = FlightBookingContract.value(raw,'segments') || [];
+            const segment = groups[0]?.[0] || {};
+            const firstGroup = groups[0] || [];
+            const segmentMinutes = firstGroup.reduce((total, item) => total + Number(FlightBookingContract.value(item,'duration') || 0),0);
+            const connectionMinutes = firstGroup.slice(1).reduce((total,item,index) => {
+                const previousArrival = FlightBookingContract.value(FlightBookingContract.value(firstGroup[index],'destination'),'arrTime');
+                const nextDeparture = FlightBookingContract.value(FlightBookingContract.value(item,'origin'),'depTime');
+                const gap = (new Date(nextDeparture) - new Date(previousArrival))/60000;
+                return total + (Number.isFinite(gap) && gap > 0 ? gap : 0);
+            },0);
+            const origin = FlightBookingContract.value(segment,'origin') || {};
+            const destination = FlightBookingContract.value((groups[0] || []).at(-1),'destination') || {};
+            const from = FlightBookingContract.value(origin,'airport') || {};
+            const to = FlightBookingContract.value(destination,'airport') || {};
+            const departure = FlightBookingContract.value(origin,'depTime'), arrival = FlightBookingContract.value(destination,'arrTime');
+            return { isRoundTrip:selected.mode === 'separateReturn' || selected.mode === 'combinedReturn',
+                header:{ fromCity:FlightBookingContract.value(from,'cityName') || data.FlightFrom, toCity:FlightBookingContract.value(to,'cityName') || data.FlightTo,
+                    fromCode:FlightBookingContract.value(from,'airportCode'), toCode:FlightBookingContract.value(to,'airportCode'),
+                    depDate:departure ? formatDate(departure) : '', depTime:departure ? formatTime(departure) : '',
+                    arrDate:arrival ? formatDate(arrival) : '', arrTime:arrival ? formatTime(arrival) : '',
+                    duration:segmentMinutes ? calculateDuration(segmentMinutes + connectionMinutes) : 'Duration not supplied', isRoundTrip:selected.mode === 'separateReturn' || selected.mode === 'combinedReturn' },
+                pax:getPassengerCounts(data), fare:FlightBookingContract.fare(data) };
+        }
+
+        let supplierSSRByLeg = {};
+        function renderSupplierSSR(prefix) {
+            const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
+            let html = '<div class="special-requests-section"><div class="special-requests-header">Supplier services by flight segment</div><div class="special-requests-row">';
+            let sequence = 0;
+            for (const [leg, source] of Object.entries(supplierSSRByLeg)) for (const [kind, field, unpriced] of [['meal','MealDynamic',false],['meal','Meal',true],['baggage','Baggage',false],['seat','SeatDynamic',false],['seat','Seat',true]]) {
+                const entries = FlightBookingContract.flattenSSR(FlightBookingContract.value(source, field), unpriced);
+                const segments = new Map();
+                for (const object of entries) {
+                    const origin = FlightBookingContract.value(object,'origin'), destination = FlightBookingContract.value(object,'destination');
+                    const identity = [origin,destination,FlightBookingContract.value(object,'flightNumber'),FlightBookingContract.value(object,'departureTime'),FlightBookingContract.value(object,'wayType')].join('|');
+                    if (!segments.has(identity)) segments.set(identity, []); segments.get(identity).push(object);
+                }
+                for (const objects of segments.values()) {
+                    const first = objects[0], from = FlightBookingContract.value(first,'origin'), to = FlightBookingContract.value(first,'destination');
+                    const label = leg + (from && to ? ' ' + from + ' - ' + to : '') + ' · ' + kind;
+                    const name = kind + '_' + prefix + '_' + sequence++;
+                    html += '<div class="form-group"><label for="' + name + '">' + escape(label) + '</label><select id="' + name + '" name="' + name + '" class="special-service-input" data-pax-prefix="' + prefix + '" data-ssr-leg="'+escape(leg)+'" data-ssr-kind="' + kind + '" data-ssr-field="' + field + '"><option value="">No selection</option>';
+                    objects.forEach((object,index) => {
+                        const currency = FlightBookingContract.value(object,'currency') || FlightBookingContract.currency(bookingData);
+                        const price = FlightBookingContract.value(object,'price');
+                        const description = FlightBookingContract.value(object,'airlineDescription') || FlightBookingContract.value(object,'text') || FlightBookingContract.value(object,'description') || FlightBookingContract.value(object,'seatNo') || FlightBookingContract.value(object,'code');
+                        html += '<option value="' + (index+1) + '" data-ssr="' + escape(JSON.stringify(object)) + '" data-unpriced="' + (price == null ? 'true' : 'false') + '" data-price="' + (price == null ? '' : escape(price)) + '" data-currency="' + escape(currency) + '">' + escape(description) + (price == null ? ' (supplier option; no separate price supplied)' : ' (' + escape(currency) + ' ' + escape(price) + ')') + '</option>';
+                    });
+                    html += '</select></div>';
+                }
+            }
+            return html + '</div></div>';
+        }
+
+        function createPassengerCard(passengerNumber, passengerType, mealHtml, baggageHtml) {
+            const card = document.createElement("div");
+            card.className = "passenger-card";
+            const namePrefix = `${passengerType}-${passengerNumber}`;
+            const isAdult = passengerType === 'adult';
+            const isChild = passengerType === 'child';
+            const titleOptions = isAdult ? '<option value="MR" selected>MR</option><option value="MS">MS</option><option value="MRS">MRS</option>' : isChild ? '<option value="MR" selected>MR</option><option value="MS">MS</option>' : '<option value="MSTR" selected>MSTR</option><option value="MR">MR</option><option value="MS">MS</option>';
+            let minDate = ''; let maxDate = ''; const today = new Date();
+            if (passengerType === 'adult') { const minDateObj = new Date(today); minDateObj.setFullYear(today.getFullYear() - 100); const maxDateObj = new Date(today); maxDateObj.setFullYear(today.getFullYear() - 12); minDate = minDateObj.toISOString().split('T')[0]; maxDate = maxDateObj.toISOString().split('T')[0]; }
+            else if (passengerType === 'child') { const minDateObj = new Date(today); minDateObj.setFullYear(today.getFullYear() - 12); const maxDateObj = new Date(today); maxDateObj.setFullYear(today.getFullYear() - 2); minDate = minDateObj.toISOString().split('T')[0]; maxDate = maxDateObj.toISOString().split('T')[0]; }
+            else { const minDateObj = new Date(today); minDateObj.setFullYear(today.getFullYear() - 2); minDate = minDateObj.toISOString().split('T')[0]; maxDate = today.toISOString().split('T')[0]; }
+
+            const panSection = isAdult
+                ? `<div class="pan-details-section"><div class="passport-header">PAN Details</div><div class="passport-row"><div class="form-group"><label>PAN</label><input type="text" name="pan_${namePrefix}" placeholder="ABCDE1234F" maxlength="10" style="text-transform:uppercase;"><span class="error-message">Enter valid PAN</span></div></div></div>`
+                : `<div class="guardian-details-section"><div class="passport-header">Guardian Details</div><div class="passport-row"><div class="form-group"><label>Guardian Title</label><select name="guardianTitle_${namePrefix}"><option value="">Select</option><option value="MR">MR</option><option value="MS">MS</option><option value="MRS">MRS</option></select><span class="error-message">Guardian title is required</span></div><div class="form-group"><label>Guardian First Name</label><input type="text" name="guardianFirstName_${namePrefix}" placeholder="As per PAN/Passport"><span class="error-message">Guardian first name is required</span></div><div class="form-group"><label>Guardian Last Name</label><input type="text" name="guardianLastName_${namePrefix}" placeholder="As per PAN/Passport"><span class="error-message">Guardian last name is required</span></div><div class="form-group"><label>Guardian PAN</label><input type="text" name="guardianPan_${namePrefix}" placeholder="ABCDE1234F" maxlength="10" style="text-transform:uppercase;"><span class="error-message">Enter valid guardian PAN</span></div></div></div>`;
+
+            card.innerHTML = `<div class="passenger-header"><div class="passenger-label">${passengerType.charAt(0).toUpperCase() + passengerType.slice(1)} ${passengerNumber}</div><small>Passenger details</small></div><div class="form-row"><div class="form-group"><label>Title <span class="required">*</span></label><select name="title_${namePrefix}" required>${titleOptions}</select></div><div class="form-group"><label>First Name <span class="required">*</span></label><input type="text" name="firstName_${namePrefix}" placeholder="As per PAN/Passport" required><span class="error-message">First name is required</span></div><div class="form-group"><label>Last Name <span class="required">*</span></label><input type="text" name="lastName_${namePrefix}" placeholder="As per PAN/Passport" required><span class="error-message">Last name is required</span></div><div class="form-group"><label>Gender <span class="required">*</span></label><select name="gender_${namePrefix}" required><option value="1" selected>Male</option><option value="2">Female</option></select></div><div class="form-group"><label>DOB <span class="required">*</span></label><input type="date" name="dob_${namePrefix}" min="${minDate}" max="${maxDate}" required><span class="error-message">${passengerType === 'child' ? 'Child must be between 2-12 years' : passengerType === 'infant' ? 'Infant must be less than 2 years' : 'Adult must be 12 years or older'}</span></div><div class="form-group"><label>Address <span class="required">*</span></label><input type="text" name="address_${namePrefix}" placeholder="Enter Address" required><span class="error-message">Address is required</span></div><div class="form-group"><label>Country <span class="required">*</span></label><div class="custom-select custom-country-select" id="country_${namePrefix}" data-prefix="${namePrefix}"><button type="button" class="custom-select-toggle"><span class="custom-select-text">Select Country</span></button><div class="custom-select-options"><input type="text" class="custom-select-search" placeholder="Search country"><div class="custom-select-list"></div></div></div><input type="hidden" name="country_${namePrefix}" value="India"><input type="hidden" name="countryCode_${namePrefix}" value="IN"><input type="hidden" name="countryName_${namePrefix}" value="India"><span class="error-message">Country is required</span></div><div class="form-group"><label>City <span class="required">*</span></label><div class="custom-select custom-city-select" id="city_${namePrefix}" data-prefix="${namePrefix}" data-disabled="true"><button type="button" class="custom-select-toggle" disabled><span class="custom-select-text">Select Country First</span></button><div class="custom-select-options"><input type="text" class="custom-select-search" placeholder="Search city"><div class="custom-select-list"></div></div></div><input type="hidden" name="city_${namePrefix}" required><input type="hidden" name="cityCode_${namePrefix}"><span class="error-message">City is required</span></div></div>${renderSupplierSSR(namePrefix)}${panSection}<div class="passport-section"><div class="passport-header">Passport Details</div><div class="passport-row"><div class="form-group"><label>Passport No <span class="required">*</span></label><input type="text" name="passportNo_${namePrefix}" placeholder="e.g. A1234567" style="text-transform:uppercase;"><span class="error-message">Enter valid passport number</span></div><div class="form-group"><label>Expiry Date <span class="required">*</span></label><input type="date" name="passportExpiry_${namePrefix}" min="${today.toISOString().split('T')[0]}"><span class="error-message">Passport expiry date is required</span></div><div class="form-group"><label>Issue Date</label><input type="date" name="passportIssueDate_${namePrefix}" max="${today.toISOString().split('T')[0]}"><span class="error-message">Passport issue date is required</span></div><div class="form-group"><label>Issue Country Code</label><input type="text" name="passportIssueCountryCode_${namePrefix}" placeholder="IN" maxlength="2" style="text-transform:uppercase;"><span class="error-message">Use 2-letter country code</span></div></div></div>`;
+            return card;
+        }
+
+        function updatePassengers(paxInfo, mealHtml, baggageHtml) {
+            const container = document.getElementById("passengersContainer");
+            if (!container) return;
+            container.innerHTML = "";
+            for (let i = 1; i <= paxInfo.adults; i++) {
+                container.appendChild(createPassengerCard(i, "adult", mealHtml, baggageHtml));
+            }
+            for (let i = 1; i <= paxInfo.children; i++) {
+                container.appendChild(createPassengerCard(i, "child", mealHtml, baggageHtml));
+            }
+            for (let i = 1; i <= paxInfo.infants; i++) {
+                container.appendChild(createPassengerCard(i, "infant", mealHtml, baggageHtml));
+            }
+
+            document.querySelectorAll(".custom-country-select").forEach(customSelect => {
+                renderCustomSelectOptions(customSelect, window.masterCountryList.map(c => ({
+                    value: c.countryName,
+                    text: c.countryName,
+                    code: c.countryCode
+                })), window.masterCountryList.length ? "No matching country" : "Country list unavailable");
+
+                initCustomSelect(customSelect, function (value) {
+                    const prefix = customSelect.dataset.prefix;
+                    const citySelect = document.getElementById(`city_${prefix}`);
+                    clearCustomSelectValue(citySelect, "Select Country First");
+                    setCustomSelectDisabled(citySelect, true);
+                    renderCustomSelectOptions(citySelect, [], "Select Country First");
+                    handleCountryChange(value, prefix);
+                });
+
+            });
+            document.querySelectorAll(".custom-city-select").forEach(customSelect => {
+                renderCustomSelectOptions(customSelect, [], "Select Country First");
+                initCustomSelect(customSelect, function (value, option) {
+                    const prefix = customSelect.dataset.prefix;
+                    const code = option.dataset.code || "";
+                    const codeInput = document.querySelector(`input[name="cityCode_${prefix}"]`);
+                    if (codeInput) codeInput.value = code;
+                });
+            });
+        }
+
+        function updateHeader(headerInfo, paxInfo, bookingData) {
+            let separator = '→';
+            const selectedJourneys = FlightCheckoutPresentation.journeys(bookingData);
+            let AirLineName = selectedJourneys[0]?.segments[0]?.airline || 'Selected flight';
+            if (headerInfo.isRoundTrip) {
+                separator = '⇌';
+            }
+            document.getElementById('headerLogo').textContent = AirLineName;
+            document.getElementById('fromCity').textContent = headerInfo.fromCity;
+            document.getElementById('toCity').textContent = headerInfo.toCity;
+            document.getElementById('flightDuration').innerHTML = `${headerInfo.duration || ''}<br>${separator}`;
+            const fromDateTime = [headerInfo.depDate, headerInfo.depTime].filter(Boolean).join(', ');
+            const toDateTime = [headerInfo.arrDate, headerInfo.arrTime].filter(Boolean).join(', ');
+            document.getElementById('fromTime').textContent = fromDateTime || '--';
+            document.getElementById('toTime').textContent = toDateTime || '--';
+            document.getElementById('travelerSummary').textContent = `${paxInfo.adults} Adult(s) · ${paxInfo.children} Child(ren) · ${paxInfo.infants} Infant(s)`;
+        }
+
+        async function fetchDynamicSSR(resultIndex) {
+            const bookingData = JSON.parse(sessionStorage.getItem('bookingData') || '{}');
+            const tokenId = sessionStorage.getItem('globalTokenId') || bookingData.Token;
+            const traceId = bookingData.TraceId || sessionStorage.getItem('globalTraceId');
+
+            const res = await flightFetch(window.API_BASE_URL + 'GetSSR', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    EndUserIp: window.FLIGHT_END_USER_IP,
+                    TokenId: tokenId,
+                    TraceId: traceId,
+                    ResultIndex: resultIndex
+                })
+            });
+            if (!res.ok) throw new Error(`Fresh supplier services could not be loaded (HTTP ${res.status}).`);
+            const data = await res.json();
+            return FlightBookingContract.unwrap(data);
+        }
+
+        function populateFareSummary(data) {
+            const container = document.getElementById('fare-summary-container'); if (!container) return;
+            container.replaceChildren();
+            const services = Array.from(document.querySelectorAll('select.special-service-input')).filter(select => select.value).map(select => ({object:JSON.parse(select.selectedOptions[0].getAttribute('data-ssr')),label:(select.dataset.paxPrefix || '').replace('-',' ')+' · '+(document.querySelector('label[for="'+select.id+'"]')?.textContent || select.dataset.ssrKind)+' · '+select.selectedOptions[0].textContent}));
+            let summary;
+            try { summary = FlightCheckoutPresentation.fareDetails(data,services); } catch (error) { container.textContent = error.message; return; }
+            const add = (label,amount,parent=container,className='fare-item') => { const row = document.createElement('div'); row.className = className; const title = document.createElement('span'); title.textContent = label; const total = document.createElement('span'); total.textContent = amount == null ? 'No separate price supplied' : formatCurrency(amount,summary.currency); row.append(title,total); parent.appendChild(row); };
+            const counts = getPassengerCounts(data);
+            const passengers = document.createElement('p'); passengers.className = 'checkout-note'; passengers.textContent = counts.adults+' adult(s) · '+counts.children+' child(ren) · '+counts.infants+' infant(s)'; container.appendChild(passengers);
+            for (const section of summary.sections) {
+                const heading = document.createElement('h3'); heading.className = 'fare-section-heading'; heading.textContent = section.label; container.appendChild(heading);
+                section.rows.forEach(row => add(row.label,row.amount));
+                if (section.taxes.length) { const details = document.createElement('details'); details.className = 'fare-tax-details'; const title = document.createElement('summary'); title.textContent = 'Tax breakdown (included above)'; details.appendChild(title); section.taxes.forEach(row => add(row.label,row.amount,details,'fare-tax-row')); container.appendChild(details); }
+                add('Quoted subtotal',section.total,container,'fare-item fare-subtotal');
+            }
+            const serviceHeading = document.createElement('h3'); serviceHeading.className = 'fare-section-heading'; serviceHeading.textContent = 'Selected services'; container.appendChild(serviceHeading);
+            summary.services.forEach(service => add(service.label,service.amount,container,'fare-service-row'));
+            if (!summary.services.length) { const empty = document.createElement('p'); empty.className = 'checkout-note'; empty.textContent = 'No additional baggage, meal or seat selected.'; container.appendChild(empty); }
+            add('Services subtotal',summary.serviceTotal);
+            add('Total payable',summary.total,container,'fare-item fare-payable');
+            const note = document.createElement('p'); note.className = 'checkout-note'; note.textContent = 'Final fare and availability are verified by the supplier before ticketing.'; container.appendChild(note);
+        }
+
+        document.addEventListener('change', function (e) {
+            if (e.target.matches('input, select')) {
+                const formGroup = e.target.closest('.form-group');
+                if (formGroup) {
+                    formGroup.classList.remove('invalid');
+                }
+            }
+        });
+
+        async function renderSavedFlightAttempts(container) {
+            container.replaceChildren();
+            container.classList.add('saved-attempts-view');
+            const hasActiveBooking = bookingData && Object.keys(bookingData).length > 0;
+            const navigation = document.createElement('div');
+            navigation.className = 'saved-attempt-toolbar';
+            const backLink = document.createElement('a');
+            backLink.className = 'saved-attempt-back';
+            backLink.href = hasActiveBooking
+                ? '@Url.Action("BookFlight", "BookFlight")'
+                : '@Url.Action("ShowFlight", "ShowFlight")';
+            backLink.textContent = hasActiveBooking ? '← Back to booking' : '← Back to flight search';
+            navigation.appendChild(backLink);
+            container.appendChild(navigation);
+            const intro = document.createElement('header');
+            intro.className = 'saved-attempt-intro';
+            const heading = document.createElement('div');
+            heading.className = 'saved-attempt-heading';
+            const eyebrow = document.createElement('span');
+            eyebrow.className = 'saved-attempt-eyebrow';
+            eyebrow.textContent = 'FLIGHT BOOKINGS';
+            const title = document.createElement('h2');
+            title.textContent = 'Your saved booking attempts';
+            heading.append(eyebrow, title);
+            intro.appendChild(heading);
+            const note = document.createElement('p');
+            note.className = 'saved-attempt-description';
+            note.textContent = 'Recover reservations and ticket status without repeating a booking. Your references remain available even after checkout expires.';
+            intro.appendChild(note);
+            container.appendChild(intro);
+            const list = document.createElement('div');
+            list.className = 'saved-attempt-list';
+            container.appendChild(list);
+            try {
+                const history = await FlightBookingFlow.request('History');
+                const entries = history.data;
+                if (!Array.isArray(entries) || !entries.length) {
+                    const empty = document.createElement('section');
+                    empty.className = 'saved-attempt-empty';
+                    const icon = document.createElement('span');
+                    icon.className = 'saved-attempt-empty-icon';
+                    icon.setAttribute('aria-hidden', 'true');
+                    icon.textContent = '✈';
+                    const emptyTitle = document.createElement('h3');
+                    emptyTitle.textContent = 'No saved bookings yet';
+                    const emptyCopy = document.createElement('p');
+                    emptyCopy.textContent = 'When you make a booking, you can return here to check its status or download verified tickets.';
+                    const searchLink = document.createElement('a');
+                    searchLink.className = 'saved-attempt-action';
+                    searchLink.href = '@Url.Action("ShowFlight", "ShowFlight")';
+                    searchLink.textContent = 'Search flights';
+                    empty.append(icon, emptyTitle, emptyCopy, searchLink);
+                    list.appendChild(empty);
+                    return;
+                }
+                for (const entry of entries.slice().reverse()) {
+                    const section = document.createElement('section');
+                    section.className = 'saved-attempt-card';
+                    list.appendChild(section);
+                    const cardHeader = document.createElement('div');
+                    cardHeader.className = 'saved-attempt-card-header';
+                    const titleGroup = document.createElement('div');
+                    titleGroup.className = 'saved-attempt-card-title';
+                    const cardEyebrow = document.createElement('span');
+                    cardEyebrow.className = 'saved-attempt-card-eyebrow';
+                    cardEyebrow.textContent = 'BOOKING REFERENCE';
+                    const trace = document.createElement('strong');
+                    trace.className = 'saved-attempt-trace';
+                    trace.textContent = entry.traceId;
+                    titleGroup.append(cardEyebrow, trace);
+                    const status = document.createElement('div');
+                    status.className = 'saved-attempt-status';
+                    cardHeader.append(titleGroup, status);
+                    section.appendChild(cardHeader);
+                    const references = document.createElement('div');
+                    references.className = 'saved-attempt-references';
+                    const refresh = document.createElement('button');
+                    refresh.type = 'button';
+                    refresh.className = 'saved-attempt-action';
+                    refresh.textContent = 'Refresh booking status';
+                    section.append(references, refresh);
+                    const metadata = { expected:Number(entry.expected || 1), operation:entry.operation, mode:Number(entry.expected) === 2 ? 'separateReturn' : 'oneway' };
+                    const envelope = { TraceId:entry.traceId, _clientIntentId:entry.clientIntentId, Passengers:[] };
+                    const handle = FlightBookingFlow.handleFor(envelope,metadata); handle.attempt.submitted = true;
+                    referenceStorage.setItem(handle.key,JSON.stringify(handle.attempt));
+                    const stops = [];
+                    const paint = state => {
+                        status.replaceChildren();
+                        status.dataset.state = state.status || 'Unknown';
+                        const badge = document.createElement('span');
+                        badge.className = 'saved-attempt-state-badge';
+                        badge.textContent = state.status || 'Status unavailable';
+                        status.appendChild(badge);
+                        const message = document.createElement('p');
+                        message.className = 'saved-attempt-state-message';
+                        message.textContent = state.message || 'Booking status has been refreshed.';
+                        status.appendChild(message);
+                        if (state.existingAttempt) {
+                            const existing = document.createElement('p');
+                            existing.className = 'saved-attempt-state-message';
+                            existing.textContent = 'Existing attempt ' + (state.existingAttempt.attemptId || '') + (state.existingAttempt.message ? ' · ' + state.existingAttempt.message : '');
+                            status.appendChild(existing);
+                        }
+                        for (const leg of state.legs) {
+                            const row = document.createElement('div');
+                            row.className = 'saved-attempt-leg';
+                            const legTitle = document.createElement('strong');
+                            legTitle.textContent = (leg.type || 'Flight') + ' · ' + leg.status;
+                            const detail = document.createElement('span');
+                            detail.textContent = 'PNR ' + (leg.pnr || 'not assigned') + '  ·  Booking ' + (leg.bookingId || 'not assigned');
+                            row.append(legTitle, detail);
+                            status.appendChild(row);
+                            if (leg.ticketNumbers?.length) {
+                                const tickets = document.createElement('p');
+                                tickets.className = 'saved-attempt-ticket-numbers';
+                                tickets.textContent = 'Ticket number' + (leg.ticketNumbers.length > 1 ? 's' : '') + ': ' + leg.ticketNumbers.join(', ');
+                                status.appendChild(tickets);
+                            }
+                            if ((FlightBookingContract.issued(leg) || leg.status === 'Ticketed' || leg.status === 'Confirmed') && (leg.attemptId || leg.pnr)) {
+                                const download = document.createElement('button');
+                                download.type = 'button';
+                                download.className = 'saved-attempt-action';
+                                download.style.cssText = 'background:#15803d !important;color:#ffffff !important;border:none !important;margin-top:8px !important;font-weight:700 !important;padding:9px 18px !important;border-radius:6px !important;display:inline-flex !important;align-items:center !important;gap:7px !important;cursor:pointer !important;box-shadow:0 2px 6px rgba(21,128,61,0.25) !important;';
+                                download.innerHTML = '<i class="fa fa-file-pdf"></i> Download verified ticket (PDF)';
+                                download.onclick = async () => { download.disabled = true; download.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Downloading...'; try { await FlightBookingFlow.download(leg); } catch(error) { message.textContent = error.message; } finally { download.disabled = false; download.innerHTML = '<i class="fa fa-file-pdf"></i> Download verified ticket (PDF)'; } };
+                                status.appendChild(download);
+                            }
+                        }
+                        if (state.legs.some(leg => leg.status === 'Held' && leg.isLCC === false)) {
+                            const confirm = document.createElement('button'); confirm.type = 'button'; confirm.className = 'saved-attempt-action saved-attempt-action-secondary'; confirm.textContent = 'Confirm held tickets';
+                            confirm.onclick = async () => { confirm.disabled = true; refresh.disabled = true; stops.forEach(stop => stop()); try { const result = await FlightBookingFlow.confirmHeld(envelope,metadata); paint(result); if(result.syncPending) stops.push(FlightBookingFlow.pollSync(entry.traceId,handle,paint)); else if(result.status === 'PendingVerification') stops.push(FlightBookingFlow.poll(entry.traceId,handle,paint)); } catch(error) { message.textContent = error.message; } finally { confirm.disabled = false; refresh.disabled = false; } }; status.appendChild(confirm);
+                        }
+                    };
+                    refresh.onclick = async () => {
+                        refresh.disabled = true;
+                        stops.forEach(stop => stop());
+                        try {
+                            const result = FlightBookingFlow.hasPendingSync(handle) ? await FlightBookingFlow.syncPendingOnce(entry.traceId,handle) : await FlightBookingFlow.refresh(entry.traceId,handle);
+                            paint(result);
+                            if (result.status === 'Ticketed') {
+                                try { await showFlightState(result, entry.traceId); } catch(e) { console.warn(e); }
+                            } else if (result.syncPending) {
+                                stops.push(FlightBookingFlow.pollSync(entry.traceId,handle,paint));
+                            } else if (result.status === 'PendingVerification') {
+                                stops.push(FlightBookingFlow.poll(entry.traceId,handle,paint));
+                            }
+                        } catch(error) {
+                            status.textContent = error.message + ' References retained: ' + entry.traceId;
+                        } finally {
+                            refresh.disabled = false;
+                        }
+                    };
+                    status.dataset.state = 'Unknown';
+                    const initialMessage = document.createElement('p');
+                    initialMessage.className = 'saved-attempt-state-message';
+                    initialMessage.textContent = 'Status has not been refreshed.';
+                    status.appendChild(initialMessage);
+                    for (const item of entry.references || []) {
+                        const badge = document.createElement('span');
+                        badge.className = 'saved-attempt-reference';
+                        badge.textContent = item.pnr ? 'PNR · ' + item.pnr : 'Booking · ' + item.bookingId;
+                        references.appendChild(badge);
+                    }
+                    window.addEventListener('pagehide', () => stops.forEach(stop => stop()), {once:true});
+                }
+            } catch(error) {
+                const errorCard = document.createElement('section');
+                errorCard.className = 'saved-attempt-empty saved-attempt-error';
+                errorCard.setAttribute('role', 'alert');
+                errorCard.textContent = error.message + ' Your saved references have not been discarded.';
+                list.replaceChildren(errorCard);
+            }
+        }
+
+        async function buildPage() {
+            if (new URLSearchParams(window.location.search).get('history') === '1' || !bookingData || Object.keys(bookingData).length === 0) {
+                await renderSavedFlightAttempts(document.getElementById('content'));
+                return;
+            }
+
+            const flightInfo = normalizeBookingData(bookingData);
+            updateHeader(flightInfo.header, flightInfo.pax, bookingData);
+
+            const paxContainer = document.getElementById("passengersContainer");
+            if (paxContainer) {
+                paxContainer.innerHTML = "<p style='text-align:center; padding: 20px; font-weight:bold; color:#087f9a;'>Loading Baggage & Meal Options...</p>";
+            }
+
+            const selection = FlightBookingContract.selection(bookingData);
+            supplierSSRByLeg = {};
+            if (selection.mode === 'separateReturn') {
+                supplierSSRByLeg.Onward = await fetchDynamicSSR(selection.fields.OnwardResultIndex) || {};
+                supplierSSRByLeg.Return = await fetchDynamicSSR(selection.fields.ReturnResultIndex) || {};
+            } else supplierSSRByLeg.Flight = await fetchDynamicSSR(selection.fields.ResultIndex) || {};
+            await masterCountriesPromise;
+            updatePassengers(getPassengerCounts(bookingData), '', '');
+
+            if (!isInternationalBooking(bookingData)) {
+                document.querySelectorAll('.passport-section').forEach(sec => {
+                    sec.style.display = 'none';
+                });
+            }
+
+            populateFareSummary(bookingData);
+            FlightCheckoutPresentation.render(bookingData);
+
+            const bookingForm = document.getElementById('bookingForm');
+            if (bookingForm) {
+                bookingForm.addEventListener('change', (e) => {
+                    if (e.target.classList.contains('special-service-input')) {
+                        populateFareSummary(bookingData);
+                    }
+                });
+            }
+        }
+
+        let rulesLoaded = false;
+        document.querySelector('[href="#fareRules"]').addEventListener('shown.bs.tab', async () => {
+            if (rulesLoaded) return;
+            const target = document.getElementById('fareRules'); target.textContent = 'Loading supplier fare rules…';
+            try {
+                const shape = FlightBookingContract.selection(bookingData);
+                const indices = shape.expected === 2 ? [shape.fields.OnwardResultIndex,shape.fields.ReturnResultIndex] : [shape.fields.ResultIndex];
+                const results = await Promise.all(indices.map(ResultIndex => FlightBookingFlow.request('GetFareRule',{TraceId:bookingData.TraceId,ResultIndex})));
+                target.replaceChildren();
+                results.forEach((result,index) => {
+                    const heading = document.createElement('h3'); heading.className = 'section-title'; heading.textContent = indices.length === 2 ? (index ? 'Return fare rules' : 'Onward fare rules') : 'Supplier fare rules';
+                    const text = document.createElement('div'); text.className = 'fare-rule-text'; text.textContent = FlightCheckoutPresentation.ruleText(result.data).join('\n\n') || 'Fare rules were not supplied for this selection. Check with support before booking.'; target.append(heading,text);
+                }); rulesLoaded = true;
+            } catch (error) { target.textContent = 'Fare rules could not be loaded: '+error.message+(error.status ? ' (HTTP '+error.status+')' : '')+(error.correlationId ? ' · Reference: '+error.correlationId : '')+'. Reopen this tab to retry.'; }
+        });
+        buildPage().catch(error => { hideLoading(); showAlert('The booking page could not be loaded: '+error.message); });
+
+        const proceedButton = document.getElementById('proceedBtn');
+        if (proceedButton) {
+            if (activeHandle) { proceedButton.textContent = 'Refresh booking status'; showFlightState(FlightBookingFlow.outcome(activeHandle.attempt.legs || [],activeHandle.attempt.expected || 1,{message:'An existing intent was recovered. Status refresh will not repeat booking.'}),recoveryTrace); }
+            proceedButton.addEventListener('click', function (e) {
+                handleProceedToPayment(e);
+            });
+        }
+    });
+</script>
+
+</div>

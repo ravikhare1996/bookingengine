@@ -1,0 +1,417 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AdultQuantity" xml:space="preserve">
+    <value>كمية الكبار</value>
+  </data>
+  <data name="AdultRate" xml:space="preserve">
+    <value>معدل الكبار</value>
+  </data>
+  <data name="Agent" xml:space="preserve">
+    <value>وكيل</value>
+  </data>
+  <data name="AirLine" xml:space="preserve">
+    <value>الخطوط</value>
+  </data>
+  <data name="AirLineAr" xml:space="preserve">
+    <value>الخطوط (عربي)</value>
+  </data>
+  <data name="AirLineCode" xml:space="preserve">
+    <value>رمز شركة الطيران</value>
+  </data>
+  <data name="AirLineEn" xml:space="preserve">
+    <value>الخطوط (Eng)</value>
+  </data>
+  <data name="AirPNR" xml:space="preserve">
+    <value>سجل اسماء الركاب الجويين</value>
+  </data>
+  <data name="Amex" xml:space="preserve">
+    <value>أميكس</value>
+  </data>
+  <data name="AutoInv" xml:space="preserve">
+    <value>الفاتورة التلقائية</value>
+  </data>
+  <data name="BFare" xml:space="preserve">
+    <value>الأجرة الأساسية</value>
+  </data>
+  <data name="BookingDate" xml:space="preserve">
+    <value>تاريخ الحجز</value>
+  </data>
+  <data name="BookingType" xml:space="preserve">
+    <value>نوع الحجز</value>
+  </data>
+  <data name="BSign" xml:space="preserve">
+    <value>بعلامة</value>
+  </data>
+  <data name="CCCharges" xml:space="preserve">
+    <value>تهمة بطاقة الائتمان</value>
+  </data>
+  <data name="ChildQuantity" xml:space="preserve">
+    <value>الكمية الطفل</value>
+  </data>
+  <data name="City" xml:space="preserve">
+    <value>مدينة</value>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>دولة</value>
+  </data>
+  <data name="CRS" xml:space="preserve">
+    <value>نظام الحجز بالكمبيوتر</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>وصف</value>
+  </data>
+  <data name="Designator" xml:space="preserve">
+    <value>المسمى</value>
+  </data>
+  <data name="Discount" xml:space="preserve">
+    <value>تخفيض</value>
+  </data>
+  <data name="DiscountType" xml:space="preserve">
+    <value>نوع الخصم</value>
+  </data>
+  <data name="EmployeeNo" xml:space="preserve">
+    <value>رقم الموظف</value>
+  </data>
+  <data name="ExtraEarning" xml:space="preserve">
+    <value>كسب إضافي</value>
+  </data>
+  <data name="FareBasis" xml:space="preserve">
+    <value>أساس أجرة</value>
+  </data>
+  <data name="FileName" xml:space="preserve">
+    <value>اسم الملف</value>
+  </data>
+  <data name="FlightClass" xml:space="preserve">
+    <value>فئة الطيران</value>
+  </data>
+  <data name="FlightNo" xml:space="preserve">
+    <value>رقم الرحلة</value>
+  </data>
+  <data name="GLMofaNo" xml:space="preserve">
+    <value>قائد المجموعة وزارة الخارجية رقم</value>
+  </data>
+  <data name="GLPassportNo" xml:space="preserve">
+    <value>رقم جواز سفر قائد المجموعة</value>
+  </data>
+  <data name="GPNRNO" xml:space="preserve">
+    <value>سجل اسم الركاب جاليليو</value>
+  </data>
+  <data name="GroupCode" xml:space="preserve">
+    <value>رمز المجموعة</value>
+  </data>
+  <data name="GroupLeader" xml:space="preserve">
+    <value>قائد المجموعة</value>
+  </data>
+  <data name="GroupName" xml:space="preserve">
+    <value>أسم المجموعة</value>
+  </data>
+  <data name="IATACom" xml:space="preserve">
+    <value>لجنة اتحاد النقل الجوي الدولي</value>
+  </data>
+  <data name="IATANO" xml:space="preserve">
+    <value>رقم اتحاد النقل الجوي الدولي</value>
+  </data>
+  <data name="InfantQuantity" xml:space="preserve">
+    <value>الكمية الرضع</value>
+  </data>
+  <data name="InfantRate" xml:space="preserve">
+    <value>معدل الرضع</value>
+  </data>
+  <data name="InputVat" xml:space="preserve">
+    <value>إدخال الضريبة على القيمة المضافة</value>
+  </data>
+  <data name="InvoiceDate" xml:space="preserve">
+    <value>تاريخ الفاتورة</value>
+  </data>
+  <data name="InvoiceNo" xml:space="preserve">
+    <value>رقم الفاتورة</value>
+  </data>
+  <data name="JourneyType" xml:space="preserve">
+    <value>نوع الرحلة</value>
+  </data>
+  <data name="K3" xml:space="preserve">
+    <value>ك3</value>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>موقع</value>
+  </data>
+  <data name="LocationAr" xml:space="preserve">
+    <value>موقع (عربي)</value>
+  </data>
+  <data name="LocationEn" xml:space="preserve">
+    <value>موقع (Eng)</value>
+  </data>
+  <data name="LPONO" xml:space="preserve">
+    <value>رقم أمر الشراء المحلي</value>
+  </data>
+  <data name="MarketFare" xml:space="preserve">
+    <value>أجرة السوق</value>
+  </data>
+  <data name="MofaDate" xml:space="preserve">
+    <value>تاريخ موفا</value>
+  </data>
+  <data name="NetTotal" xml:space="preserve">
+    <value>صافي المجموع</value>
+  </data>
+  <data name="NoOfSegment" xml:space="preserve">
+    <value>رقم القطعة</value>
+  </data>
+  <data name="OTRTax" xml:space="preserve">
+    <value>ضريبة OTR</value>
+  </data>
+  <data name="OutputVat" xml:space="preserve">
+    <value>الناتج من ضريبة القيمة المضافة</value>
+  </data>
+  <data name="PaxName" xml:space="preserve">
+    <value>اسم الراكب</value>
+  </data>
+  <data name="PaxType" xml:space="preserve">
+    <value>نوع الركاب</value>
+  </data>
+  <data name="PaybackAmount" xml:space="preserve">
+    <value>مبلغ الاسترداد</value>
+  </data>
+  <data name="PCC" xml:space="preserve">
+    <value>رموز المدينة الزائفة</value>
+  </data>
+  <data name="PLBCom" xml:space="preserve">
+    <value>لجنة منارة تحديد المواقع الشخصية</value>
+  </data>
+  <data name="Profit" xml:space="preserve">
+    <value>ربح</value>
+  </data>
+  <data name="PublishedFare" xml:space="preserve">
+    <value>الأجرة المنشورة</value>
+  </data>
+  <data name="PurchaseCost" xml:space="preserve">
+    <value>تكلفة الشراء</value>
+  </data>
+  <data name="Qty" xml:space="preserve">
+    <value>الكمية</value>
+  </data>
+  <data name="ReIssue" xml:space="preserve">
+    <value>اعادة اصدار</value>
+  </data>
+  <data name="Remarks" xml:space="preserve">
+    <value>ملاحظات</value>
+  </data>
+  <data name="ReturnDate" xml:space="preserve">
+    <value>تاريخ العودة</value>
+  </data>
+  <data name="ROE" xml:space="preserve">
+    <value>العائد على حقوق الملكية</value>
+  </data>
+  <data name="SCType" xml:space="preserve">
+    <value>نوع الخدمة</value>
+  </data>
+  <data name="SCValue" xml:space="preserve">
+    <value>قيمة الخدمة</value>
+  </data>
+  <data name="Sector" xml:space="preserve">
+    <value>قطاع</value>
+  </data>
+  <data name="SellingCost" xml:space="preserve">
+    <value>تكلفة البيع</value>
+  </data>
+  <data name="SellingPrice" xml:space="preserve">
+    <value>سعر البيع</value>
+  </data>
+  <data name="ServiceFee" xml:space="preserve">
+    <value>رسوم الخدمة</value>
+  </data>
+  <data name="StaffSign" xml:space="preserve">
+    <value>علامة الموظفين</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>حالة</value>
+  </data>
+  <data name="STDCommission" xml:space="preserve">
+    <value>لجنة الأمراض المنقولة جنسيا</value>
+  </data>
+  <data name="SubAgent" xml:space="preserve">
+    <value>الوكيل الفرعي</value>
+  </data>
+  <data name="SubTotal" xml:space="preserve">
+    <value>المجموع الفرعي</value>
+  </data>
+  <data name="Supplier" xml:space="preserve">
+    <value>المورد</value>
+  </data>
+  <data name="SupplierAmount" xml:space="preserve">
+    <value>مبلغ المورد</value>
+  </data>
+  <data name="SupplierFee" xml:space="preserve">
+    <value>رسوم المورد</value>
+  </data>
+  <data name="SupplierType" xml:space="preserve">
+    <value>نوع المورد</value>
+  </data>
+  <data name="Tax" xml:space="preserve">
+    <value>ضريبة</value>
+  </data>
+  <data name="TaxDetails" xml:space="preserve">
+    <value>التفاصيل الضريبية</value>
+  </data>
+  <data name="TaxDetails1" xml:space="preserve">
+    <value>التفاصيل الضريبية 1</value>
+  </data>
+  <data name="TDSType" xml:space="preserve">
+    <value>يتم خصم الضريبة من المصدر</value>
+  </data>
+  <data name="TDSValue" xml:space="preserve">
+    <value>الضريبة المخصومة حسب نوع المصدر</value>
+  </data>
+  <data name="TicketCost" xml:space="preserve">
+    <value>تكاليف السفر</value>
+  </data>
+  <data name="TicketNo" xml:space="preserve">
+    <value>رقم السفر</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>المجموع</value>
+  </data>
+  <data name="TotalVisa" xml:space="preserve">
+    <value>إجمالي التأشيرة</value>
+  </data>
+  <data name="TourCode" xml:space="preserve">
+    <value>رمز الرحلة</value>
+  </data>
+  <data name="TravelDate" xml:space="preserve">
+    <value>تاريخ السفر</value>
+  </data>
+  <data name="Trip" xml:space="preserve">
+    <value>رحلة</value>
+  </data>
+  <data name="VatPercent" xml:space="preserve">
+    <value>نسبة ضريبة القيمة المضافة</value>
+  </data>
+  <data name="VatValue" xml:space="preserve">
+    <value>قيمة ضريبة القيمة المضافة</value>
+  </data>
+  <data name="VisaValidity" xml:space="preserve">
+    <value>صلاحية التأشيرة</value>
+  </data>
+  <data name="YQ" xml:space="preserve">
+    <value>YQ</value>
+  </data>
+  <data name="YR" xml:space="preserve">
+    <value>YR</value>
+  </data>
+</root>

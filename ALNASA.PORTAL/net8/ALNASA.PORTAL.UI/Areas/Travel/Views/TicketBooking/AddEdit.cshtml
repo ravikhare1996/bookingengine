@@ -1,0 +1,1590 @@
+@model ALNASA.PORTAL.BOL.Travel.tTicketBookings
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.BOL.Resources
+@using ALNASA.PORTAL.UI.Resources;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+}
+<style type="text/css">
+    .input-icons i {
+        position: absolute;
+    }
+          
+    .input-icons {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+          
+    .icon {
+        padding: 10px;
+        min-width: 40px;
+    }
+          
+    .input-field {
+        width: 100%;
+        padding: 10px;
+        text-align: center;
+    }
+</style>
+@*<script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>*@
+@using (Ajax.BeginForm("Save", "TicketBooking", options))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.TBID)
+    @Html.HiddenFor(model => model.JSONTicketBookingDetails)
+    @Html.HiddenFor(model => model.NetSupplierAmount)
+    @Html.HiddenFor(model => model.NetSellingPrice)
+    @Html.HiddenFor(model => model.SGST)
+    @Html.HiddenFor(model => model.CGST)
+    @Html.HiddenFor(model => model.IGST)
+    @Html.HiddenFor(model => model.TDS)
+    <div class="form-horizontal">
+        <table cellpadding="0" cellspacing="0" style="width:100%">
+            <tr>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.JourneyType, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.BookingDate, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.SupplierType, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.SupplierId, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:12%">
+                    @Html.RawLabelFor(model => model.AgentId, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:12%">
+                    @Html.RawLabelFor(model => model.LocationId, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+            </tr>
+            <tr>
+                <td>@Html.EditorFor(model => model.JourneyType, new { htmlAttributes = new { @class = "form-control", @tabIndex=999, dataList = ViewBag.JourneyTypes } })</td>
+                <td>@Html.ValidationMessageFor(model => model.JourneyType, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.BookingDate, new { htmlAttributes = new { @class = "form-control", @tabIndex=999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.BookingDate, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.SupplierType, new { htmlAttributes = new { @class = "form-control", @tabIndex=999 ,dataList=ViewBag.SupplierTypes } })</td>
+                <td>@Html.ValidationMessageFor(model => model.SupplierType, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.SupplierId, new { htmlAttributes = new { @class = "form-control", @tabIndex=999, dataList = ViewBag.Suppliers } })</td>
+                <td>@Html.ValidationMessageFor(model => model.SupplierId, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.AgentId, new { htmlAttributes = new { @class = "form-control", @tabIndex=999, dataList = ViewBag.Customers } })</td>
+                <td>@Html.ValidationMessageFor(model => model.AgentId, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.LocationId, new { htmlAttributes = new { @class = "form-control", @tabIndex=999, dataList = ViewBag.Locations } })</td>
+                <td>@Html.ValidationMessageFor(model => model.LocationId, "", new { @class = "text-danger errorIcon-Style" })</td>
+            </tr>
+            <tr>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.BookingTypeId, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.AirLineId, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.AirLineCode, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.Designator, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.GPNRNO, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:12%">
+                    @Html.RawLabelFor(model => model.AirPNR, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:4%"></td>
+            </tr>
+            <tr>
+                <td>@Html.EditorFor(model => model.BookingTypeId, new { htmlAttributes = new { @class = "form-control", @tabIndex=999, dataList = ViewBag.BookingTypes } })</td>
+                <td>@Html.ValidationMessageFor(model => model.BookingTypeId, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.AirLineId, new { htmlAttributes = new { @class = "form-control", @tabIndex=999, dataList = ViewBag.AirLines } })</td>
+                <td>@Html.ValidationMessageFor(model => model.AirLineId, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.AirLineCode, new { htmlAttributes = new { @class = "form-control", @tabIndex=999,@readonly="readonly" } })</td>
+                <td>@Html.ValidationMessageFor(model => model.AirLineCode, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.Designator, new { htmlAttributes = new { @class = "form-control", @tabIndex=999, @readonly = "readonly" } })</td>
+                <td>@Html.ValidationMessageFor(model => model.Designator, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.GPNRNO, new { htmlAttributes = new { @class = "form-control", @tabIndex=999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.GPNRNO, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.AirPNR, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.AirPNR, "", new { @class = "text-danger errorIcon-Style" })</td>
+            </tr>
+            <tr>
+                <td style="width:12%">
+                    @Html.RawLabelFor(model => model.NoOfSegment, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.IATANO, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.StaffSign, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.TourCode, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:12%">
+                    @Html.RawLabelFor(model => model.FareBasis, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:12%">
+                    @Html.RawLabelFor(model => model.Trip, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+            </tr>
+            <tr>
+                <td>@Html.EditorFor(model => model.NoOfSegment, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.NoOfSegment, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.IATANO, new { htmlAttributes = new { @class = "form-control", @tabIndex=999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.IATANO, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.StaffSign, new { htmlAttributes = new { @class = "form-control", @tabIndex=999 ,dataList=ViewBag.Staffs } })</td>
+                <td>@Html.ValidationMessageFor(model => model.StaffSign, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.TourCode, new { htmlAttributes = new { @class = "form-control", @tabIndex=999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.TourCode, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.FareBasis, new { htmlAttributes = new { @class = "form-control", @tabIndex=999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.FareBasis, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.Trip, new { htmlAttributes = new { @class = "form-control", @tabIndex=999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.Trip, "", new { @class = "text-danger errorIcon-Style" })</td>
+               
+                
+            </tr>
+            <tr>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.FlightClass, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.ReIssue, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.Amex, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.EmployeeNo, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:12%">
+                    @Html.RawLabelFor(model => model.TravelDate, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:12%">
+                    @Html.RawLabelFor(model => model.ReturnDate, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+            </tr>
+            <tr>
+                <td>@Html.EditorFor(model => model.FlightClass, new { htmlAttributes = new { @class = "form-control", @tabIndex=999, dataList = ViewBag.FlightClass } })</td>
+                <td>@Html.ValidationMessageFor(model => model.FlightClass, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.ReIssue, new { htmlAttributes = new { @class = "form-control", @tabIndex=999, dataList= ViewBag.YesNos } })</td>
+                <td>@Html.ValidationMessageFor(model => model.ReIssue, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.Amex, new { htmlAttributes = new { @class = "form-control", @tabIndex=999, dataList= ViewBag.YesNos } })</td>
+                <td>@Html.ValidationMessageFor(model => model.Amex, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.EmployeeNo, new { htmlAttributes = new { @class = "form-control", @tabIndex=999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.EmployeeNo, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.TravelDate, new { htmlAttributes = new { @class = "form-control", @tabIndex=999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.TravelDate, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.ReturnDate, new { htmlAttributes = new { @class = "form-control", @tabIndex=999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.ReturnDate, "", new { @class = "text-danger errorIcon-Style" })</td>
+
+            </tr>
+            <tr>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.FlightNo, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.CRS, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.Sector, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.Remarks, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:12%">
+                    @Html.RawLabelFor(model => model.TaxDetails, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:12%">
+                    @Html.RawLabelFor(model => model.FileName, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+            </tr>
+            <tr>
+                <td>@Html.EditorFor(model => model.FlightNo, new { htmlAttributes = new { @class = "form-control", @tabIndex=999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.FlightNo, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.CRS, new { htmlAttributes = new { @class = "form-control", @tabIndex=999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.CRS, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.Sector, new { htmlAttributes = new { @class = "form-control", @tabIndex=999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.Sector, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.Remarks, new { htmlAttributes = new { @class = "form-control", @tabIndex=999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.Remarks, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.TaxDetails, new { htmlAttributes = new { @class = "form-control", @tabIndex=999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.TaxDetails, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.FileName, new { htmlAttributes = new { @class = "form-control", @tabIndex=999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.FileName, "", new { @class = "text-danger errorIcon-Style" })</td>
+
+            </tr>
+            <tr>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.AutoInv, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.LPONO, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:13%">
+                    @Html.RawLabelFor(model => model.PCC, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:12%">
+                    @Html.RawLabelFor(model => model.CostCenterId, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:12%">
+                    @Html.RawLabelFor(model => model.DueDate, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+                <td style="width:4%"></td>
+                <td style="width:12%">
+                    @Html.RawLabelFor(model => model.IsGST, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Left + ";width:100%" })
+                </td>
+            </tr>
+            <tr>
+                <td>@Html.EditorFor(model => model.AutoInv, new { htmlAttributes = new { @class = "form-control", @tabIndex=999, dataList = ViewBag.YesNos } })</td>
+                <td>@Html.ValidationMessageFor(model => model.AutoInv, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.LPONO, new { htmlAttributes = new { @class = "form-control", @tabIndex=999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.LPONO, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.PCC, new { htmlAttributes = new { @class = "form-control", @tabIndex=999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.PCC, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.EditorFor(model => model.CostCenterId, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999, dataList = ViewBag.CostCenters } })</td>
+                <td style="width:4%"></td>
+                <td>@Html.EditorFor(model => model.DueDate, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999 } })</td>
+                <td style="width:4%"></td>
+                <td>@Html.EditorFor(model => model.IsGST, new { htmlAttributes = new { @class = "form-control", @tabIndex = 999 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.IsGST, "", new { @class = "text-danger errorIcon-Style" })</td>
+            </tr>
+        </table>
+        
+        <table cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+                <td style="width:15%"></td>
+                <td style="width:16%"></td>
+                <td style="width:9%"></td>
+                <td style="width:12%"></td>
+                <td style="width:12%"></td>
+                <td style="width:12%"></td>
+                <td style="width:12%"></td>
+                <td style="width:12%"></td>
+            </tr>
+            <tr>
+                <td colspan="1" style="color:green;font-weight:bold;padding-top:20px;padding-bottom:10px">Fare Details</td>
+                <td colspan="2">
+                    <div class="form-group" style="margin:0px;margin-left:-7px;margin-right:-7px">
+                        <div class="col-md-4" style="text-align:center;font-weight:bold">
+                           Adult
+                        </div>
+                        <div class="col-md-4" style="text-align:center;font-weight:bold">
+                            Child
+                        </div>
+                        <div class="col-md-4" style="text-align:center;font-weight:bold">
+                            Infant
+                        </div>
+                    </div>
+                </td>
+                <td colspan="2"></td>
+                <td colspan="2">
+                    <div class="form-group" style="margin:0px;margin-left:-7px;margin-right:-7px">
+                        <div class="col-md-4" style="text-align:center;font-weight:bold">
+                            Adult
+                        </div>
+                        <div class="col-md-4" style="text-align:center;font-weight:bold">
+                            Child
+                        </div>
+                        <div class="col-md-4" style="text-align:center;font-weight:bold">
+                            Infant
+                        </div>
+                    </div>
+                </td>
+                <td colspan="1"></td>
+            </tr>
+            <tr>
+                <td>@Html.RawLabelFor(model => model.ROE, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td colspan="2">@Html.EditorFor(model => model.ROE, new { htmlAttributes = new { @class = "form-control",@tabindex=1000 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.ROE, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.RawLabelFor(model => model.ROE, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td colspan="2"><input class="form-control valid" id="ROE1" name="ROE1" type="text" value="0.00 %" autocomplete="off" tabindex="1011"></td>
+                <td>@Html.ValidationMessageFor(model => model.ROE, "", new { @class = "text-danger errorIcon-Style" })</td>
+            </tr>
+            <tr><td colspan="8" style="height:10px;font-size:0.02pt"></td></tr>
+            <tr>
+                <td>@Html.RawLabelFor(model => model.PublishedFareAdult, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td colspan="2">
+                    <div class="form-group" style="margin:0px;margin-left:-7px;margin-right:-7px">
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.PublishedFareAdult, new { htmlAttributes = new { @class = "form-control col-md-4", @tabIndex = 1002 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.PublishedFareChild, new { htmlAttributes = new { @class = "form-control  col-md-4", @tabIndex = 1002 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.PublishedFareInfant, new { htmlAttributes = new { @class = "form-control  col-md-4", @tabIndex = 1002 } })
+                        </div>
+                    </div>
+                </td>
+                <td>@Html.ValidationMessageFor(model => model.PublishedFareAdult, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.RawLabelFor(model => model.ServiceFee, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td>@Html.EditorFor(model => model.ServiceFee, new { htmlAttributes = new { @class = "form-control", @tabIndex = 1012 } })</td>
+                <td style="padding-left:5px"><input class="form-control valid" id="ServiceFeeD" name="ServiceFeeD" type="text" value="0.00 %" autocomplete="off" tabindex="1013"></td>
+                <td>@Html.ValidationMessageFor(model => model.ServiceFee, "", new { @class = "text-danger errorIcon-Style" })</td>
+            </tr>
+            <tr><td colspan="8" style="height:10px;font-size:0.02pt"></td></tr>
+            <tr>
+                <td>@Html.RawLabelFor(model => model.MarketFareAdult, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td colspan="2">
+                    <div class="form-group" style="margin:0px;margin-left:-7px;margin-right:-7px">
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.MarketFareAdult, new { htmlAttributes = new { @class = "form-control col-md-4", @tabIndex = 1003 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.MarketFareChild, new { htmlAttributes = new { @class = "form-control  col-md-4", @tabIndex = 1003 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.MarketFareInfant, new { htmlAttributes = new { @class = "form-control  col-md-4", @tabIndex = 1003 } })
+                        </div>
+                    </div>
+                </td>
+                <td>@Html.ValidationMessageFor(model => model.MarketFareAdult, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.RawLabelFor(model => model.ExtraEarning, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td >@Html.EditorFor(model => model.ExtraEarning, new { htmlAttributes = new { @class = "form-control", @tabIndex = 1014 } })</td>
+                <td style="padding-left:5px"><input class="form-control valid" id="ExtraEarningD" name="ExtraEarningD" type="text" value="0.00 %" autocomplete="off" tabindex=1015></td>
+                <td>@Html.ValidationMessageFor(model => model.ExtraEarning, "", new { @class = "text-danger errorIcon-Style" })</td>
+            </tr>
+            <tr><td colspan="8" style="height:10px;font-size:0.02pt"></td></tr>
+            <tr>
+                <td>@Html.RawLabelFor(model => model.TaxDetails1, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td colspan="2">@Html.EditorFor(model => model.TaxDetails1, new { htmlAttributes = new { @class = "form-control", @tabIndex = 1004 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.TaxDetails1, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.RawLabelFor(model => model.PaybackAmount, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td >@Html.EditorFor(model => model.PaybackAmount, new { htmlAttributes = new { @class = "form-control" , @readonly = "readonly", @tabIndex = 1016 } })</td>
+                <td style="padding-left:5px"><input class="form-control valid" id="PaybackAmount" name="PaybackAmount" type="text" value="0.00 %" autocomplete="off" readonly tabindex="1017"></td>
+                @*<td>@Html.ValidationMessageFor(model => model.PaybackAmount, "", new { @class = "text-danger errorIcon-Style" })</td>*@
+            </tr>
+            <tr><td colspan="8" style="height:10px;font-size:0.02pt"></td></tr>
+            <tr>
+                <td>@Html.RawLabelFor(model => model.Tax, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td colspan="2">@Html.EditorFor(model => model.Tax, new { htmlAttributes = new { @class = "form-control", @tabIndex = 1005 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.Tax, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.RawLabelFor(model => model.CCCharges, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td >@Html.EditorFor(model => model.CCCharges, new { htmlAttributes = new { @class = "form-control", @tabIndex = 1018 } })</td>
+                <td style="padding-left:5px"><input class="form-control valid" id="CCChargesD" name="CCChargesD" type="text" value="0.00 %" autocomplete="off" tabindex=1019></td>
+                <td>@Html.ValidationMessageFor(model => model.CCCharges, "", new { @class = "text-danger errorIcon-Style" })</td>
+            </tr>
+            <tr><td colspan="8" style="height:10px;font-size:0.02pt"></td></tr>
+            <tr>
+                <td>@Html.RawLabelFor(model => model.STDCommission, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td >@Html.EditorFor(model => model.STDCommission, new { htmlAttributes = new { @class = "form-control", @tabIndex = 1006 } })</td>
+                <td style="padding-left:5px"><input class="form-control valid" id="STDCommissionD" name="STDCommissionD" type="text" value="0.00 %" tabindex="1006" autocomplete="off"></td>
+                <td>@Html.ValidationMessageFor(model => model.STDCommission, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.RawLabelFor(model => model.Discount, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td >@Html.EditorFor(model => model.Discount, new { htmlAttributes = new { @class = "form-control", @tabIndex = 1020} })</td>
+                <td style="padding-left:5px"><input class="form-control valid" id="DiscountD" name="DiscountD" type="text" value="0.00 %" autocomplete="off" tabindex="1021"></td>
+                <td>@Html.ValidationMessageFor(model => model.Discount, "", new { @class = "text-danger errorIcon-Style" })</td>
+            </tr>
+            <tr><td colspan="8" style="height:10px;font-size:0.02pt"></td></tr>
+            <tr>
+                <td>@Html.RawLabelFor(model => model.Input_TDS, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td colspan="2">@Html.EditorFor(model => model.Input_TDS, new { htmlAttributes = new { @class = "form-control", @readonly = "readonly", @tabIndex = 1006 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.Input_TDS, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.RawLabelFor(model => model.Output_STDCommission, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td>@Html.EditorFor(model => model.Output_STDCommission, new { htmlAttributes = new { @class = "form-control", @tabIndex = 1020 } })</td>
+                <td style="padding-left:5px"><input class="form-control valid" id="Output_STDCommissionD" name="Output_STDCommissionD" type="text" value="0.00 %" autocomplete="off" tabindex="1021"></td>
+                <td>@Html.ValidationMessageFor(model => model.Output_STDCommission, "", new { @class = "text-danger errorIcon-Style" })</td>
+            </tr>
+            <tr><td colspan="8" style="height:10px;font-size:0.02pt"></td></tr>
+            <tr>
+                <td>@Html.RawLabelFor(model => model.SupplierFee, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td colspan="2">@Html.EditorFor(model => model.SupplierFee, new { htmlAttributes = new { @class = "form-control", @tabIndex = 1007 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.SupplierFee, "", new { @class = "text-danger errorIcon-Style" })</td>
+                <td>@Html.RawLabelFor(model => model.Output_TDS, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td colspan="2">@Html.EditorFor(model => model.Output_TDS, new { htmlAttributes = new { @class = "form-control", @readonly = "readonly", @tabIndex = 1020 } })</td>
+                <td>@Html.ValidationMessageFor(model => model.Output_TDS, "", new { @class = "text-danger errorIcon-Style" })</td>
+            </tr>
+           
+            <tr><td colspan="8" style="height:10px;font-size:0.02pt"></td></tr>
+            <tr>
+                <td>@Html.RawLabelFor(model => model.SupplierTotalAdult, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td colspan="2">
+                    <div class="form-group" style="margin:0px;margin-left:-7px;margin-right:-7px">
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.SupplierTotalAdult, new { htmlAttributes = new { @class = "form-control col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.SupplierTotalChild, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.SupplierTotalInfant, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                    </div>
+                </td>
+                <td>@Html.ValidationMessageFor(model => model.SupplierTotalAdult, "", new { @class = "text-danger errorIcon-Style", @readonly = "readonly" })</td>
+                <td>@Html.RawLabelFor(model => model.SellingTotalAdult, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td colspan="2">
+                    <div class="form-group" style="margin:0px;margin-left:-7px;margin-right:-7px">
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.SellingTotalAdult, new { htmlAttributes = new { @class = "form-control col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.SellingTotalChild, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.SellingTotalInfant, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                    </div>
+                </td>
+                <td>@Html.ValidationMessageFor(model => model.SellingTotalAdult, "", new { @class = "text-danger errorIcon-Style" })</td>
+            </tr>
+            <tr><td colspan="8" style="height:10px;font-size:0.02pt"></td></tr>
+            <tr>
+                <td>@Html.RawLabelFor(model => model.Input_SGSTAdult, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td colspan="2">
+                    <div class="form-group" style="margin:0px;margin-left:-7px;margin-right:-7px">
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.Input_SGSTAdult, new { htmlAttributes = new { @class = "form-control col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.Input_SGSTChild, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.Input_SGSTInfant, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                    </div>
+                </td>
+                <td>@Html.ValidationMessageFor(model => model.Input_SGSTAdult, "", new { @class = "text-danger errorIcon-Style", @readonly = "readonly" })</td>
+                <td>@Html.RawLabelFor(model => model.Output_SGSTAdult, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td colspan="2">
+                    <div class="form-group" style="margin:0px;margin-left:-7px;margin-right:-7px">
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.Output_SGSTAdult, new { htmlAttributes = new { @class = "form-control col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.Output_SGSTChild, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.Output_SGSTInfant, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                    </div>
+                </td>
+                <td>@Html.ValidationMessageFor(model => model.Output_SGSTAdult, "", new { @class = "text-danger errorIcon-Style" })</td>
+            </tr>
+            <tr><td colspan="8" style="height:10px;font-size:0.02pt"></td></tr>
+            <tr>
+                <td>@Html.RawLabelFor(model => model.Input_CGSTAdult, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td colspan="2">
+                    <div class="form-group" style="margin:0px;margin-left:-7px;margin-right:-7px">
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.Input_CGSTAdult, new { htmlAttributes = new { @class = "form-control col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.Input_CGSTChild, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.Input_CGSTInfant, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                    </div>
+                </td>
+                <td>@Html.ValidationMessageFor(model => model.Input_CGSTAdult, "", new { @class = "text-danger errorIcon-Style", @readonly = "readonly" })</td>
+                <td>@Html.RawLabelFor(model => model.Output_CGSTAdult, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td colspan="2">
+                    <div class="form-group" style="margin:0px;margin-left:-7px;margin-right:-7px">
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.Output_CGSTAdult, new { htmlAttributes = new { @class = "form-control col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.Output_CGSTChild, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.Output_CGSTInfant, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                    </div>
+                </td>
+                <td>@Html.ValidationMessageFor(model => model.Output_CGSTAdult, "", new { @class = "text-danger errorIcon-Style" })</td>
+            </tr>
+            <tr><td colspan="8" style="height:10px;font-size:0.02pt"></td></tr>
+            <tr>
+                <td>@Html.RawLabelFor(model => model.Input_IGSTAdult, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td colspan="2">
+                    <div class="form-group" style="margin:0px;margin-left:-7px;margin-right:-7px">
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.Input_IGSTAdult, new { htmlAttributes = new { @class = "form-control col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.Input_IGSTChild, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.Input_IGSTInfant, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                    </div>
+                </td>
+                <td>@Html.ValidationMessageFor(model => model.Input_IGSTAdult, "", new { @class = "text-danger errorIcon-Style", @readonly = "readonly" })</td>
+                <td>@Html.RawLabelFor(model => model.Output_IGSTAdult, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td colspan="2">
+                    <div class="form-group" style="margin:0px;margin-left:-7px;margin-right:-7px">
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.Output_IGSTAdult, new { htmlAttributes = new { @class = "form-control col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.Output_IGSTChild, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.Output_IGSTInfant, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                    </div>
+                </td>
+                <td>@Html.ValidationMessageFor(model => model.Output_IGSTAdult, "", new { @class = "text-danger errorIcon-Style" })</td>
+            </tr>
+            <tr><td colspan="8" style="height:10px;font-size:0.02pt"></td></tr>
+            <tr>
+                <td>@Html.RawLabelFor(model => model.SupplierAmountAdult, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td colspan="2">
+                    <div class="form-group" style="margin:0px;margin-left:-7px;margin-right:-7px">
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.SupplierAmountAdult, new { htmlAttributes = new { @class = "form-control col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.SupplierAmountChild, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.SupplierAmountInfant, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                    </div>  
+                </td>
+                <td>@Html.ValidationMessageFor(model => model.SupplierAmountAdult, "", new { @class = "text-danger errorIcon-Style", @readonly = "readonly" })</td>
+                <td>@Html.RawLabelFor(model => model.SellingPriceAdult, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td colspan="2">
+                    <div class="form-group" style="margin:0px;margin-left:-7px;margin-right:-7px">
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.SellingPriceAdult, new { htmlAttributes = new { @class = "form-control col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.SellingPriceChild, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.SellingPriceInfant, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                    </div>
+                </td>
+                <td>@Html.ValidationMessageFor(model => model.SellingPriceAdult, "", new { @class = "text-danger errorIcon-Style" })</td>
+            </tr>
+            <tr><td colspan="8" style="height:10px;font-size:0.02pt"></td></tr>
+            <tr>
+                <td></td>
+                <td colspan="2">
+                </td>
+                <td></td>
+                <td>@Html.RawLabelFor(model => model.ProfitAdult, htmlAttributes: new { @class = "control-label col-md-2", @style = "text-align:" + Common.Right + ";width:100%" })</td>
+                <td colspan="2">
+                    <div class="form-group" style="margin:0px;margin-left:-7px;margin-right:-7px">
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.ProfitAdult, new { htmlAttributes = new { @class = "form-control col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.ProfitChild, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                        <div class="col-md-4">
+                            @Html.EditorFor(model => model.ProfitInfant, new { htmlAttributes = new { @class = "form-control  col-md-4", @readonly = "readonly", @tabIndex = 2000 } })
+                        </div>
+                    </div>
+                </td>
+                <td>@Html.ValidationMessageFor(model => model.ProfitAdult, "", new { @class = "text-danger errorIcon-Style" })</td>
+            </tr>
+            <tr><td colspan="8" style="height:10px;font-size:0.02pt"></td></tr>
+            
+        </table>
+
+        <table class="table tree-1 table-bordered table-condensed" style="padding:15px 10px;padding-left:0px;margin-top:15px;margin-bottom:0px">
+            <thead>
+                <tr>
+                    <th style="width:10%;text-align:center">@Labels_Travel.PaxType</th>
+                    <th style="width:30%;text-align:center">@Labels_Travel.PaxName</th>
+                    <th style="width:15%;text-align:center">@Labels_Travel.TicketNo</th>
+                    <th style="width:15%;text-align:center">@Labels_Travel.SupplierAmount</th>
+                    <th style="width:15%;text-align:center">@Labels_Travel.SellingPrice</th>
+                    <th style="width:15%"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <select class="form-control" id="cmbPaxType" name="cmbPaxType"></select>
+                    </td>
+                    <td class="form-group">
+                        <input class="form-control" id="txtPaxName" maxlength="50" type="text" value="" />
+                    </td>
+                    <td>
+                        <input class="form-control" id="txtTicketNo" maxlength="20" type="text" value="" />
+                    </td>
+                    <td align="right" style="padding-top:15px" id="tdSupplierAmount">0.00</td>
+                    <td align="right" style="padding-top:15px" id="tdSellingPrice">0.00</td>
+                    <td align="right">
+                        <button id="btnAddMD" type="button" class="btn btn-primary btn-sm">
+                            <span class="glyphicon glyphicon-plus"></span>
+                            <span>@Common.Add</span>
+                        </button>
+                    </td>
+                </tr>
+                <tr id="trTemplateItemPaxInfo" style="display:none">
+                    <td></td>
+                </tr>
+                <tr>
+                    <td colspan="3" align="right">Total&nbsp;:&nbsp;</td>
+                    <td align="right" style="font-weight:bold" id="tdTotalSupplierAmount">0.00</td>
+                    <td align="right" style="font-weight:bold" id="tdTotalSellingPrice">0.00</td>
+                    <td></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <table cellpadding="0" cellspacing="0" style="width:100%">
+            <tr>
+                <td colspan="8" style="font-weight:bold;padding:15px 5px;padding-bottom:0px;text-align:center">
+                    <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth" tabindex="1024">
+                        <span class="glyphicon glyphicon-floppy-disk"> </span>
+                        <span>@Common.Save</span>
+                    </button>
+                    <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth" tabindex="1025">
+                        <span class="fa fa-refresh"></span>
+                        <span>@Common.Reset</span>
+                    </button>
+                    <button id="btnBack" type="button" class="btn btn-primary btnMinWidth" tabindex="1026">
+                        <span class="fa fa-arrow-@Common.Left"></span>
+                        <span>@Common.Back</span>
+                    </button>
+                </td>
+            </tr>
+        </table>
+    </div>
+}
+<script type="text/javascript">
+    $.common.SGST = parseFloat("@Model.SGST");
+    $.common.CGST = parseFloat("@Model.CGST");
+    $.common.IGST = parseFloat("@Model.IGST");
+    $.common.TDS = parseFloat("@Model.TDS");
+
+    var CompanyStateId = "@ViewBag.CompanyStateId";
+    var SGST = $.common.SGST;
+    var CGST = $.common.CGST;
+    var IGST = $.common.IGST;
+    var TDS = $.common.TDS;
+    var customerGSTType = "SGST";
+    var supplierGSTType = "SGST";
+
+    $("#ROE").val("1.0000");
+    $("#ROE1").val("1.0000");
+    if ("@Model.IsGST" == "True") {
+        SGST = $.common.SGST;
+        CGST = $.common.CGST;
+        IGST = $.common.IGST;
+        TDS = $.common.TDS;
+    }
+    else {
+        SGST = 0;
+        CGST = 0;
+        IGST = 0;
+        TDS = 0;
+    }
+
+    $('#IsGST').on('ifChecked', function (event) {
+        SGST = $.common.SGST;
+        CGST = $.common.CGST;
+        IGST = $.common.IGST;
+        TDS = $.common.TDS;
+        $("#SupplierFee").trigger("change");
+        $("#ServiceFee").trigger("change");
+    }).on('ifUnchecked', function (event) {
+        SGST = 0;
+        CGST = 0;
+        IGST = 0;
+        TDS = 0;
+        $("#SupplierFee").trigger("change");
+        $("#ServiceFee").trigger("change");
+    });
+
+    $("#SupplierId").on("change", function () {
+        if ($.common.GetVal4FromSelect("SupplierId") == CompanyStateId)
+            supplierGSTType = "SGST"
+        else
+            supplierGSTType = "IGST"
+    });
+
+    $("#AgentId").on("change", function () {
+        if ($.common.GetVal4FromSelect("AgentId") == CompanyStateId)
+            customerGSTType = "SGST"
+        else
+            customerGSTType = "IGST"
+    });
+
+    $("#SupplierId").trigger("change");
+    $("#AgentId").trigger("change");
+
+    function OnSuccessSave(data) {
+        var queryResult = $.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("TicketBookingGrid");
+            $.common.selectTab("divTicketBookingList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+        }
+        else {
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            //$.common.confirm("Comfirm Message", queryResult.ErrorDesc,null,null,"yes","no");
+        }
+    }
+
+    function OnSuccessDelete(data) {
+        var queryResult = $.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("TicketBookingGrid");
+            $.common.selectTab("divTicketBookingList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataDeleted");
+        }
+        else {
+            $('form').attr("action", "/TicketBooking/Save");
+            $('form').attr("data-ajax-success", "OnSuccessSave");
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+        }
+    }
+
+    $("#btnDelete").on("click", function () {
+        $('form').attr("action", "/TicketBooking/Delete/@Model.TBID");
+        $('form').attr("data-ajax-success", "OnSuccessDelete");
+    });
+
+    $("#btnBack").on("click", function () {
+        currentTabIndex = 0;
+        $.common.selectTab("divTicketBookingList");
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    if ($("#hidPermission").val().split('')[3] == "0") {
+        $("#btnDelete").hide();
+    }
+
+    $("#btnsubmit").on("click", function () {
+        var isValid = true;
+        if (lstMutamerDetails.length <= 0) isValid = false;
+        $("#JSONTicketBookingDetails").val(JSON.stringify(lstMutamerDetails));
+        fnCalculateTotalPax();
+        if (isValid == false) return false;
+        return;
+    });
+
+    if ("@Model.TBID" != "0") {
+        if ($("#hidPermission").val().split('')[2] == "0") {
+            $("#btnsubmit").hide();
+            $("#btnReset").hide();
+            $.common.ViewMode("divAddTicketBooking");
+        }
+    }
+
+    $("#AirLineId").on("change", function () {
+        $("#AirLineCode").val($.common.GetVal1FromSelect("AirLineId"));
+        $("#Designator").val($.common.GetVal2FromSelect("AirLineId"));
+    });
+
+    $("#JourneyType").on("change", function () {
+        $("#ServiceFee").trigger("change");
+        $("#SupplierFee").trigger("change");
+    });
+
+
+
+    $("#PublishedFareAdult,#PublishedFareChild,#PublishedFareInfant, #MarketFareAdult, #MarketFareChild, #MarketFareInfant").on("change", function () {
+        if ($(this).attr("id").indexOf("Published") >= 0) {
+            if ($(this).attr("id").indexOf("Adult") >= 0) {
+                $("#MarketFareAdult").val($(this).val());
+                $("#MarketFareAdult").trigger("change");
+            }
+            if ($(this).attr("id").indexOf("Child") >= 0) {
+                $("#MarketFareChild").val($(this).val());
+                $("#MarketFareChild").trigger("change");
+            }
+            if ($(this).attr("id").indexOf("Infant") >= 0) {
+                $("#MarketFareInfant").val($(this).val());
+                $("#MarketFareInfant").trigger("change");
+            }
+        }
+        if (parseFloat($("#PublishedFareAdult").val()) < parseFloat($("#MarketFareAdult").val())) {
+            $("#" + $(this).attr("id")).val("0.00");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "Published Fare should be greater than Market Fare (Adult)");
+        }
+        if (parseFloat($("#PublishedFareChild").val()) < parseFloat($("#MarketFareChild").val())) {
+            $("#" + $(this).attr("id")).val("0.00");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "Published Fare should be greater than Market Fare (Child)");
+        }
+        if (parseFloat($("#PublishedFareInfant").val()) < parseFloat($("#MarketFareInfant").val())) {
+            $("#" + $(this).attr("id")).val("0.00");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "Published Fare should be greater than Market Fare (Infant)");
+        }
+
+        if ($(this).attr("id").indexOf("MarketFare") >= 0) {
+            $("#STDCommission").trigger("change");
+            $("#ServiceFee").trigger("change");
+            $("#ExtraEarning").trigger("change");
+            $("#Discount").trigger("change");
+            $("#Discount").trigger("change");
+            $("#CCCharges").trigger("change");
+        }
+    });
+
+    $("#STDCommission").on("change", function () {
+        var marketFare = parseFloat($("#MarketFareAdult").val());
+        var tax = parseFloat($("#STDCommission").val());
+        var taxPercent = (tax / marketFare) * 100;
+
+        $("#STDCommissionD").val(taxPercent.toFixed(2) + " %");
+        if (marketFare == 0) $("#STDCommissionD").val("0.00 %");
+
+        var tds = parseFloat($("#STDCommission").val()) * TDS / 100;
+        $("#Input_TDS").val(tds.toFixed(2));
+    });
+
+    $("#STDCommissionD").on("change", function () {
+        var marketFare = parseFloat($("#MarketFareAdult").val());
+        var tax = parseFloat($("#STDCommissionD").val().replace("%", ""));
+        var taxVal = (tax * marketFare) / 100;
+
+        $("#STDCommissionD").val($("#STDCommissionD").val() + " %");
+        $("#STDCommission").val(taxVal.toFixed(2));
+
+        var tds = parseFloat($("#STDCommission").val()) * TDS / 100;
+        $("#Input_TDS").val(tds.toFixed(2));
+    });
+
+    $("#Output_STDCommission").on("change", function () {
+        var marketFare = parseFloat($("#SupplierAmountAdult").val());
+        var tax = parseFloat($("#Output_STDCommission").val());
+        var taxPercent = (tax / marketFare) * 100;
+
+        $("#Output_STDCommissionD").val(taxPercent.toFixed(2) + " %");
+        if (marketFare == 0) $("#Output_STDCommissionD").val("0.00 %");
+
+        var tds = parseFloat($("#Output_STDCommission").val()) * TDS / 100;
+        $("#Output_TDS").val(tds.toFixed(2));
+    });
+
+    $("#Output_STDCommissionD").on("change", function () {
+        var marketFare = parseFloat($("#SupplierAmountAdult").val());
+        var tax = parseFloat($("#Output_STDCommissionD").val().replace("%", ""));
+        var taxVal = (tax * marketFare) / 100;
+
+        $("#Output_STDCommissionD").val($("#Output_STDCommissionD").val() + " %");
+        $("#Output_STDCommission").val(taxVal.toFixed(2));
+
+        var tds = parseFloat($("#Output_STDCommission").val()) * TDS / 100;
+        $("#Output_TDS").val(tds.toFixed(2));
+    });
+
+    $("#ServiceFee").on("change", function () {
+        var marketFare = parseFloat($("#MarketFareAdult").val());
+        var tax = parseFloat($("#ServiceFee").val());
+        var taxPercent = (tax / marketFare) * 100;
+
+        $("#ServiceFeeD").val(taxPercent.toFixed(2) + " %");
+        if (marketFare == 0) $("#ServiceFeeD").val("0.00 %");
+    });
+
+    $("#ServiceFeeD").on("change", function () {
+        var marketFare = parseFloat($("#MarketFareAdult").val());
+        var tax = parseFloat($("#ServiceFeeD").val().replace("%", ""));
+        var taxVal = (tax * marketFare) / 100;
+
+        $("#ServiceFeeD").val($("#ServiceFeeD").val() + " %");
+        $("#ServiceFee").val(taxVal.toFixed(2));
+    });
+
+    $("#ExtraEarning").on("change", function () {
+        var marketFare = parseFloat($("#MarketFareAdult").val());
+        var tax = parseFloat($("#ExtraEarning").val());
+        var taxPercent = (tax / marketFare) * 100;
+
+        $("#ExtraEarningD").val(taxPercent.toFixed(2) + " %");
+        if (marketFare == 0) $("#ExtraEarningD").val("0.00 %");
+    });
+
+    $("#ExtraEarningD").on("change", function () {
+        var marketFare = parseFloat($("#MarketFareAdult").val());
+        var tax = parseFloat($("#ExtraEarningD").val().replace("%", ""));
+        var taxVal = (tax * marketFare) / 100;
+
+        $("#ExtraEarningD").val($("#ExtraEarningD").val() + " %");
+        $("#ExtraEarning").val(taxVal.toFixed(2));
+    });
+
+    $("#CCCharges").on("change", function () {
+        var marketFare = parseFloat($("#MarketFareAdult").val());
+        var tax = parseFloat($("#CCCharges").val());
+        var taxPercent = (tax / marketFare) * 100;
+
+        $("#CCChargesD").val(taxPercent.toFixed(2) + " %");
+        if (marketFare == 0) $("#CCChargesD").val("0.00 %");
+    });
+
+    $("#CCChargesD").on("change", function () {
+        var marketFare = parseFloat($("#MarketFareAdult").val());
+        var tax = parseFloat($("#CCChargesD").val().replace("%", ""));
+        var taxVal = (tax * marketFare) / 100;
+
+        $("#CCChargesD").val($("#CCChargesD").val() + " %");
+        $("#CCCharges").val(taxVal.toFixed(2));
+    });
+
+    $("#Discount").on("change", function () {
+        var marketFare = parseFloat($("#MarketFareAdult").val());
+        var tax = parseFloat($("#Discount").val());
+        var taxPercent = (tax / marketFare) * 100;
+
+        $("#DiscountD").val(taxPercent.toFixed(2) + " %");
+        if (marketFare == 0) $("#DiscountD").val("0.00 %");
+    });
+
+    $("#DiscountD").on("change", function () {
+        var marketFare = parseFloat($("#MarketFareAdult").val());
+        var tax = parseFloat($("#DiscountD").val().replace("%", ""));
+        var taxVal = (tax * marketFare) / 100;
+
+        $("#DiscountD").val($("#DiscountD").val() + " %");
+        $("#Discount").val(taxVal.toFixed(2));
+    });
+
+    //$("#MarketFare").trigger("change");
+
+    $("#MarketFareAdult,#MarketFareInfant,#MarketFareChild, #Tax, #STDCommission, #SupplierFee").on("change", function () {
+        var supplierAmount = parseFloat($("#MarketFareAdult").val()) + parseFloat($("#Tax").val()) - parseFloat($("#STDCommission").val());
+        supplierAmount += parseFloat($("#SupplierFee").val());
+        $("#SupplierTotalAdult").val(supplierAmount.toFixed(2));
+
+        supplierAmount = parseFloat($("#MarketFareChild").val()) + parseFloat($("#Tax").val()) - parseFloat($("#STDCommission").val());
+        supplierAmount += parseFloat($("#SupplierFee").val());
+        $("#SupplierTotalChild").val(supplierAmount.toFixed(2));
+
+        supplierAmount = parseFloat($("#MarketFareInfant").val()) + parseFloat($("#Tax").val()) - parseFloat($("#STDCommission").val());
+        supplierAmount += parseFloat($("#SupplierFee").val());
+        $("#SupplierTotalInfant").val(supplierAmount.toFixed(2));
+
+        if ($("#JourneyType").val() == "1") {
+            if (supplierGSTType == "SGST") {
+                var sgst = parseFloat($("#SupplierTotalAdult").val()) * parseFloat(SGST) / 100;
+                $("#Input_SGSTAdult").val(sgst.toFixed(2));
+                sgst = parseFloat($("#SupplierTotalChild").val()) * parseFloat(SGST) / 100;
+                $("#Input_SGSTChild").val(sgst.toFixed(2));
+                sgst = parseFloat($("#SupplierTotalInfant").val()) * parseFloat(SGST) / 100;
+                $("#Input_SGSTInfant").val(sgst.toFixed(2));
+
+                var cgst = parseFloat($("#SupplierTotalAdult").val()) * parseFloat(CGST) / 100;
+                $("#Input_CGSTAdult").val(cgst.toFixed(2));
+                cgst = parseFloat($("#SupplierTotalChild").val()) * parseFloat(CGST) / 100;
+                $("#Input_CGSTChild").val(cgst.toFixed(2));
+                cgst = parseFloat($("#SupplierTotalInfant").val()) * parseFloat(CGST) / 100;
+                $("#Input_CGSTInfant").val(cgst.toFixed(2));
+
+                var igst = parseFloat("0.00");
+                $("#Input_IGSTAdult").val(igst.toFixed(2));
+                $("#Input_IGSTChild").val(igst.toFixed(2));
+                $("#Input_IGSTInfant").val(igst.toFixed(2));
+            }
+            else {
+                var sgst = parseFloat("0.00");
+                $("#Input_SGSTAdult").val(sgst.toFixed(2));
+                $("#Input_SGSTChild").val(sgst.toFixed(2));
+                $("#Input_SGSTInfant").val(sgst.toFixed(2));
+
+                var cgst = parseFloat("0.00");
+                $("#Input_CGSTAdult").val(cgst.toFixed(2));
+                $("#Input_CGSTChild").val(cgst.toFixed(2));
+                $("#Input_CGSTInfant").val(cgst.toFixed(2));
+
+                var igst = parseFloat($("#SupplierTotalAdult").val()) * parseFloat(IGST) / 100;
+                $("#Input_IGSTAdult").val(igst.toFixed(2));
+                igst = parseFloat($("#SupplierTotalChild").val()) * parseFloat(IGST) / 100;
+                $("#Input_IGSTChild").val(igst.toFixed(2));
+                igst = parseFloat($("#SupplierTotalInfant").val()) * parseFloat(IGST) / 100;
+                $("#Input_IGSTInfant").val(igst.toFixed(2));
+            }
+        }
+        else if ($("#JourneyType").val() == "2") {
+            if (customerGSTType == "SGST") {
+                var sgst = parseFloat($("#SupplierFee").val()) * parseFloat(SGST) / 100;
+                $("#Input_SGSTAdult").val(sgst.toFixed(2));
+                sgst = parseFloat($("#SupplierFee").val()) * parseFloat(SGST) / 100;
+                $("#Input_SGSTChild").val(sgst.toFixed(2));
+                sgst = parseFloat($("#SupplierFee").val()) * parseFloat(SGST) / 100;
+                $("#Input_SGSTInfant").val(sgst.toFixed(2));
+
+                var cgst = parseFloat($("#SupplierFee").val()) * parseFloat(CGST) / 100;
+                $("#Input_CGSTAdult").val(cgst.toFixed(2));
+                cgst = parseFloat($("#SupplierFee").val()) * parseFloat(CGST) / 100;
+                $("#Input_CGSTChild").val(cgst.toFixed(2));
+                cgst = parseFloat($("#SupplierFee").val()) * parseFloat(CGST) / 100;
+                $("#Input_CGSTInfant").val(cgst.toFixed(2));
+
+                var igst = parseFloat("0.00");
+                $("#Input_IGSTAdult").val(igst.toFixed(2));
+                $("#Input_IGSTChild").val(igst.toFixed(2));
+                $("#Input_IGSTInfant").val(igst.toFixed(2));
+            }
+            else {
+                var sgst = parseFloat("0.00");
+                $("#Input_SGSTAdult").val(sgst.toFixed(2));
+                $("#Input_SGSTChild").val(sgst.toFixed(2));
+                $("#Input_SGSTInfant").val(sgst.toFixed(2));
+
+                var cgst = parseFloat("0.00");
+                $("#Input_CGSTAdult").val(cgst.toFixed(2));
+                $("#Input_CGSTChild").val(cgst.toFixed(2));
+                $("#Input_CGSTInfant").val(cgst.toFixed(2));
+
+                var igst = parseFloat($("#SupplierFee").val()) * parseFloat(IGST) / 100;
+                $("#Input_IGSTAdult").val(igst.toFixed(2));
+                igst = parseFloat($("#SellingTotalChild").val()) * parseFloat(IGST) / 100;
+                $("#Input_IGSTChild").val(igst.toFixed(2));
+                igst = parseFloat($("#SellingTotalInfant").val()) * parseFloat(IGST) / 100;
+                $("#Input_IGSTInfant").val(igst.toFixed(2));
+            }
+        }
+
+        var supplierAmount = parseFloat($("#SupplierTotalAdult").val()) + parseFloat($("#Input_SGSTAdult").val()) + parseFloat($("#Input_CGSTAdult").val()) + parseFloat($("#Input_IGSTAdult").val()) + parseFloat($("#Input_TDS").val());
+        $("#SupplierAmountAdult").val(supplierAmount.toFixed(2));
+        supplierAmount = parseFloat($("#SupplierTotalChild").val()) + parseFloat($("#Input_SGSTChild").val()) + parseFloat($("#Input_CGSTChild").val()) + parseFloat($("#Input_IGSTChild").val()) + parseFloat($("#Input_TDS").val());
+        $("#SupplierAmountChild").val(supplierAmount.toFixed(2));
+        supplierAmount = parseFloat($("#SupplierTotalInfant").val()) + parseFloat($("#Input_SGSTInfant").val()) + parseFloat($("#Input_CGSTInfant").val()) + parseFloat($("#Input_IGSTInfant").val()) + parseFloat($("#Input_TDS").val());
+        $("#SupplierAmountInfant").val(supplierAmount.toFixed(2));
+
+        $("#ServiceFee").trigger("change");
+    });
+
+    $("#ServiceFee, #ExtraEarning, #CCCharges, #Discount, #OutputVat, #Output_STDCommission").on("change", function () {
+
+        var sellingTotal = parseFloat($("#ServiceFee").val()) + parseFloat($("#ExtraEarning").val()) - parseFloat($("#Discount").val()) - parseFloat($("#Output_STDCommission").val());
+        sellingTotal += parseFloat($("#CCCharges").val()) + parseFloat($("#SupplierAmountAdult").val());
+        $("#SellingTotalAdult").val(sellingTotal.toFixed(2));
+
+
+        sellingTotal = parseFloat($("#ServiceFee").val()) + parseFloat($("#ExtraEarning").val()) - parseFloat($("#Discount").val()) - parseFloat($("#Output_STDCommission").val());
+        sellingTotal += parseFloat($("#CCCharges").val()) + parseFloat($("#SupplierAmountChild").val());
+        $("#SellingTotalChild").val(sellingTotal.toFixed(2));
+
+
+        sellingTotal = parseFloat($("#ServiceFee").val()) + parseFloat($("#ExtraEarning").val()) - parseFloat($("#Discount").val()) - parseFloat($("#Output_STDCommission").val());
+        sellingTotal += parseFloat($("#CCCharges").val()) + parseFloat($("#SupplierAmountInfant").val());
+        $("#SellingTotalInfant").val(sellingTotal.toFixed(2));
+
+        console.log(SGST + "," + CGST + "," + IGST);
+        if ($("#JourneyType").val() == "1") {
+            if (customerGSTType == "SGST") {
+                var sgst = parseFloat($("#SellingTotalAdult").val()) * parseFloat(SGST) / 100;
+                $("#Output_SGSTAdult").val(sgst.toFixed(2));
+                sgst = parseFloat($("#SellingTotalChild").val()) * parseFloat(SGST) / 100;
+                $("#Output_SGSTChild").val(sgst.toFixed(2));
+                sgst = parseFloat($("#SellingTotalInfant").val()) * parseFloat(SGST) / 100;
+                $("#Output_SGSTInfant").val(sgst.toFixed(2));
+
+                var cgst = parseFloat($("#SellingTotalAdult").val()) * parseFloat(CGST) / 100;
+                $("#Output_CGSTAdult").val(cgst.toFixed(2));
+                cgst = parseFloat($("#SellingTotalChild").val()) * parseFloat(CGST) / 100;
+                $("#Output_CGSTChild").val(cgst.toFixed(2));
+                cgst = parseFloat($("#SellingTotalInfant").val()) * parseFloat(CGST) / 100;
+                $("#Output_CGSTInfant").val(cgst.toFixed(2));
+
+                var igst= parseFloat("0.00");
+                $("#Output_IGSTAdult").val(igst.toFixed(2));
+                $("#Output_IGSTChild").val(igst.toFixed(2));
+                $("#Output_IGSTInfant").val(igst.toFixed(2));
+            }
+            else {
+                var sgst = parseFloat("0.00");
+                $("#Output_SGSTAdult").val(sgst.toFixed(2));
+                $("#Output_SGSTChild").val(sgst.toFixed(2));
+                $("#Output_SGSTInfant").val(sgst.toFixed(2));
+
+                var cgst = parseFloat("0.00");
+                $("#Output_CGSTAdult").val(cgst.toFixed(2));
+                $("#Output_CGSTChild").val(cgst.toFixed(2));
+                $("#Output_CGSTInfant").val(cgst.toFixed(2));
+
+                var igst = parseFloat($("#SellingTotalAdult").val()) * parseFloat(IGST) / 100;
+                $("#Output_IGSTAdult").val(igst.toFixed(2));
+                igst = parseFloat($("#SellingTotalChild").val()) * parseFloat(IGST) / 100;
+                $("#Output_IGSTChild").val(igst.toFixed(2));
+                igst = parseFloat($("#SellingTotalInfant").val()) * parseFloat(IGST) / 100;
+                $("#Output_IGSTInfant").val(igst.toFixed(2));
+            }
+        }
+        else if ($("#JourneyType").val() == "2") {
+            if (customerGSTType == "SGST") {
+                var sgst = parseFloat($("#ServiceFee").val()) * parseFloat(SGST) / 100;
+                $("#Output_SGSTAdult").val(sgst.toFixed(2));
+                sgst = parseFloat($("#ServiceFee").val()) * parseFloat(SGST) / 100;
+                $("#Output_SGSTChild").val(sgst.toFixed(2));
+                sgst = parseFloat($("#ServiceFee").val()) * parseFloat(SGST) / 100;
+                $("#Output_SGSTInfant").val(sgst.toFixed(2));
+
+                var cgst = parseFloat($("#ServiceFee").val()) * parseFloat(CGST) / 100;
+                $("#Output_CGSTAdult").val(cgst.toFixed(2));
+                cgst = parseFloat($("#ServiceFee").val()) * parseFloat(CGST) / 100;
+                $("#Output_CGSTChild").val(cgst.toFixed(2));
+                cgst = parseFloat($("#ServiceFee").val()) * parseFloat(CGST) / 100;
+                $("#Output_CGSTInfant").val(cgst.toFixed(2));
+
+                var igst = parseFloat("0.00");
+                $("#Output_IGSTAdult").val(igst.toFixed(2));
+                $("#Output_IGSTChild").val(igst.toFixed(2));
+                $("#Output_IGSTInfant").val(igst.toFixed(2));
+            }
+            else {
+                var sgst = parseFloat("0.00");
+                $("#Output_SGSTAdult").val(sgst.toFixed(2));
+                $("#Output_SGSTChild").val(sgst.toFixed(2));
+                $("#Output_SGSTInfant").val(sgst.toFixed(2));
+
+                var cgst = parseFloat("0.00");
+                $("#Output_CGSTAdult").val(cgst.toFixed(2));
+                $("#Output_CGSTChild").val(cgst.toFixed(2));
+                $("#Output_CGSTInfant").val(cgst.toFixed(2));
+
+                var igst = parseFloat($("#ServiceFee").val()) * parseFloat(IGST) / 100;
+                $("#Output_IGSTAdult").val(igst.toFixed(2));
+                igst = parseFloat($("#SellingTotalChild").val()) * parseFloat(IGST) / 100;
+                $("#Output_IGSTChild").val(igst.toFixed(2));
+                igst = parseFloat($("#SellingTotalInfant").val()) * parseFloat(IGST) / 100;
+                $("#Output_IGSTInfant").val(igst.toFixed(2));
+            }
+        }
+
+        var sellingPrice = parseFloat($("#SellingTotalAdult").val()) + parseFloat($("#Output_SGSTAdult").val()) + parseFloat($("#Output_CGSTAdult").val()) + parseFloat($("#Output_IGSTAdult").val()) + parseFloat($("#Output_TDS").val());
+        $("#SellingPriceAdult").val(sellingPrice.toFixed(2));
+        sellingPrice = parseFloat($("#SellingTotalChild").val()) + parseFloat($("#Output_SGSTChild").val()) + parseFloat($("#Output_CGSTChild").val()) + parseFloat($("#Output_IGSTChild").val()) + parseFloat($("#Output_TDS").val());
+        $("#SellingPriceChild").val(sellingPrice.toFixed(2));
+        sellingPrice = parseFloat($("#SellingTotalInfant").val()) + parseFloat($("#Output_SGSTInfant").val()) + parseFloat($("#Output_CGSTInfant").val()) + parseFloat($("#Output_IGSTInfant").val()) + parseFloat($("#Output_TDS").val());
+        $("#SellingPriceInfant").val(sellingPrice.toFixed(2));
+
+        if ($("#PublishedFareChild").val() == 0 || $("#PublishedFareChild").val() == "") {
+            $("#SupplierTotalChild").val("0.00");
+            $("#Input_SGSTChild").val("0.00");
+            $("#Input_CGSTChild").val("0.00");
+            $("#Input_IGSTChild").val("0.00");
+            $("#SupplierAmountChild").val("0.00");
+
+            $("#SellingTotalChild").val("0.00");
+            $("#Output_SGSTChild").val("0.00");
+            $("#Output_CGSTChild").val("0.00");
+            $("#Output_IGSTChild").val("0.00");
+            $("#SellingPriceChild").val("0.00");
+        }
+        if ($("#PublishedFareInfant").val() == 0 || $("#PublishedFareInfant").val() == "") {
+            $("#SupplierTotalInfant").val("0.00");
+            $("#Input_SGSTInfant").val("0.00");
+            $("#Input_CGSTInfant").val("0.00");
+            $("#Input_IGSTInfant").val("0.00");
+            $("#SupplierAmountInfant").val("0.00");
+
+            $("#SellingTotalInfant").val("0.00");
+            $("#Output_SGSTInfant").val("0.00");
+            $("#Output_CGSTInfant").val("0.00");
+            $("#Output_IGSTInfant").val("0.00");
+            $("#SellingPriceInfant").val("0.00");
+        }
+
+        $("#ProfitAdult").val((parseFloat($("#SellingPriceAdult").val()) - parseFloat($("#SupplierAmountAdult").val())).toFixed(2));
+        $("#ProfitChild").val((parseFloat($("#SellingPriceChild").val()).toFixed(2) - parseFloat($("#SupplierAmountChild").val())).toFixed(2));
+        $("#ProfitInfant").val((parseFloat($("#SellingPriceInfant").val()).toFixed(2) - parseFloat($("#SupplierAmountInfant").val())).toFixed(2));
+
+        fnFixPaxInfo();
+
+
+    });
+
+    function fnFixPaxInfo() {
+        var supplierAmount = 0;
+        if ($("#cmbPaxType").val() == "1") supplierAmount = parseFloat($("#SupplierAmountAdult").val()).toFixed(2);
+        else if ($("#cmbPaxType").val() == "2") supplierAmount = parseFloat($("#SupplierAmountChild").val()).toFixed(2);
+        else if ($("#cmbPaxType").val() == "3") supplierAmount = parseFloat($("#SupplierAmountInfant").val()).toFixed(2);
+        var sellingPrice = 0;
+        if ($("#cmbPaxType").val() == "1") sellingPrice = parseFloat($("#SellingPriceAdult").val()).toFixed(2);
+        else if ($("#cmbPaxType").val() == "2") sellingPrice = parseFloat($("#SellingPriceChild").val()).toFixed(2);
+        else if ($("#cmbPaxType").val() == "3") sellingPrice = parseFloat($("#SellingPriceInfant").val()).toFixed(2);
+        $("#tdSupplierAmount").html(supplierAmount);
+        $("#tdSellingPrice").html(sellingPrice);
+
+        $.each(lstMutamerDetails, function (index, data) {
+            var supplierAmount = 0;
+            if (data.PaxTypeId == "1") supplierAmount = parseFloat($("#SupplierAmountAdult").val()).toFixed(2);
+            else if (data.PaxTypeId == "2") supplierAmount = parseFloat($("#SupplierAmountChild").val()).toFixed(2);
+            else if (data.PaxTypeId == "3") supplierAmount = parseFloat($("#SupplierAmountInfant").val()).toFixed(2);
+            var sellingPrice = 0;
+            if (data.PaxTypeId == "1") sellingPrice = parseFloat($("#SellingPriceAdult").val()).toFixed(2);
+            else if (data.PaxTypeId == "2") sellingPrice = parseFloat($("#SellingPriceChild").val()).toFixed(2);
+            else if (data.PaxTypeId == "3") sellingPrice = parseFloat($("#SellingPriceInfant").val()).toFixed(2);
+            data.SupplierAmount = supplierAmount;
+            data.SellingPrice = sellingPrice;
+
+            var currRow = $('[rowId="' + data.TBDID + '"]');
+            currRow.find("td").each(function (index) {
+                if (index == 3) {
+                    $(this).html(supplierAmount);
+                }
+                else if (index == 4) {
+                    $(this).html(sellingPrice);
+                }
+            });
+        });
+
+        fnCalculateTotalPax();
+    }
+</script>
+@*pax details grid*@
+<script type="text/javascript">
+    var lstMutamerDetails = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.JSONTicketBookingDetails)));
+    var lstPaxTypes = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.PaxTypes)));
+    var editMode = true;
+    $.common.editRow = 0;
+    //cmbPaxType txtPaxName txtTicketNo
+    $("#cmbPaxType").select2({
+        data: lstPaxTypes,
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+    $("#cmbPaxType").val("1").trigger("change");
+
+    $("#cmbPaxType").on("change", function () {
+        var supplierAmount = 0;
+        if ($("#cmbPaxType").val() == "1") supplierAmount = parseFloat($("#SupplierAmountAdult").val()).toFixed(2);
+        else if ($("#cmbPaxType").val() == "2") supplierAmount = parseFloat($("#SupplierAmountChild").val()).toFixed(2);
+        else if ($("#cmbPaxType").val() == "3") supplierAmount = parseFloat($("#SupplierAmountInfant").val()).toFixed(2);
+        var sellingPrice = 0;
+        if ($("#cmbPaxType").val() == "1") sellingPrice = parseFloat($("#SellingPriceAdult").val()).toFixed(2);
+        else if ($("#cmbPaxType").val() == "2") sellingPrice = parseFloat($("#SellingPriceChild").val()).toFixed(2);
+        else if ($("#cmbPaxType").val() == "3") sellingPrice = parseFloat($("#SellingPriceInfant").val()).toFixed(2);
+        $("#tdSupplierAmount").html(supplierAmount);
+        $("#tdSellingPrice").html(sellingPrice);
+    });
+
+    $("#btnAddMD").on("click", function () {
+        var isValid = true;
+
+        if ($("#txtPaxName").val() == "") {
+            $("#txtPaxName").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+
+        if ($("#txtTicketNo").val() == "") {
+            $("#txtTicketNo").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+
+        if (!isValid) return;
+
+        var supplierAmount=0;
+        if ($("#cmbPaxType").val() == "1") supplierAmount = parseFloat($("#SupplierAmountAdult").val()).toFixed(2);
+        else if ($("#cmbPaxType").val() == "2") supplierAmount = parseFloat($("#SupplierAmountChild").val()).toFixed(2);
+        else if ($("#cmbPaxType").val() == "3") supplierAmount = parseFloat($("#SupplierAmountInfant").val()).toFixed(2);
+        var sellingPrice = 0;
+        if ($("#cmbPaxType").val() == "1") sellingPrice = parseFloat($("#SellingPriceAdult").val()).toFixed(2);
+        else if ($("#cmbPaxType").val() == "2") sellingPrice = parseFloat($("#SellingPriceChild").val()).toFixed(2);
+        else if ($("#cmbPaxType").val() == "3") sellingPrice = parseFloat($("#SellingPriceInfant").val()).toFixed(2);
+        var newitem = {
+            TBDID: $.common.uniqueNumber(),
+            PaxTypeId: $("#cmbPaxType").val(),
+            PaxType:$.common.GetTextFromSelect("cmbPaxType"),
+            PaxName: $("#txtPaxName").val(),
+            TicketNo: $("#txtTicketNo").val(),
+            SupplierAmount: supplierAmount,
+            SellingPrice: sellingPrice
+        };
+        lstMutamerDetails.push(newitem);
+        addItem_Pax(newitem,0);
+        $("#cmbPaxType").val("1").trigger("change");
+        $("#txtPaxName").val("");
+        $("#txtTicketNo").val("");
+    });
+
+    function addItem_Pax(newitem,mode) {
+        var sNodeTemplate = "";
+        //main row
+        sNodeTemplate = '<tr rowId="' + newitem.TBDID + '" ><td>' + newitem.PaxType + '</td>';
+        sNodeTemplate += '<td>' + newitem.PaxName + '</td><td>' + newitem.TicketNo + '</td>'
+        sNodeTemplate += '<td align="right">' + parseFloat(newitem.SupplierAmount).toFixed(2) + '</td><td align="right">' + parseFloat(newitem.SellingPrice).toFixed(2) + '</td>'
+        if (mode == 0)
+            sNodeTemplate += '<td align="right"><button dataId="' + newitem.TBDID + '" type="button" class="btn btn-primary btn-xs btnSave" style="display:none"> <span class="glyphicon glyphicon-floppy-disk"></span> <span></span> </button><button table="mutamer" dataId="' + newitem.TBDID + '" type="button" class="btn btn-primary btn-xs btnEdit" > <span class="glyphicon glyphicon-edit"></span> <span></span> </button>&nbsp;&nbsp;<button dataId="' + newitem.TBDID + '" type="button" class="btn btn-primary btn-xs btnDelete"> <span class="glyphicon glyphicon-trash"></span> <span></span> </button></td></tr>';
+        else
+        {
+            sNodeTemplate += '<td align="right">';
+            sNodeTemplate += '&nbsp;&nbsp;<button dataId="' + newitem.TBDID + '" type="button" class="btn btn-primary btn-xs btnPPrint"><span>P Print</span></button>';
+            sNodeTemplate += '&nbsp;&nbsp;<button dataId="' + newitem.TBDID + '" type="button" class="btn btn-primary btn-xs btnSPrint"><span>S Print</span></button>';
+            sNodeTemplate += '&nbsp;&nbsp;<button dataId="' + newitem.TBDID + '" type="button" class="btn btn-primary btn-xs btnSave" style="display:none"> <span class="glyphicon glyphicon-floppy-disk"></span> <span></span> </button><button table="mutamer" dataId="' + newitem.TBDID + '" type="button" class="btn btn-primary btn-xs btnEdit" > <span class="glyphicon glyphicon-edit"></span> <span></span> </button>&nbsp;&nbsp;<button dataId="' + newitem.TBDID + '" type="button" class="btn btn-primary btn-xs btnDelete"> <span class="glyphicon glyphicon-trash"></span> <span></span> </button>';
+            sNodeTemplate += '</td></tr>';
+        }
+
+        $("#trTemplateItemPaxInfo").before(sNodeTemplate);
+        if (mode == 1) {
+            $(".btnPPrint").unbind("click", fnPrint_Pax_Purchase);
+            $(".btnPPrint").bind("click", fnPrint_Pax_Purchase);
+            $(".btnSPrint").unbind("click", fnPrint_Pax_Sales);
+            $(".btnSPrint").bind("click", fnPrint_Pax_Sales);
+        }
+        $(".btnEdit").unbind("click", EditRowItem_Pax);
+        $(".btnEdit").bind("click", EditRowItem_Pax);
+
+        $(".btnSave").unbind("click", SaveRowItemMD);
+        $(".btnSave").bind("click", SaveRowItemMD);
+
+        $(".btnDelete").unbind("click", DeleteRowItemMD);
+        $(".btnDelete").bind("click", DeleteRowItemMD);
+
+        $("table.tree-1 tr").on("click", function () {
+
+        });
+
+        fnCalculateTotalPax();
+
+    }
+
+    function EditRowItem_Pax() {
+        if ($.common.editRow != 0) return;
+        if (!editMode) return;
+        $.common.editRow = parseFloat($(this).attr("dataId"));
+        var currRow = $('[rowId="' + $.common.editRow + '"]');
+
+        var currItem;
+        $.each(lstMutamerDetails, function (index, data) {
+            if (data.TBDID == $.common.editRow) {
+                currItem = data
+                return false;
+            }
+        });
+
+        currRow.find("td").each(function (index) {
+            if (index == 0) {
+                $(this).html('<select class="form-control" id="cmbPaxTypeE" name="cmbPaxTypeE"></select>');
+            }
+            else if (index == 1) {
+                $(this).html('<input class="form-control" id="txtPaxNameE" maxlength="50" type="text" value="" />');
+            }
+            else if (index == 2) {
+                $(this).html('<input class="form-control" id="txtTicketNoE" maxlength="20" type="text" value="" />');
+            }
+            else if (index == 3) {
+                $(this).html("<span id='tdSupplierAmountE'>" + currItem.SupplierAmount + "</span>");
+            }
+            else if (index == 4) {
+                $(this).html("<span id='tdSellingPriceE'>" + currItem.SellingPrice + "</span>");
+            }
+        });
+
+
+        InitialiseEditControllsMD();
+        //cmbPaxType txtPaxName txtTicketNo
+        $("#cmbPaxTypeE").val(currItem.PaxTypeId).trigger("change");
+        $("#txtPaxNameE").val(currItem.PaxName);
+        $("#txtTicketNoE").val(currItem.TicketNo);
+
+        $('button[dataId="' + $.common.editRow + '"][class$="btnEdit"]').hide();
+        $('button[dataId="' + $.common.editRow + '"][class$="btnSave"]').show();
+
+        $("#txtTicketNo").css("background-color", "#fff");
+        $("#txtPaxName").css("background-color", "#fff");
+        $("#cmbPaxType").css("background-color", "#fff");
+    }
+
+    function InitialiseEditControllsMD() {
+        $("#cmbPaxTypeE").select2({
+            data: lstPaxTypes,
+            placeholder: "@Common.Select",
+            width: "100%"
+        });
+        $("#cmbPaxTypeE").val("-1").trigger("change");
+
+        $("#cmbPaxTypeE").on("change", function () {
+            var supplierAmount = 0;
+            if ($("#cmbPaxTypeE").val() == "1") supplierAmount = parseFloat($("#SupplierAmountAdult").val()).toFixed(2);
+            else if ($("#cmbPaxTypeE").val() == "2") supplierAmount = parseFloat($("#SupplierAmountChild").val()).toFixed(2);
+            else if ($("#cmbPaxTypeE").val() == "3") supplierAmount = parseFloat($("#SupplierAmountInfant").val()).toFixed(2);
+            var sellingPrice = 0;
+            if ($("#cmbPaxTypeE").val() == "1") sellingPrice = parseFloat($("#SellingPriceAdult").val()).toFixed(2);
+            else if ($("#cmbPaxTypeE").val() == "2") sellingPrice = parseFloat($("#SellingPriceChild").val()).toFixed(2);
+            else if ($("#cmbPaxTypeE").val() == "3") sellingPrice = parseFloat($("#SellingPriceInfant").val()).toFixed(2);
+            $("#tdSupplierAmountE").html(supplierAmount);
+            $("#tdSellingPriceE").html(sellingPrice);
+        });
+    }
+
+    function SaveRowItemMD() {
+        ////cmbPaxType txtPaxName txtTicketNo
+        var isValid = true;
+        if ($("#txtPaxNameE").val() == "") {
+            $("#txtPaxNameE").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+
+        if ($("#txtTicketNoE").val() == "") {
+            $("#txtTicketNoE").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+
+        if (!isValid) return;
+
+        var supplierAmount = 0;
+        if ($("#cmbPaxTypeE").val() == "1") supplierAmount = parseFloat($("#SupplierAmountAdult").val()).toFixed(2);
+        else if ($("#cmbPaxTypeE").val() == "2") supplierAmount = parseFloat($("#SupplierAmountChild").val()).toFixed(2);
+        else if ($("#cmbPaxTypeE").val() == "3") supplierAmount = parseFloat($("#SupplierAmountInfant").val()).toFixed(2);
+        var sellingPrice = 0;
+        if ($("#cmbPaxTypeE").val() == "1") sellingPrice = parseFloat($("#SellingPriceAdult").val()).toFixed(2);
+        else if ($("#cmbPaxTypeE").val() == "2") sellingPrice = parseFloat($("#SellingPriceChild").val()).toFixed(2);
+        else if ($("#cmbPaxTypeE").val() == "3") sellingPrice = parseFloat($("#SellingPriceInfant").val()).toFixed(2);
+
+        var currentData = null;
+        $.each(lstMutamerDetails, function (index, data) {
+            if (data.TBDID == $.common.editRow) {
+                currentData = data;
+                data.PaxTypeId = $("#cmbPaxTypeE").val();
+                data.PaxType = $.common.GetTextFromSelect("cmbPaxTypeE");
+                data.PaxName = $("#txtPaxNameE").val();
+                data.TicketNo = $("#txtTicketNoE").val();
+                data.SupplierAmount = supplierAmount;
+                data.SellingPrice = sellingPrice;
+                return false;
+            }
+        });
+
+        var currRow = $('[rowId="' + $.common.editRow + '"]');
+        currRow.find("td").each(function (index) {
+            if (index == 0) {
+                $(this).html(currentData.PaxType);
+            }
+            else if (index == 1) {
+                $(this).html(currentData.PaxName);
+            }
+            else if (index == 2) {
+                $(this).html(currentData.TicketNo);
+            }
+            else if (index == 3) {
+                $(this).html(currentData.SupplierAmount);
+            }
+            else if (index == 4) {
+                $(this).html(currentData.SellingPrice);
+            }
+        });
+
+        $('button[dataId="' + $.common.editRow + '"].btnEdit').show();
+        $('button[dataId="' + $.common.editRow + '"].btnSave').hide();
+        $.common.editRow = 0;
+        editMode = true;
+
+        fnCalculateTotalPax();
+    }
+
+    function DeleteRowItemMD() {
+        var tbdid = $(this).attr("dataId");
+        var rowIndex = 0;
+        $.each(lstMutamerDetails, function (index, data) {
+            if (data.TBDID == tbdid) {
+                lstMutamerDetails.splice(index, 1);
+                return false;
+            }
+        });
+        $('[rowId="' + tbdid + '"]').remove();
+        fnCalculateTotalPax();
+    }
+
+    function fnCalculateTotalPax() {
+        var totalSupplierAmount = 0;
+        var totalSellingPrice = 0;
+        $.each(lstMutamerDetails, function (index, data) {
+            totalSupplierAmount += parseFloat(data.SupplierAmount);
+            totalSellingPrice += parseFloat(data.SellingPrice);
+        });
+        $("#tdTotalSupplierAmount").html(totalSupplierAmount.toFixed(2));
+        $("#tdTotalSellingPrice").html(totalSellingPrice.toFixed(2));
+
+        $("#NetSupplierAmount").val(totalSupplierAmount.toFixed(2));
+        $("#NetSellingPrice").val(totalSellingPrice.toFixed(2));
+    }
+
+    $.each(lstMutamerDetails, function (index, data) {
+        addItem_Pax(data,1);
+    });
+
+    $("#SupplierFee").trigger("change");
+
+    function fnPrint_Pax_Purchase() {
+        var tbid = $("#TBID").val();
+        var tbdid = parseFloat($(this).attr("dataId"));
+        query = { "id": tbid, "tbdid": tbdid };
+        var url = "/TicketBooking/ExportPurchaseInvoiceToPDF_Pax";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    function fnPrint_Pax_Sales() {
+        var tbid = $("#TBID").val();
+        var tbdid = parseFloat($(this).attr("dataId"));
+        query = { "id": tbid, "tbdid": tbdid };
+        var url = "/TicketBooking/ExportSalesInvoiceToPDF_Pax";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+</script>

@@ -1,0 +1,106 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.BOL.Resources
+@{
+   
+}
+
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs">
+            <li class="active"><a href="#divReports" data-toggle="tab">@Common_Sales.StockSummary</a></li>
+            <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                <button id="btnExportToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-excel-o"> </span>
+                </button>
+                <button id="btnExportToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-pdf-o"> </span>
+                </button>
+            </div>
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divReports">
+                <div id="divLedgerReportGrid" style="margin:0px;padding:0px;padding-top:10px">
+                    @await Html.PartialAsync("~/Areas/Sales/Views/Reports/StockSummaryGrid.cshtml")
+                </div>
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<div id="divViewVoucher" style="z-index:99999;overflow-y:hidden;overflow-x:hidden;padding:0px">
+    <div>
+        <iframe id="frameTRV" src="../Account/Empty" style="width:100%;height:100%" frameborder="0"></iframe>
+    </div>
+</div>
+<script type="text/javascript">
+
+    function buildHeaderRow() {
+        var headerRow = "<tr style='background-color:#042955;'>";
+        headerRow += "<th colspan='2' style='text-align:center'>@Labels_Sales.ItemInformation</th>";
+        headerRow += "<th colspan='3' style='text-align:center'>@Labels_Sales.OpeningStock</th>";
+        headerRow += "<th colspan='3' style='text-align:center'>@Labels_Sales.InwardsStock</th>";
+        headerRow += "<th colspan='3' style='text-align:center'>@Labels_Sales.OutwardsStock</th>";
+        headerRow += "<th colspan='3' style='text-align:center'>@Labels_Sales.ClosingStock</th>";
+        headerRow += "</tr>";
+
+        $("#MVCGridTable_StockSummaryGrid")
+            .find("thead").prepend(headerRow);
+    }
+
+    function OnCompleteGridStockSummary() {
+        $(".bgLoading").hide();
+        buildHeaderRow();
+    }
+
+    setTimeout(function () {
+        buildHeaderRow();
+        $(".row").eq(0).remove();
+    }, 100);
+
+
+    $("#btnExportToPdf").on("click", function () {
+        ExportStockSummaryToPDF();
+    });
+
+    function ExportStockSummaryToPDF() {
+        query = {  };
+        var url = "/Sales/Reports/ExportStockSummaryToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    $("#btnExportToExcel").on("click", function () {
+        var query = {};
+        var url = "/Sales/Reports/ExportStockSummaryToEXCEL";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+</script>

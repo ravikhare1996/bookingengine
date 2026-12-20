@@ -1,0 +1,809 @@
+@{
+    ViewBag.Title = "Register with Us | ALNASA";
+    Layout = "~/Views/Shared/_LayoutPortal.cshtml";
+}
+
+<style>
+    /* ========================================================
+       ALNASA ULTRA-MODERN LUXURY B2C REGISTRATION (3D TILT & GLASS)
+       Matches /Agent/Register & /Agent/Login Design System
+       ======================================================== */
+    .b2c-register-access {
+        --b2c-navy: #0f172a;
+        --b2c-navy-dark: #090e1a;
+        --b2c-amber: #f59e0b;
+        --b2c-amber-dark: #d97706;
+        --b2c-slate: #64748b;
+        --b2c-border: #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        min-height: calc(100vh - 130px);
+        margin: 0 !important;
+        padding: 44px 18px 60px;
+        overflow: hidden;
+        background: 
+            radial-gradient(circle at 10% 15%, rgba(245, 158, 11, 0.12) 0%, transparent 45%),
+            radial-gradient(circle at 90% 85%, rgba(37, 99, 235, 0.14) 0%, transparent 50%),
+            radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.04) 0%, transparent 65%),
+            linear-gradient(135deg, #f8fafc 0%, #edf2f7 50%, #f1f5f9 100%);
+    }
+
+    /* Ambient Glowing Orbs */
+    .b2c-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(85px);
+        opacity: 0.52;
+        pointer-events: none;
+        z-index: 0;
+    }
+    .b2c-orb--gold {
+        width: 460px;
+        height: 460px;
+        top: 5%;
+        left: 5%;
+        background: radial-gradient(circle, rgba(245, 158, 11, 0.32), transparent 70%);
+        animation: alnOrbFloat 16s ease-in-out infinite alternate;
+    }
+    .b2c-orb--blue {
+        width: 500px;
+        height: 500px;
+        bottom: 5%;
+        right: 5%;
+        background: radial-gradient(circle, rgba(59, 130, 246, 0.28), transparent 70%);
+        animation: alnOrbFloat 20s ease-in-out infinite alternate-reverse;
+    }
+    @@keyframes alnOrbFloat {
+        0% { transform: translate(0, 0) scale(1); }
+        50% { transform: translate(35px, -30px) scale(1.08); }
+        100% { transform: translate(-25px, 25px) scale(0.95); }
+    }
+
+    /* 3D Perspective Wrap */
+    .b2c-perspective {
+        position: relative;
+        z-index: 10;
+        perspective: 1400px;
+        width: 100%;
+        max-width: 1040px;
+        margin: auto;
+    }
+
+    /* Redesigned 3D Tilt Card */
+    .b2c-register-card {
+        position: relative;
+        display: grid;
+        grid-template-columns: 0.95fr 1.05fr;
+        min-height: 590px;
+        border-radius: 26px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.98);
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        box-shadow: 
+            0 30px 80px -15px rgba(11, 19, 41, 0.28),
+            0 0 0 1px rgba(255, 255, 255, 0.6) inset,
+            0 0 50px rgba(245, 158, 11, 0.09);
+        transform-style: preserve-3d;
+        transition: transform 0.45s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.35s ease;
+        animation: alnCardFloatIn 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @@keyframes alnCardFloatIn {
+        0% { opacity: 0; transform: translateY(35px) scale(0.97); }
+        100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Specular Glare Layer */
+    .b2c-glare {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: 30;
+        opacity: 0;
+        transition: opacity 0.35s ease;
+        mix-blend-mode: overlay;
+    }
+
+    /* ================= LEFT HERO PANEL ================= */
+    .b2c-hero-panel {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 44px 38px 36px;
+        background: 
+            linear-gradient(165deg, rgba(15, 23, 42, 0.93) 0%, rgba(9, 14, 26, 0.96) 100%),
+            url('/Content/portal/img/sliders/CS9.jpg') center/cover no-repeat;
+        color: #ffffff;
+        overflow: hidden;
+    }
+    .b2c-hero-panel::before {
+        content: "";
+        position: absolute;
+        top: -70px;
+        right: -70px;
+        width: 260px;
+        height: 260px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(245, 158, 11, 0.22), transparent 70%);
+        filter: blur(40px);
+        pointer-events: none;
+    }
+
+    /* Radar Arc Watermark */
+    .b2c-radar-arc {
+        position: absolute;
+        right: -130px;
+        bottom: -130px;
+        width: 380px;
+        height: 380px;
+        border-radius: 50%;
+        border: 1px dashed rgba(255, 255, 255, 0.15);
+        box-shadow: 
+            0 0 0 35px rgba(255, 255, 255, 0.02),
+            0 0 0 75px rgba(255, 255, 255, 0.015);
+        pointer-events: none;
+        animation: alnRadarSpin 45s linear infinite;
+    }
+    @@keyframes alnRadarSpin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .b2c-hero-content {
+        position: relative;
+        z-index: 2;
+    }
+    .b2c-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 99px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        backdrop-filter: blur(10px);
+        color: #fbbf24;
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin-bottom: 22px;
+    }
+    .pulse-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background-color: #34d399;
+        box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+        animation: pulseAnimation 2s infinite;
+    }
+    @@keyframes pulseAnimation {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+
+    .b2c-hero-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 27px;
+        font-weight: 800;
+        line-height: 1.25;
+        letter-spacing: -0.03em;
+        color: #ffffff;
+        margin-bottom: 12px;
+    }
+    .b2c-hero-title .text-gold {
+        color: #f59e0b;
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .b2c-hero-desc {
+        color: rgba(226, 232, 240, 0.85);
+        font-size: 13px;
+        line-height: 1.6;
+        margin-bottom: 24px;
+    }
+
+    /* Feature Cards */
+    .b2c-features {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    .b2c-feat-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 13px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(8px);
+        transition: all 0.22s ease;
+    }
+    .b2c-feat-item:hover {
+        background: rgba(255, 255, 255, 0.09);
+        border-color: rgba(245, 158, 11, 0.35);
+        transform: translateX(3px);
+    }
+    .b2c-feat-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: rgba(245, 158, 11, 0.15);
+        color: #fbbf24;
+        display: grid;
+        place-items: center;
+        font-size: 12.5px;
+        flex-shrink: 0;
+    }
+    .b2c-feat-text {
+        font-size: 12px;
+        font-weight: 600;
+        color: #f1f5f9;
+    }
+
+    .b2c-hero-foot {
+        position: relative;
+        z-index: 2;
+        padding-top: 14px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        color: rgba(226, 232, 240, 0.6);
+        font-size: 11.5px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    /* ================= RIGHT FORM PANEL ================= */
+    .b2c-form-panel {
+        padding: 36px 38px 30px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        background: #ffffff;
+        position: relative;
+    }
+    .b2c-brand-logo-wrap {
+        text-align: center;
+        margin-bottom: 12px;
+    }
+    .b2c-brand-logo-wrap img {
+        max-width: 140px;
+        max-height: 56px;
+        object-fit: contain;
+    }
+    .b2c-form-head {
+        text-align: center;
+        margin-bottom: 18px;
+    }
+    .b2c-form-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: #0f172a;
+        margin: 0 0 3px;
+    }
+    .b2c-form-sub {
+        font-size: 13px;
+        color: #64748b;
+        margin: 0;
+    }
+
+    /* Form Inputs */
+    .b2c-form-stack {
+        display: grid;
+        gap: 11px;
+    }
+    .b2c-input-wrap {
+        position: relative;
+    }
+    .b2c-input-icon {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 13.5px;
+        pointer-events: none;
+        transition: color 0.2s ease;
+        z-index: 2;
+    }
+    .b2c-input {
+        width: 100%;
+        height: 43px;
+        padding: 10px 42px 10px 40px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 11px;
+        background: #f8fafc;
+        color: #0f172a;
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 500;
+        outline: none;
+        box-shadow: none;
+        transition: all 0.22s ease;
+    }
+    .b2c-input:focus {
+        background: #ffffff;
+        border-color: #f59e0b;
+        box-shadow: 0 0 0 3.5px rgba(245, 158, 11, 0.15);
+    }
+    .b2c-input:focus + .b2c-input-icon,
+    .b2c-input-wrap:focus-within .b2c-input-icon {
+        color: #d97706;
+    }
+    .b2c-pwd-toggle {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 14px;
+        cursor: pointer;
+        padding: 4px;
+        transition: color 0.2s ease;
+        z-index: 5;
+    }
+    .b2c-pwd-toggle:hover {
+        color: #d97706;
+    }
+
+    /* Error Text */
+    .b2c-error-hint {
+        color: #dc2626;
+        font-size: 11.5px;
+        font-weight: 600;
+        margin-top: -6px;
+        margin-bottom: 2px;
+        padding-left: 4px;
+        display: none;
+    }
+
+    /* Terms Row */
+    .b2c-terms-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin: 2px 0 4px;
+        font-size: 12px;
+        color: #475569;
+        line-height: 1.45;
+    }
+    .b2c-terms-row input[type="checkbox"] {
+        accent-color: #f59e0b;
+        width: 15px;
+        height: 15px;
+        margin-top: 2px;
+        cursor: pointer;
+    }
+    .b2c-terms-row a, .b2c-link-gold {
+        color: #d97706;
+        font-weight: 650;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+    .b2c-terms-row a:hover, .b2c-link-gold:hover {
+        color: #b45309;
+        text-decoration: underline;
+    }
+
+    /* Submit Button */
+    .b2c-submit-btn {
+        position: relative;
+        width: 100%;
+        height: 46px;
+        border: 0;
+        border-radius: 11px;
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: #ffffff !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 14.5px;
+        font-weight: 750;
+        letter-spacing: 0.02em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 8px 22px -4px rgba(245, 158, 11, 0.42);
+        cursor: pointer;
+        overflow: hidden;
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        margin-top: 4px;
+    }
+    .b2c-submit-btn::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 60%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+        transform: skewX(-20deg);
+        transition: left 0.75s ease;
+    }
+    .b2c-submit-btn:hover {
+        transform: translateY(-1.5px);
+        box-shadow: 0 12px 28px -4px rgba(245, 158, 11, 0.58);
+        background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+    }
+    .b2c-submit-btn:hover::after {
+        left: 140%;
+    }
+    .b2c-submit-btn:active {
+        transform: translateY(0);
+    }
+
+    /* Sign In Prompt */
+    .b2c-signin-prompt {
+        text-align: center;
+        font-size: 13px;
+        color: #64748b;
+        margin: 10px 0 0;
+    }
+
+    /* Divider */
+    .b2c-divider {
+        position: relative;
+        text-align: center;
+        margin: 12px 0 10px;
+    }
+    .b2c-divider::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: #e2e8f0;
+    }
+    .b2c-divider span {
+        position: relative;
+        background: #ffffff;
+        padding: 0 12px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    /* Social Stack */
+    .b2c-social-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+    .btn-social-fb {
+        height: 40px;
+        border: 0;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #1877f2 0%, #1558b0 100%);
+        color: #ffffff !important;
+        font-size: 12.5px;
+        font-weight: 650;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 3px 10px rgba(24, 119, 242, 0.25);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .btn-social-fb:hover {
+        transform: translateY(-1.5px);
+        box-shadow: 0 6px 16px rgba(24, 119, 242, 0.35);
+        filter: brightness(1.05);
+    }
+    .btn-social-google {
+        height: 40px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #1e293b !important;
+        font-size: 12.5px;
+        font-weight: 650;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .btn-social-google:hover {
+        transform: translateY(-1.5px);
+        border-color: #cbd5e1;
+        background: #f8fafc;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Responsive */
+    @@media (max-width: 900px) {
+        .b2c-register-card { grid-template-columns: 1fr; min-height: auto; border-radius: 20px; }
+        .b2c-hero-panel { padding: 32px 24px 28px; }
+        .b2c-hero-title { font-size: 23px; }
+        .b2c-features { display: none; }
+        .b2c-form-panel { padding: 30px 24px 26px; }
+    }
+    @@media (max-width: 480px) {
+        .b2c-social-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="b2c-register-access">
+    <!-- Ambient Glowing Orbs -->
+    <div class="b2c-orb b2c-orb--gold"></div>
+    <div class="b2c-orb b2c-orb--blue"></div>
+
+    <div class="b2c-perspective">
+        <div class="b2c-register-card" id="b2cCard">
+            <!-- Specular Glare Layer -->
+            <div class="b2c-glare" id="b2cGlare"></div>
+
+            <!-- LEFT HERO PANEL -->
+            <div class="b2c-hero-panel">
+                <div class="b2c-radar-arc"></div>
+
+                <div class="b2c-hero-content">
+                    <div class="b2c-badge">
+                        <span class="pulse-dot"></span>
+                        <span>ALNASA PRIVILEGE CLUB</span>
+                    </div>
+
+                    <h1 class="b2c-hero-title">
+                        Unlock world-class travel with <span class="text-gold">exclusive privileges</span>.
+                    </h1>
+
+                    <p class="b2c-hero-desc">
+                        Create your free account today to access negotiated flight fares, zero-fee alterations, and 24/7 dedicated travel concierge assistance.
+                    </p>
+
+                    <div class="b2c-features">
+                        <div class="b2c-feat-item">
+                            <div class="b2c-feat-icon"><i class="fa fa-plane-departure"></i></div>
+                            <div class="b2c-feat-text">Special Member Fares on 500+ Airlines</div>
+                        </div>
+                        <div class="b2c-feat-item">
+                            <div class="b2c-feat-icon"><i class="fa fa-hotel"></i></div>
+                            <div class="b2c-feat-text">Exclusive Hotel Discounts &amp; Perks</div>
+                        </div>
+                        <div class="b2c-feat-item">
+                            <div class="b2c-feat-icon"><i class="fa fa-headset"></i></div>
+                            <div class="b2c-feat-text">24/7 Dedicated Concierge &amp; Assistance</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="b2c-hero-foot">
+                    <span>ALNASA · Travel, Made Seamless</span>
+                    <span style="display:inline-flex;align-items:center;gap:5px"><i class="fa fa-shield-alt" style="color:#10b981"></i> 256-bit Encrypted</span>
+                </div>
+            </div>
+
+            <!-- RIGHT FORM PANEL -->
+            <div class="b2c-form-panel">
+                <div class="b2c-brand-logo-wrap">
+                    <a href="/B2C/Home">
+                        <img src="~/Content/portal/img/logo.png" alt="ALNASA Logo" onerror="this.src='/Content/portal/img/logo.png'">
+                    </a>
+                </div>
+
+                <div class="b2c-form-head">
+                    <h2 class="b2c-form-title">Register with Us</h2>
+                    <p class="b2c-form-sub">Join thousands of smart travelers worldwide</p>
+                </div>
+
+                <form onsubmit="event.preventDefault();" class="b2c-form-stack">
+                    <!-- Full Name -->
+                    <div class="b2c-input-wrap">
+                        <i class="fa fa-user b2c-input-icon"></i>
+                        <input name="txtusername" type="text" id="txtusername" class="b2c-input" placeholder="Enter Name" autocomplete="name" autofocus="">
+                    </div>
+
+                    <!-- Email ID -->
+                    <div class="b2c-input-wrap">
+                        <i class="fa fa-envelope b2c-input-icon"></i>
+                        <input name="txtEmail" type="email" id="txtEmail" class="b2c-input admin_mail" placeholder="Enter Email ID" autocomplete="email">
+                    </div>
+                    <span id="regexEmailValid" class="b2c-error-hint">Invalid Email Format</span>
+
+                    <!-- Mobile Number -->
+                    <div class="b2c-input-wrap">
+                        <i class="fa fa-phone b2c-input-icon"></i>
+                        <input name="txtmobile" type="tel" maxlength="10" id="txtmobile" class="b2c-input" placeholder="Enter Mobile Number" autocomplete="tel" onkeydown="return (!(event.keyCode>=65) &amp;&amp; event.keyCode!=32);">
+                    </div>
+
+                    <!-- Password -->
+                    <div class="b2c-input-wrap">
+                        <i class="fa fa-lock b2c-input-icon"></i>
+                        <input name="txtPassword" type="password" id="txtPassword" class="b2c-input admin_pass" placeholder="Password" autocomplete="new-password">
+                        <span class="fa fa-eye-slash b2c-pwd-toggle" id="togglePassword"></span>
+                    </div>
+
+                    <!-- Retype Password -->
+                    <div class="b2c-input-wrap">
+                        <i class="fa fa-shield-alt b2c-input-icon"></i>
+                        <input name="txtRetypePassword" type="password" id="txtRetypePassword" class="b2c-input admin_pass" placeholder="Retype Password" autocomplete="new-password">
+                        <span class="fa fa-eye-slash b2c-pwd-toggle" id="toggleRetypePassword"></span>
+                    </div>
+                    <span id="comparePasswords" class="b2c-error-hint">Your passwords do not match up!</span>
+
+                    <!-- Terms -->
+                    <div class="b2c-terms-row">
+                        <input type="checkbox" id="chkTerms" checked>
+                        <label for="chkTerms">By signing up, you agree to our <a href="#">Terms and Conditions</a> &amp; <a href="#">Privacy Policy</a>.</label>
+                    </div>
+
+                    <!-- Sign Up Button -->
+                    <button type="button" name="btnSignUp" id="btnSignUp" class="b2c-submit-btn">
+                        <span>Sign Up</span>
+                        <i class="fa fa-arrow-right"></i>
+                    </button>
+                </form>
+
+                <!-- Sign In Prompt -->
+                <p class="b2c-signin-prompt">
+                    Already have an account? <a href="/B2C/Login" class="b2c-link-gold">Sign in Now</a>
+                </p>
+
+                <!-- Divider -->
+                <div class="b2c-divider">
+                    <span>or register with</span>
+                </div>
+
+                <!-- Social Login -->
+                <div class="b2c-social-grid">
+                    <button type="button" name="btnfbLogin" id="btnfbLogin" class="btn-social-fb" onclick="javascript:return false;">
+                        <i class="fab fa-facebook-f" aria-hidden="true"></i>
+                        <span>Facebook</span>
+                    </button>
+
+                    <button type="button" id="btngmail" class="btn-social-google" onclick="OpenGoogleLoginPopup()">
+                        <svg viewBox="0 0 24 24" width="16" height="16"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
+                        <span>Google</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    // 3D Perspective Tilt Physics with Specular Glare
+    (function () {
+        var card = document.getElementById('b2cCard');
+        var glare = document.getElementById('b2cGlare');
+        if (!card || !glare) return;
+
+        var bounds;
+        function updateBounds() {
+            bounds = card.getBoundingClientRect();
+        }
+        updateBounds();
+        window.addEventListener('resize', updateBounds);
+        window.addEventListener('scroll', updateBounds);
+
+        card.addEventListener('mouseenter', function () {
+            updateBounds();
+            card.style.transition = 'transform 0.1s ease-out, box-shadow 0.25s ease';
+            glare.style.opacity = '1';
+        });
+
+        card.addEventListener('mousemove', function (e) {
+            if (!bounds) updateBounds();
+            var mouseX = e.clientX - bounds.left;
+            var mouseY = e.clientY - bounds.top;
+            var xPct = mouseX / bounds.width;
+            var yPct = mouseY / bounds.height;
+
+            // Rotations between -8deg and +8deg
+            var rotX = ((0.5 - yPct) * 14).toFixed(2);
+            var rotY = ((xPct - 0.5) * 14).toFixed(2);
+
+            card.style.transform = 'perspective(1400px) rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg) scale3d(1.015, 1.015, 1.015)';
+            card.style.boxShadow = 
+                (rotY * -2) + 'px ' + (rotX * 2 + 35) + 'px 85px -15px rgba(11, 19, 41, 0.45), ' +
+                '0 0 0 1px rgba(255, 255, 255, 0.75) inset, ' +
+                '0 0 50px rgba(245, 158, 11, 0.14)';
+
+            // Glare follows cursor
+            glare.style.background = 'radial-gradient(circle at ' + (xPct * 100) + '% ' + (yPct * 100) + '%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 65%)';
+        });
+
+        card.addEventListener('mouseleave', function () {
+            card.style.transition = 'transform 0.65s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.65s ease';
+            card.style.transform = 'perspective(1400px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+            card.style.boxShadow = 
+                '0 30px 80px -15px rgba(11, 19, 41, 0.28), ' +
+                '0 0 0 1px rgba(255, 255, 255, 0.6) inset, ' +
+                '0 0 50px rgba(245, 158, 11, 0.09)';
+            glare.style.opacity = '0';
+        });
+    })();
+
+    // Password Eye Toggles
+    function setupPwdToggle(toggleId, inputId) {
+        var toggle = document.getElementById(toggleId);
+        var input = document.getElementById(inputId);
+        if (!toggle || !input) return;
+        toggle.addEventListener('click', function () {
+            var isPass = input.type === 'password';
+            input.type = isPass ? 'text' : 'password';
+            toggle.className = 'fa fa-eye' + (isPass ? '' : '-slash') + ' b2c-pwd-toggle';
+        });
+    }
+    setupPwdToggle('togglePassword', 'txtPassword');
+    setupPwdToggle('toggleRetypePassword', 'txtRetypePassword');
+
+    // Registration AJAX submission
+    $("#btnSignUp").on("click", function () {
+        if (IsSignUpFormValid() == true) { 
+            var query = { 
+                "B2CUserId": 0, 
+                "CompanyId": 7, 
+                "Name": $("#txtusername").val(),
+                "Email": $("#txtEmail").val(),
+                "UserName": $("#txtmobile").val(),
+                "Password": $("#txtPassword").val()
+            };
+            var url = "/B2C/CreateB2CUser";
+            $.common.ajax("post", url, query, function (result) {
+                var queryResult = $.parseJSON(result);
+                if (queryResult.ErrorNo == 0) {
+                    document.location.href = "/B2C/Login";
+                }
+                else {
+                    $.common.alert("Alert Message", queryResult.ErrorDesc);
+                }
+            }, true);
+        }
+    });
+
+    function IsSignUpFormValid() {
+        if ($("#txtusername").val() == "") {
+            $.common.alert("Alert Message", "Please Enter Name");
+            $("#txtusername").focus();
+            return false;
+        }
+
+        if ($("#txtEmail").val() == "") {
+            $.common.alert("Alert Message", "Please Enter Email");
+            $("#txtEmail").focus();
+            return false;
+        }
+
+        if (!$.common.IsValidateEmail($("#txtEmail").val())) {
+            $.common.alert("Alert Message", "Please Enter Valid Email");
+            $("#txtEmail").focus();
+            return false;
+        }
+        
+        if ($("#txtmobile").val() == "") {
+            $.common.alert("Alert Message", "Please Enter Mobile No");
+            $("#txtmobile").focus();
+            return false;
+        }
+
+        if ($("#txtPassword").val() == "") {
+            $.common.alert("Alert Message", "Please Enter Password");
+            $("#txtPassword").focus();
+            return false;
+        }
+        if ($("#txtRetypePassword").val() != $("#txtPassword").val()) {
+            $.common.alert("Alert Message", "Password and Retype Password do not match.");
+            $("#txtRetypePassword").focus();
+            return false;
+        }
+
+        return true;
+    }
+</script>

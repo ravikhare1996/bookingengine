@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../ALNASA.PORTAL.Common/ALNASA.PORTAL.Common.csproj" />
+  </ItemGroup>
+</Project>

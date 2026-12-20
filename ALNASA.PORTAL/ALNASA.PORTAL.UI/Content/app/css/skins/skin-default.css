@@ -1,0 +1,287 @@
+﻿body {
+    scrollbar-base-color: #034ea8;
+	scrollbar-base-color: #034ea8;
+	scrollbar-3dlight-color: #051f3e;
+	scrollbar-highlight-color: #03656e;
+	
+	scrollbar-track-color: #051f3e;
+	scrollbar-arrow-color: #034ea8;
+	scrollbar-shadow-color: #034ea8;
+	scrollbar-dark-shadow-color: #034ea8;
+}
+
+.bgLoading {
+    background-color: #042955;
+    filter: alpha(opacity=30);
+    opacity: .30;
+}
+
+.bgLoadingSub {
+    background-color: transparent;
+    filter: alpha(opacity=90);
+    opacity: .90;
+}
+
+::-webkit-scrollbar {
+    width: 12px;
+     background-color: #051f3e;
+}
+::-webkit-scrollbar-track {
+    
+    background-color: #042858;
+    border-left: 1px solid #051f3e;
+}
+::-webkit-scrollbar-thumb {
+    -webkit-box-shadow: inset 0 0 6px #051f3e;
+    background-color: #034ea8;
+}
+::-webkit-scrollbar-thumb:hover {
+    background-color: #034ea8;
+}
+.navbar-toggler {
+  background-color: #034ea8;
+}
+
+.navbar-toggler:hover {
+  background-color: #fab609;
+  border-right:2px  solid #fab609;
+  border-bottom:2px  solid #fab609;
+}
+
+.navbar {
+    background-color:#042955;
+}
+
+.navbar-inverse {
+    background-color:#042955;
+}
+
+.navbar-navItem {
+  background-color: #042955;
+}
+
+.navbar-navItem:hover{
+  background-color: #fab609;
+}
+
+.navbar-navItemText:hover{
+  background-color: #042955;
+}
+
+.dropdown-menu > li {
+    background-color:#ffffff;
+}
+
+.dropdown-menu > li:hover {
+    background-color:#fab609;
+    cursor:pointer;
+}
+
+.breadcrumbs a::after {
+    box-shadow: 1pt 1pt 0px 1pt #042955;
+}
+
+/*.breadcrumbs a:first-child {
+    border-left:2px groove #051f3e;
+}
+
+.breadcrumbs a:hover,
+.breadcrumbs a:hover::after,
+.breadcrumbs a.active,
+.breadcrumbs a.active::after{
+    background-color:#051f3e;
+    color: #f4f7fb;
+}*/
+
+.sidePanel {
+     border-left:4px  solid #034ea8;
+}
+
+aside {
+  background-color: #051f3e;
+}
+
+.rightSidePanel {
+    background-color:#051f3e;
+}
+
+.rightSidePanelHeader {
+    background-color:#042955;
+    border:2px groove #042955;
+}
+
+.partialContainer {
+  background-color: #e4e4e6;
+}
+
+.pageHeader {
+    color:#051f3e;
+    -webkit-box-shadow: 0px 1px 5px 0px #042955;
+    -moz-box-shadow: 0px 1px 5px 0px #042955; 
+    box-shadow: 0px 1px 5px 0px #042955;
+}
+
+.pagefooter {
+    color:#051f3e;
+     -webkit-box-shadow: 0px -1px 5px 0px #042955;
+    -moz-box-shadow: 0px -1px 5px 0px #042955; 
+    box-shadow: 0px -1px 5px 0px #042955;
+}
+
+
+.nav-side-menu ul .active,
+.nav-side-menu li .active {
+  border-left: 4px solid #034ea8;
+  background-color: #042955;
+  border-bottom:1px solid #000;
+}
+
+.nav-side-menu li:hover {
+  background-color: #fab609;
+  border-left: 4px solid #fff;
+  
+}
+
+.nav-side-menu ul .sub-menu li,
+.nav-side-menu li .sub-menu li {
+  background-color: #28486f;
+  border-left: 4px solid #034ea8;
+  line-height: 35px;
+  border-bottom: 1px groove #042955;
+  margin-left: 0px;
+  padding-left:15px;
+  width:auto;
+}
+
+.nav-side-menu ul .sub-menu li.active,
+.nav-side-menu li .sub-menu li.active {
+  color: #d19b3d;
+  background-color: #fab609;
+  border-left: 4px solid #fff;
+}
+
+.nav-side-menu ul .sub-menu li:hover,
+.nav-side-menu li .sub-menu li:hover {
+  background-color: #fab609;
+  border-color:#fab609;
+  border-left: 4px solid #fff; 
+}
+
+.nav-side-menu li {
+  padding-left: 0px;
+  border-left: 4px solid #034ea8;
+  border-bottom: 1px groove #042955;
+}
+
+.nav-tabs-custom > .nav-tabs {
+  border-bottom-color: #034ea8;
+}
+
+.nav-tabs-custom > .nav-tabs > li {
+  border:2px solid #034ea8;
+  border-top:3px solid #fab609;
+  border-bottom:1px solid #051f3e;
+  background-color:#051f3e;
+}
+
+.nav-tabs-custom > .nav-tabs > li.active {
+  border-top-color: #051f3e;
+}
+
+.nav-tabs-custom > .nav-tabs > li:not(.active) > a:hover {
+  background-color:#051f3e;
+  border-bottom:1px solid #051f3e;
+}
+
+.nav-tabs-custom > .tab-content {
+  border:1px solid #034ea8;
+  border-top:0px solid #034ea8;
+}
+
+.table thead tr {
+    background: #042955; 
+}
+
+.table {
+  background-color: #fafafc;
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) {
+  background-color: #ffffff;
+}
+
+.table-bordered > thead > tr > th,
+.table-bordered > thead > tr > td {
+  border-bottom-width: 0px;
+}
+
+.table > thead > tr > th,
+.table > tbody > tr > th,
+.table > tfoot > tr > th,
+.table > thead > tr > td,
+.table > tbody > tr > td,
+.table > tfoot > tr > td {
+  color:#404448;
+  padding:6px 4px;
+}
+
+.table > thead > tr > th,
+.table > tbody > tr > th{
+    color:#ffffff;
+}
+.buttonicon-bar button {
+  background-color:#051f3e;
+}
+
+.buttonicon-bar button:hover {
+  background-color: #fab609;
+}
+/*new*/
+.btn-primary {
+    color: #fff;
+    background-color: #034ea8;
+    border-color: #042955;
+}
+
+.ui-widget-header {
+    background-color: #042955;
+}
+
+#alert-box {
+    border: 3px solid #042955;
+}
+
+#alert-text {
+    background-color: #042955;
+}
+
+#confirm-box {
+    border: 3px solid #042955;
+}
+#confirm-text {
+    background-color: #042955;
+}
+
+.ui-widget.ui-widget-content {
+    border: 4px ridge #042955;
+    outline: 2px solid #a60a0a;
+}
+
+.clsHRLine {
+    border-bottom:2px solid #034ea8;
+}
+
+
+.pagination > .active > a, .pagination > .active > span, .pagination > .active > a:hover, .pagination > .active > span:hover, .pagination > .active > a:focus, .pagination > .active > span:focus {
+    background-color: #034ea8;
+    border-color: #034ea8;
+}
+
+.CustomAccordionHeader {
+    background-image: linear-gradient(#042955, #042955);
+}
+
+.CustomAccordionContent
+{
+    border-color: #042955;
+}

@@ -1,0 +1,63 @@
+@model object
+@using ALNASA.PORTAL.Common;
+@{
+}
+@*@Html.RenderHtmlAttributes(ViewData["htmlAttributes"])*@
+<div class="col-md-12" style="margin:0px;padding:0px">
+    <div class="col-md-6" style="margin:0px;padding:0px">
+        <div class="input-group date">
+            <input class="form-control" id="txtFromDate" readonly="readonly" type="text" value="@ViewBag.Date1" style="z-index:99" />
+            <div class="input-group-addon" id="icon-txtDate1" style="cursor:pointer">
+                <i class="fa fa-calendar"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="input-group date">
+            <input class="form-control" id="txtToDate" readonly="readonly" type="text" value="@ViewBag.Date2" style="z-index:99"/>
+            <div class="input-group-addon" id="icon-txtDate2" style="cursor:pointer">
+                <i class="fa fa-calendar"></i>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    $("#txtFromDate").datepicker({
+        changeMonth: true,
+        changeYear: true,
+        dateFormat: "dd/mm/yy",
+        //beforeShow: fnAddhijridate,
+        //onChangeMonthYear: fnAddhijridate,
+        //beforeShowDay: function (date) { var title = "" + fnGetwriteIslamicDate(0, date, "day"); return [true, "", title]; },
+        //onSelect: function () { fnUpdateAltTextBox($("#txtFromDate"), $("#txtFromDate").val()) },
+    }).on("change", function () {
+        $("#txtToDate").datepicker("option", "minDate", $(this).val());
+        $("#txtFromDate").css("background-color", "#fff");
+    });
+
+    $("#txtToDate").datepicker({
+        changeMonth: true,
+        changeYear: true,
+        dateFormat: "dd/mm/yy",
+        //beforeShow: fnAddhijridate,
+        //onChangeMonthYear: fnAddhijridate,
+        //beforeShowDay: function (date) { var title = "" + fnGetwriteIslamicDate(0, date, "day"); return [true, "", title]; },
+    }).on("change", function () {
+        $("#txtFromDate").datepicker("option", "maxDate", $(this).val());
+        $("#txtToDate").css("background-color", "#fff");
+    });
+
+    $("#txtFromDate").css("background-color", "#fff");
+    $("#txtToDate").css("background-color", "#fff");
+
+    $("#icon-txtDate1").on("click", function () {
+        $("#txtFromDate").datepicker("show");
+    });
+
+    $("#icon-txtDate2").on("click", function () {
+        $("#txtToDate").datepicker("show");
+    });
+
+    setInterval(function () { $("#ui-datepicker-div").css("zIndex", "100"); }, 100)
+</script>
+    

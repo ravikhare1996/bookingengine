@@ -1,0 +1,143 @@
+@model ALNASA.PORTAL.BOL.HR.tEmployeeIqamaDetails
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.BOL.Resources;
+@using ALNASA.PORTAL.UI.Resources;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+}
+
+<div>
+    <div class="CustomAccordionHeader" container="divSearch">
+        @Labels_HR.IqamaDetails
+        @*<div style="float:@Common.Right;"><span class="glyphicon glyphicon-chevron-down"></span></div>*@
+    </div>
+    <div class="CustomAccordionContent" id="divEmployeeSubContainer" style="overflow-x:hidden;overflow-y:auto;background-color:white">
+        @using (Ajax.BeginForm("SaveIqamaDetails", "Employee", options))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(model => model.EIDID)
+            @Html.HiddenFor(model => model.EmployeeId)
+            @Html.HiddenFor(model => model.UserId)
+            <div class="col-md-12">
+                <div class="form-horizontal" style="padding-top:15px">
+                    <div class="form-group">
+                        @Html.RawLabelFor(model => model.IDType, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.IDType, new { htmlAttributes = new { @class = "form-control",dataList=ViewBag.IDTypes } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.IDType, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+
+                        @Html.RawLabelFor(model => model.SponsorName, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.SponsorName, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.SponsorName, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.RawLabelFor(model => model.IDNumber, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.IDNumber, new { htmlAttributes = new { @class = "form-control"} })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.IDNumber, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+
+                        @Html.RawLabelFor(model => model.IDPosition, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.IDPosition, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Countries } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.IDPosition, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.RawLabelFor(model => model.IDExpiryDate, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.IDExpiryDate, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.IDExpiryDate, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+
+                        @Html.RawLabelFor(model => model.IDIssuingCity, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.IDIssuingCity, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.IDIssuingCity, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-offset-2 col-md-7">
+                            <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                                <span class="glyphicon glyphicon-floppy-disk"> </span>
+                                <span>@Common.Save</span>
+                            </button>
+                            <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                                <span class="fa fa-refresh"></span>
+                                <span>@Common.Reset</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        }
+        <script type="text/javascript">
+            function OnSuccessSave(data) {
+                var queryResult = $.parseJSON(data);
+                if (queryResult.ErrorNo == 0) {
+                    $.common.selectTab("divEmployeeList");
+                    $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+                }
+                else {
+                    $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+                    //$.common.confirm("Comfirm Message", queryResult.ErrorDesc,null,null,"yes","no");
+                }
+            }
+
+            $("#btnBack").on("click", function () {
+                currentTabIndex = 0;
+                $.common.selectTab("divEmployeeList");
+                if ($("#hidPermission").val().split('')[1] == "0") {
+                    $("#liAddTab").hide();
+                }
+            });
+
+            if ($("#hidPermission").val().split('')[3] == "0") {
+                $("#btnDelete").hide();
+            }
+
+            if ("@Model.EmployeeId" != "0") {
+                if ($("#hidPermission").val().split('')[2] == "0") {
+                    $("#btnsubmit").hide();
+                    $("#btnReset").hide();
+                    $.common.ViewMode("divAddEmployee");
+                }
+            }
+
+            $("#btnImageUploadST").on("click", function () {
+                $("#txtImgUploadST").click();
+            });
+        </script>
+    </div>
+</div>
+<script type="text/javascript">
+    var minHeight = $(window).height() - 324;
+    $("#divEmployeeSubContainer").css("min-height", minHeight + "px")
+</script>
+
+        

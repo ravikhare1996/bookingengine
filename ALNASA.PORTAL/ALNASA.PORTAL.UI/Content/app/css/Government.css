@@ -1,0 +1,93 @@
+﻿.divChartWindowHeader {
+    height:30px;
+    color:white;
+    background-color:#009aa6;
+    border-radius:10px 10px 0px 0px;
+    border:2px solid #009aa6;
+    border-bottom-width:0px;
+    padding:3px 10px;
+    font-weight:bold;
+}
+
+.divChartContent {
+    height:170px;
+    border:2px solid #009aa6;
+    border-top-width:0px;
+    border-radius:0px 0px 10px 10px;
+    padding:5px 8px;
+    z-index:98;
+}
+
+.divGovernmentCounter {
+text-align:center;
+z-index:99;
+display:block;
+margin-top:-52px;
+width:1150px;
+position:fixed;
+font-weight:bolder;
+font-size:16px;
+}
+
+.divChartLegend {
+    position:relative;
+    font-size:12px;
+    font-weight:bold;
+    z-index:99;
+}
+
+.spanNA {
+    -webkit-border-radius: 3px;
+    -moz-border-radius: 3px;
+    border-radius: 3px;
+    padding: 2px 4px;
+    border-width: 1px;
+    border-color: Red;
+    color: darkred;
+    border-style: solid;
+    font-weight: bold;
+}
+
+.doneCSS {
+    width:100%;
+    background-color:#bdffde;
+    border:1px solid #42ffa0;
+    border-radius:5px;
+    color:#000000;
+    font-weight:bold;
+    float:left;
+    padding:2px 5px;
+    font-weight:bold;
+}
+
+.wipCSS {
+    width:100%;
+    background-color:#ffe089;
+    border:1px solid #ffe089;
+    border-radius:5px;
+    color:#006400;
+    font-weight:bold;
+    float:left;
+    padding:2px 5px;
+}
+
+.postedCSS {
+    width:100%;
+    background-color:#ffffe0;
+    border:1px solid #ffff00;
+    border-radius:5px;
+    color:#333333;
+    font-weight:bold;
+    float:left;
+    padding:2px 5px;
+}
+ .expiredCSS {
+     width:100%;
+    background-color:#cd5c5c;
+    border:1px solid #cd5c5c;
+    border-radius:5px;
+    color:#ffffff;
+    font-weight:bold;
+    float:left;
+    padding:2px 5px;
+}

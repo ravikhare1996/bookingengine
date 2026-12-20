@@ -1,0 +1,1444 @@
+﻿
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Admin;
+@{
+    var Model = ViewData.Model;
+    var hotelApiBaseUrl = (System.Configuration.ConfigurationManager.AppSettings["HotelApiBaseUrl"] ?? "/api/").TrimEnd('/') + "/";
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+
+
+}
+
+@*@using (Ajax.BeginForm("Save", "SearchHotelDetails", options))
+{*@
+<script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&libraries=places"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .hotel-card {
+            transition: all 0.3s ease;
+        }
+        .hotel-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        .filter-section {
+/*            max-height: 70vh;*/
+            overflow-y: auto;
+        }
+        .loading-skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+        @@keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        #guestsModal .border-b:last-child {
+            border-bottom: none;
+        }
+        #guestsModal button {
+            transition: all 0.2s ease;
+        }
+        #guestsModal select {
+            min-width: 60px;
+        }
+        .filter-header {
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        /* Default state: hidden */
+        .filter-content {
+            display: none;
+        }
+
+            /* Active state: visible */
+            .filter-content.active {
+                display: block !important;
+            }
+
+        /* Arrow rotation effect */
+        .filter-header i {
+            transition: transform 0.3s ease;
+        }
+
+        .filter-header.active i {
+            transform: rotate(180deg);
+        }
+    </style>
+    
+    <body class="bg-gray-50">
+        <!-- Header -->
+        <header class="gradient-bg text-white py-4">
+            <div class="container mx-auto px-4">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center space-x-4">
+                        <i class="fas fa-bed text-2xl"></i>
+                        <h1 class="text-2xl font-bold">BookStay</h1>
+                    </div>
+
+                </div>
+
+                <!-- Search Bar -->
+                <div class="bg-white rounded-lg p-4 shadow-lg">
+                    <div class="grid grid-cols-1 md:grid-cols-7 gap-4 items-end">
+
+                        <!-- Going To (Autocomplete) -->
+                        <div class="relative">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Going To</label>
+                            <input type="text" id="location" placeholder="Enter destination"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm
+                  focus:outline-none focus:ring-2 focus:ring-blue-500
+                  focus:border-blue-500 text-gray-900 text-sm bg-white"
+                                   autocomplete="off" oninput="filterLocationsApi()">
+
+                            <div id="locationDropdown"
+                                 class="absolute z-50 hidden w-full mt-1 bg-white border border-gray-300
+                rounded-lg shadow-xl max-h-60 overflow-y-auto">
+
+                            </div>
+                        </div>
+
+
+                        <!-- Nationality (Autocomplete) -->
+                        <div class="relative">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nationality</label>
+                            <input type="text" id="nationality" placeholder="Enter nationality"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm
+                  focus:outline-none focus:ring-2 focus:ring-blue-500
+                  focus:border-blue-500 text-gray-900 text-sm bg-white"
+                                   autocomplete="off" oninput="filterNationalitiesApi()">
+
+                            <div id="nationalityDropdown"
+                                 class="absolute z-50 hidden w-full mt-1 bg-white border border-gray-300
+                rounded-lg shadow-xl max-h-60 overflow-y-auto">
+
+                            </div>
+                        </div>
+
+
+                        <!-- Check-in -->
+                        <div>
+                            <label class="block text-sm text-gray-600 mb-1">Check-in</label>
+                            <input type="date" id="checkin"
+                                   class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800"
+                                   onchange="calculateNights()">
+                        </div>
+
+                        <!-- Check-out -->
+                        <div>
+                            <label class="block text-sm text-gray-600 mb-1">Check-out</label>
+                            <input type="date" id="checkout"
+                                   class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800"
+                                   onchange="calculateNights()">
+                        </div>
+
+                        <!-- Nights (Integer, Auto) -->
+                        <div>
+                            <label class="block text-sm text-gray-600 mb-1">Nights</label>
+                            <input type="number" id="nights"
+                                   class="w-full px-3 py-2 border rounded-lg bg-gray-100 text-gray-800 cursor-not-allowed">
+                        </div>
+
+                        <!-- Guests -->
+                        <div>
+                            <label class="block text-sm text-gray-600 mb-1">Guests</label>
+                            <input type="text" id="guestsInput"
+                                   class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800 cursor-pointer"
+                                   placeholder="Select rooms and guests" onclick="showGuestsModal()">
+                        </div>
+
+                        <!-- Search Button -->
+                        <div>
+                            <button onclick="searchHotels()"
+                                    class="w-full bg-orange-500 text-white py-2 px-4 rounded-lg hover:bg-orange-600 transition font-semibold">
+                                Search Hotels
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+
+
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex flex-col lg:flex-row gap-6">
+                <!-- Filters Sidebar -->
+                <div class="lg:w-1/4">
+                    <div class="bg-white rounded-lg shadow-lg p-6 filter-section">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg font-semibold">Filters</h3>
+                            <button onclick="clearFilters()" class="text-blue-500 hover:text-blue-700 text-sm">Clear All</button>
+                        </div>
+
+                        <!-- Show Properties With -->
+                        <div class="mb-6">
+                            <div class="filter-header active" data-section="showProperties">
+                                <h4 class="font-medium">Show Properties With</h4>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div id="showProperties" class="filter-content active">
+                                <div class="space-y-2 mt-3">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="last-minute-deals">
+                                        <span class="text-sm">Last Minute Deals <span class="text-red-500 text-xs">New</span></span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="free-breakfast">
+                                        <span class="text-sm">Free Breakfast</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="free-parking">
+                                        <span class="text-sm">Free Parking</span>
+                                    </label>
+                                </div>
+                                <button class="mt-2 text-blue-500 hover:text-blue-700 text-sm">Show hotels with FREE Breakfast</button>
+                            </div>
+                        </div>
+
+                        <!-- Price Range -->
+                        <div class="mb-6">
+                            <div class="filter-header active" data-section="priceRange">
+                                <h4 class="font-medium">Price (per night)</h4>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div id="priceRange" class="filter-content active">
+                                <div class="space-y-2 mt-3">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="price-1-2000">
+                                        <span class="text-sm">₹ 1 – ₹ 2,000</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="price-2001-4000">
+                                        <span class="text-sm">₹ 2,001 – ₹ 4,000</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="price-4001-8000">
+                                        <span class="text-sm">₹ 4,001 – ₹ 8,000</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="price-8001-20000">
+                                        <span class="text-sm">₹ 8,001 – ₹ 20,000</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="price-20001-30000">
+                                        <span class="text-sm">₹ 20,001 – ₹ 30,000</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="price-above-30000">
+                                        <span class="text-sm">Above ₹ 30,000</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Popular Locations -->
+                        <div class="mb-6">
+                            <div class="filter-header active" data-section="popularLocations">
+                                <h4 class="font-medium">Popular Locations</h4>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div id="popularLocations" class="filter-content active">
+                                <div class="space-y-2 mt-3">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="venkattappa-art-gallery">
+                                        <span class="text-sm">Venkattappa Art Gallery and Government Museum</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="oryza">
+                                        <span class="text-sm">Oryza</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="jawahar-bal-bhavan">
+                                        <span class="text-sm">Jawahar Bal Bhavan</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="bangalore-aquarium">
+                                        <span class="text-sm">Bangalore Aquarium</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="sree-kanteerava-stadium">
+                                        <span class="text-sm">Sree Kanteerava Stadium</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="visvesvaraya-museum">
+                                        <span class="text-sm">Visvesvaraya Industrial and Technological Museum</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Near By Locations -->
+                        <div class="mb-6">
+                            <div class="filter-header active" data-section="nearByLocations">
+                                <h4 class="font-medium">Near By Locations</h4>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div id="nearByLocations" class="filter-content active">
+                                <div class="space-y-2 mt-3">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="city-market-bangalore">
+                                        <span class="text-sm">City Market Bangalore</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="bengaluru-baking-company">
+                                        <span class="text-sm">Bengaluru Baking Company</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="jw-kitchen">
+                                        <span class="text-sm">JW Kitchen</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="st-josephs-school">
+                                        <span class="text-sm">St Joseph's School (CBSE)</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="ub-city">
+                                        <span class="text-sm">UB City</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="shiro">
+                                        <span class="text-sm">Shiro</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Localities -->
+                        <div class="mb-6">
+                            <div class="filter-header active" data-section="localities">
+                                <h4 class="font-medium">Localities</h4>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div id="localities" class="filter-content active">
+                                <div class="space-y-2 mt-3">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="indiranagar">
+                                        <span class="text-sm">Indiranagar</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="electronic-city">
+                                        <span class="text-sm">Electronic City</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="whitefield">
+                                        <span class="text-sm">Whitefield</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="marathahalli">
+                                        <span class="text-sm">Marathahalli</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="koramangala">
+                                        <span class="text-sm">Koramangala</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="manyata-tech-park">
+                                        <span class="text-sm">Manyata Tech Park</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Star Rating -->
+                        <div class="mb-6">
+                            <div class="filter-header active" data-section="starRating">
+                                <h4 class="font-medium">Star Rating</h4>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div id="starRating" class="filter-content active">
+                                <div class="space-y-2 mt-3">
+                                    <label class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" class="filter-checkbox mr-2" data-filter="5-star">
+                                            <span class="text-sm">5 Star</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">79</span>
+                                    </label>
+                                    <label class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" class="filter-checkbox mr-2" data-filter="4-star">
+                                            <span class="text-sm">4 Star</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">238</span>
+                                    </label>
+                                    <label class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" class="filter-checkbox mr-2" data-filter="3-star">
+                                            <span class="text-sm">3 Star</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">1725</span>
+                                    </label>
+                                    <label class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" class="filter-checkbox mr-2" data-filter="2-star">
+                                            <span class="text-sm">2 Star</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">417</span>
+                                    </label>
+                                    <label class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" class="filter-checkbox mr-2" data-filter="1-star">
+                                            <span class="text-sm">1 Star</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">65</span>
+                                    </label>
+                                    <label class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" class="filter-checkbox mr-2" data-filter="unrated">
+                                            <span class="text-sm">Unrated</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">428</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- User Review Rating -->
+                        <div class="mb-6">
+                            <div class="filter-header active" data-section="userReviewRating">
+                                <h4 class="font-medium">User Review Rating</h4>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div id="userReviewRating" class="filter-content active">
+                                <div class="space-y-2 mt-3">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="rating-excellent">
+                                        <span class="text-sm">Excellent: 4.0+</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="rating-very-good">
+                                        <span class="text-sm">Very Good: 3.5+</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="rating-good">
+                                        <span class="text-sm">Good: 3+</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Area & Attraction -->
+                        <div class="mb-6">
+                            <div class="filter-header active" data-section="areaAttraction">
+                                <h4 class="font-medium">Area & Attraction</h4>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div id="areaAttraction" class="filter-content active">
+                                <div class="space-y-2 mt-3">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="bangalore-cave-temple">
+                                        <span class="text-sm">Bangalore Cave Temple</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="devanahalli-fort">
+                                        <span class="text-sm">Devanahalli Fort</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="st-marks-cathedral">
+                                        <span class="text-sm">St. Marks Cathedral</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="national-gallery">
+                                        <span class="text-sm">National Gallery of Modern Art</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="heritage-centre">
+                                        <span class="text-sm">The Heritage Centre and Aerospace Museum</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="kempegowda-airport">
+                                        <span class="text-sm">Kempegowda International Airport, Bangalore, India</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Amenities -->
+                        <div class="mb-6">
+                            <div class="filter-header active" data-section="amenities">
+                                <h4 class="font-medium">Amenities</h4>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div id="amenities" class="filter-content active">
+                                <div class="space-y-2 mt-3">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="free-cancellation">
+                                        <span class="text-sm">Free Cancellation</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="24-hour-front-desk">
+                                        <span class="text-sm">24 Hour Front Desk</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="ac">
+                                        <span class="text-sm">AC</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="bar">
+                                        <span class="text-sm">Bar</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="wifi">
+                                        <span class="text-sm">Wi-Fi</span>
+                                    </label>
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="filter-checkbox mr-2" data-filter="breakfast">
+                                        <span class="text-sm">Breakfast</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Property Type -->
+                        <div class="mb-6">
+                            <div class="filter-header active" data-section="propertyType">
+                                <h4 class="font-medium">Property Type</h4>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div id="propertyType" class="filter-content active">
+                                <div class="space-y-2 mt-3">
+                                    <label class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" class="filter-checkbox mr-2" data-filter="hotel">
+                                            <span class="text-sm">Hotel</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">2345</span>
+                                    </label>
+                                    <label class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" class="filter-checkbox mr-2" data-filter="villas">
+                                            <span class="text-sm">Villas</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">26</span>
+                                    </label>
+                                    <label class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" class="filter-checkbox mr-2" data-filter="resort">
+                                            <span class="text-sm">Resort</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">25</span>
+                                    </label>
+                                    <label class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" class="filter-checkbox mr-2" data-filter="resort-property">
+                                            <span class="text-sm">Resort Property</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">17</span>
+                                    </label>
+                                    <label class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" class="filter-checkbox mr-2" data-filter="inn">
+                                            <span class="text-sm">Inn</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">129</span>
+                                    </label>
+                                    <label class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" class="filter-checkbox mr-2" data-filter="spa-resort">
+                                            <span class="text-sm">Spa & Resort Property</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">1</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hotel Chain -->
+                        <div class="mb-6">
+                            <div class="filter-header active" data-section="hotelChain">
+                                <h4 class="font-medium">Hotel Chain</h4>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div id="hotelChain" class="filter-content active">
+                                <div class="space-y-2 mt-3">
+                                    <label class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" class="filter-checkbox mr-2" data-filter="windflower-resorts">
+                                            <span class="text-sm">Windflower Resorts</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">1</span>
+                                    </label>
+                                    <label class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" class="filter-checkbox mr-2" data-filter="oberoi-trident">
+                                            <span class="text-sm">Oberoi & Trident Hotels</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">1</span>
+                                    </label>
+                                    <label class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" class="filter-checkbox mr-2" data-filter="sarovar-hotels">
+                                            <span class="text-sm">Sarovar Hotels & Resorts</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">3</span>
+                                    </label>
+                                    <label class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" class="filter-checkbox mr-2" data-filter="hilton-hotels">
+                                            <span class="text-sm">Hilton Hotels & Resorts</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">3</span>
+                                    </label>
+                                    <label class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" class="filter-checkbox mr-2" data-filter="itc-hotels">
+                                            <span class="text-sm">ITC Hotels & Resorts</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">3</span>
+                                    </label>
+                                    <label class="flex items-center justify-between">
+                                        <div class="flex items-center">
+                                            <input type="checkbox" class="filter-checkbox mr-2" data-filter="accor-hotels">
+                                            <span class="text-sm">Accor Hotels & Resorts</span>
+                                        </div>
+                                        <span class="text-sm text-gray-600">8</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hotels List -->
+                <div class="lg:w-3/4">
+                    <!-- Results Header -->
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h2 class="text-xl font-semibold" id="resultsCount">3055 Properties Available</h2>
+                            <p class="text-gray-600" id="searchLocation">in Bangalore, India</p>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <select id="sortBy" onchange="sortHotels()" class="px-3 py-2 border rounded-lg">
+                                <option value="popularity">Sort by Popularity</option>
+                                <option value="price-low">Price: Low to High</option>
+                                <option value="price-high">Price: High to Low</option>
+                                <option value="rating">Rating</option>
+                            </select>
+                            <button onclick="showMap()" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition">
+                                <i class="fas fa-map mr-2"></i>Show on Map
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Promotional Banner -->
+                    <div class="bg-gradient-to-r from-teal-500 to-blue-600 rounded-lg p-6 mb-6 text-white">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-xl font-bold mb-2">Smarter Way to Book Hotels</h3>
+                                <p class="text-sm opacity-90">Book with ₹0 Payment • Pay at Hotel</p>
+                            </div>
+                            @*<button class="bg-orange-500 px-6 py-2 rounded-lg hover:bg-orange-600 transition font-semibold">
+                                Book Now
+                            </button>*@
+                        </div>
+                    </div>
+
+                    <!-- Hotels Grid -->
+                    <div id="hotelsContainer" class="space-y-6">
+                        <!-- Loading skeleton will be inserted here -->
+                    </div>
+
+                    <!-- Load More Button -->
+                    <div class="text-center mt-8">
+                        <button onclick="loadMoreHotels()" id="loadMoreBtn"
+                                class="bg-gray-200 text-gray-700 px-8 py-3 rounded-lg hover:bg-gray-300 transition font-semibold">
+                            Load More Hotels
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map Modal -->
+        <div id="mapModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+            <div class="flex items-center justify-center h-full p-4">
+                <div class="bg-white rounded-lg w-full max-w-5xl h-[80vh] flex flex-col">
+                    <div class="flex justify-between items-center p-4 border-b">
+                        <h3 class="text-lg font-semibold">Hotel Locations</h3>
+                        <button onclick="closeMap()" class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex-grow relative">
+                        <div id="googleMap" class="w-full h-full bg-gray-200"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Guests Modal -->
+        <div id="guestsModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+            <div class="flex items-center justify-center h-full p-4">
+                <div class="bg-white rounded-lg w-full max-w-md p-6 relative">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">Select Rooms & Guests</h3>
+                        <button onclick="closeGuestsModal()" class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    <div id="roomsContainer" class="max-h-80 overflow-y-auto pr-2 space-y-4">
+                        <!-- Room entries will be dynamically added here -->
+                      
+                    </div>
+                    <div class="flex justify-between items-center mt-6">
+                        <button onclick="addRoom()" class="text-green-500 hover:text-green-600 font-semibold">
+                            + Add Room
+                        </button>
+                        <button onclick="removeRoom()" class="text-red-500 hover:text-red-600 font-semibold">
+                            Remove Room
+                        </button>
+                    </div>
+                    <div class="mt-6 text-right">
+                        <button onclick="confirmGuests()" class="bg-orange-500 text-white px-6 py-2 rounded-lg hover:bg-orange-600 transition font-semibold">
+                            Done
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+            let cityAbortController = null;
+            let countryAbortController = null;
+
+            async function fetchAutocomplete(url, term) {
+                const fullUrl = url + "?term=" + encodeURIComponent(term);
+                const res = await fetch(fullUrl);
+                if (!res.ok) throw new Error("API error");
+                return await res.json();
+            }
+
+            function mapApiResults(response, isCountry) {
+                const sourceData = response.data || response.results || response;
+
+                return sourceData.map(item => {
+                    if (isCountry) {
+                        return {
+                            id: item.countryCode,
+                            text: item.countryName + " (" + item.countryCode + ")"
+                        };
+                    } else {
+                        return {
+                            id: item.cityId || item.id,
+                            text: item.displayText || item.text
+                        };
+                    }
+                });
+            }
+
+            async function filterLocationsApi() {
+                const input = document.getElementById("location");
+                const dropdown = document.getElementById("locationDropdown");
+                const term = input.value.trim();
+
+                dropdown.innerHTML = "";
+                if (term.length < 2) {
+                    dropdown.classList.add("hidden");
+                    return;
+                }
+
+                try {
+                    const response = await fetchAutocomplete('@Html.Raw(hotelApiBaseUrl)' + "hotels/searchCityCountry", term);
+                    const results = mapApiResults(response, false);
+
+                    if (results.length === 0) {
+                        dropdown.classList.add("hidden");
+                        return;
+                    }
+
+                    results.forEach(item => {
+                        const div = document.createElement("div");
+                        div.className = `
+    px-4 py-2 text-sm text-gray-800 cursor-pointer
+    hover:bg-blue-500 hover:text-white
+    transition duration-150 ease-in-out
+    border-b last:border-b-0
+`;
+
+                        div.textContent = item.text;
+                        div.onclick = () => {
+                            input.value = item.text;
+                            input.dataset.value = item.id; // hidden selected id
+                            dropdown.classList.add("hidden");
+                        };
+                        dropdown.appendChild(div);
+                    });
+
+                    dropdown.classList.remove("hidden");
+                } catch (e) {
+                    console.error(e);
+                    dropdown.classList.add("hidden");
+                }
+            }
+
+            async function filterNationalitiesApi() {
+                const input = document.getElementById("nationality");
+                const dropdown = document.getElementById("nationalityDropdown");
+                const term = input.value.trim();
+
+                dropdown.innerHTML = "";
+                if (term.length < 2) {
+                    dropdown.classList.add("hidden");
+                    return;
+                }
+
+                try {
+                    const response = await fetchAutocomplete('@Html.Raw(hotelApiBaseUrl)' + "Flight/search-country", term);
+                    const results = mapApiResults(response, true);
+
+                    if (results.length === 0) {
+                        dropdown.classList.add("hidden");
+                        return;
+                    }
+
+                    results.forEach(item => {
+                        const div = document.createElement("div");
+                        div.className = `
+    px-4 py-2 text-sm text-gray-800 cursor-pointer
+    hover:bg-blue-500 hover:text-white
+    transition duration-150 ease-in-out
+    border-b last:border-b-0
+`;
+
+                        div.textContent = item.text;
+                        div.onclick = () => {
+                            input.value = item.text;
+                            input.dataset.value = item.id; // countryCode
+                            dropdown.classList.add("hidden");
+                        };
+                        dropdown.appendChild(div);
+                    });
+
+                    dropdown.classList.remove("hidden");
+                } catch (e) {
+                    console.error(e);
+                    dropdown.classList.add("hidden");
+                }
+            }
+
+            function calculateNights() {
+                const checkin = document.getElementById("checkin").value;
+                const checkout = document.getElementById("checkout").value;
+                const nightsInput = document.getElementById("nights");
+
+                if (checkin && checkout) {
+                    const d1 = new Date(checkin);
+                    const d2 = new Date(checkout);
+                    const diffTime = d2 - d1;
+                    const diffDays = diffTime / (1000 * 60 * 60 * 24);
+                    nightsInput.value = diffDays > 0 ? diffDays : 0;
+                }
+            }
+        </script>
+
+
+
+
+        <script>
+            // --- 1. Global Variables (State Management) ---
+            let hotelsData = [];
+            let filteredHotels = [];
+
+            // Guests Modal Data
+            let rooms = [
+                { adults: 2, children: 0, childAges: [] }
+            ];
+
+            // --- 2. Initialize App on Load ---
+            document.addEventListener('DOMContentLoaded', function () {
+
+                // A. Set Default UI State
+                setDefaultDates();
+                const guestsInput = document.getElementById('guestsInput');
+                if (guestsInput) guestsInput.value = '1 Room, 2 Adults';
+
+                // B. Load Data from LocalStorage
+                loadDataFromStorage();
+
+                // C. Restore Search Header Params (Check-in/Location text)
+                restoreSearchParams();
+
+                // D. Setup Event Listeners (Filters, Search, Dropdowns)
+                setupEventListeners();
+                setupFilterHeaders();
+            });
+
+            // --- Core Data Loading Function ---
+            function loadDataFromStorage() {
+                const storedData = localStorage.getItem('searchResultData');
+                const container = document.getElementById('hotelsContainer');
+
+                if (storedData) {
+                    try {
+                        const apiResponse = JSON.parse(storedData);
+                        console.log("Full API Response Loaded:", apiResponse);
+
+                        // --- DATA EXTRACTION LOGIC (Handle different API structures) ---
+                        if (apiResponse.hotels && Array.isArray(apiResponse.hotels)) {
+                            hotelsData = apiResponse.hotels;
+                        } else if (Array.isArray(apiResponse)) {
+                            hotelsData = apiResponse;
+                        } else if (apiResponse.data && apiResponse.data.hotels) {
+                            hotelsData = apiResponse.data.hotels;
+                        }
+
+                        // Global Variables Set karna
+                        filteredHotels = [...hotelsData];
+
+                        // Initial Render
+                        updateResultCount(filteredHotels.length);
+                        renderHotels(filteredHotels);
+
+                    } catch (e) {
+                        console.error("JSON Parse Error:", e);
+                        container.innerHTML = '<div class="p-4 text-center text-red-500">Error reading data. Please try searching again.</div>';
+                    }
+                } else {
+                    console.warn("No data in localStorage");
+                    container.innerHTML = '<div class="p-4 text-center">No search results found. Please search again from Home.</div>';
+                    updateResultCount(0);
+                }
+            }
+
+            // --- 3. Render Function (Card Generation) ---
+            // --- 3. Render Function ---
+            function renderHotels(hotelsToRender) {
+                const container = document.getElementById('hotelsContainer');
+
+                if (!hotelsToRender || !Array.isArray(hotelsToRender)) {
+                    hotelsToRender = filteredHotels;
+                }
+
+                if (hotelsToRender.length === 0) {
+                    container.innerHTML = `
+                            <div class="text-center py-8">
+                                <p class="text-gray-500 text-lg">No hotels match your filters.</p>
+                                <button onclick="clearFilters()" class="mt-2 text-blue-500 hover:underline">Clear all filters</button>
+                            </div>`;
+                    return;
+                }
+
+                const html = hotelsToRender.map(hotel => {
+                    // FIX: Changed placeholder URL to placehold.co
+                    const imageUrl = hotel.thumbnailImage || hotel.image || 'https://placehold.co/400x300?text=No+Image';
+
+                    const name = hotel.hotelName || hotel.name || 'Unnamed Hotel';
+                    const rating = Math.floor(hotel.hotelRating || hotel.rating || 0);
+                    const address = hotel.address || (hotel.cityName ? `${hotel.cityName}, ${hotel.countryName || ''}` : 'Address Unavailable');
+                    const price = hotel.minPrice || hotel.price || 0;
+                    const code = hotel.hotelCode || hotel.id;
+                    const reviewCount = hotel.reviews || 0;
+
+                    return `
+                        <div class="hotel-card bg-white rounded-lg shadow-lg overflow-hidden relative mb-4 transition hover:shadow-xl">
+                            <div class="flex flex-col md:flex-row">
+                                <div class="md:w-1/3 relative">
+                                    <img src="${imageUrl}"
+                                            class="w-full h-48 md:h-full object-cover"
+                                            alt="${name}"
+                                            onerror="this.onerror=null;this.src='https://placehold.co/400x300?text=Image+Unavailable';">
+
+                                    ${hotel.discount ? `<div class="absolute top-2 left-2 bg-red-500 text-white px-2 py-1 rounded text-sm font-semibold">${hotel.discount}% OFF</div>` : ''}
+                                </div>
+
+                                <div class="md:w-2/3 p-6 flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex justify-between items-start">
+                                            <div>
+                                                <h3 class="text-xl font-bold text-gray-800">${name}</h3>
+                                                <div class="text-yellow-400 text-sm mt-1">
+                                                    ${rating > 0 ? '<i class="fas fa-star"></i>'.repeat(rating) : '<span class="text-gray-400 text-xs">Unrated</span>'}
+                                                    <span class="text-gray-400 text-xs ml-1">(${reviewCount} reviews)</span>
+                                                </div>
+                                            </div>
+                                            <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs font-bold">${rating}/5</span>
+                                        </div>
+                                        <p class="text-gray-600 text-sm mt-2"><i class="fas fa-map-marker-alt mr-1 text-red-500"></i> ${address}</p>
+
+                                        <div class="flex flex-wrap gap-2 mt-3">
+                                            ${(hotel.facilities || ['Free Wi-Fi', 'AC']).slice(0, 3).map(f =>
+                        `<span class="bg-blue-50 text-blue-600 px-2 py-1 rounded text-xs border border-blue-100">${f}</span>`
+                    ).join('')}
+                                        </div>
+                                    </div>
+
+                                    <div class="flex justify-between items-end mt-4 border-t pt-4">
+                                        <div>
+                                            ${hotel.originalPrice ? `<span class="text-gray-400 line-through text-xs">₹${hotel.originalPrice}</span>` : ''}
+                                            <div class="flex items-baseline">
+                                                <span class="text-2xl font-bold text-gray-800">₹${price.toLocaleString()}</span>
+                                                <span class="text-xs text-gray-500 ml-1">/ night</span>
+                                            </div>
+                                            <p class="text-[10px] text-gray-500">+ Taxes & Fees</p>
+                                        </div>
+                                       <button onclick="viewRooms('${code}')" class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-2 rounded-lg font-semibold transition shadow-md">
+                                        View Rooms
+                                    </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        `;
+                }).join('');
+
+                container.innerHTML = html;
+            }
+
+            // --- 4. Filtering Logic (Real Client-Side) ---
+            function applyFilters() {
+                const checkedFilters = Array.from(document.querySelectorAll('.filter-checkbox:checked')).map(cb => cb.dataset.filter);
+
+                // Start filtering from the original data
+                let result = [...hotelsData];
+
+                if (checkedFilters.length > 0) {
+
+                    // A. Star Rating Filter
+                    const starFilters = checkedFilters.filter(f => f.includes('-star'));
+                    if (starFilters.length > 0) {
+                        result = result.filter(h => {
+                            const r = Math.floor(h.hotelRating || h.rating || 0);
+                            if (starFilters.includes('5-star') && r === 5) return true;
+                            if (starFilters.includes('4-star') && r === 4) return true;
+                            if (starFilters.includes('3-star') && r === 3) return true;
+                            if (starFilters.includes('2-star') && r === 2) return true;
+                            if (starFilters.includes('1-star') && r === 1) return true;
+                            return false;
+                        });
+                    }
+
+                    // B. Price Range Filter
+                    const priceFilters = checkedFilters.filter(f => f.startsWith('price-'));
+                    if (priceFilters.length > 0) {
+                        result = result.filter(h => {
+                            const p = h.minPrice || h.price || 0;
+                            if (priceFilters.includes('price-low') && p < 2000) return true;
+                            if (priceFilters.includes('price-mid') && p >= 2000 && p <= 5000) return true;
+                            if (priceFilters.includes('price-high') && p > 5000) return true;
+                            // Add logic for specific ranges like 1-2000 if needed based on your checkbox data-filter values
+                            return false;
+                        });
+                    }
+                }
+
+                // Update State & Render
+                filteredHotels = result;
+                updateResultCount(filteredHotels.length);
+                renderHotels(filteredHotels);
+            }
+
+            function sortHotels() {
+                const sortBy = document.getElementById('sortBy').value;
+                let sorted = [...filteredHotels];
+
+                switch (sortBy) {
+                    case 'price-low':
+                        sorted.sort((a, b) => (a.minPrice || 0) - (b.minPrice || 0));
+                        break;
+                    case 'price-high':
+                        sorted.sort((a, b) => (b.minPrice || 0) - (a.minPrice || 0));
+                        break;
+                    case 'rating':
+                        sorted.sort((a, b) => (b.hotelRating || 0) - (a.hotelRating || 0));
+                        break;
+                    default: // Popularity (fallback or random shuffle for demo)
+                        break;
+                }
+                renderHotels(sorted);
+            }
+
+            function clearFilters() {
+                document.querySelectorAll('.filter-checkbox').forEach(cb => cb.checked = false);
+                filteredHotels = [...hotelsData];
+                renderHotels(filteredHotels);
+                updateResultCount(filteredHotels.length);
+            }
+
+            // --- 5. Helper Functions ---
+
+            function viewRooms(hotelCode) {
+                window.location.href = "/HotelDetailsView/HotelDetailsView?hotelCode=" + encodeURIComponent(hotelCode);
+            }
+
+            function updateResultCount(count) {
+                const countEl = document.getElementById('resultsCount');
+                if (countEl) countEl.textContent = `${count} Properties Available`;
+            }
+
+            function setDefaultDates() {
+                const today = new Date();
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                if (document.getElementById('checkin')) document.getElementById('checkin').value = today.toISOString().split('T')[0];
+                if (document.getElementById('checkout')) document.getElementById('checkout').value = tomorrow.toISOString().split('T')[0];
+            }
+
+            function restoreSearchParams() {
+                const storedParams = localStorage.getItem('searchParams');
+                if (storedParams) {
+                    try {
+                        const params = JSON.parse(storedParams);
+                        if (document.getElementById('location')) document.getElementById('location').value = params.locationName || '';
+                        if (document.getElementById('checkin') && params.checkIn) document.getElementById('checkin').value = params.checkIn;
+                        if (document.getElementById('checkout') && params.checkOut) document.getElementById('checkout').value = params.checkOut;
+                        if (document.getElementById('searchLocation')) document.getElementById('searchLocation').textContent = `in ${params.locationName || 'Search Location'}`;
+                    } catch (e) { console.error("Params Error", e); }
+                }
+            }
+
+            function setupEventListeners() {
+                // Filter Checkboxes
+                document.querySelectorAll('.filter-checkbox').forEach(checkbox => {
+                    checkbox.addEventListener('change', applyFilters);
+                });
+
+                // Location Dropdown Logic
+                const locationInput = document.getElementById('location');
+                const locationDropdown = document.getElementById('locationDropdown');
+
+                if (locationInput) {
+                    locationInput.addEventListener('input', function (e) {
+                        // Logic for location auto-complete (mocked for now to just hide)
+                        if (locationDropdown) locationDropdown.classList.add('hidden');
+                    });
+                }
+
+                document.addEventListener('click', function (e) {
+                    if (locationInput && locationDropdown && !locationInput.contains(e.target) && !locationDropdown.contains(e.target)) {
+                        locationDropdown.classList.add('hidden');
+                    }
+                });
+
+                // Modal Close on Outside Click
+                const mapModal = document.getElementById('mapModal');
+                const guestsModal = document.getElementById('guestsModal');
+                if (mapModal) mapModal.addEventListener('click', function (e) { if (e.target === this) closeMap(); });
+                if (guestsModal) guestsModal.addEventListener('click', function (e) { if (e.target === this) closeGuestsModal(); });
+            }
+
+            function setupFilterHeaders() {
+                document.querySelectorAll('.filter-header').forEach(header => {
+                    header.addEventListener('click', function () {
+                        const sectionId = this.getAttribute('data-section');
+                        toggleFilter(sectionId, this);
+                    });
+                });
+            }
+
+            function toggleFilter(sectionId, headerElement) {
+                const content = document.getElementById(sectionId);
+                if (content) {
+                    content.classList.toggle('active');
+                    headerElement.classList.toggle('active');
+                    const icon = headerElement.querySelector('i');
+                    if (icon) {
+                        if (content.classList.contains('active')) {
+                            icon.classList.replace('fa-chevron-down', 'fa-chevron-up');
+                        } else {
+                            icon.classList.replace('fa-chevron-up', 'fa-chevron-down');
+                        }
+                    }
+                }
+            }
+
+            // --- 6. Modal & Search Actions ---
+
+            function loadMoreHotels() {
+                alert("Client-side pagination not implemented in this demo.");
+            }
+
+            // 🟢 YE WALA CODE PASTE KARO (PASTE THIS)
+            async function searchHotels() {
+                const btn = document.querySelector('button[onclick="searchHotels()"]');
+
+                // --- 1. Validation ---
+                const locationInput = document.getElementById('location');
+                const cityId = locationInput.dataset.value; // Dropdown se set hua hidden ID
+
+                const nationalityInput = document.getElementById('nationality');
+                const countryCode = nationalityInput.dataset.value; // Dropdown se set hua hidden ID
+
+                const checkIn = document.getElementById('checkin').value;
+                const checkOut = document.getElementById('checkout').value;
+
+                // Validations
+                if (!cityId) { alert("Please select a valid location from the list."); return; }
+                if (!checkIn) { alert("Please select Check-in Date."); return; }
+                if (!checkOut) { alert("Please select Check-out Date."); return; }
+
+                // --- 2. Payload Creation ---
+                // 'rooms' variable tumhare global scope me already hai (Section 1 me defined hai)
+                const apiRooms = rooms.map(r => ({
+                    adults: parseInt(r.adults) || 1,
+                    children: parseInt(r.children) || 0,
+                    childrenAges: r.childAges || []
+                }));
+
+                const finalPayload = {
+                    cityId: parseInt(cityId),
+                    checkIn: checkIn,
+                    checkOut: checkOut,
+                    noOfRooms: apiRooms.length,
+                    rooms: apiRooms,
+                    guestNationality: countryCode || "IN",
+                    nationality: countryCode || "IN",
+                    minBudget: null,
+                    maxBudget: null,
+                    minStarRating: null,
+                    maxStarRating: null,
+                    sortBy: "price",
+                    page: 1,
+                    pageSize: 10
+                };
+
+                console.log("Final Payload Sending:", finalPayload);
+
+                // --- 3. UI Loading State ---
+                const originalText = btn.innerText;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Searching...';
+                btn.disabled = true;
+
+                // --- 4. API Call (Fetch) ---
+                try {
+                    const response = await fetch('@Html.Raw(hotelApiBaseUrl)' + "hotels/search", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(finalPayload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`API Error: ${response.status}`);
+                    }
+
+                    const resData = await response.json();
+                    console.log("API Response:", resData);
+
+                    // --- 5. Success Handling ---
+
+                    // A. Result ko LocalStorage me save karo
+                    localStorage.setItem('searchResultData', JSON.stringify(resData));
+
+                    // B. Search Params ko display ke liye save karo
+                    const totalGuests = apiRooms.reduce((acc, curr) => acc + curr.adults + curr.children, 0);
+                    const searchParams = {
+                        locationName: locationInput.value,
+                        checkIn: checkIn,
+                        checkOut: checkOut,
+                        guests: totalGuests,
+                        roomCount: apiRooms.length
+                    };
+                    localStorage.setItem('searchParams', JSON.stringify(searchParams));
+
+                    // C. Page Reload (Taki nayi values render ho jayein)
+                    window.location.reload();
+
+                } catch (error) {
+                    console.error("Search Failed:", error);
+                    alert("Something went wrong while searching. Please try again.");
+                } finally {
+                    // Reset Button
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            }
+
+            let mapInstance = null; // Map object store karne ke liye global var
+
+            function showMap() {
+                const m = document.getElementById('mapModal');
+                if (m) m.classList.remove('hidden');
+
+                // Agar hotels nahi hain to return kar jao
+                if (!filteredHotels || filteredHotels.length === 0) {
+                    alert("No hotels to show on map.");
+                    return;
+                }
+
+                // Google Maps load hone ka wait aur Map initialize
+                if (typeof google === 'undefined') {
+                    alert("Google Maps API loaded nahi hai. Check API Key.");
+                    return;
+                }
+
+                // Pehla hotel utha lo center point set karne ke liye
+                // Note: API response keys check kar lena (camelCase ya PascalCase)
+                // Tumhare C# me PascalCase hai (Latitude), lekin JSON serialize hokar usually camelCase (latitude) ho jata hai.
+                // Maine dono handle kiye hain niche.
+                const firstHotel = filteredHotels.find(h => (h.latitude || h.Latitude) && (h.longitude || h.Longitude));
+
+                if (!firstHotel) {
+                    alert("Kisi bhi hotel ka valid Latitude/Longitude nahi mila.");
+                    return;
+                }
+
+                const centerLat = parseFloat(firstHotel.latitude || firstHotel.Latitude);
+                const centerLng = parseFloat(firstHotel.longitude || firstHotel.Longitude);
+
+                // Map Options
+                const mapOptions = {
+                    center: { lat: centerLat, lng: centerLng },
+                    zoom: 12,
+                    mapTypeId: google.maps.MapTypeId.ROADMAP
+                };
+
+                // Map Render karo 'googleMap' div me
+                mapInstance = new google.maps.Map(document.getElementById("googleMap"), mapOptions);
+
+                // Markers Add karo
+                const infoWindow = new google.maps.InfoWindow();
+
+                filteredHotels.forEach(hotel => {
+                    const lat = parseFloat(hotel.latitude || hotel.Latitude);
+                    const lng = parseFloat(hotel.longitude || hotel.Longitude);
+
+                    // Agar lat/lng 0 ya null hai to skip karo
+                    if (!lat || !lng) return;
+
+                    const marker = new google.maps.Marker({
+                        position: { lat: lat, lng: lng },
+                        map: mapInstance,
+                        title: hotel.hotelName || hotel.HotelName,
+                        animation: google.maps.Animation.DROP
+                    });
+
+                    // Info Window content (Naam aur Price)
+                    const contentString = `
+            <div style="width: 200px;">
+                <h3 style="font-weight:bold; margin-bottom:5px;">${hotel.hotelName || hotel.HotelName}</h3>
+                <p style="color:green; font-weight:bold;">₹${(hotel.minPrice || hotel.MinPrice).toLocaleString()}</p>
+                <p style="font-size:12px; color:gray;">${hotel.address || hotel.Address}</p>
+                <button onclick="viewRooms('${hotel.hotelCode || hotel.HotelCode}')" 
+                        style="background:#f97316; color:white; border:none; padding:5px 10px; border-radius:4px; margin-top:5px; cursor:pointer;">
+                    View Rooms
+                </button>
+            </div>
+        `;
+
+                    // Marker Click Event
+                    marker.addListener("click", () => {
+                        infoWindow.setContent(contentString);
+                        infoWindow.open(mapInstance, marker);
+                    });
+                });
+            }
+
+            function closeMap() {
+                const m = document.getElementById('mapModal');
+                if (m) m.classList.add('hidden');
+
+                // Map instance ko clear karne ki zaroorat nahi, agli baar naya ban jayega
+                // Lekin performance ke liye purana data clean kar sakte ho agar chaho
+            }
+
+            function closeMap() {
+                const m = document.getElementById('mapModal');
+                if (m) m.classList.add('hidden');
+            }
+
+            function showGuestsModal() {
+                renderRooms();
+                const m = document.getElementById('guestsModal');
+                if (m) m.classList.remove('hidden');
+            }
+
+            function closeGuestsModal() {
+                const m = document.getElementById('guestsModal');
+                if (m) m.classList.add('hidden');
+            }
+
+            // --- 7. Guest Room Logic ---
+
+            function renderRooms() {
+                const roomsContainer = document.getElementById('roomsContainer');
+                if (!roomsContainer) return;
+
+                roomsContainer.innerHTML = '';
+                rooms.forEach((room, index) => {
+                    const roomDiv = document.createElement('div');
+                    roomDiv.className = 'border-b pb-4';
+                    roomDiv.innerHTML = `
+                                        <h4 class="font-semibold mb-2">Room ${index + 1}</h4>
+                                        <div class="mb-2">
+                                            <label class="block text-sm text-gray-600 mb-1">Adult (12+ yrs)</label>
+                                            <div class="flex items-center space-x-2">
+                                                <button onclick="updateGuests(${index}, 'adults', -1)" class="px-2 py-1 border rounded hover:bg-gray-100">-</button>
+                                                <span class="w-8 text-center">${room.adults}</span>
+                                                <button onclick="updateGuests(${index}, 'adults', 1)" class="px-2 py-1 border rounded hover:bg-gray-100">+</button>
+                                            </div>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="block text-sm text-gray-600 mb-1">Child (< 12 yrs)</label>
+                                            <div class="flex items-center space-x-2">
+                                                <button onclick="updateGuests(${index}, 'children', -1)" class="px-2 py-1 border rounded hover:bg-gray-100">-</button>
+                                                <span class="w-8 text-center">${room.children}</span>
+                                                <button onclick="updateGuests(${index}, 'children', 1)" class="px-2 py-1 border rounded hover:bg-gray-100">+</button>
+                                            </div>
+                                        </div>
+                                    `;
+                    roomsContainer.appendChild(roomDiv);
+                });
+            }
+
+            function updateGuests(roomIndex, type, change) {
+                const room = rooms[roomIndex];
+                if (type === 'adults') {
+                    room.adults = Math.max(1, room.adults + change);
+                } else if (type === 'children') {
+                    room.children = Math.max(0, room.children + change);
+                }
+                renderRooms();
+            }
+
+            function addRoom() {
+                rooms.push({ adults: 2, children: 0, childAges: [] });
+                renderRooms();
+            }
+
+            function removeRoom() {
+                if (rooms.length > 1) {
+                    rooms.pop();
+                    renderRooms();
+                }
+            }
+
+            function confirmGuests() {
+                const totalRooms = rooms.length;
+                const totalAdults = rooms.reduce((sum, room) => sum + room.adults, 0);
+                const totalChildren = rooms.reduce((sum, room) => sum + room.children, 0);
+
+                const guestInput = document.getElementById('guestsInput');
+                if (guestInput) {
+                    guestInput.value = `${totalRooms} Room(s), ${totalAdults} Adult(s)${totalChildren > 0 ? `, ${totalChildren} Child(ren)` : ''}`;
+                }
+                closeGuestsModal();
+            }
+            function viewRooms(code) {
+                // agar sirf page open karna hai
+                window.location.href = "/HotelDetailsView/HotelDetailsView?hotelCode=" + encodeURIComponent(code);
+
+                // agar code bhi pass karna ho future me:
+                // window.location.href = "http://localhost:57999/HotelDetailsView/HotelDetailsView?code=" + encodeURIComponent(code);
+            }
+        </script>
+    </body>
+@*}*@

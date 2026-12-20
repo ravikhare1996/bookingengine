@@ -1,0 +1,707 @@
+@model ALNASA.PORTAL.BOL.Admin.tGSTSettings
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    var Model = ViewData.Model;
+
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBeginCompany";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+
+    string permissions = ViewBag.Permissions;
+
+}
+<script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+@using (Ajax.BeginForm("SaveGSTSettings", "Company", options))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.CompanyId)
+    @Html.HiddenFor(model => model.JSONGSTSettingDetails)
+    @Html.HiddenFor(model => model.JSONGSTRoomCharges)
+    <div class="col-md-12">
+        <div class="nav-tabs-custom">
+            <ul class="nav nav-tabs">
+                <li class="active"><a href="#divCompanySettings" data-toggle="tab">GST Settings</a></li>
+                @if (permissions.ToArray().Length >= 3 && permissions.ToArray()[2] == '1')
+                {
+                    <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                        <a class='btn btn-primary btn-xs' onclick='fnOpenAuditLog("tCompanySettings","@Model.GSTID",1)'><i class="fa fa-table"></i><span></span></a>
+                    </div>
+                }
+            </ul>
+            <div class="tab-content" style="overflow:auto">
+                <div class="active tab-pane" id="divCompanySettings">
+                    <div class="form-horizontal">
+                        <div class="col-md-12">
+                            <table cellpadding="0" cellspacing="0" width="100%">
+                                <tr>
+                                    <td style="Width:20%"></td>
+                                    <td style="Width:10%;text-align:center;font-weight:bold">@Labels_Admin.SGST</td>
+                                    <td style="Width:4%"></td>
+                                    <td style="Width:10%;text-align:center;font-weight:bold">@Labels_Admin.CGST</td>
+                                    <td style="Width:4%"></td>
+                                    <td style="Width:10%;text-align:center;font-weight:bold">@Labels_Admin.IGST</td>
+                                    <td style="Width:32%"></td>
+                                    <td style="Width:10%"></td>
+                                </tr>
+                                <tr><td colspan="7" style="font-size:0.03pt;height:10px"></td></tr>
+                                <tr>
+                                    <td style="text-align:right;padding-right:5px">@Html.RawLabelFor(model => model.Ticketing_SGST, htmlAttributes: new { @class = "control-label" })</td>
+                                    <td>@Html.EditorFor(model => model.Ticketing_SGST, new { htmlAttributes = new { @class = "form-control", @style="text-align:right" } })</td>
+                                    <td>@Html.ValidationMessageFor(model => model.Ticketing_SGST, "", new { @class = "text-danger errorIcon-Style" })</td>
+                                    <td>@Html.EditorFor(model => model.Ticketing_CGST, new { htmlAttributes = new { @class = "form-control", @style = "text-align:right" } })</td>
+                                    <td>@Html.ValidationMessageFor(model => model.Ticketing_CGST, "", new { @class = "text-danger errorIcon-Style" })</td>
+                                    <td>@Html.EditorFor(model => model.Ticketing_IGST, new { htmlAttributes = new { @class = "form-control", @style = "text-align:right" } })</td>
+                                    <td>@Html.ValidationMessageFor(model => model.Ticketing_IGST, "", new { @class = "text-danger errorIcon-Style" })</td>
+                                </tr>
+                                <tr><td colspan="7" style="font-size:0.03pt;height:15px"></td></tr>
+                                <tr>
+                                    <td style="text-align:right;padding-right:5px">@Html.RawLabelFor(model => model.Mofa_SGST, htmlAttributes: new { @class = "control-label" })</td>
+                                    <td>@Html.EditorFor(model => model.Mofa_SGST, new { htmlAttributes = new { @class = "form-control", @style = "text-align:right" } })</td>
+                                    <td>@Html.ValidationMessageFor(model => model.Mofa_SGST, "", new { @class = "text-danger errorIcon-Style" })</td>
+                                    <td>@Html.EditorFor(model => model.Mofa_CGST, new { htmlAttributes = new { @class = "form-control", @style = "text-align:right" } })</td>
+                                    <td>@Html.ValidationMessageFor(model => model.Mofa_CGST, "", new { @class = "text-danger errorIcon-Style" })</td>
+                                    <td>@Html.EditorFor(model => model.Mofa_IGST, new { htmlAttributes = new { @class = "form-control", @style = "text-align:right" } })</td>
+                                    <td>@Html.ValidationMessageFor(model => model.Mofa_IGST, "", new { @class = "text-danger errorIcon-Style" })</td>
+                                </tr>
+                                <tr><td colspan="7" style="font-size:0.03pt;height:15px"></td></tr>
+                                <tr>
+                                    <td style="text-align:right;padding-right:5px">@Html.RawLabelFor(model => model.Hotel1_CGST, htmlAttributes: new { @class = "control-label" })</td>
+                                    <td colspan="3" style="font-weight:bold;padding-left:5px;">If Hotel Room Charges are greater than : </td>
+                                    <td colspan="2" >@Html.EditorFor(model => model.HotelRoomChargesLimit, new { htmlAttributes = new { @class = "form-control", @style = "text-align:right" } })</td>
+                                    <td style="font-weight:bold;padding-left:5px;">&nbsp;&nbsp;then</td>
+                                </tr>
+                                <tr><td colspan="7" style="font-size:0.03pt;height:15px"></td></tr>
+                                <tr>
+                                    <td></td>
+                                    <td>@Html.EditorFor(model => model.Hotel1_SGST, new { htmlAttributes = new { @class = "form-control", @style = "text-align:right" } })</td>
+                                    <td>@Html.ValidationMessageFor(model => model.Hotel1_SGST, "", new { @class = "text-danger errorIcon-Style" })</td>
+                                    <td>@Html.EditorFor(model => model.Hotel1_CGST, new { htmlAttributes = new { @class = "form-control", @style = "text-align:right" } })</td>
+                                    <td>@Html.ValidationMessageFor(model => model.Hotel1_CGST, "", new { @class = "text-danger errorIcon-Style" })</td>
+                                    <td>@Html.EditorFor(model => model.Hotel1_IGST, new { htmlAttributes = new { @class = "form-control", @style = "text-align:right" } })</td>
+                                    <td style="font-weight:bold;padding-left:5px;">&nbsp;&nbsp;else @Html.ValidationMessageFor(model => model.Hotel1_IGST, "", new { @class = "text-danger errorIcon-Style" })</td>
+                                </tr>
+                                <tr><td colspan="7" style="font-size:0.03pt;height:15px"></td></tr>
+                                <tr>
+                                    <td></td>
+                                    <td>@Html.EditorFor(model => model.Hotel2_SGST, new { htmlAttributes = new { @class = "form-control", @style = "text-align:right" } })</td>
+                                    <td>@Html.ValidationMessageFor(model => model.Hotel2_SGST, "", new { @class = "text-danger errorIcon-Style" })</td>
+                                    <td>@Html.EditorFor(model => model.Hotel2_CGST, new { htmlAttributes = new { @class = "form-control", @style = "text-align:right" } })</td>
+                                    <td>@Html.ValidationMessageFor(model => model.Hotel2_CGST, "", new { @class = "text-danger errorIcon-Style" })</td>
+                                    <td>@Html.EditorFor(model => model.Hotel2_IGST, new { htmlAttributes = new { @class = "form-control", @style = "text-align:right" } })</td>
+                                    <td>@Html.ValidationMessageFor(model => model.Hotel2_IGST, "", new { @class = "text-danger errorIcon-Style" })</td>
+                                </tr>
+                                <tr><td colspan="7" style="font-size:0.03pt;height:15px"></td></tr>
+                                <tr>
+                                    <td style="text-align:right;padding-right:5px">@Html.RawLabelFor(model => model.Service_GST, htmlAttributes: new { @class = "control-label" })</td>
+                                    <td>@Html.EditorFor(model => model.Service_GST, new { htmlAttributes = new { @class = "form-control", @style = "text-align:right" } })</td>
+                                    <td>@Html.ValidationMessageFor(model => model.Service_GST, "", new { @class = "text-danger errorIcon-Style" })</td>
+                                </tr>
+                                <tr><td colspan="7" style="font-size:0.03pt;height:15px"></td></tr>
+                                <tr>
+                                    <td style="text-align:right;padding-right:5px">@Html.RawLabelFor(model => model.TDS, htmlAttributes: new { @class = "control-label" })</td>
+                                    <td>@Html.EditorFor(model => model.TDS, new { htmlAttributes = new { @class = "form-control", @style = "text-align:right" } })</td>
+                                    <td>@Html.ValidationMessageFor(model => model.TDS, "", new { @class = "text-danger errorIcon-Style" })</td>
+                                </tr>
+                                <tr><td colspan="7" style="font-size:0.03pt;height:15px"></td></tr>
+                                <tr>
+                                    <td></td>
+                                    <td colspan="7" style="font-weight:bold">Sales</td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td colspan="6">
+                                        <table class="table tree-1 table-bordered table-condensed" style="padding:15px 20px;padding-left:0px;">
+                                            <thead>
+                                                <tr>
+                                                    <th style="width:25%;text-align:center">@Labels_Admin.Item</th>
+                                                    <th style="width:15%;text-align:center">@Labels_Admin.Type</th>
+                                                    <th style="width:12%;text-align:center">@Labels_Admin.SGST</th>
+                                                    <th style="width:12%;text-align:center">@Labels_Admin.CGST</th>
+                                                    <th style="width:12%;text-align:center">@Labels_Admin.IGST</th>
+                                                    <th style="width:5%"></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td class="form-group">
+                                                        <select class="form-control" id="cmbItems" name="cmbItems"></select>
+                                                    </td>
+                                                    <td class="form-group">
+                                                        <select class="form-control" id="cmbTypes" name="cmbTypes"></select>
+                                                    </td>
+                                                    <td>
+                                                        <input class="form-control" id="txtSGST" style="text-align:right" maxlength="6" type="text" value="0" />
+                                                    </td>
+                                                    <td>
+                                                        <input class="form-control" id="txtCGST" style="text-align:right" maxlength="6" type="text" value="0" />
+                                                    </td>
+                                                    <td>
+                                                        <input class="form-control" id="txtIGST" style="text-align:right" maxlength="6" type="text" value="0" />
+                                                    </td>
+                                                    <td align="right">
+                                                        <button id="btnAddTTD" type="button" class="btn btn-primary btn-sm">
+                                                            <span class="glyphicon glyphicon-plus"></span>
+                                                            <span>@Common.Add</span>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                                <tr id="trTemplateItem" style="display:none">
+                                                    <td></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+                                <tr><td colspan="7" style="font-size:0.03pt;height:15px"></td></tr>
+                                <tr style="display:none">
+                                    <td></td>
+                                    <td colspan="7" style="font-weight:bold">Hotel</td>
+                                </tr>
+                                <tr style="display:none">
+                                    <td></td>
+                                    <td colspan="6">
+                                        <table class="table tree-1 table-bordered table-condensed" style="padding:15px 20px;padding-left:0px;">
+                                            <thead>
+                                                <tr>
+                                                    <th style="width:40%;text-align:center">Room Charges</th>
+                                                    <th style="width:12%;text-align:center">@Labels_Admin.SGST</th>
+                                                    <th style="width:12%;text-align:center">@Labels_Admin.CGST</th>
+                                                    <th style="width:12%;text-align:center">@Labels_Admin.IGST</th>
+                                                    <th style="width:5%"></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td class="form-group">
+                                                        <select class="form-control" id="cmbCharges" name="cmbCharges"></select>
+                                                    </td>
+                                                    <td>
+                                                        <input class="form-control" id="txtSGSTH" style="text-align:right" maxlength="6" type="text" value="0" />
+                                                    </td>
+                                                    <td>
+                                                        <input class="form-control" id="txtCGSTH" style="text-align:right" maxlength="6" type="text" value="0" />
+                                                    </td>
+                                                    <td>
+                                                        <input class="form-control" id="txtIGSTH" style="text-align:right" maxlength="6" type="text" value="0" />
+                                                    </td>
+                                                    <td align="right">
+                                                        <button id="btnAddH" type="button" class="btn btn-primary btn-sm">
+                                                            <span class="glyphicon glyphicon-plus"></span>
+                                                            <span>@Common.Add</span>
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                                <tr id="trTemplateRoomCharge" style="display:none">
+                                                    <td></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td colspan="6">
+                                        <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                                            <span class="glyphicon glyphicon-floppy-disk"> </span>
+                                            <span>@Common.Save</span>
+                                        </button>
+                                        <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                                            <span class="fa fa-refresh"></span>
+                                            <span>@Common.Reset</span>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </table>
+                            
+                        </div>
+                    </div>
+                </div>
+                <!-- /.tab-pane -->
+            </div>
+            <!-- /.tab-content -->
+        </div>
+        <!-- /.nav-tabs-custom -->
+    </div>
+    <script type="text/javascript">
+        function OnSuccessSave(data) {
+            var queryResult = $.parseJSON(data);
+            if (queryResult.ErrorNo == 0) {
+                currentTabIndex = 0;
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            }
+        }
+
+        function OnBeginCompany() {
+            $(".bgLoading").show();
+        }
+
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#btnsubmit").hide();
+            $.common.ViewMode("divCompanySettings");
+        }
+
+        $("#btnsubmit").on("click", function () {
+            $.common.ValidateForm();
+            //$("#form0").valid();
+            var isValid = true;
+            if ($.common.editRow) {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Save the edit row first.");
+                return false;
+            }
+            $("#JSONGSTSettingDetails").val(JSON.stringify(lstItemGSTDetails));
+            $("#JSONGSTRoomCharges").val(JSON.stringify(lstRoomChargesDetails));
+            return;
+        });
+    </script>
+
+    @*item gst Details*@
+    <script type="text/javascript">
+        var jsonGSTSettingDetails=@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.JSONGSTSettingDetails));
+        var lstItemGSTDetails = $.parseJSON(jsonGSTSettingDetails);
+        if (jsonGSTSettingDetails == '"[]"') lstItemGSTDetails= $.parseJSON("[]");
+        var lstTypes = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Types)));
+        var lstItems = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Items)));
+        var editMode = true;
+        $.common.editRow = 0;
+        //cmbTypes cmbItems
+        $("#cmbTypes").select2({
+            data: lstTypes,
+            placeholder: "@Common.Select",
+            width: "100%",
+        });
+        $("#cmbTypes").val("1").trigger("change");
+
+        $("#cmbItems").select2({
+            data: lstItems,
+            placeholder: "@Common.Select",
+            width: "100%",
+        });
+        $("#cmbItems").val("0").trigger("change");
+
+
+        $("#btnAddTTD").on("click", function () {
+            var isValid = true;
+
+            if ($("#cmbItems").val() == "" || $("#cmbItems").val() == null) {
+                $("#cmbItems").next().find('.select2-selection').css({
+                    backgroundColor: "#eddddd"
+                });
+                isValid = false;
+            }
+            if ($("#txtSGST").val() == "") $("#txtSGST").val("0")
+            if ($("#txtCGST").val() == "") $("#txtCGST").val("0")
+            if ($("#txtIGST").val() == "") $("#txtIGST").val("0")
+
+            if (!isValid) return;
+
+            var newitem = {
+                GSTDID: $.common.uniqueNumber(),
+                ItemId: $("#cmbItems").val(), ItemName: $.common.GetTextFromSelect("cmbItems"),
+                TypeId: $("#cmbTypes").val(), TypeName: $.common.GetTextFromSelect("cmbTypes"),
+                SGST: $("#txtSGST").val(), CGST: $("#txtCGST").val(), IGST: $("#txtIGST").val(),
+            };
+            lstItemGSTDetails.push(newitem);
+            addItemToTable(newitem);
+            $("#cmbItems").val("").trigger("change");
+            $("#cmbTypes").val("1").trigger("change");
+            $("#txtSGST").val("0");
+            $("#txtCGST").val("0");
+            $("#txtIGST").val("0");
+            $("#cmbItems").next().find('.select2-selection').css({
+                backgroundColor: "#fff"
+            });
+        });
+
+        function addItemToTable(newitem) {
+            var sNodeTemplate = "";
+            //main row
+            sNodeTemplate = '<tr rowId="' + newitem.GSTDID + '" ><td>' + newitem.ItemName + '</td><td>' + newitem.TypeName + '</td>';
+            sNodeTemplate += '<td align="right">' + newitem.SGST + '</td>';
+            sNodeTemplate += '<td align="right">' + newitem.CGST + '</td>';
+            sNodeTemplate += '<td align="right">' + newitem.IGST + '</td>';
+            sNodeTemplate += '<td align="right"><button dataId="' + newitem.GSTDID + '" type="button" class="btn btn-primary btn-xs btnSave" style="display:none"> <span class="glyphicon glyphicon-floppy-disk"></span> <span></span> </button><button dataId="' + newitem.GSTDID + '" type="button" class="btn btn-primary btn-xs btnEdit" > <span class="glyphicon glyphicon-edit"></span> <span></span> </button>&nbsp;&nbsp;<button dataId="' + newitem.GSTDID + '" type="button" class="btn btn-primary btn-xs btnDelete"> <span class="glyphicon glyphicon-trash"></span> <span></span> </button></td></tr>';
+            $("#trTemplateItem").before(sNodeTemplate);
+            $(".btnEdit").unbind("click", EditRowItem);
+            $(".btnEdit").bind("click", EditRowItem);
+
+            $(".btnSave").unbind("click", SaveRowItem);
+            $(".btnSave").bind("click", SaveRowItem);
+
+            $(".btnDelete").unbind("click", DeleteRowItem);
+            $(".btnDelete").bind("click", DeleteRowItem);
+
+            $("table.tree-1 tr").on("click", function () {
+
+            });
+        }
+
+        function EditRowItem() {
+            if ($.common.editRow != 0) return;
+            if (!editMode) return;
+            $.common.editRow = parseFloat($(this).attr("dataId"));
+            var currRow = $('[rowId="' + $.common.editRow + '"]');
+            //cmbTransportTypeTTD txtNoOfVehiclesTTD cmbTransportCompanyTTD txtBookingReferenceTTD
+            currRow.find("td").each(function (index) {
+                if (index == 0) {
+                    $(this).html('<select class="form-control" id="cmbItemsE" name="cmbItemsE"></select>');
+                }
+                else if (index == 1) {
+                    $(this).html('<select class="form-control" id="cmbTypesE" name="cmbTypesE"></select>');
+                }
+                else if (index == 2) {
+                    $(this).html('<input class="form-control" id="txtSGSTE" maxlength="6" type="text" value="" style="text-align:right" />');
+                }
+                else if (index == 3) {
+                    $(this).html('<input class="form-control" id="txtCGSTE" maxlength="6" type="text" value="" style="text-align:right" />');
+                }
+                else if (index == 4) {
+                    $(this).html('<input class="form-control" id="txtIGSTE" maxlength="6" type="text" value="" style="text-align:right" />');
+                }
+            });
+
+            var currItem;
+            $.each(lstItemGSTDetails, function (index, data) {
+                if (data.GSTDID == $.common.editRow) {
+                    currItem = data
+                    return false;
+                }
+            });
+            InitialiseEditControlls();
+            $("#cmbItemsE").val(currItem.ItemId).trigger("change");
+            $("#cmbTypesE").val(currItem.TypeId).trigger("change");
+            $("#txtSGSTE").val(currItem.SGST);
+            $("#txtCGSTE").val(currItem.CGST);
+            $("#txtIGSTE").val(currItem.IGST);
+
+            $('button[dataId="' + $.common.editRow + '"][class$="btnEdit"]').hide();
+            $('button[dataId="' + $.common.editRow + '"][class$="btnSave"]').show();
+
+            $("#cmbItemsE").next().find('.select2-selection').css({
+                backgroundColor: "#fff"
+            });
+        }
+
+        function InitialiseEditControlls() {
+            console.log(lstItems);
+            $("#cmbItemsE").select2({
+                data: lstItems,
+                placeholder: "@Common.Select",
+                width: "100%",
+            });
+            $("#cmbItemsE").val("").trigger("change");
+
+            $("#cmbTypesE").select2({
+                data: lstTypes,
+                placeholder: "@Common.Select",
+                width: "100%",
+            });
+            $("#cmbTypesE").val("1").trigger("change");
+        }
+
+        function SaveRowItem() {
+            var isValid = true;
+
+            if ($("#cmbItemsE").val() == "") {
+                $("#cmbItemsE").next().find('.select2-selection').css({
+                    backgroundColor: "#eddddd"
+                });
+                isValid = false;
+            }
+            if (!isValid) return;
+
+            var currentData = null;
+            $.each(lstItemGSTDetails, function (index, data) {
+                if (data.GSTDID == $.common.editRow) {
+                    currentData = data
+                    data.ItemId = $("#cmbItemsE").val();
+                    data.ItemName = $.common.GetTextFromSelect("cmbItemsE");
+                    data.TypeId = $("#cmbTypesE").val();
+                    data.TypeName = $.common.GetTextFromSelect("cmbTypesE")
+                    data.SGST = $("#txtSGSTE").val();
+                    data.CGST = $("#txtCGSTE").val();
+                    data.IGST = $("#txtIGSTE").val();
+                    return false;
+                }
+            });
+
+            var currRow = $('[rowId="' + $.common.editRow + '"]');
+            currRow.find("td").each(function (index) {
+                if (index == 0) {
+                    $(this).html(currentData.ItemName);
+                }
+                else if (index == 1) {
+                    $(this).html(currentData.TypeName);
+                }
+                else if (index == 2) {
+                    $(this).html(currentData.SGST);
+                }
+                else if (index == 3) {
+                    $(this).html(currentData.CGST);
+                }
+                else if (index == 4) {
+                    $(this).html(currentData.IGST);
+                }
+            });
+
+            $('button[dataId="' + $.common.editRow + '"].btnEdit').show();
+            $('button[dataId="' + $.common.editRow + '"].btnSave').hide();
+            $.common.editRow = 0;
+            editMode = true;
+        }
+
+        function DeleteRowItem() {
+            var invoiceDetailId = $(this).attr("dataId");
+            var rowIndex = 0;
+            $.each(lstItemGSTDetails, function (index, data) {
+                if (data.GSTDID == invoiceDetailId) {
+                    lstItemGSTDetails.splice(index, 1);
+                    return false;
+                }
+            });
+            $('[rowId="' + invoiceDetailId + '"]').remove();
+
+        }
+        if (lstItemGSTDetails.length>0) {
+
+            $.each(lstItemGSTDetails, function (index, data) {
+                var newitem=data;
+                var sNodeTemplate = "";
+                //main row
+                sNodeTemplate = '<tr rowId="' + newitem.GSTDID + '" ><td>' + newitem.ItemName + '</td><td>' + newitem.TypeName + '</td>';
+                sNodeTemplate += '<td align="right">' + newitem.SGST + '</td>';
+                sNodeTemplate += '<td align="right">' + newitem.CGST + '</td>';
+                sNodeTemplate += '<td align="right">' + newitem.IGST + '</td>';
+                sNodeTemplate += '<td align="right"><button dataId="' + newitem.GSTDID + '" type="button" class="btn btn-primary btn-xs btnSave" style="display:none"> <span class="glyphicon glyphicon-floppy-disk"></span> <span></span> </button><button dataId="' + newitem.GSTDID + '" type="button" class="btn btn-primary btn-xs btnEdit" > <span class="glyphicon glyphicon-edit"></span> <span></span> </button>&nbsp;&nbsp;<button dataId="' + newitem.GSTDID + '" type="button" class="btn btn-primary btn-xs btnDelete"> <span class="glyphicon glyphicon-trash"></span> <span></span> </button></td></tr>';
+                $("#trTemplateItem").before(sNodeTemplate);
+            });
+
+            $(".btnEdit").unbind("click", EditRowItem);
+            $(".btnEdit").bind("click", EditRowItem);
+
+            $(".btnSave").unbind("click", SaveRowItem);
+            $(".btnSave").bind("click", SaveRowItem);
+
+            $(".btnDelete").unbind("click", DeleteRowItem);
+            $(".btnDelete").bind("click", DeleteRowItem);
+        }
+
+    </script>
+    @*room charges Details*@
+    <script type="text/javascript">
+        var jsonGSTSettingDetails=@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.JSONGSTRoomCharges));
+        var lstRoomChargesDetails = $.parseJSON(jsonGSTSettingDetails);
+        if (jsonGSTSettingDetails == '"[]"') lstRoomChargesDetails= $.parseJSON("[]");
+        var lstRoomCharges = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.RoomCharges)));
+
+        $.common.editRow = 0;
+
+        $("#cmbCharges").select2({
+            data: lstRoomCharges,
+            placeholder: "@Common.Select",
+            width: "100%",
+        });
+        $("#cmbCharges").val("0").trigger("change");
+
+
+        $("#btnAddH").on("click", function () {
+            var isValid = true;
+
+            if ($("#cmbCharges").val() == "" || $("#cmbCharges").val() == null) {
+                $("#cmbCharges").next().find('.select2-selection').css({
+                    backgroundColor: "#eddddd"
+                });
+                isValid = false;
+            }
+            if ($("#txtSGSTH").val() == "") $("#txtSGSTH").val("0")
+            if ($("#txtCGSTH").val() == "") $("#txtCGSTH").val("0")
+            if ($("#txtIGSTH").val() == "") $("#txtIGSTH").val("0")
+
+            if (!isValid) return;
+
+            var newitem = {
+                GSTRID: $.common.uniqueNumber(),
+                RoomChargeId: $("#cmbCharges").val(), RoomCharge: $.common.GetTextFromSelect("cmbCharges"),
+                SGST: $("#txtSGSTH").val(), CGST: $("#txtCGSTH").val(), IGST: $("#txtIGSTH").val(),
+            };
+            lstRoomChargesDetails.push(newitem);
+            addRoomChargeToTable(newitem);
+            $("#cmbCharges").val("").trigger("change");
+            $("#txtSGSTH").val("0");
+            $("#txtCGSTH").val("0");
+            $("#txtIGSTH").val("0");
+            $("#cmbCharges").next().find('.select2-selection').css({
+                backgroundColor: "#fff"
+            });
+        });
+
+        function addRoomChargeToTable(newitem) {
+            var sNodeTemplate = "";
+            //main row
+            sNodeTemplate = '<tr rowId="' + newitem.GSTRID + '" ><td>' + newitem.RoomCharge + '</td>';
+            sNodeTemplate += '<td align="right">' + newitem.SGST + '</td>';
+            sNodeTemplate += '<td align="right">' + newitem.CGST + '</td>';
+            sNodeTemplate += '<td align="right">' + newitem.IGST + '</td>';
+            sNodeTemplate += '<td align="right"><button dataId="' + newitem.GSTRID + '" type="button" class="btn btn-primary btn-xs btnSaveH" style="display:none"> <span class="glyphicon glyphicon-floppy-disk"></span> <span></span> </button><button dataId="' + newitem.GSTRID + '" type="button" class="btn btn-primary btn-xs btnEditH" > <span class="glyphicon glyphicon-edit"></span> <span></span> </button>&nbsp;&nbsp;<button dataId="' + newitem.GSTRID + '" type="button" class="btn btn-primary btn-xs btnDeleteH"> <span class="glyphicon glyphicon-trash"></span> <span></span> </button></td></tr>';
+            $("#trTemplateRoomCharge").before(sNodeTemplate);
+            $(".btnEditH").unbind("click", EditRowRoomCharge);
+            $(".btnEditH").bind("click", EditRowRoomCharge);
+
+            $(".btnSaveH").unbind("click", SaveRowRoomCharge);
+            $(".btnSaveH").bind("click", SaveRowRoomCharge);
+
+            $(".btnDeleteH").unbind("click", DeleteRowRoomCharge);
+            $(".btnDeleteH").bind("click", DeleteRowRoomCharge);
+
+            $("table.tree-1 tr").on("click", function () {
+
+            });
+        }
+
+        function EditRowRoomCharge() {
+            if ($.common.editRow != 0) return;
+            if (!editMode) return;
+            $.common.editRow = parseFloat($(this).attr("dataId"));
+            var currRow = $('[rowId="' + $.common.editRow + '"]');
+            //cmbTransportTypeTTD txtNoOfVehiclesTTD cmbTransportCompanyTTD txtBookingReferenceTTD
+            currRow.find("td").each(function (index) {
+                if (index == 0) {
+                    $(this).html('<select class="form-control" id="cmbChargesE" name="cmbChargesE"></select>');
+                }
+                else if (index == 1) {
+                    $(this).html('<input class="form-control" id="txtSGSTHE" maxlength="6" type="text" value="" style="text-align:right" />');
+                }
+                else if (index == 2) {
+                    $(this).html('<input class="form-control" id="txtCGSTHE" maxlength="6" type="text" value="" style="text-align:right" />');
+                }
+                else if (index == 3) {
+                    $(this).html('<input class="form-control" id="txtIGSTHE" maxlength="6" type="text" value="" style="text-align:right" />');
+                }
+            });
+
+            var currRoomCharge;
+            $.each(lstRoomChargesDetails, function (index, data) {
+                if (data.GSTRID == $.common.editRow) {
+                    currRoomCharge = data
+                    return false;
+                }
+            });
+            InitialiseEditControllsH();
+            $("#cmbChargesE").val(currRoomCharge.RoomChargeId).trigger("change");
+            $("#txtSGSTHE").val(currRoomCharge.SGST);
+            $("#txtCGSTHE").val(currRoomCharge.CGST);
+            $("#txtIGSTHE").val(currRoomCharge.IGST);
+
+            $('button[dataId="' + $.common.editRow + '"][class$="btnEditH"]').hide();
+            $('button[dataId="' + $.common.editRow + '"][class$="btnSaveH"]').show();
+
+            $("#cmbChargesE").next().find('.select2-selection').css({
+                backgroundColor: "#fff"
+            });
+        }
+
+        function InitialiseEditControllsH() {
+            $("#cmbChargesE").select2({
+                data: lstRoomCharges,
+                placeholder: "@Common.Select",
+                width: "100%",
+            });
+            $("#cmbChargesE").val("").trigger("change");
+
+        }
+
+        function SaveRowRoomCharge() {
+            var isValid = true;
+
+            if ($("#cmbChargesE").val() == "") {
+                $("#cmbChargesE").next().find('.select2-selection').css({
+                    backgroundColor: "#eddddd"
+                });
+                isValid = false;
+            }
+            if (!isValid) return;
+
+            var currentData = null;
+            $.each(lstRoomChargesDetails, function (index, data) {
+                if (data.GSTRID == $.common.editRow) {
+                    currentData = data
+                    data.RoomChargeId = $("#cmbChargesE").val();
+                    data.RoomCharge = $.common.GetTextFromSelect("cmbChargesE");
+                    data.SGST = $("#txtSGSTHE").val();
+                    data.CGST = $("#txtCGSTHE").val();
+                    data.IGST = $("#txtIGSTHE").val();
+                    return false;
+                }
+            });
+
+            var currRow = $('[rowId="' + $.common.editRow + '"]');
+            currRow.find("td").each(function (index) {
+                if (index == 0) {
+                    $(this).html(currentData.RoomCharge);
+                }
+                else if (index == 1) {
+                    $(this).html(currentData.SGST);
+                }
+                else if (index == 2) {
+                    $(this).html(currentData.CGST);
+                }
+                else if (index == 3) {
+                    $(this).html(currentData.IGST);
+                }
+            });
+
+            $('button[dataId="' + $.common.editRow + '"].btnEditH').show();
+            $('button[dataId="' + $.common.editRow + '"].btnSaveH').hide();
+            $.common.editRow = 0;
+            editMode = true;
+        }
+
+        function DeleteRowRoomCharge() {
+            var invoiceDetailId = $(this).attr("dataId");
+            var rowIndex = 0;
+            $.each(lstRoomChargesDetails, function (index, data) {
+                if (data.GSTRID == invoiceDetailId) {
+                    lstRoomChargesDetails.splice(index, 1);
+                    return false;
+                }
+            });
+            $('[rowId="' + invoiceDetailId + '"]').remove();
+
+        }
+        if (lstRoomChargesDetails.length>0) {
+
+            $.each(lstRoomChargesDetails, function (index, data) {
+                var newitem=data;
+                var sNodeTemplate = "";
+                //main row
+                sNodeTemplate = '<tr rowId="' + newitem.GSTRID + '" ><td>' + newitem.RoomCharge + '</td>';
+                sNodeTemplate += '<td align="right">' + newitem.SGST + '</td>';
+                sNodeTemplate += '<td align="right">' + newitem.CGST + '</td>';
+                sNodeTemplate += '<td align="right">' + newitem.IGST + '</td>';
+                sNodeTemplate += '<td align="right"><button dataId="' + newitem.GSTRID + '" type="button" class="btn btn-primary btn-xs btnSaveH" style="display:none"> <span class="glyphicon glyphicon-floppy-disk"></span> <span></span> </button><button dataId="' + newitem.GSTRID + '" type="button" class="btn btn-primary btn-xs btnEditH" > <span class="glyphicon glyphicon-edit"></span> <span></span> </button>&nbsp;&nbsp;<button dataId="' + newitem.GSTRID + '" type="button" class="btn btn-primary btn-xs btnDeleteH"> <span class="glyphicon glyphicon-trash"></span> <span></span> </button></td></tr>';
+                $("#trTemplateRoomCharge").before(sNodeTemplate);
+            });
+
+            $(".btnEditH").unbind("click", EditRowRoomCharge);
+            $(".btnEditH").bind("click", EditRowRoomCharge);
+
+            $(".btnSaveH").unbind("click", SaveRowRoomCharge);
+            $(".btnSaveH").bind("click", SaveRowRoomCharge);
+
+            $(".btnDeleteH").unbind("click", DeleteRowRoomCharge);
+            $(".btnDeleteH").bind("click", DeleteRowRoomCharge);
+        }
+
+    </script>
+}
+
+

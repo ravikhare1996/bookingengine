@@ -1,0 +1,59 @@
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@model object
+@{
+    string fieldId = "" + ViewData.TemplateInfo.GetFullHtmlFieldName(string.Empty);
+    string fieldValue = ViewData.TemplateInfo.FormattedModelValue.ToString();
+    if (fieldValue == "0") { fieldValue = ""; }
+    string dataList = "";
+
+    RouteValueDictionary htmlAttributes = new RouteValueDictionary() { };
+    if (ViewData["htmlAttributes"] != null)
+    {
+        htmlAttributes = new RouteValueDictionary(ViewData["htmlAttributes"]);
+        dataList = Convert.ToString(htmlAttributes["dataList"]);
+        htmlAttributes.Remove("dataList");
+    }
+    if (dataList == null || dataList == "") { dataList = "{}"; }
+    ModelMetadata metadata = ViewData.ModelMetadata;
+    if (metadata.IsRequired)
+    {
+        htmlAttributes.Add("data-val", "true");
+        htmlAttributes.Add("data-val-required", Common.PleaseSelectOption );
+        //Extensions.GetErrorMessage(metadata, "required")
+    }
+}
+<select @Html.Raw(Extensions.StringlifyHtmlAttributes(htmlAttributes)) id="@fieldId" name="@fieldId"></select>
+
+<script type="text/javascript">
+    $("#@fieldId").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(dataList))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+
+    $("#@fieldId").next('.select2').find('.select2-selection').one('focus', select2Focus).on('blur', function () {
+        $(this).one('focus', select2Focus)
+    })
+
+    function select2Focus() {
+        //$(this).closest('.select2').prev('select').select2('open');
+    }
+
+    if ("@fieldValue" != "") {
+        $("#@fieldId").val("@fieldValue").trigger("change");
+    }
+    else {
+        $("#@fieldId").val("-1").trigger("change");
+    }
+
+    @*$("#@fieldId").closest("form").submit(function (e) {
+
+    });*@
+
+    if ($("#btnReset")) {
+        $("#btnReset").on("click", function () {
+            $("#@fieldId").val("@fieldValue").trigger("change");
+        });
+    }
+</script>

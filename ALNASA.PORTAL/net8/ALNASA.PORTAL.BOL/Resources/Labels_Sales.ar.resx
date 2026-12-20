@@ -1,0 +1,294 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Address" xml:space="preserve">
+    <value>العنوان</value>
+  </data>
+  <data name="ContactPerson" xml:space="preserve">
+    <value>شخص للتواصل</value>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>حدود الائتمان</value>
+  </data>
+  <data name="CreditLimit" xml:space="preserve">
+    <value>تاريخ انتهاء السجل التجاري</value>
+  </data>
+  <data name="CRExpiryDate" xml:space="preserve">
+    <value>رقم السجل التجاري</value>
+  </data>
+  <data name="CRNumber" xml:space="preserve">
+    <value>رقم السجل التجاري</value>
+  </data>
+  <data name="CustomerName" xml:space="preserve">
+    <value>اسم العميل</value>
+  </data>
+  <data name="CustomerNameAr" xml:space="preserve">
+    <value>اسم العميل (عربي)</value>
+  </data>
+  <data name="CustomerNameEn" xml:space="preserve">
+    <value>اسم العميل (اتجليزي)</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>الوصف</value>
+  </data>
+  <data name="Discount" xml:space="preserve">
+    <value>الخصم</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>البريد الالكتروني</value>
+  </data>
+  <data name="InventoryType" xml:space="preserve">
+    <value>نوع الفاتورة</value>
+  </data>
+  <data name="InvoiceDate" xml:space="preserve">
+    <value>تاريخ الفاتورة</value>
+  </data>
+  <data name="InvoiceNo" xml:space="preserve">
+    <value>رقم الفاتورة</value>
+  </data>
+  <data name="IsActive" xml:space="preserve">
+    <value>نشط؟</value>
+  </data>
+  <data name="Item" xml:space="preserve">
+    <value>البند</value>
+  </data>
+  <data name="ItemCategory" xml:space="preserve">
+    <value>فئة البند</value>
+  </data>
+  <data name="ItemCategoryCode" xml:space="preserve">
+    <value>رمز فئة البند</value>
+  </data>
+  <data name="ItemCategoryName" xml:space="preserve">
+    <value>رمز فئة البند (عربي)</value>
+  </data>
+  <data name="ItemCategoryNameAr" xml:space="preserve">
+    <value>رمز فئة البند (انجليزي)</value>
+  </data>
+  <data name="ItemCategoryNameEn" xml:space="preserve">
+    <value>رمز الكود</value>
+  </data>
+  <data name="ItemCode" xml:space="preserve">
+    <value>اسم البند</value>
+  </data>
+  <data name="ItemName" xml:space="preserve">
+    <value>اسم البند (عربي)</value>
+  </data>
+  <data name="ItemNameAr" xml:space="preserve">
+    <value>اسم البند (انجليزي)</value>
+  </data>
+  <data name="ItemNameEn" xml:space="preserve">
+    <value>نوع البند</value>
+  </data>
+  <data name="ItemType" xml:space="preserve">
+    <value>نوع العنصر</value>
+  </data>
+  <data name="Ledger" xml:space="preserve">
+    <value>دفتر الأستاذ / الحساب</value>
+  </data>
+  <data name="Mobile" xml:space="preserve">
+    <value>جوال</value>
+  </data>
+  <data name="NetTotal" xml:space="preserve">
+    <value>اجمالي الصافي</value>
+  </data>
+  <data name="OrderDate" xml:space="preserve">
+    <value>تاريخ الطلب</value>
+  </data>
+  <data name="OrderNo" xml:space="preserve">
+    <value>رقم الطلب</value>
+  </data>
+  <data name="OverSeasAddress" xml:space="preserve">
+    <value>العنوان الاجنبي</value>
+  </data>
+  <data name="Percentage" xml:space="preserve">
+    <value>النسية المئوية</value>
+  </data>
+  <data name="Phone" xml:space="preserve">
+    <value>هاتف</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>السعر</value>
+  </data>
+  <data name="PullFromOrder" xml:space="preserve">
+    <value>سحب من النظام</value>
+  </data>
+  <data name="PurchaseDate" xml:space="preserve">
+    <value>تاريخ امر الشراء</value>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>الكمية</value>
+  </data>
+  <data name="ReferenceNo" xml:space="preserve">
+    <value>رقم المرجع</value>
+  </data>
+  <data name="SLNO" xml:space="preserve">
+    <value>رقم</value>
+  </data>
+  <data name="SponsorName" xml:space="preserve">
+    <value>اسم الكفيل</value>
+  </data>
+  <data name="SubTotal" xml:space="preserve">
+    <value>الاجمالي الفرغي</value>
+  </data>
+  <data name="SupplierName" xml:space="preserve">
+    <value>اسم المزود</value>
+  </data>
+  <data name="SupplierNameAr" xml:space="preserve">
+    <value>Supplier Name (Arb)</value>
+  </data>
+  <data name="SupplierNameEn" xml:space="preserve">
+    <value>Supplier Name (Eng)</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>الاجمالي الكلي</value>
+  </data>
+  <data name="Unit" xml:space="preserve">
+    <value>الوحدة</value>
+  </data>
+  <data name="UnitCode" xml:space="preserve">
+    <value>رمز الوحدة</value>
+  </data>
+  <data name="UnitName" xml:space="preserve">
+    <value>اسم الوحدة</value>
+  </data>
+  <data name="UnitNameAr" xml:space="preserve">
+    <value>اسم الوحدة (عربي)</value>
+  </data>
+  <data name="UnitNameEn" xml:space="preserve">
+    <value>اسم الوحدة (انجليزي)</value>
+  </data>
+  <data name="VATNumber" xml:space="preserve">
+    <value>رقم ضريبة</value>
+  </data>
+  <data name="VatPercent" xml:space="preserve">
+    <value>نسبة ضريبة </value>
+  </data>
+  <data name="VatValue" xml:space="preserve">
+    <value>قيمة ضريبة </value>
+  </data>
+  <data name="BankDetails" xml:space="preserve">
+    <value>التفاصيل المصرفية</value>
+  </data>
+  <data name="CustomerNameAndAddress" xml:space="preserve">
+    <value>اسم العميل وعنوان الفاتورة</value>
+  </data>
+  <data name="TermsandConditions" xml:space="preserve">
+    <value>الأحكام والشروط</value>
+  </data>
+</root>

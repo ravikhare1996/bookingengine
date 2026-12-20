@@ -1,0 +1,12 @@
+
+@using ALNASA.PORTAL.Common;
+@using MVCGrid.Web;
+@await Html.PartialAsync("_MVCGridToolbar", new MVCGridToolbarModel()
+{
+    MVCGridName = "HotelGrid",
+    PageSize = true,
+    ColumnVisibility = true,
+    Export = false,
+    GlobalSearch = true
+})
+@Html.MVCGrid("HotelGrid", new { CompanyId = ViewBag.CompanyId, Language = ViewBag.Language, Permissions = ViewBag.Permissions })

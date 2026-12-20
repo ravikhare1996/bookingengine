@@ -1,0 +1,1062 @@
+@model ALNASA.PORTAL.BOL.Sales.tSalesOrders
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+}
+<style type="text/css">
+    .select2-dropdown {
+        z-index: 99999;
+    }
+</style>
+@*<script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>*@
+@using (Ajax.BeginForm("Save", "SalesOrder", options))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.SalesOrderId)
+    @Html.HiddenFor(model => model.JSONSalesOrderDetails)
+    @Html.HiddenFor(model => model.JSONAttachments)
+    @Html.HiddenFor(model => model.SubTotal)
+    @Html.HiddenFor(model => model.Total)
+    @Html.HiddenFor(model => model.ServiceFee)
+    @Html.HiddenFor(model => model.Commission)
+    @Html.HiddenFor(model => model.TDS)
+    @Html.HiddenFor(model => model.SGSTValue)
+    @Html.HiddenFor(model => model.CGSTValue)
+    @Html.HiddenFor(model => model.IGSTValue)
+    @Html.HiddenFor(model => model.NetTotal)
+
+    <div class="form-horizontal">
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        @if (Model.SalesOrderId > 0)
+        {
+            <div class="form-group">
+                @Html.RawLabelFor(model => model.SalesOrderNo, htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-3">
+                    @Html.EditorFor(model => model.SalesOrderNo, new { htmlAttributes = new { @class = "form-control", disabled = "disabled" } })
+                </div>
+                <div class="col-md-1">
+                    @Html.ValidationMessageFor(model => model.SalesOrderNo, "", new { @class = "text-danger errorIcon-Style" })
+                </div>
+                @Html.RawLabelFor(model => model.SalesOrderDate, htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-3">
+                    @Html.EditorFor(model => model.SalesOrderDate, new { htmlAttributes = new { @class = "form-control", disabled = "disabled" } })
+                </div>
+                <div class="col-md-1">
+                    @Html.ValidationMessageFor(model => model.SalesOrderDate, "", new { @class = "text-danger errorIcon-Style" })
+                </div>
+            </div>
+        }
+
+        <div class="form-group">
+            <div id="divSupplierID">
+                @Html.RawLabelFor(model => model.CustomerId, htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-3">
+                    @Html.EditorFor(model => model.CustomerId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Customers } })
+                </div>
+                <div class="col-md-1">
+                    @Html.ValidationMessageFor(model => model.CustomerId, "", new { @class = "text-danger errorIcon-Style" })
+                </div>
+
+                @Html.RawLabelFor(model => model.ReferenceNo, htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-3">
+                    @Html.EditorFor(model => model.ReferenceNo, new { htmlAttributes = new { @class = "form-control" } })
+                </div>
+                <div class="col-md-1">
+                    @Html.ValidationMessageFor(model => model.ReferenceNo, "", new { @class = "text-danger errorIcon-Style" })
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.Description, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-9">
+                @Html.EditorFor(model => model.Description, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Customers } })
+            </div>
+            <div class="col-md-1">
+                @Html.ValidationMessageFor(model => model.Description, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <table class="table tree-1 table-bordered table-condensed" style="padding:15px 20px;padding-left:0px;" id="tblOrderDetails">
+            <thead>
+                <tr>
+                    <th style="width:20%">@Labels_Sales.ItemName</th>
+                    <th style="width:8%">HSN/SAC</th>
+                    <th style="width:7%">@Labels_Sales.Quantity</th>
+                    <th style="width:7%">@Labels_Sales.Price</th>
+                    <th style="width:9%">@Labels_Sales.Discount</th>
+                    <th style="width:9%">@Labels_Sales.Total</th>
+                    <th style="width:9%">@Labels_Sales.SGST</th>
+                    <th style="width:9%">@Labels_Sales.CGST</th>
+                    <th style="width:9%">@Labels_Sales.IGST</th>
+                    <th style="width:9%">@Labels_Sales.NetTotal</th>
+                    <th style="width:5%"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="form-group">
+                        <div class="form-group" style="margin-left: 0px; margin-right: 0px;margin-bottom:0px">
+                            @*<button type="button" style="margin-top:5px" class="col-md-1 btn btn-primary btn-flat m-3 hidden-xs btn-xs m-2 " id="dialogeAddItem">
+                                    <strong><i class="fa fa-plus fa-lg"></i></strong>
+                                </button>*@
+                            <div class="col-md-12">
+                                <select class="form-control" id="cmbItems" name="cmbItems"></select>
+                            </div>
+
+                        </div>
+                    </td>
+                    <td>
+                        <input class="form-control" id="txtHSNSACNo" style="text-align:center" maxlength="5" type="text" value="" />
+                    </td>
+                    <td>
+                        <input class="form-control" id="txtQuantity" style="text-align:center" maxlength="5" type="text" value="" />
+                    </td>
+                    <td>
+                        <input class="form-control" id="txtPrice" style="text-align:right" maxlength="10" type="text" value="" />
+                    </td>
+                    <td>
+                        <input class="form-control" id="txtDiscount" style="text-align:center" maxlength="10" type="text" value="0" />
+                    </td>
+                    <td>
+                        <input class="form-control" id="txtTotal" style="text-align:right" maxlength="10" type="text" value="" />
+                    </td>
+                    <td>
+                        <input class="form-control" id="txtSGSTValue" style="text-align:center" maxlength="10" type="text" value="" />
+                    </td>
+                    <td>
+                        <input class="form-control" id="txtCGSTValue" style="text-align:right" maxlength="10" type="text" value="" />
+                    </td>
+                    <td>
+                        <input class="form-control" id="txtIGSTValue" style="text-align:right" maxlength="10" type="text" value="" />
+                    </td>
+                    <td>
+                        <input class="form-control" id="txtNetTotal" style="text-align:right" maxlength="10" type="text" value="" />
+                    </td>
+                    <td align="right">
+                        <button id="btnAdd" type="button" class="btn btn-primary btn-sm">
+                            <span class="glyphicon glyphicon-plus"></span>
+                            <span>@Common.Add</span>
+                        </button>
+                    </td>
+                </tr>
+                <tr id="trTemplateItem" style="display:none">
+                    <td></td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="background-color:#fff;border:1px solid #fff" id="tdSubTotalColumn">&nbsp;</td>
+                    <td colspan="1" align="right" style="border-top:2px solid #406380;border-bottom:2px solid #406380;"><b>@Labels_Sales.Total : </b></td>
+                    <td align="right" id="tdSum1" style="border-top:2px solid #406380;border-bottom:2px solid #406380;border-right:0px">0.00</td>
+                    <td align="right" id="tdSum2" style="border-top:2px solid #406380;border-bottom:2px solid #406380;border-right:0px">0.00</td>
+                    <td align="right" id="tdSum3" style="border-top:2px solid #406380;border-bottom:2px solid #406380;border-right:0px">0.00</td>
+                    <td align="right" id="tdSum4" style="border-top:2px solid #406380;border-bottom:2px solid #406380;border-right:0px">0.00</td>
+                    <td align="right" id="tdSum5" style="border-top:2px solid #406380;border-bottom:2px solid #406380;border-right:0px">0.00</td>
+                    <td style="background-color:#fff;border:1px solid #fff"></td>
+                </tr>
+                <tr>
+                    <td colspan="4" rowspan="20" style="background-color:#fff;border:1px solid #fff;padding:0px;padding-top:4px" id="tdSubTotalColumn">
+                        <label>@Labels.Attachments&nbsp;:&nbsp; <span class="fa fa-asterisk text-white"></span></label>
+                        <br />
+                        @await Html.PartialAsync("~/Views/Attachments/Attachments.cshtml")
+                    </td>
+                    <td colspan="8" style="height:30px;background-color:#fff;border:1px solid #fff">&nbsp;</td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="background-color:#fff;border:1px solid #fff">&nbsp;</td>
+                    <td colspan="1" align="right" style="border-top:2px solid #406380"><b>@Labels_Sales.SubTotal : </b></td>
+                    <td align="right" id="tdSubTotal" style="border-top:2px solid #406380;border-right:0px">0.00</td>
+                    <td style="background-color:#fff;border:1px solid #fff"></td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="background-color:#fff;border:1px solid #fff">&nbsp;</td>
+                    <td colspan="1" align="right" style="border-top:0px solid #406380;padding-top:13px"><b>@Labels_Sales.SGST : </b></td>
+                    <td align="right" id="tdSGSTTotal" style="border-top:0px solid #406380;border-right:0px">0.00</td>
+                    <td style="background-color:#fff;border:1px solid #fff"></td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="background-color:#fff;border:1px solid #fff">&nbsp;</td>
+                    <td colspan="1" align="right" style="border-top:0px solid #406380"><b>@Labels_Sales.CGST : </b></td>
+                    <td align="right" id="tdCGSTTotal" style="border-top:0px solid #406380;border-right:0px">0.00</td>
+                    <td style="background-color:#fff;border:1px solid #fff"></td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="background-color:#fff;border:1px solid #fff">&nbsp;</td>
+                    <td colspan="1" align="right" style="border-top:0px solid #406380"><b>@Labels_Sales.IGST : </b></td>
+                    <td align="right" id="tdIGSTTotal" style="border-top:0px solid #406380;border-right:0px">0.00</td>
+                    <td style="background-color:#fff;border:1px solid #fff"></td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="background-color:#fff;border:1px solid #fff">&nbsp;</td>
+                    <td colspan="1" align="right" style="border-top:0px solid #406380"><b>@Labels_Sales.Total : </b></td>
+                    <td align="right" id="tdTotal" style="border-top:0px solid #406380;border-right:0px">0.00</td>
+                    <td style="background-color:#fff;border:1px solid #fff"></td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="background-color:#fff;border:1px solid #fff">&nbsp;</td>
+                    <td colspan="1" align="right" style="border-top:0px solid #406380;padding-top:13px"><b>@Labels_Sales.ServiceFee : </b></td>
+                    <td align="right" style="border-top:0px solid #406380;border-right:0px">
+                        <input class="form-control" id="txtServiceFee" style="text-align:right" maxlength="6" type="text" value="0" />
+                    </td>
+                    <td style="background-color:#fff;border:1px solid #fff"></td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="background-color:#fff;border:1px solid #fff">&nbsp;</td>
+                    <td colspan="1" align="right" style="border-top:0px solid #406380;padding-top:13px"><b>@Labels_Sales.Commission : </b></td>
+                    <td align="right" style="border-top:0px solid #406380;border-right:0px">
+                        <input class="form-control" id="txtCommission" style="text-align:right" maxlength="6" type="text" value="0" />
+                    </td>
+                    <td style="background-color:#fff;border:1px solid #fff"></td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="background-color:#fff;border:1px solid #fff">&nbsp;</td>
+                    <td colspan="1" align="right" style="border-top:0px solid #406380"><b>@Labels_Sales.TDS : </b></td>
+                    <td align="right" id="tdTDS" style="border-bottom:0px solid #406380;border-right:0px">0.00</td>
+                    <td style="background-color:#fff;border:1px solid #fff"></td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="background-color:#fff;border:1px solid #fff">&nbsp;</td>
+                    <td colspan="1" align="right" style="border-top:2px solid #406380;border-bottom:2px solid #406380"><b>@Labels_Sales.NetTotal : </b></td>
+                    <td align="right" id="tdNetTotal" style="border-top:2px solid #406380;border-bottom:2px solid #406380;border-right:0px">0.00</td>
+                    <td style="background-color:#fff;border:1px solid #fff"></td>
+                </tr>
+                <tr>
+                    <td rowspan="5" colspan="6" style="background-color:#fff;border:1px solid #fff">&nbsp;</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-5">
+                <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                    <span class="glyphicon glyphicon-save"> </span>
+                    <span>@Common.Save</span>
+                </button>
+                <button id="btnBack" type="button" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-arrow-left"></span>
+                    <span>@Common.Back</span>
+                </button>
+            </div>
+        </div>
+    </div>
+}
+<script type="text/javascript">
+    var availableItems = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Items)));
+    var itemPrices = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ItemPrices)));
+    var items = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.JSONSalesOrderDetails)));
+    var customers = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Customers)));
+    var editMode = true;
+
+    var permission = "@ViewBag.Permissions";
+    var sgst = 0;
+    var cgst = 0;
+    var igst = 0;
+    var customerGSTType = "SGST";
+    $.common.TDS = parseFloat("@Model.TDS");
+    var CompanyStateId = "@ViewBag.CompanyStateId";
+
+    //if (permission.split('')[8] == "0") {
+    //    $("#txtPrice").attr("disabled", "disabled");
+    //}
+    $("#tdVATPercent").html(parseFloat(@ViewBag.VatPercent).toFixed(2));
+    $("#txtTotal").attr("disabled", "disabled");
+    $("#txtHSNSACNo").attr("disabled", "disabled");
+    $("#txtSGSTValue").attr("disabled", "disabled");
+    $("#txtCGSTValue").attr("disabled", "disabled");
+    $("#txtIGSTValue").attr("disabled", "disabled");
+    $("#txtNetTotal").attr("disabled", "disabled");
+    //$("#txtNetTotal").css("background-color", "#fff");
+    $.common.editRow = 0;
+
+    $("#cmbSizes").val("-1").trigger("change");
+
+
+    $("#cmbItems").select2({
+        data: availableItems,
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+    $("#cmbItems").val("-1").trigger("change");
+
+    //$("#cmbItems").val("-1").trigger("change");
+
+
+    $("#btnAdd").on("click", function () {
+        var isValid = true;
+        if ($("#cmbItems").val() == null) {
+            $("#cmbItems").next().find('.select2-selection').css({
+                backgroundColor: "#eddddd"
+            });
+            isValid = false;
+        }
+        //if ($("#cmbSizes").val() == null) {
+        //    $("#cmbSizes").next().find('.select2-selection').css({
+        //        backgroundColor: "#eddddd"
+        //    });
+        //    isValid = false;
+        //}
+        if ($("#txtQuantity").val() == "" || $("#txtQuantity").val() == "0") {
+            $("#txtQuantity").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+        if ($("#txtDiscount").val() == "") {
+            $("#txtDiscount").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+        if ($("#txtPrice").val() == "") {
+            $("#txtPrice").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+        $.each(items, function (index, data) {
+            if (data.ItemId == $("#cmbItems").val() && data.SizeId == $("#cmbSizes").val()) {
+                isValid = false;
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Item with same size already added.");
+            }
+        });
+        if (!isValid) return;
+        var ispercentage = false;
+        if ($("#chkIsPercentage").is(":checked")) {
+            ispercentage = true;
+        }
+
+        var newitem = {
+            PODID: $.common.uniqueNumber(), ItemId: $("#cmbItems").val(),
+            ItemName: $.common.GetTextFromSelect("cmbItems"),
+            HSNSACNo: $.common.GetVal2FromSelect("cmbItems"),
+            Quantity: $("#txtQuantity").val(),
+            Price: parseFloat($("#txtPrice").val()).toFixed(2),
+            Discount: parseFloat($("#txtDiscount").val()).toFixed(2),
+            Total: parseFloat($("#txtTotal").val()).toFixed(2),
+            SGSTValue: $("#txtSGSTValue").val(),
+            CGSTValue: $("#txtCGSTValue").val(),
+            IGSTValue: $("#txtIGSTValue").val(),
+            NetTotal: $("#txtNetTotal").val(),
+            SGST: sgst,
+            CGST: cgst,
+            IGST: igst,
+        };
+        items.push(newitem);
+        addItemToTable(newitem);
+        $("#txtQuantity").val("");
+        $("#txtDiscount").val("0");
+        $("#txtPrice").val("");
+        $("#txtTotal").val("");
+        $("#txtSGSTValue").val("");
+        $("#txtCGSTValue").val("");
+        $("#txtIGSTValue").val("");
+        $("#txtNetTotal").val("");
+        $("#cmbItems").val("-1").trigger("change");
+        $("#cmbWarehouse").val("-1").trigger("change");
+        $("#txtHSNSACNo").val("");
+        $('#chkIsPercentage').prop('checked', false);
+        //$("#CustomerId").prop("disabled", true).select2({ placeholder: "@Common.Select" });
+        if ("@ViewBag.UserType" == "supplier") {
+            $("#txtDiscount").attr("disabled", "disabled");
+            $('#tblOrderDetails tr > *:nth-child(4)').hide();
+                    }
+        calculateGrandTotals();
+    });
+
+    function addItemToTable(newitem) {
+        var sNodeTemplate = "";
+        //main row
+        sNodeTemplate = '<tr rowId="' + newitem.PODID + '" ><td>' + newitem.ItemName + '</td><td align="center">' + newitem.HSNSACNo + '</td>';
+        sNodeTemplate += '<td align="center">' + newitem.Quantity + '</td><td align="right">' + parseFloat(newitem.Price).toFixed(2) + '</td>';
+        sNodeTemplate += '<td align="right">' + parseFloat(newitem.Discount).toFixed(2) + '</td><td align="right">' + parseFloat(newitem.Total).toFixed(2) + '</td>';
+        sNodeTemplate += '<td align="right">' + parseFloat(newitem.SGSTValue).toFixed(2) + '</td><td align="right">' + parseFloat(newitem.CGSTValue).toFixed(2) + '</td>';
+        sNodeTemplate += '<td align="right">' + parseFloat(newitem.IGSTValue).toFixed(2) + '</td><td align="right">' + parseFloat(newitem.NetTotal).toFixed(2) + '</td>';
+        sNodeTemplate += '<td align="right"><button dataId="' + newitem.PODID + '" type="button" class="btn btn-primary btn-xs btnSave" style="display:none"> <span class="glyphicon glyphicon-floppy-disk"></span> <span></span> </button><button dataId="' + newitem.PODID + '" type="button" class="btn btn-primary btn-xs btnEdit" > <span class="glyphicon glyphicon-edit"></span> <span></span> </button>&nbsp;&nbsp;<button dataId="' + newitem.PODID + '" type="button" class="btn btn-primary btn-xs btnDelete"> <span class="glyphicon glyphicon-trash"></span> <span></span> </button></td></tr>';
+        $("#trTemplateItem").before(sNodeTemplate);
+        $(".btnEdit").unbind("click", EditRowItem);
+        $(".btnEdit").bind("click", EditRowItem);
+
+        $(".btnSave").unbind("click", SaveRowItem);
+        $(".btnSave").bind("click", SaveRowItem);
+
+        $(".btnDelete").unbind("click", DeleteRowItem);
+        $(".btnDelete").bind("click", DeleteRowItem);
+
+        $("table.tree-1 tr").on("click", function () {
+            //onRowClick($(this).attr("rowId"));
+        });
+    }
+
+    function EditRowItem() {
+        if ($.common.editRow != 0) return;
+        if (!editMode) return;
+        $.common.editRow = parseFloat($(this).attr("dataId"));
+        var currRow = $('[rowId="' + $.common.editRow + '"]');
+        currRow.find("td").each(function (index) {
+            if (index == 0) {
+                $(this).html('<select class="form-control" id="cmbItemsE" name="cmbItemsE"></select>');
+            }
+            else if (index == 1) {
+                $(this).html('<input class="form-control" id="txtHSNSACNoE" style="text-align:center" maxlength="5" type="text" value="" />');
+            }
+            else if (index == 2) {
+                $(this).html('<input class="form-control" id="txtQuantityE" style="text-align:center" maxlength="5" type="text" value="" />');
+            }
+            else if (index == 3) {
+                $(this).html('<input class="form-control" id="txtPriceE" style="text-align:right" maxlength="10" type="text" value="" />');
+            }
+            else if (index == 4) {
+                $(this).html('<input class="form-control" id="txtDiscountE" style="text-align:center" maxlength="10" type="text" value="" />');
+            }
+            else if (index == 5) {
+                $(this).html('<input class="form-control" id="txtTotalE" style="text-align:right" maxlength="10" type="text" actualValue="0" value="" />');
+            }
+            else if (index == 6) {
+                $(this).html('<input class="form-control" id="txtSGSTValueE" style="text-align:center" maxlength="10" type="text" actualValue="0" value="" />');
+            }
+            else if (index == 7) {
+                $(this).html('<input class="form-control" id="txtCGSTValueE" style="text-align:right" maxlength="10" type="text" actualValue="0" value="" />');
+            }
+            else if (index == 8) {
+                $(this).html('<input class="form-control" id="txtIGSTValueE" style="text-align:right" maxlength="10" type="text" actualValue="0" value="" />');
+            }
+            else if (index == 9) {
+                $(this).html('<input class="form-control" id="txtNetTotalE" style="text-align:right" maxlength="10" type="text" actualValue="0" value="" />');
+            }
+        });
+
+        var currItem;
+        $.each(items, function (index, data) {
+            if (data.PODID == $.common.editRow) {
+                currItem = data
+                return false;
+            }
+        });
+
+        sgst = currItem.SGST;
+        cgst = currItem.CGST;
+        igst = currItem.IGST;
+        InitialiseEditControlls();
+        $("#cmbItemsE").val(currItem.ItemId).trigger("change");
+        //$("#cmbSizesE").val(currItem.SizeId).trigger("change");
+        $("#txtHSNSACNoE").val(currItem.HSNSACNo);
+        $("#txtQuantityE").val(currItem.Quantity);
+        $("#txtPriceE").val(currItem.Price);
+        $("#txtDiscountE").val(currItem.Discount);
+        $("#txtTotalE").val(currItem.Total);
+        $("#txtTotalE").attr("actualValue", currItem.Total);
+        $("#txtSGSTValueE").val(currItem.SGSTValue);
+        $("#txtCGSTValueE").val(currItem.CGSTValue);
+        $("#txtIGSTValueE").val(currItem.IGSTValue);
+        $("#txtNetTotalE").val(currItem.NetTotal);
+        $("#txtNetTotalE").attr("actualValue", currItem.NetTotal);
+
+        $('button[dataId="' + $.common.editRow + '"][class$="btnEdit"]').hide();
+        $('button[dataId="' + $.common.editRow + '"][class$="btnSave"]').show();
+
+        if (permission.split('')[9] == "0") {
+            $("#txtPriceE").attr("disabled", "disabled");
+        }
+        $("#txtTotalE").attr("disabled", "disabled");
+        $("#txtHSNSACNoE").attr("disabled", "disabled");
+        $("#txtSGSTValueE").attr("disabled", "disabled");
+        $("#txtCGSTValueE").attr("disabled", "disabled");
+        $("#txtIGSTValueE").attr("disabled", "disabled");
+        $("#txtNetTotalE").attr("disabled", "disabled");
+        $("#txtPriceE").css("background-color", "#fff");
+
+        if ("@ViewBag.UserType" == "supplier") {
+            $("#txtDiscount").attr("disabled", "disabled");
+            $('#tblOrderDetails tr > *:nth-child(4)').hide();
+        }
+        if ("@ViewBag.UserType" == "salesagent") {
+            $("#txtDiscountE").attr("disabled", "disabled");
+
+        }
+
+        $("#cmbItemsE").on("change", function () {
+            $(this).next().find('.select2-selection').css({
+                backgroundColor: "#ffffff"
+            });
+            $("#txtHSNSACNoE").val($.common.GetVal2FromSelect("cmbItemsE"));
+            var gstValues = $.common.GetVal3FromSelect("cmbItemsE").split('~');
+            sgst = gstValues[0];
+            cgst = gstValues[1];
+            igst = gstValues[2];
+            @*$(this).next().find('.select2-selection').css({
+                backgroundColor: "#ffffff"
+            });
+            if ($("#CustomerId").val() == null) return;
+            if ($("#cmbItemsE").val() == null) return;
+            //if ($("#cmbSizesE").val() == null) return;
+            var query = { 'supplierId': $("#CustomerId").val(), 'itemId': $("#cmbItemsE").val(), 'sizeId': 0 };
+            var url = "/Order/GetPrice";
+            $.common.ajax("post", url, query, function (result) {
+                $("#txtPriceE").val(result).trigger("change");
+                $("#txtVatPercentE").val(parseFloat("@ViewBag.VatPercent").toFixed(2));
+                calculateTotalsE();
+            }, false);*@
+        });
+
+    }
+
+    function InitialiseEditControlls() {
+        $("#cmbItemsE").select2({
+            data: availableItems,
+            placeholder: "@Common.Select",
+            width: "100%"
+        });
+        $("#cmbItemsE").val("-1").trigger("change");
+
+        $("#txtQuantityE").on('keypress', function (e) {
+            return $.common.inputNumbers(e);
+        });
+
+        $("#txtQuantityE").on('blur', function (e) {
+            if ($(this).val() == ".") $(this).val("0");
+        });
+
+        $("#txtQuantityE").on('paste', function (e) {
+            e.preventDefault();
+        });
+
+        $("#txtQuantityE").on('focus', function (e) {
+            $(this).select();
+        });
+
+        $("#txtPriceE, #txtDiscountE").on('keypress', function (e) {
+            return $.common.inputDecimals($(this), e);
+        });
+
+        $("#txtPriceE, #txtDiscountE").on('blur', function (e) {
+            if ($(this).val() == ".") $(this).val("0");
+        });
+
+        $("#txtPriceE, #txtDiscountE").on('paste', function (e) {
+            e.preventDefault();
+        });
+
+        $("#txtPriceE, #txtDiscountE").on('focus', function (e) {
+            $(this).select();
+        });
+
+
+
+        $("#txtDiscountE,#txtPriceE").on("change", function () {
+
+            if ($.trim($(this).val()) == "") {
+                $(this).css("backgroundColor", "#eddddd");
+            }
+            else {
+                $(this).css("backgroundColor", "#ffffff");
+            }
+            calculateTotalsE();
+        });
+
+        $("#txtQuantityE").on("change", function () {
+            if ($.trim($(this).val()) == "") {
+                $(this).css("backgroundColor", "#eddddd");
+            }
+            else {
+                $(this).css("backgroundColor", "#ffffff");
+            }
+            calculateTotalsByQuantityE();
+        });
+    }
+
+    function SaveRowItem() {
+        var isValid = true;
+        if ($("#cmbItemsE").val() == null) {
+            $("#cmbItemsE").next().find('.select2-selection').css({
+                backgroundColor: "#eddddd"
+            });
+            isValid = false;
+        }
+        if ($("#txtQuantityE").val() == "" || $("#txtQuantityE").val() == "0") {
+            $("#txtQuantityE").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+        if ($("#txtPriceE").val() == "" || $("#txtPriceE").val() == "0") {
+            $("#txtPriceE").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+        if ($("#txtDiscountE").val() == "") {
+            $("#txtDiscountE").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+        if (!isValid) return;
+
+        $.each(items, function (index, data) {
+            if (data.PODID == $.common.editRow) {
+                data.ItemId = $("#cmbItemsE").val();
+                data.ItemName = $.common.GetTextFromSelect("cmbItemsE");
+                data.HSNSACNo = $("#txtHSNSACNoE").val();
+                data.SizeId = $("#cmbSizesE").val();
+                data.Quantity = $("#txtQuantityE").val();
+                data.Price = $("#txtPriceE").val();
+                data.Discount = $("#txtDiscountE").val();
+                data.Total = $("#txtTotalE").val();
+                data.SGSTValue = $("#txtSGSTValueE").val();
+                data.CGSTValue = $("#txtCGSTValueE").val();
+                data.IGSTValue = $("#txtIGSTValueE").val();
+                data.NetTotal = $("#txtNetTotalE").val();
+                return false;
+            }
+        });
+
+        var currRow = $('[rowId="' + $.common.editRow + '"]');
+        currRow.find("td").each(function (index) {
+            if (index == 0) {
+                $(this).html('' + $.common.GetTextFromSelect("cmbItemsE") + '');
+            }
+            else if (index == 1) {
+                $(this).html($("#txtHSNSACNoE").val());
+            }
+            else if (index == 2) {
+                $(this).html($("#txtQuantityE").val());
+            }
+            else if (index == 3) {
+                $(this).html($("#txtPriceE").val());
+            }
+            else if (index == 4) {
+                $(this).html($("#txtDiscountE").val());
+            }
+
+            else if (index == 5) {
+                $(this).html(parseFloat($("#txtTotalE").val()).toFixed(2));
+            }
+            else if (index == 6) {
+                $(this).html($("#txtSGSTValueE").val());
+            }
+            else if (index == 7) {
+                $(this).html($("#txtCGSTValueE").val());
+            }
+            else if (index == 8) {
+                $(this).html($("#txtIGSTValueE").val());
+            }
+            else if (index == 9) {
+                $(this).html($("#txtNetTotalE").val());
+            }
+        });
+
+        calculateGrandTotals();
+
+        $('button[dataId="' + $.common.editRow + '"].btnEdit').show();
+        $('button[dataId="' + $.common.editRow + '"].btnSave').hide();
+        $.common.editRow = 0;
+        editMode = true;
+    }
+
+    function DeleteRowItem() {
+        var invoiceDetailId = $(this).attr("dataId");
+        var rowIndex = 0;
+        $.each(items, function (index, data) {
+            if (data.PODID == invoiceDetailId) {
+                items.splice(index, 1);
+                return false;
+            }
+        });
+        $('[rowId="' + invoiceDetailId + '"]').remove();
+        if (items.length == 0) {
+            //$("#CustomerId").prop("disabled", false).select2({ placeholder: "@Common.Select" });
+        }
+
+        calculateGrandTotals();
+    }
+
+    $("#CustomerId").on("change", function () {
+        if ($.common.GetVal4FromSelect("CustomerId") == CompanyStateId)
+            customerGSTType = "SGST"
+        else
+            customerGSTType = "IGST"
+    });
+
+    $("#cmbItems").on("change", function () {
+        $(this).next().find('.select2-selection').css({
+            backgroundColor: "#ffffff"
+        });
+        $("#txtHSNSACNo").val($.common.GetVal2FromSelect("cmbItems"));
+        var gstValues = $.common.GetVal3FromSelect("cmbItems").split('~');
+        sgst = gstValues[0];
+        cgst = gstValues[1];
+        igst = gstValues[2];
+    });
+
+    $("#txtDiscount,#txtPrice").on("change", function () {
+        if ($.trim($(this).val()) == "") {
+            $(this).css("backgroundColor", "#eddddd");
+        }
+        else {
+            $(this).css("backgroundColor", "#ffffff");
+        }
+        calculateTotals();
+    });
+    $("#txtQuantity").on("change", function () {
+        if ($.trim($(this).val()) == "") {
+            $(this).css("backgroundColor", "#eddddd");
+        }
+        else {
+            $(this).css("backgroundColor", "#ffffff");
+        }
+        calculateTotalsByQuantity();
+    });
+
+    $("#DiscountAmount").on("keyup", function () {
+        if (parseFloat($("#DiscountAmount").val()) > parseFloat($("#tdSubTotal").html())) {
+            $("#DiscountAmount").val($("#tdSubTotal").html());
+        }
+        //else $("#DiscountPercent").val("0");
+        calculateGrandTotals();
+    });
+
+    $("#DiscountPercent").on("keyup", function () {
+        if (parseFloat($("#DiscountPercent").val()) > 100) {
+            $("#DiscountPercent").val("100");
+        }
+        //else $("#DiscountAmount").val("0");
+        calculateGrandTotals();
+    });
+
+    $("#cmbItems").on("change", function () {
+        $(this).next().find('.select2-selection').css({
+            backgroundColor: "#ffffff"
+        });
+        $("#txtVatPercent").val(parseFloat("@ViewBag.VatPercent").toFixed(2));
+        if ($("#CustomerId").val() == null) return;
+        if ($("#cmbItems").val() == null) return;
+        @*//if ($("#cmbSizes").val() == null) return;
+        var query = { 'supplierId': $("#CustomerId").val(), 'itemId': $("#cmbItems").val(), 'sizeId': 0 };
+        var url = "/Order/GetPrice";
+        $.common.ajax("post", url, query, function (result) {
+            $("#txtPrice").val(result);
+            $("#txtVatPercent").val("@ViewBag.VatPercent");
+            calculateTotals();
+        }, false);*@
+    });
+
+    function getSelectedText(cmbName) {
+        var selectedValue = $("#" + cmbName + "").val();
+        if (selectedValue == "0") return "";
+        var selectedText = "";
+        var dataArr = $("#" + cmbName + "").select2('data')
+
+        $.each(dataArr, function (index, data) {
+            if (data.id == selectedValue) {
+                selectedText = data.text;
+                return false;
+            }
+        });
+        return selectedText;
+    }
+
+    function calculateTotals() {
+        var quantity = 0;
+        if ($("#txtQuantity").val() != "") quantity = parseFloat($("#txtQuantity").val());
+        var discount = 0;
+        if ($("#txtDiscount").val() != "") discount = parseFloat($("#txtDiscount").val());
+        var price = 0;
+        if ($("#txtPrice").val() != "") price = parseFloat($("#txtPrice").val());
+        discountitemprice = parseFloat(price - ((price / 100) * discount));
+
+        if (discountitemprice > 0) {
+            var total = (quantity * discountitemprice);
+            $("#txtTotal").val(parseFloat(total).toFixed(2));
+            $("#txtPrice").val(parseFloat(price).toFixed(2));
+            if (customerGSTType == "SGST") {
+                var sgstValue = parseFloat(total * sgst * 0.01).toFixed(2);
+                $("#txtSGSTValue").val(parseFloat(sgstValue).toFixed(2));
+                var cgstValue = parseFloat(total * cgst * 0.01).toFixed(2);
+                $("#txtCGSTValue").val(parseFloat(cgstValue).toFixed(2));
+                var igstValue = 0.00;
+                $("#txtIGSTValue").val(parseFloat(igstValue).toFixed(2));
+            }
+            else {
+                var sgstValue = 0.00;
+                $("#txtSGSTValue").val(parseFloat(sgstValue).toFixed(2));
+                var cgstValue = 0.00;
+                $("#txtCGSTValue").val(parseFloat(cgstValue).toFixed(2));
+                var igstValue = parseFloat(total * igst * 0.01).toFixed(2);
+                $("#txtIGSTValue").val(parseFloat(igstValue).toFixed(2));
+            }
+            $("#txtNetTotal").val(parseFloat(parseFloat(total) + parseFloat($("#txtSGSTValue").val()) + parseFloat($("#txtCGSTValue").val()) + parseFloat($("#txtIGSTValue").val())).toFixed(2));
+        }
+        else
+        {
+            $("#txtDiscount").val("0.00");
+            $('#txtPrice').val('0.00');
+            $("#txtSGSTValue").val("0.00");
+            $('#txtCGSTValue').val('0.00');
+            $("#txtIGSTValue").val("0.00");
+            $('#txtNetTotal').val('0.00');
+            return false;
+        }
+
+        calculateGrandTotals();
+    }
+
+    function calculateTotalsE() {
+        var quantity = 0;
+        if ($("#txtQuantityE").val() != "") quantity = parseFloat($("#txtQuantityE").val());
+        var discount = 0;
+        if ($("#txtDiscountE").val() != "") discount = parseFloat($("#txtDiscountE").val());
+        var price = 0;
+        if ($("#txtPriceE").val() != "") price = parseFloat($("#txtPriceE").val());
+        discountitemprice = parseFloat(price - ((price / 100) * discount));
+
+        if (discountitemprice > 0) {
+            var total = (quantity * discountitemprice);
+            $("#txtTotalE").val(parseFloat(total).toFixed(2));
+            $("#txtPriceE").val(parseFloat(price).toFixed(2));
+            if (customerGSTType == "SGST") {
+                var sgstValue = parseFloat(total * sgst * 0.01).toFixed(2);
+                $("#txtSGSTValueE").val(parseFloat(sgstValue).toFixed(2));
+                var cgstValue = parseFloat(total * cgst * 0.01).toFixed(2);
+                $("#txtCGSTValueE").val(parseFloat(cgstValue).toFixed(2));
+                var igstValue = 0.00;
+                $("#txtIGSTValueE").val(parseFloat(igstValue).toFixed(2));
+            }
+            else {
+                var sgstValue = 0.00;
+                $("#txtSGSTValueE").val(parseFloat(sgstValue).toFixed(2));
+                var cgstValue = 0.00;
+                $("#txtCGSTValueE").val(parseFloat(cgstValue).toFixed(2));
+                var igstValue = parseFloat(total * igst * 0.01).toFixed(2);
+                $("#txtIGSTValueE").val(parseFloat(igstValue).toFixed(2));
+            }
+            console.log(total + "," + $("#txtSGSTValueE").val() + "," + $("#txtCGSTValueE").val() + "," + $("#txtIGSTValueE").val());
+            $("#txtNetTotalE").val(parseFloat(parseFloat(total) + parseFloat($("#txtSGSTValueE").val()) + parseFloat($("#txtCGSTValueE").val()) + parseFloat($("#txtIGSTValueE").val())).toFixed(2));
+        }
+        else {
+            $("#txtDiscountE").val("0.00");
+            $('#txtPriceE').val('0.00');
+            $("#txtSGSTValueE").val("0.00");
+            $('#txtCGSTValueE').val('0.00');
+            $("#txtIGSTValueE").val("0.00");
+            $('#txtNetTotalE').val('0.00');
+            return false;
+        }
+
+    }
+
+    function calculateTotalsByQuantity() {
+        //var quantity = 0;
+        //if ($("#txtQuantity").val() != "") quantity = parseFloat($("#txtQuantity").val());
+        //var price = 0;
+        //if ($("#txtPrice").val() != "") price = parseFloat($("#txtPrice").val());
+        //var total = (quantity * price);
+        //    $("#txtTotal").val(parseFloat(total).toFixed(2));
+        //    var vatValue = parseFloat(total * vatPercent * 0.01).toFixed(2);
+        //    $("#txtVatValue").val(parseFloat(vatValue).toFixed(2));
+        //    $("#txtNetTotal").val(parseFloat(parseFloat(total) + parseFloat(vatValue)).toFixed(2));
+        calculateTotals();
+    }
+
+    function calculateTotalsByQuantityE() {
+        calculateTotalsE();
+        //var quantity = 0;
+        //if ($("#txtQuantityE").val() != "") quantity = parseFloat($("#txtQuantityE").val());
+        //var price = 0;
+        //if ($("#txtPriceE").val() != "") price = parseFloat($("#txtPriceE").val());
+        //var total = (quantity * price);
+        //$("#txtTotalE").val(parseFloat(total).toFixed(2));
+        //var vatValue = parseFloat(total * vatPercent * 0.01).toFixed(2);
+        //$("#txtVatValueE").val(parseFloat(vatValue).toFixed(2));
+        //$("#txtNetTotalE").val(parseFloat(parseFloat(total) + parseFloat(vatValue)).toFixed(2));
+        //calculateGrandTotals();
+        //calculateGrandTotalsE();
+    }
+
+    $("#txtServiceFee, #txtCommission").on("blur", function () {
+        calculateGrandTotals();
+    });
+
+    function calculateGrandTotals() {
+        var total = 0;
+        var netTotal = 0;
+        var sgstValue = 0;
+        var cgstValue = 0;
+        var igstValue = 0;
+        var grandTotal = 0;
+        $.each(items, function (index, data) {
+            total += parseFloat(data.Total);
+            netTotal += parseFloat(data.NetTotal);
+            sgstValue += parseFloat(data.SGSTValue);
+            cgstValue += parseFloat(data.CGSTValue);
+            igstValue += parseFloat(data.IGSTValue);
+        });
+        $("#tdSum1").html(total.toFixed(2));
+        $("#tdSum2").html(sgstValue.toFixed(2));
+        $("#tdSum3").html(cgstValue.toFixed(2));
+        $("#tdSum4").html(igstValue.toFixed(2));
+        $("#tdSum5").html(netTotal.toFixed(2));
+
+        $("#tdSubTotal").html(parseFloat(total).toFixed(2));
+        $("#tdSGSTTotal").html(parseFloat(sgstValue).toFixed(2));
+        $("#tdCGSTTotal").html(parseFloat(cgstValue).toFixed(2));
+        $("#tdIGSTTotal").html(parseFloat(igstValue).toFixed(2));
+        $("#tdTotal").html(parseFloat(netTotal).toFixed(2));
+
+        console.log($.common.TDS);
+        var tds = parseFloat($("#txtCommission").val()) * $.common.TDS/100;
+        $("#tdTDS").html(parseFloat(tds).toFixed(2));
+        var finalTotal = netTotal + parseFloat($("#txtServiceFee").val()) - parseFloat($("#txtCommission").val()) + tds;
+        $("#tdNetTotal").html(parseFloat(finalTotal).toFixed(2));
+
+        $("#SubTotal").val($("#tdSubTotal").html());
+        $("#Total").val($("#tdTotal").html());
+        $("#SGSTValue").val($("#tdSGSTTotal").html());
+        $("#CGSTValue").val($("#tdSGSTTotal").html());
+        $("#IGSTValue").val($("#tdIGSTTotal").html());
+        $("#TDSValue").val($("#tdTDS").html());
+        $("#TDS").val($.common.TDS);
+        $("#Commission").val($("#txtCommission").val());
+        $("#ServiceFee").val($("#txtServiceFee").val());
+        $("#NetTotal").val($("#tdNetTotal").html());
+    }
+
+    $("#txtNetDiscount").on('keyup', function (e) {
+        calculateGrandTotals();
+    });
+
+    if ("@Model.SalesOrderId" != "0" || "@ViewBag.QuotationToOrder" == "True") {
+
+        if ($.common.GetVal4FromSelect("CustomerId") == CompanyStateId)
+            customerGSTType = "SGST"
+        else
+            customerGSTType = "IGST"
+
+        $("#txtCommission").val("@Model.Commission")
+        $("#txtServiceFee").val("@Model.ServiceFee")
+        $.each(items, function (index, data) {
+            console.log(data);
+            addItemToTable(data);
+        });
+
+        calculateGrandTotals();
+        $(".btnEdit").unbind("click", EditRowItem);
+        $(".btnEdit").bind("click", EditRowItem);
+
+        $(".btnSave").unbind("click", SaveRowItem);
+        $(".btnSave").bind("click", SaveRowItem);
+
+        $(".btnDelete").unbind("click", DeleteRowItem);
+        $(".btnDelete").bind("click", DeleteRowItem);
+
+        $("#txtVatPercent").val(parseFloat("@ViewBag.VatPercent").toFixed(2));
+    }
+    function getSupplierVatCategory(supplierId) {
+        var vatCategory = 0;
+        $.each(customers, function (index, data) {
+            if (data.id == supplierId) {
+                vatCategory = data.Other;
+                return false;
+            }
+        });
+        return vatCategory;
+    }
+</script>
+<script type="text/javascript">
+    function OnSuccessSave(data) {
+        var queryResult = $.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("SalesOrderGrid");
+            $.common.selectTab("divSalesOrderList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+        }
+        else {
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            //$.common.confirm("Comfirm Message", queryResult.ErrorDesc,null,null,"yes","no");
+        }
+    }
+
+    $("#btnsubmit").on("click", function () {
+        var isValid = true;
+        if ($.common.editRow) {
+            $.common.alert("@JavaScriptMessages.AlertMessage", "Save the edit row first.");
+            return false;
+        }
+        if (items.length <= 0) {
+            $.common.alert("@JavaScriptMessages.AlertMessage", "Add alteast one item.");
+            return false;
+        }
+        $("#OrderTotal").val($("#tdGrandTotal").html());
+        $("#JSONSalesOrderDetails").val(JSON.stringify(items));
+        $("#JSONAttachments").val(JSON.stringify(attachments));
+
+
+        return;
+        // $("#CustomerId").prop("disabled", false).select2({ placeholder: "@Common.Select" });
+    });
+
+    $("#btnBack").on("click", function () {
+        currentTabIndex = 0;
+        $.common.selectTab("divSalesOrderList");
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    $("#txtQuantity").on('keypress', function (e) {
+        return $.common.inputNumbers(e);
+    });
+
+    $("#txtQuantity").on('blur', function (e) {
+        if ($(this).val() == ".") $(this).val("0");
+    });
+
+    $("#txtQuantity").on('paste', function (e) {
+        e.preventDefault();
+    });
+
+    $("#txtQuantity").on('focus', function (e) {
+        $(this).select();
+    });
+
+    $("#txtPrice, #txtDiscount").on('keypress', function (e) {
+        return $.common.inputDecimals($(this), e);
+    });
+
+    $("#txtPrice, #txtDiscount").on('blur', function (e) {
+        if ($(this).val() == ".") $(this).val("0");
+    });
+
+    $("#txtPrice, #txtDiscount").on('paste', function (e) {
+        e.preventDefault();
+    });
+
+    $("#txtPrice, #txtDiscount").on('focus', function (e) {
+        $(this).select();
+    });
+
+    $("#txtNetDiscount").on('keypress', function (e) {
+        return $.common.inputDecimals($(this), e);
+    });
+
+    $("#txtNetDiscount").on('blur', function (e) {
+        if ($(this).val() == ".") $(this).val("0");
+        $(this).val(parseFloat($(this).val()).toFixed(2));
+    });
+
+    $("#txtNetDiscount").on('paste', function (e) {
+        e.preventDefault();
+    });
+
+    $("#txtNetDiscount").on('focus', function (e) {
+        $(this).select();
+    });
+
+    if ($("#hidPermission").val().split('')[3] == "0") {
+        $("#btnDelete").hide();
+    }
+
+    if ("@Model.SalesOrderId" != "0") {
+        if ($("#hidPermission").val().split('')[2] == "0") {
+            $("#btnsubmit").hide();
+            $("#btnReset").hide();
+            $.common.ViewMode("divAddCustomer");
+        }
+    }
+</script>

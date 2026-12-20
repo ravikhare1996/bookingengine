@@ -1,0 +1,1761 @@
+﻿@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Admin;
+@{
+    var Model = ViewData.Model;
+}
+<link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" rel="stylesheet">
+<link rel="stylesheet" href="~/Content/app/css/FlightCss/styleBook.css">
+<link rel="stylesheet" href="~/Content/app/MainResultFlightCss/FairSummary/FairSummary.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<script src="/js/custom-card.js"></script>
+<script>
+    window.API_BASE_URL = '@System.Configuration.ConfigurationManager.AppSettings["ApiBaseUrl"]';
+</script>
+
+<style>
+    /* EXISTING STYLES */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f5f5; min-height: 100vh; }
+    .container { max-width: 100%; margin: 0 auto; background: white; min-height: 100vh; }
+    .header { background: linear-gradient(to right, #611111, #3e2f2f); color: white; padding: 15px 30px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 15px; align-items: center; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); }
+    .header-left { display: flex; align-items: center; gap: 28px; min-width: 0; }
+    .logo { background: white; color: #8b1538; padding: 8px 12px; border-radius: 5px; font-weight: bold; font-size: 1.1rem; }
+    .flight-info { display: grid; grid-template-columns: minmax(120px, auto) 70px minmax(120px, auto); gap: 18px; align-items: center; min-width: 0; }
+    .flight-route { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+    .city-code { font-size: 1.2rem; font-weight: bold; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .city-time { font-size: 0.9rem; opacity: 0.9; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .flight-duration { font-size: 0.8rem; opacity: 0.8; text-align: center; white-space: nowrap; }
+    .header-right { display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+    .travelers-info { font-size: 0.9rem; white-space: nowrap; }
+    .travelers-count { color: #ffd700; font-weight: bold; }
+    .back-btn, .details-btn { background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.3); color: white; padding: 8px 16px; border-radius: 5px; cursor: pointer; transition: all 0.3s ease; }
+    .details-btn { background: #a91b47; border: 1px solid #8b1538; }
+    .back-btn:hover, .details-btn:hover { background: rgba(255, 255, 255, 0.3); transform: translateY(-1px); }
+    @@media (max-width: 900px) {
+        .header { grid-template-columns: 1fr; }
+        .header-left { flex-wrap: wrap; }
+        .header-right { justify-content: flex-start; flex-wrap: wrap; }
+        .flight-info { grid-template-columns: minmax(110px, auto) 60px minmax(110px, auto); gap: 12px; }
+    }
+    .main-content { display: grid; grid-template-columns: 1fr minmax(300px, 350px); gap: 30px; padding: 30px; }
+    .form-section { background: white; }
+    .instruction-text { color: #4a90e2; font-size: 0.95rem; margin-bottom: 25px; font-weight: 500; }
+    .passenger-card { border: 2px solid #e5e5e5; border-radius: 8px; padding: 15px; margin-bottom: 10px; background: #fafafa; transition: all 0.3s ease; }
+    .passenger-card:hover { border-color: #651a14; box-shadow: 0 4px 12px rgba(139, 21, 56, 0.1); }
+    .passenger-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #e5e5e5; }
+    .passenger-label { font-weight: 600; color: #333; font-size: 1.1rem; }
+    .form-row, .address-row, .passport-row, .gstin-row, .special-requests-row, .gstin-row-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 5px 10px; margin-bottom: 15px; }
+    .form-group { display: flex; flex-direction: column; }
+    .form-group label { font-size: 0.9rem; font-weight: 600; color: #333; margin-bottom: 5px; }
+    .required { color: #dc3545; }
+    .form-group select, .form-group input { padding: 0px 5px; border: 1px solid #ccc; border-radius: 4px; font-size: 0.95rem; transition: all 0.3s ease; background: white; height: 30px; }
+    .form-group select:focus, .form-group input:focus { outline: none; border-color: #8b1538; box-shadow: 0 0 0 2px rgba(139, 21, 56, 0.1); }
+    .form-group .error-message { color: #dc3545; font-size: 0.75rem; margin-top: 3px; display: none; }
+    .form-group.invalid input, .form-group.invalid select { border-color: #dc3545; }
+    .form-group.invalid .custom-select-toggle { border-color: #dc3545; }
+    .form-group.invalid .error-message { display: block; }
+    .passport-section, .special-requests-section { border-top: 2px solid #e5e5e5; padding-top: 20px; margin-top: 20px; }
+    .passport-header, .special-requests-header { font-size: 1rem; font-weight: 600; margin-bottom: 15px; }
+    .passport-header { color: #4a90e2; }
+    .special-requests-header { color: #28a745; }
+    .gstin-section { background: #f8f9fa; border: 2px solid #e9ecef; border-radius: 8px; padding: 15px; margin-top: 10px; }
+    .fare-summary .fare-content { padding: 15px; }
+    .fare-section-new { margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #e0e0e0; }
+    .fare-section-new:last-of-type { border-bottom: none; }
+    .fare-section-title { font-size: 1rem; font-weight: 600; color: #333; margin-bottom: 12px; }
+    .fare-item { margin: 0 10px; display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.9rem; color: #555; }
+    .grand-total { display: flex; justify-content: space-around; font-size: 1rem; font-weight: 600; border-top: 1px solid black; }
+    .net-payable-section { display: flex; justify-content: space-between; padding: 15px 0; font-size: 1.1rem; font-weight: bold; color: #8b1538; border-top: 2px solid #333; margin-top: 5px; }
+    .modal-body .nav-tabs .nav-link { color: #611111; }
+    .modal-body .nav-tabs .nav-link.active { color: #3e2f2f; border-color: #dee2e6 #dee2e6 #fff; font-weight: bold; }
+    .journey-section { padding-bottom: 20px; }
+    .journey-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .journey-title { font-size: 1.2rem; font-weight: 600; color: #8b1538; }
+    .segment-card { display: flex; align-items: center; gap: 15px; padding: 15px; border: 1px solid #e0e0e0; border-radius: 8px; background-color: #f9f9f9; }
+    .segment-airline { flex: 0 0 100px; text-align: center; }
+    .segment-airline img { max-width: 40px; margin-bottom: 5px; }
+    .segment-airline div { font-size: 0.8rem; color: #555; }
+    .segment-details { flex: 1; display: flex; justify-content: space-around; align-items: center; }
+    .segment-point { text-align: center; }
+    .segment-point .time { font-size: 1.1rem; font-weight: bold; }
+    .segment-point .city { font-size: 0.9rem; color: #333; }
+    .segment-point .date { font-size: 0.8rem; color: #777; }
+    .segment-duration { text-align: center; }
+    .segment-duration .duration-text { font-weight: 500; font-size: 0.9rem; }
+    .segment-duration .plane-icon { color: #8b1538; font-size: 1.2rem; }
+    .layover-info { text-align: center; padding: 12px; margin: 10px 0; background-color: #f0f0f0; border-radius: 5px; font-size: 0.9rem; color: #333; font-weight: 500; }
+    .layover-info i { margin-right: 8px; color: #6c757d; }
+    .baggage-table { width: 100%; margin-top: 15px; border-collapse: collapse; }
+    .baggage-table th, .baggage-table td { padding: 10px; border: 1px solid #ddd; text-align: left; }
+    .baggage-table th { background-color: #f2f2f2; }
+    .modal-header { background: linear-gradient(to right, #611111, #3e2f2f); color: white; }
+    .baggage-table thead th { background-color: #611111; color: white; }
+    .fare-title { border-top-left-radius: 5px; border-top-right-radius: 5px; padding: 10px; background: linear-gradient(to right, #611111, #3e2f2f); font-weight: 600; color: white; }
+    .fare-breakdown { border-radius: 5px; box-shadow: 0 4px 12px rgba(139, 21, 56, 0.1); margin-top: 16px; border-top: 1px solid #e0e0e0; }
+
+    /* Toast/Alert Styles */
+    .custom-alert { position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 350px; max-width: 500px; padding: 15px 20px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); animation: slideIn 0.3s ease; display: none; }
+    .custom-alert.error { background: #dc3545; color: white; border-left: 5px solid #a71d2a; display: block; }
+    .custom-alert.success { background: #28a745; color: white; border-left: 5px solid #1e7e34; display: block; }
+    .custom-alert .close-btn { float: right; background: none; border: none; color: white; font-size: 1.2rem; cursor: pointer; opacity: 0.8; }
+    .custom-alert .close-btn:hover { opacity: 1; }
+    @@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+    /* Loading overlay */
+    .loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9998; display: none; justify-content: center; align-items: center; }
+    .loading-overlay.show { display: flex; }
+    .loading-spinner { background: white; padding: 30px 50px; border-radius: 12px; text-align: center; }
+    .loading-spinner .spinner { width: 50px; height: 50px; border: 5px solid #f3f3f3; border-top: 5px solid #8b1538; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 15px; }
+    @@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+
+    .ts-wrapper {
+        width: 100%;
+    }
+
+    .ts-control {
+        min-height: 38px !important;
+        border: 1px solid #ccc !important;
+        border-radius: 4px !important;
+        box-shadow: none !important;
+        padding: 6px 10px !important;
+        font-size: 14px;
+    }
+
+        .ts-control.focus {
+            border-color: #611111 !important;
+            box-shadow: 0 0 0 3px rgba(97,17,17,.15) !important;
+        }
+
+    .ts-dropdown {
+        border-radius: 4px;
+        margin-top: 2px;
+        font-size: 14px;
+    }
+
+        .ts-dropdown .option {
+            padding: 8px 10px;
+        }
+
+        .ts-dropdown .active {
+            background: #611111;
+            color: white;
+        }
+
+    .custom-select {
+        position: relative;
+        width: 100%;
+    }
+
+    .custom-select-toggle {
+        align-items: center;
+        background: white;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        cursor: pointer;
+        display: flex;
+        font-size: 0.95rem;
+        height: 30px;
+        justify-content: space-between;
+        padding: 0 8px;
+        text-align: left;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+
+        .custom-select-toggle:after {
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-top: 5px solid #555;
+            content: "";
+            margin-left: 8px;
+        }
+
+        .custom-select-toggle:focus {
+            border-color: #8b1538;
+            box-shadow: 0 0 0 2px rgba(139, 21, 56, 0.1);
+            outline: none;
+        }
+
+    .custom-select-options {
+        background: white;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+        display: none;
+        left: 0;
+        margin-top: 2px;
+        max-height: 220px;
+        overflow: hidden;
+        position: absolute;
+        right: 0;
+        top: 100%;
+        z-index: 1000;
+    }
+
+    .custom-select.open .custom-select-options {
+        display: block;
+    }
+
+    .custom-select-search {
+        border: 0 !important;
+        border-bottom: 1px solid #e5e5e5 !important;
+        border-radius: 0 !important;
+        height: 32px !important;
+        width: 100%;
+    }
+
+    .custom-select-list {
+        max-height: 180px;
+        overflow-y: auto;
+    }
+
+    .custom-select-option {
+        background: white;
+        border: 0;
+        cursor: pointer;
+        display: block;
+        font-size: 14px;
+        padding: 8px 10px;
+        text-align: left;
+        width: 100%;
+    }
+
+        .custom-select-option:hover {
+            background: #611111;
+            color: white;
+        }
+
+        .custom-select-option:disabled {
+            color: #777;
+            cursor: default;
+        }
+
+            .custom-select-option:disabled:hover {
+                background: white;
+                color: #777;
+            }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner">
+        <div class="spinner"></div>
+        <h5 id="loadingText">Processing your booking...</h5>
+        <p class="text-muted small" id="loadingSubText">Please wait, this may take a few moments</p>
+    </div>
+</div>
+
+<!-- Custom Alert -->
+<div class="custom-alert" id="customAlert">
+    <button class="close-btn" onclick="this.parentElement.style.display='none'">&times;</button>
+    <span id="alertMessage">Error message</span>
+</div>
+
+<main id="content">
+    <div class="container">
+        <div class="header">
+            <div class="header-left">
+                <div class="logo" id="headerLogo">Spice</div>
+                <div class="flight-info">
+                    <div class="flight-route">
+                        <div class="city-code" id="fromCity">--</div>
+                        <div class="city-time" id="fromTime">--</div>
+                    </div>
+                    <div class="flight-duration" id="flightDuration">--</div>
+                    <div class="flight-route">
+                        <div class="city-code" id="toCity">--</div>
+                        <div class="city-time" id="toTime">--</div>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="travelers-info">Travelers: <span class="travelers-count" id="travelerSummary">--</span></div>
+                <button class="back-btn" onclick="history.back()">Back</button>
+                <button class="details-btn" data-bs-toggle="modal" data-bs-target="#bookingModal">Flight Details</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="form-section">
+                <div class="instruction-text">Please enter names exactly as they appear on the passport.</div>
+
+                <form id="bookingForm" novalidate>
+                    <div id="passengersContainer"></div>
+
+                    <div class="gstin-section">
+                        <div class="gstin-header">GSTIN for this booking (Optional - Fill ALL or NONE)</div>
+                        <div class="gstin-row">
+                            <div class="form-group">
+                                <label>GST Company Name</label>
+                                <input type="text" id="gstCompanyName" name="gstCompanyName" placeholder="Company Name" />
+                            </div>
+                            <div class="form-group">
+                                <label>GST Company Email</label>
+                                <input type="email" id="gstEmail" name="gstEmail" placeholder="E-mail" />
+                            </div>
+                            <div class="form-group">
+                                <label>GST Company Contact No.</label>
+                                <input type="tel" id="gstContact" name="gstContact" placeholder="Mobile" />
+                            </div>
+                        </div>
+                        <div class="gstin-row-2">
+                            <div class="form-group">
+                                <label>GST Number</label>
+                                <input type="text" id="gstNumber" name="gstNumber" placeholder="GST No" />
+                            </div>
+                            <div class="form-group">
+                                <label>GST Company Address</label>
+                                <input type="text" id="gstAddress" name="gstAddress" placeholder="Address" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-container" style="margin-top:20px; border: 2px solid #e5e5e5; border-radius: 8px; padding: 15px; background: #fafafa;">
+                        <h3 class="section-title" style="font-weight: 600; color: #333; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 2px solid #e5e5e5;">CONTACT & PAYMENT DETAILS</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="mobile">Mobile <span class="required">*</span></label>
+                                <input type="tel" id="mobile" name="mobile" placeholder="Mobile Number" required>
+                                <span class="error-message">Please enter a valid 10-digit mobile number</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email <span class="required">*</span></label>
+                                <input type="email" id="email" name="email" placeholder="Email" required>
+                                <span class="error-message">Please enter a valid email address</span>
+                            </div>
+                        </div>
+                        <p class="disclaimer" style="font-size: 0.8rem; color: #666; margin-top: 5px;">
+                            Your mobile number will be used only for sending flight-related communication.
+                        </p>
+                        <div class="payment-section" style="margin-top: 15px;">
+                            <h4 class="payment-title" style="font-weight: 600; color: #333; margin-bottom: 10px;">Select Payment Type<span class="required">*</span></h4>
+                            <div class="form-group">
+                                <select id="paymentType" name="paymentType" required>
+                                    <option value="online">Online Payment</option>
+                                    <option value="card">Credit/Debit Card</option>
+                                    <option value="netbanking">Net Banking</option>
+                                    <option value="upi">UPI</option>
+                                    <option value="wallet">Digital Wallet</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="contact-group" style="display: flex; gap: 15px; margin-top: 20px;">
+                            <button type="button" class="proceed-btn" id="proceedBtn" style="flex: 1; background-color: #28a745; color: white; border: none; padding: 12px; border-radius: 5px; cursor: pointer;">
+                                Proceed To Payment
+                            </button>
+                            <button type="button" class="hold-btn" id="holdBtn" style="flex: 1; background-color: #ffc107; color: #212529; border: none; padding: 12px; border-radius: 5px; cursor: pointer;">
+                                Hold
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="fare-summary">
+                <div class="fare-header">
+                    <div class="fare-title">Fare Summary</div>
+                </div>
+                <div class="fare-content" id="fare-summary-container"></div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="bookingModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fas fa-plane me-2"></i><span id="modalHeaderRoute"></span></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <ul class="nav nav-tabs" id="bookingTabs">
+                            <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#itinerary">Itinerary</a></li>
+                            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#fareRules">Fare Rules</a></li>
+                            <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#baggage">Baggage</a></li>
+                        </ul>
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="itinerary"><div id="modalItineraryContent"></div></div>
+                            <div class="tab-pane fade" id="fareRules"><p class="mt-3">Fare rules will be displayed here.</p></div>
+                            <div class="tab-pane fade" id="baggage"><div class="table-responsive"><p class="mt-3">Baggage info here.</p></div></div>
+                        </div>
+                    </div>
+                    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="successModal" tabindex="-1" data-bs-backdrop="static">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header" style="background: linear-gradient(to right, #28a745, #218838); color: white;">
+                        <h5 class="modal-title"><i class="fas fa-check-circle me-2"></i> Booking Confirmed!</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <div class="mb-4">
+                            <i class="fas fa-plane-departure" style="font-size: 3rem; color: #28a745; margin-bottom: 10px;"></i>
+                            <h3 id="successPNR" style="color: #611111; font-weight: bold; letter-spacing: 2px;">PNR: LOADING...</h3>
+                            <p class="text-muted">Your ticket has been successfully booked.</p>
+                        </div>
+                        <div class="card" style="background-color: #f9f9f9; border: 1px dashed #ccc;">
+                            <div class="card-body text-start">
+                                <div class="row mb-2"><div class="col-5 fw-bold text-secondary">Lead Passenger:</div><div class="col-7 fw-bold text-dark" id="successName">--</div></div>
+                                <div class="row mb-2"><div class="col-5 fw-bold text-secondary">Route:</div><div class="col-7 fw-bold text-dark" id="successRoute">--</div></div>
+                                <div class="row mb-2"><div class="col-5 fw-bold text-secondary">Contact No:</div><div class="col-7" id="successMobile">--</div></div>
+                                <div class="row mb-2"><div class="col-5 fw-bold text-secondary">Email:</div><div class="col-7" id="successEmail">--</div></div>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <p class="small text-muted"><i class="fas fa-file-pdf"></i> Your ticket PDF is downloading automatically...</p>
+                            <button type="button" class="btn btn-dark w-100" data-bs-dismiss="modal" onclick="window.location.reload()">Close & New Search</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <datalist id="globalCountryDataList"></datalist>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+<script>
+    // --- 1. GLOBAL VARIABLES ---
+    window.masterCountryList = [];
+
+    function getApiUrl(endpoint) {
+        let base = (window.API_BASE_URL) ? window.API_BASE_URL : '';
+        if (!base.endsWith('/')) base += '/';
+        return base + endpoint;
+    }
+
+    // --- 2. SHOW ALERT FUNCTION ---
+    function showAlert(message, type = 'error') {
+        const alert = document.getElementById('customAlert');
+        const msg = document.getElementById('alertMessage');
+        alert.className = 'custom-alert ' + type;
+        msg.textContent = message;
+        alert.style.display = 'block';
+
+        // Auto hide after 8 seconds
+        clearTimeout(window.alertTimeout);
+        window.alertTimeout = setTimeout(() => {
+            alert.style.display = 'none';
+        }, 8000);
+    }
+
+    // --- 3. SHOW/HIDE LOADING ---
+    function showLoading(text = 'Processing your booking...', subText = 'Please wait, this may take a few moments') {
+        document.getElementById('loadingText').textContent = text;
+        document.getElementById('loadingSubText').textContent = subText;
+        document.getElementById('loadingOverlay').classList.add('show');
+    }
+
+    function hideLoading() {
+        document.getElementById('loadingOverlay').classList.remove('show');
+    }
+
+    // --- 4. VALIDATION FUNCTIONS ---
+    function validateDOB(dob, paxType) {
+        if (!dob) return { valid: false, message: 'Date of Birth is required' };
+
+        const birthDate = new Date(dob);
+        const today = new Date();
+        let age = today.getFullYear() - birthDate.getFullYear();
+        const m = today.getMonth() - birthDate.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+            age--;
+        }
+
+        if (paxType === 1) { // Adult
+            if (age < 12) return { valid: false, message: 'Adult must be 12 years or older' };
+            return { valid: true };
+        } else if (paxType === 2) { // Child
+            if (age < 2) return { valid: false, message: 'Child must be at least 2 years old' };
+            if (age > 12) return { valid: false, message: 'Child must be 12 years or younger' };
+            return { valid: true };
+        } else if (paxType === 3) { // Infant
+            if (age < 0 || age >= 2) return { valid: false, message: 'Infant must be less than 2 years old' };
+            return { valid: true };
+        }
+        return { valid: true };
+    }
+
+    function validateEmail(email) {
+        const re = /^[^\s]+[^\s]+\.[^\s]+$/;
+        return re.test(email);
+    }
+
+    function validateMobile(mobile) {
+        const re = /^[0-9]{10}$/;
+        return re.test(mobile);
+    }
+
+    function validateAllPassengers() {
+        let isValid = true;
+        let errors = [];
+
+        // Get passenger counts
+        const bookingData = JSON.parse(sessionStorage.getItem('bookingData') || '{}');
+        const isRoundTrip = (bookingData.type === 'roundtrip');
+        const bd = isRoundTrip ? (bookingData.onwardFlight?.fareBreakdown || []) : (bookingData.FullFlightData?.fareBreakdown || []);
+
+        const getVal = (obj, key) => obj ? (obj[key] || obj[key.charAt(0).toUpperCase() + key.slice(1)] || 0) : 0;
+        const adults = getVal(bd.find(x => x.passengerType == 1), 'passengerCount') || 1;
+        const children = getVal(bd.find(x => x.passengerType == 2), 'passengerCount') || 0;
+        const infants = getVal(bd.find(x => x.passengerType == 3), 'passengerCount') || 0;
+
+        // Check Adult passengers
+        for (let i = 1; i <= adults; i++) {
+            const prefix = `adult-${i}`;
+            const dob = document.querySelector(`input[name="dob_${prefix}"]`)?.value;
+            const firstName = document.querySelector(`input[name="firstName_${prefix}"]`)?.value;
+            const lastName = document.querySelector(`input[name="lastName_${prefix}"]`)?.value;
+            const address = document.querySelector(`input[name="address_${prefix}"]`)?.value;
+
+            if (!firstName || !firstName.trim()) {
+                isValid = false;
+                errors.push(`Adult ${i}: First Name is required`);
+                document.querySelector(`input[name="firstName_${prefix}"]`)?.closest('.form-group')?.classList.add('invalid');
+            }
+            if (!lastName || !lastName.trim()) {
+                isValid = false;
+                errors.push(`Adult ${i}: Last Name is required`);
+                document.querySelector(`input[name="lastName_${prefix}"]`)?.closest('.form-group')?.classList.add('invalid');
+            }
+            if (!dob) {
+                isValid = false;
+                errors.push(`Adult ${i}: Date of Birth is required`);
+                document.querySelector(`input[name="dob_${prefix}"]`)?.closest('.form-group')?.classList.add('invalid');
+            } else {
+                const dobResult = validateDOB(dob, 1);
+                if (!dobResult.valid) {
+                    isValid = false;
+                    errors.push(`Adult ${i}: ${dobResult.message}`);
+                    document.querySelector(`input[name="dob_${prefix}"]`)?.closest('.form-group')?.classList.add('invalid');
+                }
+            }
+            if (!address || !address.trim()) {
+                isValid = false;
+                errors.push(`Adult ${i}: Address is required`);
+                document.querySelector(`input[name="address_${prefix}"]`)?.closest('.form-group')?.classList.add('invalid');
+            }
+        }
+
+        // Check Child passengers
+        for (let i = 1; i <= children; i++) {
+            const prefix = `child-${i}`;
+            const dob = document.querySelector(`input[name="dob_${prefix}"]`)?.value;
+            const firstName = document.querySelector(`input[name="firstName_${prefix}"]`)?.value;
+            const lastName = document.querySelector(`input[name="lastName_${prefix}"]`)?.value;
+            const address = document.querySelector(`input[name="address_${prefix}"]`)?.value;
+
+            if (!firstName || !firstName.trim()) {
+                isValid = false;
+                errors.push(`Child ${i}: First Name is required`);
+                document.querySelector(`input[name="firstName_${prefix}"]`)?.closest('.form-group')?.classList.add('invalid');
+            }
+            if (!lastName || !lastName.trim()) {
+                isValid = false;
+                errors.push(`Child ${i}: Last Name is required`);
+                document.querySelector(`input[name="lastName_${prefix}"]`)?.closest('.form-group')?.classList.add('invalid');
+            }
+            if (!dob) {
+                isValid = false;
+                errors.push(`Child ${i}: Date of Birth is required`);
+                document.querySelector(`input[name="dob_${prefix}"]`)?.closest('.form-group')?.classList.add('invalid');
+            } else {
+                const dobResult = validateDOB(dob, 2);
+                if (!dobResult.valid) {
+                    isValid = false;
+                    errors.push(`Child ${i}: ${dobResult.message}`);
+                    document.querySelector(`input[name="dob_${prefix}"]`)?.closest('.form-group')?.classList.add('invalid');
+                }
+            }
+            if (!address || !address.trim()) {
+                isValid = false;
+                errors.push(`Child ${i}: Address is required`);
+                document.querySelector(`input[name="address_${prefix}"]`)?.closest('.form-group')?.classList.add('invalid');
+            }
+        }
+
+        // Check Infant passengers
+        for (let i = 1; i <= infants; i++) {
+            const prefix = `infant-${i}`;
+            const dob = document.querySelector(`input[name="dob_${prefix}"]`)?.value;
+            const firstName = document.querySelector(`input[name="firstName_${prefix}"]`)?.value;
+            const lastName = document.querySelector(`input[name="lastName_${prefix}"]`)?.value;
+
+            if (!firstName || !firstName.trim()) {
+                isValid = false;
+                errors.push(`Infant ${i}: First Name is required`);
+                document.querySelector(`input[name="firstName_${prefix}"]`)?.closest('.form-group')?.classList.add('invalid');
+            }
+            if (!lastName || !lastName.trim()) {
+                isValid = false;
+                errors.push(`Infant ${i}: Last Name is required`);
+                document.querySelector(`input[name="lastName_${prefix}"]`)?.closest('.form-group')?.classList.add('invalid');
+            }
+            if (!dob) {
+                isValid = false;
+                errors.push(`Infant ${i}: Date of Birth is required`);
+                document.querySelector(`input[name="dob_${prefix}"]`)?.closest('.form-group')?.classList.add('invalid');
+            } else {
+                const dobResult = validateDOB(dob, 3);
+                if (!dobResult.valid) {
+                    isValid = false;
+                    errors.push(`Infant ${i}: ${dobResult.message}`);
+                    document.querySelector(`input[name="dob_${prefix}"]`)?.closest('.form-group')?.classList.add('invalid');
+                }
+            }
+        }
+
+        // Check Contact Details
+        const mobile = document.getElementById('mobile')?.value;
+        if (!mobile || !validateMobile(mobile)) {
+            isValid = false;
+            errors.push('Please enter a valid 10-digit mobile number');
+            document.getElementById('mobile')?.closest('.form-group')?.classList.add('invalid');
+        }
+
+        const email = document.getElementById('email')?.value;
+        if (!email || !validateEmail(email)) {
+            isValid = false;
+            errors.push('Please enter a valid email address');
+            document.getElementById('email')?.closest('.form-group')?.classList.add('invalid');
+        }
+
+        if (!isValid) {
+            // Show all errors in one alert
+            showAlert('Please fix the following errors:\n• ' + errors.join('\n• '), 'error');
+        }
+
+        return isValid;
+    }
+
+    // --- 5. FETCH COUNTRIES ---
+    window.loadMasterCountries = async function () {
+        console.log("loadMasterCountries called");
+        try {
+            const response = await fetch("https://localhost:7163/api/Country");
+
+            if (!response.ok) {
+                console.error("API Error:", response.status);
+                return;
+            }
+
+            const result = await response.json();
+
+            window.masterCountryList = result.data || [];
+
+            console.log(window.masterCountryList);
+
+
+            //document.querySelectorAll("select[id^='country_']").forEach(select => {
+
+            //    data.forEach(c => {
+
+            //        const option = document.createElement("option");
+
+            //        option.value = c.countryCode;
+
+            //        option.text = c.countryName;
+
+            //        select.appendChild(option);
+            //    });
+
+            //    new TomSelect(select, {
+            //        maxItems: 1,
+            //        create: false,
+            //        allowEmptyOption: true,
+            //        placeholder: "Type to search..."
+            //    });
+
+            //});
+
+        } catch (e) {
+            console.error(e);
+        }
+    };
+    function setCustomSelectText(customSelect, text) {
+        const label = customSelect?.querySelector(".custom-select-text");
+        if (label) label.textContent = text;
+    }
+
+    function setCustomSelectValue(customSelect, value, text) {
+        const hiddenInput = customSelect?.parentElement?.querySelector(`input[type="hidden"][name="${customSelect.id}"]`);
+        if (hiddenInput) hiddenInput.value = value || "";
+        setCustomSelectText(customSelect, text || value || "");
+    }
+
+    function clearCustomSelectValue(customSelect, placeholder) {
+        const hiddenInput = customSelect?.parentElement?.querySelector(`input[type="hidden"][name="${customSelect.id}"]`);
+        if (hiddenInput) hiddenInput.value = "";
+        setCustomSelectText(customSelect, placeholder);
+    }
+
+    function setCustomSelectDisabled(customSelect, isDisabled) {
+        const toggle = customSelect?.querySelector(".custom-select-toggle");
+        if (toggle) toggle.disabled = isDisabled;
+        if (customSelect) customSelect.dataset.disabled = isDisabled ? "true" : "false";
+    }
+
+    function renderCustomSelectOptions(customSelect, options, emptyText) {
+        const list = customSelect?.querySelector(".custom-select-list");
+        if (!list) return;
+
+        list.innerHTML = "";
+
+        if (!options || options.length === 0) {
+            const emptyOption = document.createElement("button");
+            emptyOption.type = "button";
+            emptyOption.className = "custom-select-option";
+            emptyOption.disabled = true;
+            emptyOption.textContent = emptyText;
+            list.appendChild(emptyOption);
+            return;
+        }
+
+        options.forEach(option => {
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className = "custom-select-option";
+            item.dataset.value = option.value;
+            if (option.code) item.dataset.code = option.code;
+            item.textContent = option.text;
+            list.appendChild(item);
+        });
+    }
+
+    function initCustomSelect(customSelect, onChange) {
+        if (!customSelect || customSelect.dataset.ready === "true") return;
+
+        const toggle = customSelect.querySelector(".custom-select-toggle");
+        const search = customSelect.querySelector(".custom-select-search");
+        const list = customSelect.querySelector(".custom-select-list");
+
+        toggle?.addEventListener("click", function () {
+            if (customSelect.dataset.disabled === "true") return;
+            document.querySelectorAll(".custom-select.open").forEach(openSelect => {
+                if (openSelect !== customSelect) openSelect.classList.remove("open");
+            });
+            customSelect.classList.toggle("open");
+            if (customSelect.classList.contains("open")) {
+                search.value = "";
+                list.querySelectorAll(".custom-select-option").forEach(option => option.style.display = "");
+                search.focus();
+            }
+        });
+
+        search?.addEventListener("input", function () {
+            const filter = search.value.toLowerCase();
+            list.querySelectorAll(".custom-select-option").forEach(option => {
+                option.style.display = option.textContent.toLowerCase().includes(filter) ? "" : "none";
+            });
+        });
+
+        list?.addEventListener("click", function (e) {
+            const option = e.target.closest(".custom-select-option");
+            if (!option || option.disabled) return;
+
+            const value = option.dataset.value || option.textContent;
+            setCustomSelectValue(customSelect, value, option.textContent);
+            customSelect.classList.remove("open");
+            if (onChange) onChange(value, option);
+        });
+
+        customSelect.dataset.ready = "true";
+    }
+
+    document.addEventListener("click", function (e) {
+        if (e.target.closest(".custom-select")) return;
+        document.querySelectorAll(".custom-select.open").forEach(customSelect => customSelect.classList.remove("open"));
+    });
+
+    window.handleCountryChange = async function (countryName, prefix) {
+
+        const matched = window.masterCountryList.find(
+            c => c.countryName === countryName
+        );
+
+        if (!matched) return;
+
+        document.querySelector(
+            `input[name="countryCode_${prefix}"]`
+        ).value = matched.countryCode;
+
+        document.querySelector(
+            `input[name="countryName_${prefix}"]`
+        ).value = matched.countryName;
+
+        const citySelect = document.getElementById(`city_${prefix}`);
+
+        try {
+
+            // Show loading state
+            setCustomSelectDisabled(citySelect, true);
+            clearCustomSelectValue(citySelect, "Loading cities...");
+            renderCustomSelectOptions(citySelect, [], "Loading cities...");
+
+            const response = await fetch(
+                window.API_BASE_URL + `cities?countryCode=${matched.countryCode}`
+            );
+
+            if (!response.ok) {
+                throw new Error("Failed to fetch cities");
+            }
+
+            const cities = await response.json();
+
+            console.log("Cities:", cities);
+
+            // Remove loading option
+            renderCustomSelectOptions(citySelect, cities.map(city => ({
+                value: city.cityName,
+                text: city.cityName
+            })), "No cities found");
+            clearCustomSelectValue(citySelect, "Select City");
+            setCustomSelectDisabled(citySelect, false);
+
+        } catch (err) {
+            console.error("City Fetch Error:", err);
+
+            renderCustomSelectOptions(citySelect, [], "Failed to load cities");
+            clearCustomSelectValue(citySelect, "Failed to load cities");
+            setCustomSelectDisabled(citySelect, true);
+        }  //window.handleCountryChange = async function (inputElement, prefix) {
+    //    const selectedName = inputElement.value;
+    //    const matched = window.masterCountryList.find(c => (c.countryName || c.CountryName) === selectedName);
+    //    if (matched) {
+    //        const cCode = matched.countryCode || matched.CountryCode;
+    //        document.querySelector(`input[name="countryCode_${prefix}"]`).value = cCode;
+    //        document.querySelector(`input[name="countryName_${prefix}"]`).value = selectedName;
+    //        const cityInput = document.querySelector(`input[name="city_${prefix}"]`);
+    //        const cityList = document.getElementById(`cityList_${prefix}`);
+    //        if (!cityInput || !cityList) return;
+    //        cityInput.placeholder = "Loading cities...";
+    //        cityInput.value = "";
+    //        try {
+    //            const url = getApiUrl(`cities?countryCode=${cCode}`);
+    //            const res = await fetch(url);
+    //            if (!res.ok) throw new Error("City API failed");
+    //            const cities = await res.json();
+    //            const cityData = Array.isArray(cities) ? cities : (cities.Data || []);
+    //            let cityOptions = '';
+    //            cityData.forEach(city => {
+    //                const cName = city.cityName || city.CityName;
+    //                if (cName) cityOptions += `<option value="${cName}">${cName}</option>`;
+    //            });
+    //            cityList.innerHTML = cityOptions;
+    //            cityInput.placeholder = "Select City";
+    //        } catch (e) {
+    //            console.error("City fetch error:", e);
+    //            cityInput.placeholder = "Type manually";
+    //        }
+    //    }
+    //};
+
+    // --- DOM LOADED EVENT ---
+    document.addEventListener('DOMContentLoaded', function () {
+        window.loadMasterCountries();
+
+        const bookingData = JSON.parse(sessionStorage.getItem('bookingData') || '{}');
+        console.log("Final Booking Data:", bookingData);
+
+        // ===== INTERNATIONAL CHECK =====
+        function isInternationalBooking(bookingData) {
+            if (bookingData.type === 'roundtrip') {
+                const o = bookingData.onwardFlight?.segments[0][0];
+                const r = bookingData.returnFlight?.segments[0][0];
+                return o?.origin?.airport?.countryCode !== "IN" || r?.destination?.airport?.countryCode !== "IN";
+            } else {
+                const s = bookingData.FullFlightData?.segments[0][0];
+                return s?.origin?.airport?.countryCode !== "IN" || s?.destination?.airport?.countryCode !== "IN";
+            }
+        }
+
+        // --- UTILITY FUNCTIONS ---
+        const formatCurrency = (amount, currency = 'INR') => `${currency} ${Math.round(amount || 0).toLocaleString('en-IN')}`;
+        const formatTime = (timeStr) => {
+            if (!timeStr) return '';
+            const date = new Date(timeStr);
+            return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+        };
+        const formatDate = (dateStr) => {
+            if (!dateStr) return '';
+            const d = new Date(dateStr);
+            return d.toLocaleDateString('en-GB', { weekday: 'short', day: '2-digit', month: 'short' });
+        };
+        const calculateDuration = (minutes) => {
+            if (minutes === null || isNaN(minutes)) return '--';
+            const h = Math.floor(minutes / 60);
+            const m = minutes % 60;
+            return `${h}h ${m}m`;
+        };
+
+        // --- SUCCESS MODAL FUNCTION ---
+        window.showBookingSuccessModal = function (pnr) {
+            try {
+                console.log("Showing success modal for PNR:", pnr);
+                const mobile = document.getElementById('mobile')?.value || 'N/A';
+                const email = document.getElementById('email')?.value || 'N/A';
+                const firstName = document.getElementsByName('firstName_adult-1')[0]?.value || "Guest";
+                const lastName = document.getElementsByName('lastName_adult-1')[0]?.value || "";
+                const fullName = `${firstName} ${lastName}`.toUpperCase();
+                const bookingData = JSON.parse(sessionStorage.getItem('bookingData') || '{}');
+
+                document.getElementById('successPNR').innerText = `PNR: ${pnr}`;
+                document.getElementById('successName').innerText = fullName || 'Guest';
+                document.getElementById('successMobile').innerText = mobile;
+                document.getElementById('successEmail').innerText = email;
+
+                const routeElement = document.getElementById('successRoute');
+                if (routeElement) {
+                    if (bookingData.type === 'roundtrip') {
+                        const onwardSeg = bookingData.onwardFlight?.segments[0][0];
+                        const returnSeg = bookingData.returnFlight?.segments[0][0];
+                        let html = '';
+                        if (onwardSeg) {
+                            const date = new Date(onwardSeg.origin.depTime).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+                            const from = onwardSeg.origin.airport.airportCode;
+                            const to = onwardSeg.destination.airport.airportCode;
+                            html += `<div style="margin-bottom: 5px;"><i class="fas fa-plane-departure text-success"></i> <b>${from} ➝ ${to}</b> <span class="text-muted small">(${date})</span></div>`;
+                        }
+                        if (returnSeg) {
+                            const date = new Date(returnSeg.origin.depTime).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+                            const from = returnSeg.origin.airport.airportCode;
+                            const to = returnSeg.destination.airport.airportCode;
+                            html += `<div><i class="fas fa-plane-arrival text-danger"></i> <b>${from} ➝ ${to}</b> <span class="text-muted small">(${date})</span></div>`;
+                        }
+                        routeElement.innerHTML = html || 'Route information not available';
+                    } else {
+                        const fromCity = document.getElementById('fromCity')?.innerText || 'N/A';
+                        const toCity = document.getElementById('toCity')?.innerText || 'N/A';
+                        routeElement.innerText = `${fromCity} ➝ ${toCity}`;
+                    }
+                }
+
+                hideLoading();
+                const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+                successModal.show();
+                console.log("Success modal shown successfully");
+            } catch (error) {
+                console.error("Error showing success modal:", error);
+                hideLoading();
+                alert(`Booking Confirmed! PNR: ${pnr}\nPlease check your email for the ticket.`);
+            }
+        };
+
+        // --- CONFIRM TICKET FUNCTION ---
+        async function confirmTicketProcess(pnr, bookingId, tokenId, traceId, passengersList, isPriceChangeAccepted = false, displayPnr = null) {
+            try {
+                const passportPayload = (passengersList || []).map((pax, index) => ({
+                    PaxId: index + 1,
+                    PassportNo: pax.PassportNo || null,
+                    PassportExpiry: null,
+                    DateOfBirth: pax.DateOfBirth
+                }));
+
+                const payload = {
+                    EndUserIp: "103.120.179.213",
+                    TokenId: tokenId,
+                    TraceId: traceId,
+                    PNR: pnr,
+                    BookingId: bookingId.toString(),
+                    IsPriceChangeAccepted: isPriceChangeAccepted,
+                    Passport: passportPayload
+                };
+
+                const response = await fetch(window.API_BASE_URL + 'Flight/ConfirmTicket', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+
+                const result = await response.json();
+                console.log("Ticket Result:", result);
+
+                let isSuccess = false;
+                if (result.Success === true) isSuccess = true;
+                else if (result.ResponseStatus === 1) isSuccess = true;
+                else if (result.Data && result.Data.Success === true) isSuccess = true;
+                else if (result.PNR) isSuccess = true;
+
+                if (isSuccess) {
+                    window.showBookingSuccessModal(displayPnr || pnr);
+                    downloadTicket(pnr, bookingId, tokenId, traceId);
+                    await logBookingDetails(pnr, bookingId, tokenId, traceId);
+                    return true;
+                } else {
+                    const errorMsg = result.Message || result.Error || result.Data?.Error || "Unknown Error";
+                    console.error("Ticketing Failed:", errorMsg);
+                    showAlert("Ticketing Failed: " + errorMsg, 'error');
+                    return false;
+                }
+            } catch (e) {
+                console.error("ConfirmTicket Error:", e);
+                showAlert("Error during ticketing: " + e.message, 'error');
+                return false;
+            }
+        }
+
+        // --- LOG BOOKING DETAILS ---
+        async function logBookingDetails(pnr, bookingId, tokenId, traceId) {
+            try {
+                const payload = {
+                    EndUserIp: "103.120.179.213",
+                    TokenId: tokenId,
+                    TraceId: traceId,
+                    PNR: pnr,
+                    BookingId: bookingId.toString()
+                };
+                const response = await fetch(window.API_BASE_URL + 'GetBookingDetail', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                console.log("GetBookingDetail Response:", result);
+            } catch (e) {
+                console.error("Error fetching details for logs:", e);
+            }
+        }
+
+        // --- DOWNLOAD TICKET ---
+        async function downloadTicket(pnr, bookingId, tokenId, traceId) {
+            try {
+                const payload = {
+                    TokenId: tokenId,
+                    TraceId: traceId,
+                    PNR: pnr,
+                    BookingId: bookingId.toString(),
+                    EndUserIp: "103.120.179.213"
+                };
+                const response = await fetch(window.API_BASE_URL + 'DownloadTicketPdf', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `Ticket_${pnr}.pdf`;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                }
+            } catch (e) {
+                console.error("Download error:", e);
+            }
+        }
+
+        // --- BUILD PAYLOAD ---
+        function buildMasterPayload() {
+            const form = document.getElementById('bookingForm');
+            if (!form) return null;
+
+            const formData = new FormData(form);
+            const bookingData = JSON.parse(sessionStorage.getItem('bookingData') || '{}');
+            const isRoundTrip = (bookingData.type === 'roundtrip');
+
+            const tokenId = sessionStorage.getItem('globalTokenId') || bookingData.Token || bookingData.tokenId;
+            const traceId = sessionStorage.getItem('globalTraceId') || bookingData.TraceId || bookingData.traceId;
+
+            if (!tokenId || !traceId) {
+                showAlert("Session Expired. Please Search Again.", 'error');
+                return null;
+            }
+
+            const getVal = (obj, key) => obj ? (obj[key] || obj[key.charAt(0).toUpperCase() + key.slice(1)] || 0) : 0;
+
+            const passengers = [];
+            let isLeadPassenger = true;
+
+            const bd = isRoundTrip ? (bookingData.onwardFlight?.fareBreakdown || []) : (bookingData.FullFlightData?.fareBreakdown || []);
+            const adults = getVal(bd.find(x => x.passengerType == 1), 'passengerCount') || 1;
+            const children = getVal(bd.find(x => x.passengerType == 2), 'passengerCount') || 0;
+            const infants = getVal(bd.find(x => x.passengerType == 3), 'passengerCount') || 0;
+
+            const addPax = (paxCode, typeStr, count) => {
+                for (let i = 1; i <= count; i++) {
+                    const prefix = `${typeStr}-${i}`;
+                    const genderVal = parseInt(formData.get(`gender_${prefix}`) || 1);
+                    let title = formData.get(`title_${prefix}`);
+
+                    if (paxCode === 3) title = (genderVal === 1) ? "Mstr" : "Miss";
+                    else if (genderVal === 1) title = "Mr";
+                    else if (title === "Mr") title = "Ms";
+
+                    let mealDynamicList = [];
+                    const mealSelect = document.querySelector(`select[name="meal_${prefix}"]`);
+                    if (mealSelect && mealSelect.selectedIndex > -1 && mealSelect.value !== "") {
+                        const opt = mealSelect.options[mealSelect.selectedIndex];
+                        mealDynamicList.push({
+                            Code: mealSelect.value,
+                            Description: opt.getAttribute('data-desc') || "",
+                            Price: parseFloat(opt.getAttribute('data-price') || 0)
+                        });
+                    }
+
+                    let baggageList = [];
+                    const bagSelect = document.querySelector(`select[name="baggage_${prefix}"]`);
+                    if (bagSelect && bagSelect.selectedIndex > -1 && bagSelect.value !== "") {
+                        const opt = bagSelect.options[bagSelect.selectedIndex];
+                        baggageList.push({
+                            Code: bagSelect.value,
+                            Description: opt.getAttribute('data-desc') || "",
+                            Weight: parseInt(opt.getAttribute('data-weight') || 0),
+                            Price: parseFloat(opt.getAttribute('data-price') || 0)
+                        });
+                    }
+
+                    // Get DOB and validate age
+                    const dob = formData.get(`dob_${prefix}`);
+                    if (!dob) {
+                        showAlert(`${typeStr.charAt(0).toUpperCase() + typeStr.slice(1)} ${i}: Date of Birth is required`, 'error');
+                        return;
+                    }
+
+                    const dobResult = validateDOB(dob, paxCode);
+                    if (!dobResult.valid) {
+                        showAlert(`${typeStr.charAt(0).toUpperCase() + typeStr.slice(1)} ${i}: ${dobResult.message}`, 'error');
+                        return;
+                    }
+
+                    passengers.push({
+                        Title: title,
+                        FirstName: formData.get(`firstName_${prefix}`),
+                        LastName: formData.get(`lastName_${prefix}`),
+                        PaxType: paxCode,
+                        DateOfBirth: dob + "T00:00:00",
+                        Gender: genderVal,
+                        AddressLine1: formData.get(`address_${prefix}`) || "Noida",
+                        City: formData.get(`city_${prefix}`) || "Delhi",
+                        CountryCode: formData.get(`countryCode_${prefix}`) || "IN",
+                        Nationality: formData.get(`countryCode_${prefix}`) || "IN",
+                        ContactNo: formData.get("mobile"),
+                        CellCountryCode: "+91",
+                        Email: formData.get("email"),
+                        IsLeadPax: isLeadPassenger,
+                        Fare: { Currency: "INR", BaseFare: 0, Tax: 0, PublishedFare: 0, OfferedFare: 0 },
+                        MealDynamic: mealDynamicList,
+                        Baggage: baggageList
+                    });
+
+                    if (isLeadPassenger) isLeadPassenger = false;
+                }
+            };
+
+            addPax(1, "adult", adults);
+            addPax(2, "child", children);
+            addPax(3, "infant", infants);
+
+            let payload = {
+                Passengers: passengers,
+                EndUserIp: "103.120.179.213",
+                TokenId: tokenId,
+                TraceId: traceId
+            };
+
+            if (isRoundTrip) {
+                payload.OnwardResultIndex = bookingData.onwardFlight?.resultIndex;
+                payload.ReturnResultIndex = bookingData.returnFlight?.resultIndex;
+                payload.IsLCC = bookingData.onwardFlight?.isLCC || false;
+            } else {
+                payload.ResultIndex = bookingData.ResultIndex || bookingData.FullFlightData?.resultIndex;
+                payload.IsLCC = bookingData.IsLCC || bookingData.FullFlightData?.isLCC || false;
+            }
+            return payload;
+        }
+
+        // --- HANDLE PROCEED TO PAYMENT ---
+        async function handleProceedToPayment(e) {
+            if (e) e.preventDefault();
+
+            // Clear previous validation errors
+            document.querySelectorAll('.form-group.invalid').forEach(el => el.classList.remove('invalid'));
+
+            // Validate all fields
+            if (!validateAllPassengers()) {
+                return;
+            }
+
+            const btn = document.getElementById('proceedBtn');
+            btn.disabled = true;
+            btn.textContent = 'Processing...';
+            showLoading('Booking your flight...', 'Please wait while we process your booking');
+
+            try {
+                const bookingData = JSON.parse(sessionStorage.getItem('bookingData') || '{}');
+                const isRoundTrip = (bookingData.type === 'roundtrip');
+
+                const payload = buildMasterPayload();
+                if (!payload) {
+                    hideLoading();
+                    btn.disabled = false;
+                    btn.textContent = 'Proceed To Payment';
+                    return;
+                }
+
+                let apiUrl = isRoundTrip ? 'BookFlightRoundTrip' : 'BookFlight';
+                console.log(`Calling ${apiUrl}...`, payload);
+
+                const res = await fetch(window.API_BASE_URL + apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await res.json();
+                console.log("API Response:", result);
+
+                // Check for API error
+                if (result.ResponseStatus === 3 || result.Error) {
+                    const errorMsg = result.Error?.ErrorMessage || result.Message || result.Error || "Booking Failed";
+                    showAlert(errorMsg, 'error');
+                    hideLoading();
+                    btn.disabled = false;
+                    btn.textContent = 'Proceed To Payment';
+                    return;
+                }
+
+                let pnrList = [];
+
+                if (isRoundTrip) {
+                    const list = result.Data || [];
+                    list.forEach(item => {
+                        const inner = item.Data;
+                        if (inner.success === true || inner.Success === true) {
+                            pnrList.push({
+                                pnr: inner.PNR || inner.pnr,
+                                bid: inner.BookingId || inner.bookingId,
+                                type: item.Type
+                            });
+                        } else {
+                            console.error(`${item.Type} booking failed:`, inner.Error || inner.error);
+                            showAlert(`${item.Type} booking failed: ${inner.Error || inner.error || 'Unknown error'}`, 'error');
+                        }
+                    });
+                } else {
+                    const isSuccess = result.success === true || result.Success === true;
+                    if (isSuccess) {
+                        const pnr = result.pnr || result.PNR;
+                        const bookingId = result.bookingId || result.BookingId;
+                        if (pnr && bookingId) {
+                            pnrList.push({
+                                pnr: pnr,
+                                bid: bookingId,
+                                type: "OneWay"
+                            });
+                        } else {
+                            throw new Error("PNR or BookingId missing in response");
+                        }
+                    } else {
+                        const errorMsg = result.message || result.Message || result.Error || result.error || "Booking Failed";
+                        showAlert(errorMsg, 'error');
+                        hideLoading();
+                        btn.disabled = false;
+                        btn.textContent = 'Proceed To Payment';
+                        return;
+                    }
+                }
+
+                if (pnrList.length === 0) {
+                    hideLoading();
+                    btn.disabled = false;
+                    btn.textContent = 'Proceed To Payment';
+                    return;
+                }
+
+                btn.textContent = 'Confirming Tickets...';
+                showLoading('Confirming your tickets...', 'Please wait while we confirm your booking');
+
+                const displayPnrs = pnrList.map(x => x.pnr).join(', ');
+                let allSuccessful = true;
+                let firstPnr = null;
+
+                for (const item of pnrList) {
+                    console.log(`Now Requesting Ticket for ${item.type} PNR: ${item.pnr}`);
+                    const isSuccess = await confirmTicketProcess(
+                        item.pnr,
+                        item.bid,
+                        payload.TokenId,
+                        payload.TraceId,
+                        payload.Passengers,
+                        true,
+                        displayPnrs
+                    );
+                    if (!isSuccess) {
+                        allSuccessful = false;
+                    }
+                    if (!firstPnr) firstPnr = item.pnr;
+                    await logBookingDetails(item.pnr, item.bid, payload.TokenId, payload.TraceId);
+                }
+
+                if (!allSuccessful) {
+                    showAlert('Some tickets could not be confirmed. Please check your email for partial confirmation.', 'error');
+                }
+
+                hideLoading();
+                btn.textContent = "Booking Complete!";
+                btn.disabled = true;
+
+            } catch (err) {
+                console.error("Error in handleProceedToPayment:", err);
+                hideLoading();
+                showAlert("Error: " + err.message, 'error');
+                btn.disabled = false;
+                btn.textContent = 'Proceed To Payment';
+            }
+        }
+
+        // --- UI FUNCTIONS ---
+        function normalizeBookingData(data) {
+            const flightInfo = { isRoundTrip: false, header: {}, fare: {}, pax: {} };
+
+            if (data.type === 'roundtrip') {
+                flightInfo.isRoundTrip = true;
+                const onward = data.onwardFlight || {};
+                const returnF = data.returnFlight || {};
+                const onwardSegment = (onward.segments && onward.segments[0]) ? onward.segments[0][0] : null;
+
+                if (onwardSegment) {
+                    flightInfo.header = {
+                        fromCity: onwardSegment.origin.airport.cityName,
+                        toCity: onwardSegment.destination.airport.cityName,
+                        fromCode: onwardSegment.origin.airport.airportCode,
+                        toCode: onwardSegment.destination.airport.airportCode,
+                        depDate: formatDate(onwardSegment.origin.depTime),
+                        depTime: formatTime(onwardSegment.origin.depTime),
+                        arrDate: formatDate(onwardSegment.destination.arrTime),
+                        arrTime: formatTime(onwardSegment.destination.arrTime),
+                        duration: calculateDuration(onward.duration || 0),
+                        isRoundTrip: true
+                    };
+                }
+
+                const breakdown = onward.fareBreakdown || [];
+                const adultData = breakdown.find(x => x.passengerType == 1);
+                const childData = breakdown.find(x => x.passengerType == 2);
+                const infantData = breakdown.find(x => x.passengerType == 3);
+
+                flightInfo.pax = {
+                    adults: adultData ? adultData.passengerCount : 1,
+                    children: childData ? childData.passengerCount : 0,
+                    infants: infantData ? infantData.passengerCount : 0
+                };
+
+                flightInfo.fare = { netPayable: data.totalFare || 0 };
+
+            } else {
+                const flightSegment = data.FullFlightData?.segments[0][0] || {};
+                const DepTime = new Date(data.FullFlightData.segments[0][0].origin.depTime);
+                flightInfo.header = {
+                    fromCity: data.FlightFrom,
+                    fromCode: data.origincode,
+                    toCity: data.FlightTo,
+                    toCode: data.destinationcode,
+                    depDate: formatDate(DepTime),
+                    depTime: formatTime(DepTime),
+                    arrDate: formatDate(flightSegment?.destination?.arrTime || data.ArrTime),
+                    arrTime: formatTime(flightSegment?.destination?.arrTime || data.ArrTime),
+                    duration: calculateDuration(flightSegment?.duration),
+                    isOneWay: true
+                };
+                const totalAdults = data?.FullFlightData?.fareBreakdown[0]?.passengerCount || 0;
+                const totalChilds = data.FullFlightData?.fareBreakdown[1]?.passengerCount || 0;
+                const totalInfants = data.FullFlightData?.fareBreakdown[2]?.passengerCount || 0;
+                flightInfo.pax = { adults: totalAdults || 1, children: totalChilds || 0, infants: totalInfants || 0 };
+                flightInfo.fare = { netPayable: (data.FullFlightData?.fare.baseFare || 0) + (data.FullFlightData?.fare.tax || 0) };
+            }
+            return flightInfo;
+        }
+
+        function createPassengerCard(passengerNumber, passengerType, mealHtml, baggageHtml) {
+            const card = document.createElement("div");
+            card.className = "passenger-card";
+            const namePrefix = `${passengerType}-${passengerNumber}`;
+
+            // Calculate min/max age for DOB based on passenger type
+            let minDate = '';
+            let maxDate = '';
+            const today = new Date();
+
+            if (passengerType === 'adult') {
+                // Adult: min 12 years old
+                const minDateObj = new Date(today);
+                minDateObj.setFullYear(today.getFullYear() - 100);
+                const maxDateObj = new Date(today);
+                maxDateObj.setFullYear(today.getFullYear() - 12);
+                minDate = minDateObj.toISOString().split('T')[0];
+                maxDate = maxDateObj.toISOString().split('T')[0];
+            } else if (passengerType === 'child') {
+                // Child: 2 to 12 years
+                const minDateObj = new Date(today);
+                minDateObj.setFullYear(today.getFullYear() - 12);
+                const maxDateObj = new Date(today);
+                maxDateObj.setFullYear(today.getFullYear() - 2);
+                minDate = minDateObj.toISOString().split('T')[0];
+                maxDate = maxDateObj.toISOString().split('T')[0];
+            } else if (passengerType === 'infant') {
+                // Infant: less than 2 years
+                const minDateObj = new Date(today);
+                minDateObj.setFullYear(today.getFullYear() - 2);
+                const maxDateObj = new Date(today);
+                maxDateObj.setFullYear(today.getFullYear() - 0);
+                minDate = minDateObj.toISOString().split('T')[0];
+                maxDate = maxDateObj.toISOString().split('T')[0];
+            }
+
+            card.innerHTML = `
+                <div class="passenger-header">
+                    <div class="passenger-label">${passengerType.charAt(0).toUpperCase() + passengerType.slice(1)} ${passengerNumber}</div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Title <span class="required">*</span></label>
+                        <select name="title_${namePrefix}" required>
+                            <option value="Mr" selected>Mr</option><option value="Ms">Ms</option><option value="Mrs">Mrs</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>First Name <span class="required">*</span></label>
+                        <input type="text" name="firstName_${namePrefix}" placeholder="As per passport" required>
+                        <span class="error-message">First name is required</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name <span class="required">*</span></label>
+                        <input type="text" name="lastName_${namePrefix}" placeholder="As per passport" required>
+                        <span class="error-message">Last name is required</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Gender <span class="required">*</span></label>
+                        <select name="gender_${namePrefix}" required>
+                            <option value="1" selected>Male</option><option value="2">Female</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>DOB <span class="required">*</span></label>
+                        <input type="date" name="dob_${namePrefix}" min="${minDate}" max="${maxDate}" required>
+                        <span class="error-message">${passengerType === 'child' ? 'Child must be between 2-12 years' : passengerType === 'infant' ? 'Infant must be less than 2 years' : 'Adult must be 12 years or older'}</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Address <span class="required">*</span></label>
+                        <input type="text" name="address_${namePrefix}" placeholder="Enter Address" required>
+                        <span class="error-message">Address is required</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Country <span class="required">*</span></label>
+                        <div class="custom-select custom-country-select" id="country_${namePrefix}" data-prefix="${namePrefix}">
+                            <button type="button" class="custom-select-toggle"><span class="custom-select-text">Select Country</span></button>
+                            <div class="custom-select-options">
+                                <input type="text" class="custom-select-search" placeholder="Search country">
+                                <div class="custom-select-list"></div>
+                            </div>
+                        </div>
+                        <input type="hidden" name="country_${namePrefix}">
+                       <input type="hidden" name="countryCode_${namePrefix}" value="IN">
+                        <input type="hidden" name="countryName_${namePrefix}" value="India">
+                    </div>
+                    <div class="form-group">
+                        <label>City <span class="required">*</span></label>
+                        <div class="custom-select custom-city-select" id="city_${namePrefix}" data-prefix="${namePrefix}" data-disabled="true">
+                            <button type="button" class="custom-select-toggle" disabled><span class="custom-select-text">Select Country First</span></button>
+                            <div class="custom-select-options">
+                                <input type="text" class="custom-select-search" placeholder="Search city">
+                                <div class="custom-select-list"></div>
+                            </div>
+                        </div>
+                        <input type="hidden" name="city_${namePrefix}" required>
+                        <span class="error-message">City is required</span>
+                    </div>
+                </div>
+                <div class="special-requests-section">
+                    <div class="special-requests-header">Special Services (Optional)</div>
+                    <div class="special-requests-row">
+                        <div class="form-group">
+                            <label>Excess Baggage</label>
+                            <select name="baggage_${namePrefix}" class="special-service-input">
+                                ${baggageHtml}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Meal Preference</label>
+                            <select name="meal_${namePrefix}" class="special-service-input">
+                                ${mealHtml}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="passport-section">
+                    <div class="passport-header">Passport Details (Mandatory for International)</div>
+                    <div class="passport-row">
+                        <div class="form-group"><label>Passport No</label><input type="text" name="passportNo_${namePrefix}"></div>
+                        <div class="form-group"><label>Expiry Date</label><input type="date" name="passportExpiry_${namePrefix}"></div>
+                    </div>
+                </div>`;
+
+            return card;
+        }
+
+        function updatePassengers(paxInfo, mealHtml, baggageHtml) {
+            const container = document.getElementById("passengersContainer");
+            if (!container) return;
+            container.innerHTML = "";
+            for (let i = 1; i <= paxInfo.adults; i++) {
+                container.appendChild(createPassengerCard(i, "adult", mealHtml, baggageHtml));
+            }
+            for (let i = 1; i <= paxInfo.children; i++) {
+                container.appendChild(createPassengerCard(i, "child", mealHtml, baggageHtml));
+            }
+            for (let i = 1; i <= paxInfo.infants; i++) {
+                container.appendChild(createPassengerCard(i, "infant", mealHtml, baggageHtml));
+            }
+            
+            document.querySelectorAll(".custom-country-select").forEach(customSelect => {
+                renderCustomSelectOptions(customSelect, window.masterCountryList.map(c => ({
+                    value: c.countryName,
+                    text: c.countryName,
+                    code: c.countryCode
+                })), "No matching country");
+
+                initCustomSelect(customSelect, function (value) {
+                    const prefix = customSelect.dataset.prefix;
+                    const citySelect = document.getElementById(`city_${prefix}`);
+                    clearCustomSelectValue(citySelect, "Select Country First");
+                    setCustomSelectDisabled(citySelect, true);
+                    renderCustomSelectOptions(citySelect, [], "Select Country First");
+                    handleCountryChange(value, prefix);
+                });
+
+            });
+            document.querySelectorAll(".custom-city-select").forEach(customSelect => {
+                renderCustomSelectOptions(customSelect, [], "Select Country First");
+                initCustomSelect(customSelect);
+            });
+        }
+
+        function updateHeader(headerInfo, paxInfo, bookingData) {
+            let separator = '→';
+            let AirLineName = bookingData?.FullFlightData?.airlineCode;
+            if (headerInfo.isRoundTrip) {
+                separator = '⇌';
+                AirLineName = bookingData.onwardFlight.segments[0][0].airline.airlineName;
+            }
+            document.getElementById('headerLogo').textContent = AirLineName;
+            document.getElementById('fromCity').textContent = headerInfo.fromCity;
+            document.getElementById('toCity').textContent = headerInfo.toCity;
+            document.getElementById('flightDuration').innerHTML = `${headerInfo.duration || ''}<br>${separator}`;
+            const fromDateTime = [headerInfo.depDate, headerInfo.depTime].filter(Boolean).join(', ');
+            const toDateTime = [headerInfo.arrDate, headerInfo.arrTime].filter(Boolean).join(', ');
+            document.getElementById('fromTime').textContent = fromDateTime || '--';
+            document.getElementById('toTime').textContent = toDateTime || '--';
+            document.getElementById('travelerSummary').textContent = `A-${paxInfo.adults} | C-${paxInfo.children} | I-${paxInfo.infants}`;
+        }
+
+        async function fetchDynamicSSR(resultIndex) {
+            const bookingData = JSON.parse(sessionStorage.getItem('bookingData') || '{}');
+            const tokenId = sessionStorage.getItem('globalTokenId') || bookingData.Token;
+            const traceId = sessionStorage.getItem('globalTraceId') || bookingData.TraceId;
+
+            try {
+                const res = await fetch(window.API_BASE_URL + 'GetSSR', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        EndUserIp: "103.120.179.213",
+                        TokenId: tokenId,
+                        TraceId: traceId,
+                        ResultIndex: resultIndex
+                    })
+                });
+                const data = await res.json();
+                return data.Response || data.response || data;
+            } catch (e) {
+                console.error("Error fetching SSR:", e);
+                return null;
+            }
+        }
+
+        function populateFareSummary(data) {
+            const container = document.getElementById('fare-summary-container');
+            if (!container || !data) return;
+
+            const passengerTypeMap = { 1: 'Adult', 2: 'Child', 3: 'Infant' };
+            let html = '';
+            let totalBaggageCost = 0;
+            let totalMealCost = 0;
+
+            document.querySelectorAll('.special-service-input').forEach(select => {
+                if (select.options.length > 0 && select.selectedIndex > -1) {
+                    const selectedOption = select.options[select.selectedIndex];
+                    const price = parseFloat(selectedOption.getAttribute('data-price')) || 0;
+                    if (select.name.includes('baggage')) totalBaggageCost += price;
+                    else if (select.name.includes('meal')) totalMealCost += price;
+                }
+            });
+
+            if (data.type === 'roundtrip') {
+                const onward = data.onwardFlight;
+                const returnF = data.returnFlight;
+
+                let onwardFareHtml = `<h4 class="fare-section-title">Onward Journey</h4>`;
+                onward.fareBreakdown.forEach(item => {
+                    const paxType = passengerTypeMap[item.passengerType] || 'Pax';
+                    onwardFareHtml += `<div class="fare-item"><span>${item.passengerCount} x ${paxType}</span><span>${formatCurrency(item.baseFare, item.currency)}</span></div>`;
+                    onwardFareHtml += `<div class="fare-item"><span>Tax (${paxType})</span><span>${formatCurrency(item.tax, item.currency)}</span></div>`;
+                });
+
+                let returnFareHtml = `<h4 class="fare-section-title" style="margin-top:15px;">Return Journey</h4>`;
+                returnF.fareBreakdown.forEach(item => {
+                    const paxType = passengerTypeMap[item.passengerType] || 'Pax';
+                    returnFareHtml += `<div class="fare-item"><span>${item.passengerCount} x ${paxType}</span><span>${formatCurrency(item.baseFare, item.currency)}</span></div>`;
+                    returnFareHtml += `<div class="fare-item"><span>Tax (${paxType})</span><span>${formatCurrency(item.tax, item.currency)}</span></div>`;
+                });
+
+                const totalFare = data.totalFare || 0;
+                html = `<div class="fare-section-new">${onwardFareHtml}</div>
+                    <div class="fare-section-new">${returnFareHtml}</div>
+                    <div class="fare-total-item" style="margin-top:15px;"><strong>Total Flight Fare</strong> <strong>${formatCurrency(totalFare)}</strong></div>`;
+
+            } else {
+                const fareData = data.FullFlightData.fare;
+                let fareItemsHtml = '';
+                data.FullFlightData.fareBreakdown.forEach(item => {
+                    const paxType = passengerTypeMap[item.passengerType] || 'Pax';
+                    fareItemsHtml += `<div class="fare-item"><span>${item.passengerCount} x ${paxType}</span><span>${formatCurrency(item.baseFare * item.passengerCount, item.currency)}</span></div>`;
+                });
+
+                const totalFare = (fareData.baseFare || 0) + (fareData.tax || 0);
+                html = `<div class="fare-section-new"><h4 class="fare-section-title">Base Fare</h4>${fareItemsHtml}</div>
+                    <div class="fare-section-new">
+                        <div class="fare-item"><span>Taxes & Surcharges</span> <span>${formatCurrency(fareData.tax)}</span></div>
+                    </div>
+                    <div class="fare-total-item"><strong>Total Flight Fare</strong> <strong>${formatCurrency(totalFare)}</strong></div>`;
+            }
+
+            const totalFare = data.totalFare || ((data.FullFlightData?.fare.baseFare || 0) + (data.FullFlightData?.fare.tax || 0));
+            const netPayable = totalFare + totalBaggageCost + totalMealCost;
+
+            html += `<div class="fare-section-new" style="margin-top:15px;">
+                     <h4 class="fare-section-title">Special Services</h4>
+                     <div class="fare-item"><span>Excess Baggage</span> <span>${formatCurrency(totalBaggageCost)}</span></div>
+                     <div class="fare-item"><span>Meal</span> <span>${formatCurrency(totalMealCost)}</span></div>
+                 </div>
+                 <div class="net-payable-section"><strong>Net Payable</strong> <strong>${formatCurrency(netPayable)}</strong></div>`;
+
+            container.innerHTML = html;
+        }
+
+        // --- REAL-TIME VALIDATION ON INPUT CHANGE ---
+        document.addEventListener('change', function(e) {
+            if (e.target.matches('input, select')) {
+                const formGroup = e.target.closest('.form-group');
+                if (formGroup) {
+                    formGroup.classList.remove('invalid');
+                }
+            }
+        });
+
+        // --- MAIN PAGE INIT ---
+        async function buildPage() {
+            if (!bookingData || Object.keys(bookingData).length === 0) {
+                document.getElementById('content').innerHTML = '<h1 style="text-align:center; padding:50px;">Session expired. Please search again.</h1>';
+                return;
+            }
+
+            const flightInfo = normalizeBookingData(bookingData);
+            updateHeader(flightInfo.header, flightInfo.pax, bookingData);
+
+            const paxContainer = document.getElementById("passengersContainer");
+            if (paxContainer) {
+                paxContainer.innerHTML = "<p style='text-align:center; padding: 20px; font-weight:bold; color:#8b1538;'>Loading Baggage & Meal Options...</p>";
+            }
+
+            let activeResultIndex = "";
+            if (bookingData.type === 'roundtrip') {
+                activeResultIndex = bookingData.onwardFlight?.resultIndex;
+            } else {
+                activeResultIndex = bookingData.ResultIndex || bookingData.FullFlightData?.resultIndex;
+            }
+
+            const ssrData = await fetchDynamicSSR(activeResultIndex);
+
+                const escapeOptionValue = (value) => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+                const flattenSsrList = (value) => {
+                    const items = [];
+                    const walk = (item) => {
+                        if (!item) return;
+                        if (Array.isArray(item)) {
+                            item.forEach(walk);
+                            return;
+                        }
+                        items.push(item);
+                    };
+                    walk(value);
+                    return items;
+                };
+
+                let mealHtml = '<option value="" data-price="0" data-desc="No Meal">No Meal (+₹0)</option>';
+                let baggageHtml = '<option value="" data-price="0" data-desc="No Extra Baggage">No Extra Baggage (+₹0)</option>';
+
+                flattenSsrList(ssrData?.MealDynamic || ssrData?.mealDynamic).forEach(m => {
+                    const code = m.Code || m.code || '';
+                    if (!code || code === 'NoMeal') return;
+
+                    const price = m.Price ?? m.price ?? 0;
+                    const description = m.AirlineDescription || m.airlineDescription || m.Text || m.text || m.Code || m.code || 'Meal';
+                    const safeCode = escapeOptionValue(code);
+                    const safeDescription = escapeOptionValue(description);
+                    mealHtml += `<option value="${safeCode}" data-price="${price}" data-desc="${safeDescription}">${safeDescription} (+₹${price})</option>`;
+                });
+
+                flattenSsrList(ssrData?.Baggage || ssrData?.baggage).forEach(b => {
+                    const code = b.Code || b.code || '';
+                    if (!code || code === 'NoBaggage') return;
+
+                    const price = b.Price ?? b.price ?? 0;
+                    const weight = b.Weight ?? b.weight ?? 0;
+                    const description = b.Text || b.text || (weight ? `${weight} KG Extra Baggage` : (b.Code || b.code || 'Baggage'));
+                    const safeCode = escapeOptionValue(code);
+                    const safeDescription = escapeOptionValue(description);
+                    baggageHtml += `<option value="${safeCode}" data-price="${price}" data-weight="${weight}" data-desc="${safeDescription}">${safeDescription} (+₹${price})</option>`;
+                });
+
+            updatePassengers(flightInfo.pax, mealHtml, baggageHtml);
+
+            if (!isInternationalBooking(bookingData)) {
+                document.querySelectorAll('.passport-section').forEach(sec => {
+                    sec.style.display = 'none';
+                });
+            }
+
+            populateFareSummary(bookingData);
+
+            const bookingForm = document.getElementById('bookingForm');
+            if (bookingForm) {
+                bookingForm.addEventListener('change', (e) => {
+                    if (e.target.classList.contains('special-service-input')) {
+                        populateFareSummary(bookingData);
+                    }
+                });
+            }
+        }
+
+        buildPage();
+
+        // --- ACTION HANDLERS ---
+        const proceedButton = document.getElementById('proceedBtn');
+        if (proceedButton) {
+            proceedButton.addEventListener('click', function (e) {
+                handleProceedToPayment(e);
+            });
+        }
+    });
+</script>

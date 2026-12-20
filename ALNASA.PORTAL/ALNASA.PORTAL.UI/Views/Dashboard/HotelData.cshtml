@@ -1,0 +1,413 @@
+@using System.Data;
+@using ALNASA.PORTAL.BOL;
+@using ALNASA.PORTAL.BOL.Resources;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.Common;
+@{
+    
+}
+<style type="text/css">
+    .divChartWindowHeader {
+        font-size:13px;
+    }
+    .divChartLegend {
+        position: relative;
+        font-size: 12px;
+        font-weight: bold;
+        z-index: 99;
+        position:relative;
+        float:left;
+        width:100px;
+        padding-top:30px;
+    }
+</style>
+<div class="col-md-12" style="padding:0px;margin:0px;display:none" id="divDashboardData">
+    <table cellpadding="0" cellspacing="0" width="100%" style="margin-top:15px;">
+        <tr >
+            <td style="width:20%;" valign="top">
+                <div style="padding:0px">
+                    <div style="width:210px;float:left">
+                        <div style="font-size:13px;font-weight:bold;color:#333333">@Labels.Arrived</div>
+                        <div class="divChartContent">
+                            <div id="divArrivedChart" style="float:left;width:100px;cursor:pointer"></div>
+                            <div class="divChartLegend" id="divArrivedLegend">
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </td>
+            <td style="width:20%;" valign="top">
+                <div style="padding:0px">
+                    <div style="width:230px;float:left">
+                        <div style="font-size:13px;font-weight:bold;color:#333333">@Labels.CheckedOut</div>
+                        <div class="divChartContent">
+                            <div id="divCheckedOutChart" style="float:left;width:100px;cursor:pointer"></div>
+                            <div class="divChartLegend" id="divCheckedOutLegend" style="width:120px">
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </td>
+            <td style="width:20%;" valign="top">
+                <div style="padding:0px">
+                    <div style="width:210px;float:left">
+                        <div style="font-size:13px;font-weight:bold;color:#333333">@Labels.GuestInHouse</div>
+                        <div class="divChartContent">
+                            <div id="divCheckedInChart" style="float:left;width:100px;cursor:pointer"></div>
+                            <div class="divChartLegend" id="divCheckedInLegend">
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </td>
+            <td style="width:20%;" valign="top">
+                <div style="padding:0px">
+                    <div style="width:210px;float:left">
+                        <div style="font-size:13px;font-weight:bold;color:#333333">@Labels.Reserved</div>
+                        <div class="divChartContent">
+                            <div id="divReservedChart" style="float:left;width:100px;cursor:pointer"></div>
+                            <div class="divChartLegend" id="divReservedLegend">
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </td>
+            <td style="width:20%;" valign="top">
+                <div style="padding:0px">
+                    <div style="width:210px;float:left">
+                        <div style="font-size:13px;font-weight:bold;color:#333333">@Labels.RoomStatus</div>
+                        <div class="divChartContent">
+                            <div id="divRoomStatusChart" style="float:left;width:100px;cursor:pointer"></div>
+                            <div class="divChartLegend" id="divRoomStatusLegend" style="padding-top:15px;">
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </td>
+        </tr>
+        <tr>
+            <td style="padding-top:20px" valign="top" colspan="2">
+                <div style="padding:0px">
+                    <div style="width:450px;float:left">
+                        <div style="font-size:13px;font-weight:bold;color:#333333">@Labels.HousekeepingStatus</div>
+                        <div class="divChartContent">
+                            <div id="divHousekeepingChart" style="float:left;width:400px;cursor:pointer"></div>
+                            <div class="divChartLegend" id="divHousekeepingLegend" style="padding-top:3px;padding-left:10px;width:30px">
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </td>
+        </tr>
+    </table>
+    <div class="form-group" style="margin:0px;padding:0px;padding-top:20px">
+        <div class="clsbb" style="font-size:0.02pt;height:1px;border-bottom:2px solid #3e8fb8;margin:0px;margin-top:0px;margin-bottom:5px;"></div>
+    </div>
+</div>
+
+<script type="text/javascript">
+    setTimeout(function () {
+        google.charts.load('current', { 'packages': ['corechart'] });
+        google.charts.setOnLoadCallback(drawArrivedChart);
+        google.charts.setOnLoadCallback(drawCheckedOutChart);
+        google.charts.setOnLoadCallback(drawCheckedInChart);
+        google.charts.setOnLoadCallback(drawReservedChart);
+        google.charts.setOnLoadCallback(drawRoomStatusChart);
+        google.charts.setOnLoadCallback(drawHousekeepingChart);
+
+        var chartData = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ChartData)));
+        
+        var fnShowDetails1 = function () {
+            fnShowDetails(2);
+        }
+
+        var fnShowDetails2 = function () {
+            fnShowDetails(3);
+        }
+
+        var fnShowDetails3 = function () {
+            fnShowDetails(4);
+        }
+
+        var fnShowDetails4 = function () {
+            $("#hrefHotelRoomInfo").find("a").attr("href", "/Umrah/RoomView/RoomView/");
+            $("#hrefHotelRoomInfo").click();
+        }
+
+        var fnShowDetails5 = function () {
+            $("#hrefHotelRoomInfo").find("a").attr("href", "/Umrah/HouseStatus/HouseStatus/");
+            $("#hrefHotelRoomInfo").click();
+        }
+        
+        var fnShowDetails = function (status) {
+            $.common.param1 = status;
+            $("#hrefHotelRoomInfo").find("a").attr("href", "/Umrah/RoomInfo/RoomInfo/" + status);
+            $("#hrefHotelRoomInfo").click();
+            //setTimeout(function () {
+            //    var query = { 'id': $.common.param1 };
+            //    var url = "/Hotel/RoomInfo/RoomInfo/";
+            //    $.common.ajax("post", url, query, function (result) {
+            //        $("#divDashboardData").html(result);
+            //    }, true);
+            //}, 100);
+        }
+
+        function drawArrivedChart() {
+            var data = new google.visualization.DataTable();
+            data.addColumn('string', 'data');
+            data.addColumn('number', 'value');
+            data.addRows([
+                ['Pending', chartData[0].Pending1],
+              ['Arrived', chartData[0].Arrived]
+              
+            ]);
+
+            var _colors = ['#126efe', '#f0b915'];
+            if (chartData[0].Pending1 == 0 && chartData[0].Arrived == 0) {
+                _colors = ['#cccccc', '#cccccc'];
+                data.addRows([
+                    ['Pending', 1],
+                    ['Arrived', chartData[0].Arrived]
+                ]);
+            }
+
+            var options = {
+                title: '',
+                width: "100%",
+                height: 100,
+                chartArea: { left: 0, top: 10, right: 0, bottom: 0 },
+                enableInteractivity : false,
+                //legend: { position: 'labeled', textStyle: { color: "#333333", bold: true } },
+                colors: _colors,
+                pieHole: 0.6,
+                pieSliceTextStyle: {
+                    color: 'transparent',
+                },
+                legend: { position: 'none' },
+                //chartArea: { left: 20 }
+            };
+
+            var chart = new google.visualization.PieChart(document.getElementById('divArrivedChart'));
+            chart.draw(data, options);
+            google.visualization.events.addListener(chart, 'click', fnShowDetails1);
+
+            var legend = '<div style="padding:5px;font-size:10px"><span class="fa fa-circle" style="color:#126efe;font-size:15px"></span>&nbsp;&nbsp;<span>Pending&nbsp;&nbsp;</span><span style="font-weight:bolder">(' + chartData[0].Pending1 + ')&nbsp;&nbsp;</span></div>';
+            legend += '<div style="padding:5px;font-size:10px"><span class="fa fa-circle" style="color:#f0b915;font-size:15px"></span>&nbsp;&nbsp;<span>Arrived&nbsp;&nbsp;</span><span style="font-weight:bolder">(' + chartData[0].Arrived + ')&nbsp;&nbsp;</span></div>';
+            $("#divArrivedLegend").html(legend);
+        }
+
+        function drawCheckedOutChart() {
+            var data = new google.visualization.DataTable();
+            data.addColumn('string', 'data');
+            data.addColumn('number', 'value');
+            data.addRows([
+                ['Pending', chartData[0].Pending2],
+              ['CheckedOut', chartData[0].CheckedOut]
+
+            ]);
+
+            var _colors = ['#126efe', '#f0b915'];
+            if (chartData[0].Pending2 == 0 && chartData[0].CheckedOut == 0) {
+                _colors = ['#cccccc', '#cccccc'];
+                data.addRows([
+                    ['Pending', 1],
+                    ['CheckedOut', chartData[0].CheckedOut]
+                ]);
+            }
+            var options = {
+                title: '',
+                width: "100%",
+                height: 100,
+                chartArea: { left: 0, top: 10, right: 0, bottom: 0 },
+                enableInteractivity: false,
+                //legend: { position: 'labeled', textStyle: { color: "#333333", bold: true } },
+                colors: _colors,
+                pieHole: 0.6,
+                pieSliceTextStyle: {
+                    color: 'transparent',
+                },
+                legend: { position: 'none' },
+                //chartArea: { left: 20 }
+            };
+
+            var chart = new google.visualization.PieChart(document.getElementById('divCheckedOutChart'));
+            chart.draw(data, options);
+
+            google.visualization.events.addListener(chart, 'click', fnShowDetails2);
+
+            var legend = '<div style="padding:5px;font-size:10px"><span class="fa fa-circle" style="color:#126efe;font-size:15px"></span>&nbsp;&nbsp;<span>Pending&nbsp;&nbsp;</span><span style="font-weight:bolder">(' + chartData[0].Pending2 + ')&nbsp;&nbsp;</span></div>';
+            legend += '<div style="padding:5px;font-size:10px"><span class="fa fa-circle" style="color:#f0b915;font-size:15px"></span>&nbsp;&nbsp;<span>Checked Out&nbsp;&nbsp;</span><span style="font-weight:bolder">(' + chartData[0].CheckedOut + ')&nbsp;&nbsp;</span></div>';
+            $("#divCheckedOutLegend").html(legend);
+        }
+
+        function drawCheckedInChart() {
+            var data = new google.visualization.DataTable();
+            data.addColumn('string', 'data');
+            data.addColumn('number', 'value');
+            data.addRows([
+                ['Adult', chartData[0].Adult],
+              ['Child', chartData[0].Child]
+
+            ]);
+
+            var _colors = ['#126efe', '#f0b915'];
+            if (chartData[0].Pending1 == 0 && chartData[0].Arrived == 0) {
+                _colors = ['#cccccc', '#cccccc'];
+                data.addRows([
+                    ['Adult', 1],
+                    ['Child', chartData[0].Child]
+                ]);
+            }
+
+            var options = {
+                title: '',
+                width: "100%",
+                height: 100,
+                chartArea: { left: 0, top: 10, right: 0, bottom: 0 },
+                enableInteractivity: false,
+                //legend: { position: 'labeled', textStyle: { color: "#333333", bold: true } },
+                colors: _colors,
+                pieHole: 0.6,
+                pieSliceTextStyle: {
+                    color: 'transparent',
+                },
+                legend: { position: 'none' },
+                //chartArea: { left: 20 }
+            };
+
+            var chart = new google.visualization.PieChart(document.getElementById('divCheckedInChart'));
+            chart.draw(data, options);
+            google.visualization.events.addListener(chart, 'click', fnShowDetails3);
+
+            var legend = '<div style="padding:5px;font-size:10px"><span class="fa fa-circle" style="color:#126efe;font-size:15px"></span>&nbsp;&nbsp;<span>Adult&nbsp;&nbsp;</span><span style="font-weight:bolder">(' + chartData[0].Adult + ')&nbsp;&nbsp;</span></div>';
+            legend += '<div style="padding:5px;font-size:10px"><span class="fa fa-circle" style="color:#f0b915;font-size:15px"></span>&nbsp;&nbsp;<span>Child&nbsp;&nbsp;</span><span style="font-weight:bolder">(' + chartData[0].Child + ')&nbsp;&nbsp;</span></div>';
+            $("#divCheckedInLegend").html(legend);
+        }
+
+        function drawReservedChart() {
+            var data = new google.visualization.DataTable();
+            data.addColumn('string', 'data');
+            data.addColumn('number', 'value');
+            data.addRows([
+                ['Reserved', chartData[0].Reserved],
+            ]);
+
+            var _colors = ['#126efe', '#f0b915'];
+            if (chartData[0].Pending1 == 0 && chartData[0].Arrived == 0) {
+                _colors = ['#cccccc', '#cccccc'];
+                data.addRows([
+                    ['Reserved', 1],
+                ]);
+            }
+
+            var options = {
+                title: '',
+                width: "100%",
+                height: 100,
+                chartArea: { left: 0, top: 10, right: 0, bottom: 0 },
+                enableInteractivity: false,
+                //legend: { position: 'labeled', textStyle: { color: "#333333", bold: true } },
+                colors: _colors,
+                pieHole: 0.6,
+                pieSliceTextStyle: {
+                    color: 'transparent',
+                },
+                legend: { position: 'none' },
+                //chartArea: { left: 20 }
+            };
+
+            var chart = new google.visualization.PieChart(document.getElementById('divReservedChart'));
+            chart.draw(data, options);
+            google.visualization.events.addListener(chart, 'click', fnShowDetails3);
+
+            var legend = '<div style="padding:5px;font-size:10px"><span class="fa fa-circle" style="color:#126efe;font-size:15px"></span>&nbsp;&nbsp;<span>Reserved&nbsp;&nbsp;</span><span style="font-weight:bolder">(' + chartData[0].Reserved + ')&nbsp;&nbsp;</span></div>';
+            $("#divReservedLegend").html(legend);
+        }
+
+        function drawRoomStatusChart() {
+            var data = new google.visualization.DataTable();
+            data.addColumn('string', 'data');
+            data.addColumn('number', 'value');
+            data.addRows([
+                ['Vacant', chartData[0].Vacant],
+              ['Occupied', chartData[0].Occupied],
+              ['Reserved', chartData[0].Reserved]
+
+            ]);
+
+            var options = {
+                title: '',
+                width: "100%",
+                height: 100,
+                chartArea: { left: 0, top: 10, right: 0, bottom: 0 },
+                enableInteractivity: false,
+                //legend: { position: 'labeled', textStyle: { color: "#333333", bold: true } },
+                colors: ['#126efe', '#09a45b', '#ff5255'],
+                pieHole: 0.6,
+                pieSliceTextStyle: {
+                    color: 'transparent',
+                },
+                legend: { position: 'none' },
+                //chartArea: { left: 20 }
+            };
+
+            var chart = new google.visualization.PieChart(document.getElementById('divRoomStatusChart'));
+            chart.draw(data, options);
+            google.visualization.events.addListener(chart, 'click', fnShowDetails4);
+
+            var legend = '<div style="padding:5px;font-size:10px"><span class="fa fa-circle" style="color:#126efe;font-size:15px"></span>&nbsp;&nbsp;<span>Vacant&nbsp;&nbsp;</span><span style="font-weight:bolder">(' + chartData[0].Vacant + ')&nbsp;&nbsp;</span></div>';
+            legend += '<div style="padding:5px;font-size:10px"><span class="fa fa-circle" style="color:#09a45b;font-size:15px"></span>&nbsp;&nbsp;<span>Sold&nbsp;&nbsp;</span><span style="font-weight:bolder">(' + chartData[0].Occupied + ')&nbsp;&nbsp;</span></div>';
+            legend += '<div style="padding:5px;font-size:10px"><span class="fa fa-circle" style="color:#ff5255;font-size:15px"></span>&nbsp;&nbsp;<span>Reserved&nbsp;&nbsp;</span><span style="font-weight:bolder">(' + chartData[0].Reserved + ')&nbsp;&nbsp;</span></div>';
+            $("#divRoomStatusLegend").html(legend);
+        }
+
+        function drawHousekeepingChart() {
+            var data = google.visualization.arrayToDataTable([
+                 ['Element', 'Density', { role: 'style' }, { role: 'annotation' }],
+                 ['Clean', chartData[0].Clean, '#0d70ff', chartData[0].Clean],
+                 ['HKAssign', chartData[0].HKAssign, '#0dab5a', chartData[0].HKAssign],
+                 ['Dirty', chartData[0].Dirty, '#f8b912', chartData[0].Dirty],
+                 ['Block', chartData[0].Blocked, '#ff5c5c', chartData[0].Blocked],
+            ]);
+
+            var options = {
+                title: '',
+                width: "100%",
+                height: 130,
+                enableInteractivity: false,
+                legend: { position: 'none' },
+                annotations: {
+                    textStyle: {
+                        fontName: 'verdana',
+                        fontSize: 10,
+                        bold: true,
+                        italic: false,
+                        color: '#871b47',
+                        opacity: 1
+                    },
+                    alwaysOutside: true
+                }
+                //chartArea: { left: 20 }
+            };
+
+            var chart = new google.visualization.ColumnChart(document.getElementById('divHousekeepingChart'));
+            chart.draw(data, options);
+            google.visualization.events.addListener(chart, 'click', fnShowDetails5);
+
+            //var legend = '<div style="padding:5px;font-size:10px"><span class="fa fa-circle" style="color:#0d70ff;font-size:15px"></span>&nbsp;&nbsp;<span>Clean&nbsp;&nbsp;</span><span style="font-weight:bolder">(' + chartData[0].Clean + ')&nbsp;&nbsp;</span></div>';
+            //legend += '<div style="padding:5px;font-size:10px"><span class="fa fa-circle" style="color:#0dab5a;font-size:15px"></span>&nbsp;&nbsp;<span>HKAssign&nbsp;&nbsp;</span><span style="font-weight:bolder">(' + chartData[0].HKAssign + ')&nbsp;&nbsp;</span></div>';
+            //legend += '<div style="padding:5px;font-size:10px"><span class="fa fa-circle" style="color:#f8b912;font-size:15px"></span>&nbsp;&nbsp;<span>Dirty&nbsp;&nbsp;</span><span style="font-weight:bolder">(' + chartData[0].Dirty + ')&nbsp;&nbsp;</span></div>';
+            //legend += '<div style="padding:5px;font-size:10px"><span class="fa fa-circle" style="color:#ff5c5c;font-size:15px"></span>&nbsp;&nbsp;<span>Block&nbsp;&nbsp;</span><span style="font-weight:bolder">(' + chartData[0].Blocked + ')&nbsp;&nbsp;</span></div>';
+            //$("#divHousekeepingLegend").html(legend);
+        }
+        //divHousekeepingChart
+        $("#divDashboardData").show();
+       
+    }, 500);
+</script>

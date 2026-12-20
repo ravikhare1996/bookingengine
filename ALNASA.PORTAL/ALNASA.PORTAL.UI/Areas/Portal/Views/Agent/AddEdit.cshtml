@@ -1,0 +1,308 @@
+@model ALNASA.PORTAL.BOL.Portal.tAgents
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+}
+@*<script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>*@
+@using (Ajax.BeginForm("Save", "Agent", options, htmlAttributes: new { @autocomplete = "off" }))
+{
+    <input autocomplete="false" name="hidden" type="text" style="display:none;">
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.AgentId)
+    @Html.HiddenFor(model => model.JSONAttachments)
+    @Html.HiddenFor(model => model.StatusId)
+    <div class="form-horizontal" style="padding-top:15px;margin-left:50px">
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.AgentName, htmlAttributes: new { @class = "control-label col-md-4",@style="text-align:left" })
+            @Html.RawLabelFor(model => model.LicenseNo, htmlAttributes: new { @class = "control-label col-md-4", @style = "text-align:left" })
+            @Html.RawLabelFor(model => model.NatureOfBusiness, htmlAttributes: new { @class = "control-label col-md-4", @style = "text-align:left" })
+        </div>
+        <div class="form-group">
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.AgentName, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-1">
+                @Html.ValidationMessageFor(model => model.AgentName, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.LicenseNo, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-1">
+                @Html.ValidationMessageFor(model => model.LicenseNo, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.NatureOfBusiness, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-1">
+                @Html.ValidationMessageFor(model => model.NatureOfBusiness, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.OwnerFirstName, htmlAttributes: new { @class = "control-label col-md-4", @style = "text-align:left" })
+            @Html.RawLabelFor(model => model.OwnerLastName, htmlAttributes: new { @class = "control-label col-md-4", @style = "text-align:left" })
+            @Html.RawLabelFor(model => model.MobileNo, htmlAttributes: new { @class = "control-label col-md-4", @style = "text-align:left" })
+        </div>
+        <div class="form-group">
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.OwnerFirstName, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-1">
+                @Html.ValidationMessageFor(model => model.OwnerFirstName, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.OwnerLastName, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-1">
+                @Html.ValidationMessageFor(model => model.OwnerLastName, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.MobileNo, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-1">
+                @Html.ValidationMessageFor(model => model.MobileNo, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.Designation, htmlAttributes: new { @class = "control-label col-md-4", @style = "text-align:left" })
+            @Html.RawLabelFor(model => model.IATANo, htmlAttributes: new { @class = "control-label col-md-4", @style = "text-align:left" })
+            @Html.RawLabelFor(model => model.ReservationEmail, htmlAttributes: new { @class = "control-label col-md-4", @style = "text-align:left" })
+        </div>
+        <div class="form-group">
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.Designation, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-1">
+                @Html.ValidationMessageFor(model => model.Designation, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.IATANo, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-1">
+                @Html.ValidationMessageFor(model => model.IATANo, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.ReservationEmail, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-1">
+                @Html.ValidationMessageFor(model => model.ReservationEmail, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.Address, htmlAttributes: new { @class = "control-label col-md-4", @style = "text-align:left" })
+        </div>
+        <div class="form-group">
+            <div class="col-md-11">
+                @Html.EditorFor(model => model.Address, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-1">
+                @Html.ValidationMessageFor(model => model.Address, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.CountryId, htmlAttributes: new { @class = "control-label col-md-4", @style = "text-align:left" })
+            @Html.RawLabelFor(model => model.StateId, htmlAttributes: new { @class = "control-label col-md-4", @style = "text-align:left" })
+            @Html.RawLabelFor(model => model.City, htmlAttributes: new { @class = "control-label col-md-4", @style = "text-align:left" })
+        </div>
+        <div class="form-group">
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.CountryId, new { htmlAttributes = new { @class = "form-control" ,dataList= ViewBag.Countries } })
+            </div>
+            <div class="col-md-1">
+                @Html.ValidationMessageFor(model => model.CountryId, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.StateId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.States } })
+            </div>
+            <div class="col-md-1">
+                @Html.ValidationMessageFor(model => model.StateId, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.City, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-1">
+                @Html.ValidationMessageFor(model => model.City, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.ZipCode, htmlAttributes: new { @class = "control-label col-md-4", @style = "text-align:left" })
+            @Html.RawLabelFor(model => model.PanNumber, htmlAttributes: new { @class = "control-label col-md-4", @style = "text-align:left" })
+            @Html.RawLabelFor(model => model.NameAsPerPan, htmlAttributes: new { @class = "control-label col-md-4", @style = "text-align:left" })
+        </div>
+        <div class="form-group">
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.ZipCode, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-1">
+                @Html.ValidationMessageFor(model => model.ZipCode, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.PanNumber, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-1">
+                @Html.ValidationMessageFor(model => model.PanNumber, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.NameAsPerPan, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-1">
+                @Html.ValidationMessageFor(model => model.NameAsPerPan, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.MBV, htmlAttributes: new { @class = "control-label col-md-4", @style = "text-align:left" })
+        </div>
+        <div class="form-group">
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.MBV, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-1">
+                @Html.ValidationMessageFor(model => model.MBV, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+        @if (Model.AgentId <= 0)
+        {
+            <div class="form-group">
+                @Html.RawLabelFor(model => model.AgentUserName, htmlAttributes: new { @class = "control-label col-md-4", @style = "text-align:left" })
+                @Html.RawLabelFor(model => model.AgentPassword, htmlAttributes: new { @class = "control-label col-md-4", @style = "text-align:left" })
+                @Html.RawLabelFor(model => model.ConfirmPassword, htmlAttributes: new { @class = "control-label col-md-4", @style = "text-align:left" })
+            </div>
+            <div class="form-group">
+                <div class="col-md-3">
+                    @Html.EditorFor(model => model.AgentUserName, new { htmlAttributes = new { @class = "form-control" } })
+                </div>
+                <div class="col-md-1">
+                    @Html.ValidationMessageFor(model => model.AgentUserName, "", new { @class = "text-danger errorIcon-Style" })
+                </div>
+                <div class="col-md-3">
+                    @Html.EditorFor(model => model.AgentPassword, new { htmlAttributes = new { @class = "form-control" } })
+                </div>
+                <div class="col-md-1">
+                    @Html.ValidationMessageFor(model => model.AgentPassword, "", new { @class = "text-danger errorIcon-Style" })
+                </div>
+                <div class="col-md-3">
+                    @Html.EditorFor(model => model.ConfirmPassword, new { htmlAttributes = new { @class = "form-control" } })
+                </div>
+                <div class="col-md-1">
+                    @Html.ValidationMessageFor(model => model.ConfirmPassword, "", new { @class = "text-danger errorIcon-Style" })
+                </div>
+            </div>
+        }
+        <div class="form-group">
+            <label class="control-label col-md-2" for="SponsorName" style="text-align:left">@Labels.Attachments&nbsp;:&nbsp; <span class="fa fa-asterisk text-white"></span></label>
+        </div>
+        <div class="form-group">
+            <div class="col-md-7">
+                @await Html.PartialAsync("~/Views/Attachments/Attachments.cshtml")
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-5">
+                <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                    <span class="glyphicon glyphicon-floppy-disk"> </span>
+                    <span>@Common.Save</span>
+                </button>
+                @if (Model.AgentId > 0)
+                {
+                    <button id="btnDelete" type="submit" class="btn btn-primary btnMinWidth">
+                        <span class="glyphicon glyphicon-trash"> </span>
+                        <span>@Common.Delete</span>
+                    </button>
+                }
+                <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-refresh"></span>
+                    <span>@Common.Reset</span>
+                </button>
+                <button id="btnBack" type="button" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-arrow-@Common.Left"></span>
+                    <span>@Common.Back</span>
+                </button>
+            </div>
+        </div>
+    </div>
+}
+<script type="text/javascript">
+    var stateChanging = false;
+    $("#CountryId").on("change", function () {
+        var query = { 'countryId': $(this).val() };
+        var url = "/Company/GetStates";
+        $.common.ajax("post", url, query, function (result) {
+            var lstCities = $.parseJSON(result);
+            stateChanging = true;
+            $("#StateId").select2('destroy').empty().select2({
+                data: lstCities,
+                placeholder: "@Common.Select",
+                width: "100%"
+            });
+            $("#StateId").val("@Model.StateId").trigger("change");
+            stateChanging = false;
+        }, false);
+    });
+
+    function OnSuccessSave(data) {
+        var queryResult=$.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("AgentGrid");
+            $.common.selectTab("divAgentList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+        }
+        else {
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            //$.common.confirm("Comfirm Message", queryResult.ErrorDesc,null,null,"yes","no");
+        }
+    }
+
+    function OnSuccessDelete(data) {
+        var queryResult = $.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("AgentGrid");
+            $.common.selectTab("divAgentList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataDeleted");
+        }
+        else {
+            $('form').attr("action", "/Agent/Save");
+            $('form').attr("data-ajax-success", "OnSuccessSave");
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+        }
+    }
+
+    $("#btnDelete").on("click", function () {
+        $('form').attr("action", "/Agent/Delete/@Model.AgentId");
+        $('form').attr("data-ajax-success", "OnSuccessDelete");
+    });
+
+    $("#btnBack").on("click", function () {
+        currentTabIndex = 0;
+        $.common.selectTab("divAgentList");
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    if ($("#hidPermission").val().split('')[3] == "0") {
+        $("#btnDelete").hide();
+    }
+
+    if ("@Model.AgentId" != "0") {
+        if ($("#hidPermission").val().split('')[2] == "0") {
+            $("#btnsubmit").hide();
+            $("#btnReset").hide();
+            $.common.ViewMode("divAddAgent");
+        }
+    }
+
+    $("#btnsubmit").on("click", function () {
+        $("#JSONAttachments").val(JSON.stringify(attachments));
+    });
+</script>

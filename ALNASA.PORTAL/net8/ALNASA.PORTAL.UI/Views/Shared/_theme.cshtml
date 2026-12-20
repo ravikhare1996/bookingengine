@@ -1,0 +1,89 @@
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.BOL.Resources
+@using System.Data;
+@{
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    //options.Confirm = "Do you wish to submit this form?";
+    options.OnBegin = "OnBeginMenu";
+    options.OnComplete = "OnCompleteGrid";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessMenu";
+    options.LoadingElementDuration = 10;
+    //options.LoadingElementId = "divProgress";
+    options.UpdateTargetId = "divPartialContainer";
+    options.InsertionMode = InsertionMode.Replace;
+    
+
+    DataTable oDtApplications = ViewBag.MenuGroups;
+    DataTable oDtMenus = ViewBag.Menus;
+
+}
+
+<div class="rightSidePanel">
+    <div class="rightSidePanelHeader">
+        Themes
+    </div>
+    <div class="rightSidePanelContainer" style="overflow-y:auto;">
+        <div style="margin:0px 15px;font-weight:bold;margin-top:50px">
+            <input type="radio" id="radBlack" class="minimal themes" name="themes" theme="black" />&nbsp;&nbsp;<label for="radBlack">Black</label>
+        </div>
+        <div style="margin:12px;cursor:pointer">
+            <label for="radBlack">
+                <img src="~/Content/app/img/black.png" width="286px" radType="radBlack" style="border:3px groove #000;" />
+            </label>
+        </div>
+        <div style="margin:0px 15px;font-weight:bold">
+            <input type="radio" id="radBlue" class="minimal themes" name="themes" theme="blue" />&nbsp;&nbsp;<label for="radBlue">Blue</label>
+        </div>
+        <div style="margin:12px;cursor:pointer">
+            <label for="radBlue">
+                <img src="~/Content/app/img/blue.png" width="286px" radType="radBlue" style="border:3px groove #000;" />
+            </label>
+        </div>
+        <div style="margin:0px 15px;font-weight:bold">
+            <input type="radio" id="radPurple" class="minimal themes" name="themes" theme="purple" />&nbsp;&nbsp;<label for="radPurple">Purple</label>
+        </div>
+        <div style="margin:12px;cursor:pointer">
+            <label for="radPurple">
+                <img src="~/Content/app/img/purple.png" width="286px" radType="radPurple" style="border:3px groove #000;" />
+            </label>
+        </div>
+        <div style="margin:0px 15px;font-weight:bold">
+            <input type="radio" id="radGreen" class="minimal themes" name="themes" theme="green" />&nbsp;&nbsp;<label for="radGreen">Green</label>
+        </div>
+        <div style="margin:12px;cursor:pointer">
+            <label for="radGreen">
+                <img src="~/Content/app/img/green.png" width="286px" radType="radBlue" style="border:3px groove #000;" />
+            </label>
+        </div>
+        <div style="margin:0px 15px;font-weight:bold">
+            <input type="radio" id="radMaroon" class="minimal themes" name="themes" theme="maroon" />&nbsp;&nbsp;<label for="radMaroon">Maroon</label>
+        </div>
+        <div style="margin:12px;cursor:pointer">
+            <label for="radMaroon">
+                <img src="~/Content/app/img/maroon.png" width="286px" radType="radMaroon" style="border:3px groove #000;" />
+            </label>
+        </div>
+        <div style="margin:0px 15px;font-weight:bold">
+            <input type="radio" id="radGray" class="minimal themes" name="themes" theme="gray" />&nbsp;&nbsp;<label for="radGray">Gray</label>
+        </div>
+        <div style="margin:12px;cursor:pointer">
+            <label for="radGray">
+                <img src="~/Content/app/img/gray.png" width="286px" radType="radGray" style="border:3px groove #000;" />
+            </label>
+        </div>
+        <div style="margin:0px 15px;font-weight:bold">
+            <input type="radio" id="radBrown" class="minimal themes" name="themes" theme="brown" />&nbsp;&nbsp;<label for="radBrown">Brown</label>
+        </div>
+        <div style="margin:12px;cursor:pointer">
+            <label for="radBrown">
+                <img src="~/Content/app/img/brown.png" width="286px" radType="radBrown" style="border:3px groove #000;" />
+            </label>
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    
+</script>

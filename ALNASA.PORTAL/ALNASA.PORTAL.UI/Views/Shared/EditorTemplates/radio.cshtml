@@ -1,0 +1,32 @@
+@model bool?
+@{
+    string fieldId = "" + ViewData.TemplateInfo.GetFullHtmlFieldName(string.Empty);
+    bool fieldValue = Convert.ToBoolean(ViewData.TemplateInfo.FormattedModelValue);
+    RouteValueDictionary htmlAttributes = new RouteValueDictionary() { };
+    string dataText = "";
+    string dataGroup = "";
+    if (ViewData["htmlAttributes"] != null)
+    {
+        htmlAttributes = new RouteValueDictionary(ViewData["htmlAttributes"]);
+        htmlAttributes.Add("id", fieldId);
+        htmlAttributes["class"] = "minimal";
+        dataText = Convert.ToString(htmlAttributes["dataText"]);
+        dataGroup = Convert.ToString(htmlAttributes["dataGroup"]);
+    }
+}
+@Html.RadioButton(dataGroup, fieldId, fieldValue, htmlAttributes)<span clasdataGroups="checkBoxTextStyle" style="padding-left:5px;padding-right:5px">@dataText</span>
+<script type="text/javascript">
+    $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
+        checkboxClass: 'icheckbox_minimal-blue',
+        radioClass: 'iradio_minimal-blue'
+    }).on("ifChecked", function () {
+        $("#@fieldId").val("true");
+        }).on("ifUnchecked", function () {
+        $("#@fieldId").val("false");
+    });
+    $("@fieldId").css("padding-top", "5px");
+    $('input[id="@fieldId"]').attr("name", "@dataGroup");
+    if (("@fieldValue") == "True") $('input[id="@fieldId"]').iCheck('check');
+    else $('input[id="@fieldId"]').iCheck('uncheck');
+    $('input[id="@fieldId"]').iCheck('update');
+</script>

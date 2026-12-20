@@ -1,0 +1,464 @@
+@model ALNASA.PORTAL.BOL.Portal.tHotels
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+    List<ComboData> listHotelAmenities = ViewBag.HotelAmenities;
+}
+@*<script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>*@
+@using (Ajax.BeginForm("Save", "Hotel", options))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.HotelId)
+    @Html.HiddenFor(model => model.HotelAmenities)
+    @Html.HiddenFor(model => model.HotelImage)
+    @Html.HiddenFor(model => model.ThumbImage)
+    @Html.HiddenFor(model => model.HotelImageChanged)
+    @Html.HiddenFor(model => model.ThumbImageChanged)
+    @Html.HiddenFor(model => model.JSONAttachments)
+    <div class="form-horizontal" style="padding-top:15px">
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.HotelTypeId, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.HotelTypeId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.HotelTypes } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.HotelTypeId, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group" >
+            @Html.RawLabelFor(model => model.HotelNameEn, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.HotelNameEn, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.HotelNameEn, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.HotelNameAr, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.HotelNameAr, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.HotelNameAr, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.StartContractDate, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-2">
+                @Html.EditorFor(model => model.StartContractDate, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-1">
+            </div>
+            <div class="col-md-2">
+                @Html.EditorFor(model => model.EndContractDate, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.StartContractDate, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.CheckInTime, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.CheckInTime, new { htmlAttributes = new { @class = "form-control",dataList= ViewBag.Times } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.CheckInTime, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.CheckOutTime, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.CheckOutTime, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Times } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.CheckOutTime, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.MinimumStay, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.MinimumStay, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.MinimumStay, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.MaximumStay, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.MaximumStay, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.MaximumStay, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.StarRating, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.StarRating, new { htmlAttributes = new { @class = "form-control",dataList=ViewBag.Ratings } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.StarRating, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.HotelEmailId, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.HotelEmailId, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.HotelEmailId, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.HotelInfo, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.HotelInfo, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.HotelInfo, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.LocationInfo, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.LocationInfo, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.LocationInfo, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.CountryId, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.CountryId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Countries } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.CountryId, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.CityId, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.CityId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Cities } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.CityId, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.HotelAmenities, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-10">
+                <div class="form-group">
+                    @foreach (ComboData hotelAmenity in listHotelAmenities)
+                    {
+                        <div class="col-md-3" style="padding-bottom:4px">
+                            <input type="checkbox" id="chkRD_@hotelAmenity.id" dataId="@hotelAmenity.id" name="SP_Portal" class="minimal chkHotelAmenity">&nbsp;&nbsp;@hotelAmenity.text&nbsp;&nbsp;&nbsp;
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.HotelAddress, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.HotelAddress, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.HotelAddress, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.PostalCode, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.PostalCode, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.PostalCode, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.PhoneNo, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.PhoneNo, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.PhoneNo, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="control-label col-md-2" for="SponsorName" style="text-align:right">@Labels.Attachments&nbsp;:&nbsp; <span class="fa fa-asterisk text-white"></span></label>
+            <div class="col-md-7">
+                @await Html.PartialAsync("~/Views/Attachments/Attachments.cshtml")
+            </div>
+            <div class="col-md-3">
+                
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-5">
+                <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                    <span class="glyphicon glyphicon-floppy-disk"> </span>
+                    <span>@Common.Save</span>
+                </button>
+                @if (Model.HotelId > 0)
+                {
+                    <button id="btnDelete" type="submit" class="btn btn-primary btnMinWidth">
+                        <span class="glyphicon glyphicon-trash"> </span>
+                        <span>@Common.Delete</span>
+                    </button>
+                }
+                <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-refresh"></span>
+                    <span>@Common.Reset</span>
+                </button>
+                <button id="btnBack" type="button" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-arrow-@Common.Left"></span>
+                    <span>@Common.Back</span>
+                </button>
+            </div>
+        </div>
+    </div>
+}
+<script type="text/javascript">
+    $('input[type="checkbox"].chkHotelAmenity').iCheck({
+        checkboxClass: 'icheckbox_minimal-red'
+    });
+
+    var lstRoomAmenities = ("@Model.HotelAmenities" + "").split(',');
+    $.each(lstRoomAmenities, function (index, data) {
+        if (data != "")
+            $("#chkRD_" + data).iCheck("check");
+    });
+
+    var cityChanging = false;
+    $("#CountryId").on("change", function () {
+        var query = { 'countryId': $(this).val() };
+        var url = "/City/GetCities";
+        $.common.ajax("post", url, query, function (result) {
+            var lstCities = $.parseJSON(result);
+            cityChanging = true;
+            $("#CityId").select2('destroy').empty().select2({
+                data: lstCities,
+                placeholder: "@Common.Select",
+                width: "100%"
+            });
+            cityChanging = true;
+            $("#CityId").val("@Model.CityId").trigger("change");
+
+
+        }, false);
+    });
+
+    $('#HotelInfo').summernote({
+        height: 150,                 // set editor height
+        minHeight: null,             // set minimum height of editor
+        maxHeight: null,             // set maximum height of editor
+        focus: true                  // set focus to editable area after initializing summernote
+    });
+
+    function OnSuccessSave(data) {
+        var queryResult=$.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("HotelGrid");
+            $.common.selectTab("divHotelList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+        }
+        else {
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            //$.common.confirm("Comfirm Message", queryResult.ErrorDesc,null,null,"yes","no");
+        }
+    }
+
+    function OnSuccessDelete(data) {
+        var queryResult = $.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("HotelGrid");
+            $.common.selectTab("divHotelList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataDeleted");
+        }
+        else {
+            $('form').attr("action", "/Hotel/Save");
+            $('form').attr("data-ajax-success", "OnSuccessSave");
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+        }
+    }
+
+    $("#btnDelete").on("click", function () {
+        $('form').attr("action", "/Hotel/Delete/@Model.HotelId");
+        $('form').attr("data-ajax-success", "OnSuccessDelete");
+    });
+
+    $("#btnBack").on("click", function () {
+        currentTabIndex = 0;
+        $.common.selectTab("divHotelList");
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    $("#btnsubmit").on("click", function () {
+        var strHotelAmenities = "";
+        $(".chkHotelAmenity").each(function () {
+            if ($(this).is(":checked")) {
+                strHotelAmenities += $(this).attr("dataId") + ",";
+            }
+        });
+        $("#HotelAmenities").val(strHotelAmenities);
+
+        $("#JSONAttachments").val(JSON.stringify(attachments));
+
+    });
+
+    if ($("#hidPermission").val().split('')[3] == "0") {
+        $("#btnDelete").hide();
+    }
+
+    if ("@Model.HotelId" != "0") {
+        if ($("#hidPermission").val().split('')[2] == "0") {
+            $("#btnsubmit").hide();
+            $("#btnReset").hide();
+            $.common.ViewMode("divAddHotel");
+        }
+    }
+
+    var uploadedFile = null; 
+    $('#txtThumbImageUpload').on('change', function (e) {
+        var files = e.target.files;
+        uploadedFile = null;
+        if (e.target.files == null || e.target.files == undefined) {
+            $.common.alert("@JavaScriptMessages.AlertMessage", "This browser doesn't support HTML5 file uploads!");
+            return;
+        }
+        if (!fnValidFileExt($(this).val())) {
+            $("#txtThumbImageUpload").val(null);
+            $.common.alert("@JavaScriptMessages.AlertMessage", "Only *.jpg, *.jpeg & *.png files are allowed.");
+            return;
+        }
+        var myID = 3; //uncomment this to make sure the ajax URL works
+        if (files.length > 0) {
+            if (window.FormData !== undefined) {
+                var data = new FormData();
+                for (var x = 0; x < files.length; x++) {
+                    data.append("file" + x, files[x]);
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url: '/Hotel/UploadThumbImage',
+                    contentType: false,
+                    processData: false,
+                    data: data,
+                    success: function (result) {
+                        var queryResult = $.parseJSON(result);
+                        if (queryResult.ErrorNo == 0) {
+                            $("#ThumbImageChanged").val("True");
+                            $("#ThumbImage").val(queryResult.OtherData);
+                        }
+                        else {
+                            $.common.alert("@JavaScriptMessages.AlertMessage", "Error while uploading file, please try again. (Exisiting Logo file is used by another process)");
+                        }
+                    },
+                    error: function (xhr, status, p3, p4) {
+                        var err = "Error " + " " + status + " " + p3 + " " + p4;
+                        if (xhr.responseText && xhr.responseText[0] == "{")
+                            err = JSON.parse(xhr.responseText).Message;
+                        console.log(err);
+                    }
+                });
+            } else {
+                alert("This browser doesn't support HTML5 file uploads!");
+            }
+        }
+    });
+
+    $('#txtHotelImageUpload').on('change', function (e) {
+        var files = e.target.files;
+        uploadedFile = null;
+        if (e.target.files == null || e.target.files == undefined) {
+            $.common.alert("@JavaScriptMessages.AlertMessage", "This browser doesn't support HTML5 file uploads!");
+            return;
+        }
+        if (!fnValidFileExt($(this).val())) {
+            $("#txtHotelImageUpload").val(null);
+            $.common.alert("@JavaScriptMessages.AlertMessage", "Only *.jpg, *.jpeg & *.png files are allowed.");
+            return;
+        }
+        var myID = 3; //uncomment this to make sure the ajax URL works
+        if (files.length > 0) {
+            if (window.FormData !== undefined) {
+                var data = new FormData();
+                for (var x = 0; x < files.length; x++) {
+                    data.append("file" + x, files[x]);
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url: '/Hotel/UploadHotelImage',
+                    contentType: false,
+                    processData: false,
+                    data: data,
+                    success: function (result) {
+                        var queryResult = $.parseJSON(result);
+                        if (queryResult.ErrorNo == 0) {
+                            $("#HotelImageChanged").val("True");
+                            $("#HotelImage").val(queryResult.OtherData);
+                        }
+                        else {
+                            $.common.alert("@JavaScriptMessages.AlertMessage", "Error while uploading file, please try again. (Exisiting Logo file is used by another process)");
+                        }
+                    },
+                    error: function (xhr, status, p3, p4) {
+                        var err = "Error " + " " + status + " " + p3 + " " + p4;
+                        if (xhr.responseText && xhr.responseText[0] == "{")
+                            err = JSON.parse(xhr.responseText).Message;
+                        console.log(err);
+                    }
+                });
+            } else {
+                alert("This browser doesn't support HTML5 file uploads!");
+            }
+        }
+    });
+
+    function fnValidFileExt(vfilePath) {
+        var vFileName = vfilePath.split('\\').pop();
+        var vFileExt = vFileName.split('.').pop();
+        if (vFileExt.toUpperCase() == "JPEG" || vFileExt.toUpperCase() == "JPG" || vFileExt.toUpperCase() == "PNG") {
+            return true;
+        }
+        return false;
+    }
+</script>

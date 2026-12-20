@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../ALNASA.PORTAL.DAL/ALNASA.PORTAL.DAL.csproj" />
+    <ProjectReference Include="../../HotelFlight/FlightObject/FlightObject.csproj" />
+    <ProjectReference Include="../../HotelFlight/HotelObject/HotelObject.csproj" />
+    <ProjectReference Include="../../HotelFlight/TBOFlight/TBOFlight.csproj" />
+    <ProjectReference Include="../../HotelFlight/TBOHotel/TBOHotel.csproj" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+</Project>

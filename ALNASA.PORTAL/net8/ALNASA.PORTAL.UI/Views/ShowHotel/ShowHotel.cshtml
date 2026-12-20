@@ -1,0 +1,471 @@
+﻿@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Admin;
+@{
+    var Model = ViewData.Model;
+    var hotelApiBaseUrl = (System.Configuration.ConfigurationManager.AppSettings["HotelApiBaseUrl"] ?? "/api/").TrimEnd('/') + "/";
+    AjaxOptions options = new AjaxOptions
+    {
+        HttpMethod = "POST",
+        OnBegin = "OnBegin",
+        OnComplete = "OnComplete",
+        OnFailure = "OnFailure",
+        OnSuccess = "OnSuccessSave",
+        LoadingElementDuration = 10
+    };
+}
+
+@using (Ajax.BeginForm("Save", "ShowHotel", options))
+{
+    <link href="@Url.Content("~/Content/portal/css/customDefault.css")" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <style type="text/css">
+        .search-card-wrapper {
+            border-top: 5px solid #ffb100;
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-top: 4px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 5px;
+            display: block;
+            font-size: 13px;
+        }
+
+        .form-control {
+            height: 40px !important;
+            border-radius: 6px !important;
+            border: 1px solid #ddd !important;
+        }
+
+        .select2-container .select2-selection--single {
+            height: 40px !important;
+            border-radius: 6px !important;
+            border: 1px solid #ddd !important;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 38px !important;
+            padding-left: 15px;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 38px !important;
+        }
+
+        .date-input {
+            background: #fff url('https://cdn-icons-png.flaticon.com/512/2838/2838779.png') no-repeat 95% center / 18px !important;
+            cursor: pointer;
+        }
+
+        .field-error-span {
+            color: red;
+            font-weight: bold;
+            font-size: 11px;
+            display: block;
+            margin-top: 4px;
+            min-height: 15px;
+        }
+
+        .room-box {
+            background: #f9f9f9;
+            border: 1px solid #eee;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+            border-left: 5px solid #ffb100;
+        }
+
+        .btn-search-final {
+            background: #ffb100;
+            color: white;
+            border: none;
+            width: 100%;
+            height: 46px;
+            border-radius: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-search-final:hover {
+            background: #e69f00;
+        }
+
+        @@media (min-width: 1200px) {
+            .container {
+                width: 1246px !important;
+            }
+        }
+    </style>
+
+    <script src="@Url.Content("~/Content/app/js/hotelValidation.js")"></script>
+    <main id="content">
+        <div class="container search-card-wrapper">
+            <h4 class="mb-4"><i class="fa fa-hotel text-warning"></i> Hotel Search</h4>
+
+            <div class="row">
+                <div class="col-md-3">
+                    <label class="form-label">GOING TO</label>
+                    <select id="txtGoingTo" name="GoingTo" class="form-control"></select>
+                    <span id="errGoingTo" class="field-error-span"></span>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">CHECK-IN</label>
+                    <input id="txtCheckIn" class="form-control date-input" readonly placeholder="DD/MM/YYYY">
+                    <span id="errCheckIn" class="field-error-span"></span>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">CHECK-OUT</label>
+                    <input id="txtCheckOut" class="form-control date-input" readonly placeholder="DD/MM/YYYY">
+                    <span id="errorMessage" class="field-error-span"></span>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">NIGHTS</label>
+                    <input id="txtNoofNights" readonly class="form-control bg-light text-center" value="0">
+                </div>
+            </div>
+
+            <div class="row mt-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label">ROOMS</label>
+                    <input id="cmbRooms" class="form-control" type="number" min="1" step="1" value="1" />
+                    <span id="errRooms" class="field-error-span"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">NATIONALITY</label>
+                    <select id="cmbNationality" class="form-control"></select>
+                    <span id="errNationality" class="field-error-span"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <button id="btnSearchHotels" type="button" class="btn-search-final w-100">
+                        <i class="fa fa-search"></i> SEARCH HOTELS
+                    </button>
+                </div>
+            </div>
+
+            <div id="roomContainer"></div>
+        </div>
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+
+            // ==========================================
+            // 1. SELECT2 INITIALIZATION
+            // ==========================================
+            function initSelect2(id, url, isCountry) {
+                $(id).select2({
+                    placeholder: isCountry ? "Select Nationality" : "Type City or Hotel...",
+                    minimumInputLength: 2,
+                    allowClear: true,
+                    ajax: {
+                        url: url,
+                        type: "GET",
+                        dataType: 'json',
+                        delay: 300,
+                        data: function (params) {
+                            return isCountry ? { term: params.term || "" } : { term: params.term || "", page: params.page || 1, pageSize: 20 };
+                        },
+                        error: function (xhr, status) {
+                            if (status === "abort") return;
+                            $(isCountry ? "#errNationality" : "#errGoingTo").text(
+                                "Unable to load " + (isCountry ? "nationalities" : "hotel destinations") +
+                                " (HTTP " + xhr.status + "). Please retry.");
+                        },
+                        processResults: function (response) {
+                            // API response handling (data ya results dono support karega)
+                            $(isCountry ? "#errNationality" : "#errGoingTo").text("");
+                            var sourceData = response.items || response.data?.items || response.data || response.results || response;
+                            return {
+                                results: $.map(sourceData, function (item) {
+                                    if (isCountry) {
+                                        return {
+                                            id: item.countryCode,
+                                            text: (item.countryName || item.name || item.text || item.countryCode) + " (" + item.countryCode + ")"
+                                        };
+                                    } else {
+                                        return {
+                                            id: item.cityId || item.id,
+                                            cityId: item.cityId || item.id,
+                                            text: item.displayText || item.text,
+                                            countryCode: item.countryCode || '',
+                                            hotelCode: item.hotelCode || null,
+                                            locationId: item.locationId || null
+                                        };
+                                    }
+                                })
+                            };
+                        },
+                        cache: true
+                    }
+                });
+            }
+
+            // Init Calls
+            const hotelApiBaseUrl = '@Html.Raw(hotelApiBaseUrl)';
+            initSelect2("#txtGoingTo", hotelApiBaseUrl + "hotels/searchCityCountry", false);
+            initSelect2("#cmbNationality", hotelApiBaseUrl + "Flight/search-country", true);
+
+
+            // ==========================================
+            // 2. DATEPICKER & NIGHTS LOGIC
+            // ==========================================
+            $("#txtCheckIn").datepicker({
+                dateFormat: "dd/mm/yy",
+                minDate: 0,
+                onSelect: function (selectedDate) {
+                    var date = $(this).datepicker('getDate');
+                    if (date) {
+                        var nextDay = new Date(date);
+                        nextDay.setDate(nextDay.getDate() + 1);
+                        $("#txtCheckOut").datepicker("option", "minDate", nextDay);
+                    }
+                    calculateNights();
+                    $("#errCheckIn").text("");
+                }
+            });
+
+            $("#txtCheckOut").datepicker({
+                dateFormat: "dd/mm/yy",
+                onSelect: function () {
+                    calculateNights();
+                    $("#errorMessage").text("");
+                }
+            });
+
+            function calculateNights() {
+                var start = $("#txtCheckIn").datepicker("getDate");
+                var end = $("#txtCheckOut").datepicker("getDate");
+
+                if (start && end) {
+                    start.setHours(0, 0, 0, 0);
+                    end.setHours(0, 0, 0, 0);
+                    var timeDiff = end.getTime() - start.getTime();
+                    var days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+
+                    if (days > 0) {
+                        $("#txtNoofNights").val(days);
+                        $("#errorMessage").text("");
+                    } else {
+                        $("#txtNoofNights").val(0);
+                        if (end <= start) {
+                            $("#errorMessage").text("Check-Out must be after Check-In!");
+                        }
+                    }
+                } else {
+                    $("#txtNoofNights").val(0);
+                }
+            }
+
+
+            // ==========================================
+            // 3. DYNAMIC ROOMS LOGIC
+            // ==========================================
+            $('#cmbRooms').on('change', function () {
+                var numRooms = Number($(this).val());
+                if(!Number.isSafeInteger(numRooms)||numRooms<1){$('#errRooms').text('Enter a positive whole number of rooms.');return;}
+                $("#errRooms").text("");
+                var container = $('#roomContainer');
+                var previousRooms = container.find('.room-box').map(function () {
+                    var box = $(this);
+                    return { adults: box.find('.adult-select').val(), children: box.find('.child-select').val(), ages: box.find('.child-age').map(function () { return $(this).val(); }).get() };
+                }).get();
+                var roomMarkup = [];
+                for (var i = 1; i <= numRooms; i++) {
+                    roomMarkup.push(`
+                        <div class="room-box">
+                            <h6 class="text-warning"><strong><i class="fa fa-bed"></i> Room ${i}</strong></h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label>Adults</label>
+                                    <select class="form-control adult-select">
+                                        <option value="1">1</option>
+                                        <option value="2" selected>2</option>
+                                        <option value="3">3</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label>Children</label>
+                                    <select class="form-control child-select">
+                                        <option value="0">0</option>
+                                        <option value="1">1</option>
+                                        <option value="2">2</option>
+                                    </select>
+                                    <div class="children-age-container mt-2"></div>
+                                </div>
+                            </div>
+                        </div>`);
+                }
+                // Render the complete list once. Repeated append + full-container
+                // searches made large (TBO unlimited-room) requests quadratic.
+                container.html(roomMarkup.join(''));
+                var roomBoxes = container.children('.room-box');
+                for (var roomIndex = 0; roomIndex < previousRooms.length && roomIndex < numRooms; roomIndex++) {
+                    var previous = previousRooms[roomIndex];
+                    if (previous) {
+                        var restoredBox = roomBoxes.eq(roomIndex);
+                        [['.adult-select', previous.adults], ['.child-select', previous.children]].forEach(function (field) {
+                            var select = restoredBox.find(field[0]);
+                            if (!select.find('option[value="' + field[1] + '"]').length) select.append(new Option(field[1], field[1]));
+                            select.val(field[1]);
+                        });
+                        renderChildAgeInputs(restoredBox);
+                        restoredBox.find('.child-age').each(function (index) { $(this).val(previous.ages[index]); });
+                    }
+                }
+            });
+
+            $('#txtGoingTo').on('select2:select', function(e) { $(this).data('hotelDestination', e.params.data); });
+            $('#cmbRooms').val('1').trigger('change');
+            if (!$('#cmbNationality').val()) $('#cmbNationality').append(new Option('India (IN)', 'IN', true, true)).trigger('change');
+
+            function renderChildAgeInputs(roomBox) {
+                var count = parseInt(roomBox.find('.child-select').val()) || 0;
+                var ageContainer = roomBox.find('.children-age-container');
+                var previousAges = ageContainer.find('.child-age').map(function () { return $(this).val(); }).get();
+                var html = '';
+                for (var i = 0; i < count; i++) {
+                    html += '<label class="d-block small mt-1">Child ' + (i + 1) + ' age <input type="number" min="0" max="17" class="form-control child-age d-inline-block ml-1" style="width:80px" required></label>';
+                }
+                ageContainer.html(html);
+                ageContainer.find('.child-age').each(function (index) { if (previousAges[index] !== undefined) $(this).val(previousAges[index]); });
+            }
+
+            $(document).on('change', '.child-select', function () {
+                renderChildAgeInputs($(this).closest('.room-box'));
+            });
+
+
+            // ==========================================
+            // 4. VALIDATION & API SUBMISSION
+            // ==========================================
+            $("#btnSearchHotels").on("click", function () {
+                var isValid = true;
+
+                // Simple Field Validations
+                if (!$("#txtGoingTo").val()) { $("#errGoingTo").text("Required"); isValid = false; } else { $("#errGoingTo").text(""); }
+                if (!$("#txtCheckIn").val()) { $("#errCheckIn").text("Required"); isValid = false; } else { $("#errCheckIn").text(""); }
+                if (!$("#txtCheckOut").val()) { $("#errorMessage").text("Required"); isValid = false; } else { $("#errorMessage").text(""); }
+                if (!Number.isSafeInteger(Number($("#cmbRooms").val())) || Number($("#cmbRooms").val()) < 1) { $("#errRooms").text("Select Room"); isValid = false; } else { $("#errRooms").text(""); }
+                if (!$("#cmbNationality").val()) { $("#errNationality").text("Required"); isValid = false; } else { $("#errNationality").text(""); }
+
+                if (!isValid) return;
+
+                // Date Format Helper (yyyy-MM-dd)
+                const formatDateForAPI = (dateStr) => {
+                    var parts = dateStr.split('/');
+                    return parts[2] + "-" + parts[1] + "-" + parts[0];
+                };
+
+                var checkInStr = formatDateForAPI($("#txtCheckIn").val());
+                var checkOutStr = formatDateForAPI($("#txtCheckOut").val());
+
+                try { HotelValidation.stayDates(checkInStr, checkOutStr); }
+                catch (error) { $('#errorMessage').text(error.message); return; }
+                // Collect Rooms Data
+                var paxRooms = [];
+                var childAgeError = false;
+                $(".room-box").each(function () {
+                    var roomBox = $(this);
+                    var childCount = parseInt(roomBox.find(".child-select").val()) || 0;
+                    var childrenAges = roomBox.find('.child-age').map(function () { return $(this).val().trim() === '' ? NaN : Number($(this).val()); }).get();
+                    if (childrenAges.length !== childCount || childrenAges.some(function (age) { return !Number.isInteger(age) || age < 0 || age > 17; })) childAgeError = true;
+                    paxRooms.push({
+                        adults: parseInt(roomBox.find(".adult-select").val()) || 0,
+                        children: childCount,
+                        childrenAges: childrenAges
+                    });
+                });
+                if (childAgeError) {
+                    alert("Please enter a valid age for every child.");
+                    return;
+                }
+
+                // Store the Select2 item at selection time. Calling select2('data')
+                // is unsafe when a second Select2 bundle has replaced the plugin.
+                var destination = $('#txtGoingTo').data('hotelDestination') || {};
+                try {
+                    paxRooms = HotelValidation.occupancy(paxRooms);
+                    if (paxRooms.length !== Number($('#cmbRooms').val())) throw Error('Please select rooms again.');
+                    HotelValidation.nationality($('#cmbNationality').val().toUpperCase(), destination.countryCode);
+                } catch (error) { alert(error.message); return; }
+                // Prepare Payload
+                var finalPayload = {
+                    cityId: Number(destination.cityId || $("#txtGoingTo").val()), hotelCodes: destination.hotelCode ? [destination.hotelCode] : [], locationId: destination.locationId || null,
+                    checkIn: checkInStr,
+                    checkOut: checkOutStr,
+                    guestNationality: $("#cmbNationality").val() || "IN",
+                    noOfRooms: parseInt($("#cmbRooms").val()),
+                    rooms: paxRooms,
+                    minBudget: null,
+                    maxBudget: null,
+                    minStarRating: null,
+                    maxStarRating: null,
+                    sortBy: "Price",
+                    page: 1,
+                    pageSize: 20
+                };
+
+                console.log("Final Payload:", finalPayload);
+
+                // API AJAX Call
+                $.ajax({
+                    url: hotelApiBaseUrl + "hotels/search",
+                    type: "POST",
+                    contentType: "application/json",
+                    data: JSON.stringify(finalPayload),
+                    beforeSend: function () {
+                        $("#btnSearchHotels")
+                            .html('<i class="fa fa-spinner fa-spin"></i> SEARCHING...')
+                            .prop('disabled', true);
+                    },
+                    success: function (res) {
+                        // API Result Save Karein
+                        localStorage.setItem('searchResultData', JSON.stringify(res));
+
+                        // Safe Select2 Data Fetch (Fixes your original error)
+                        var locationText = "";
+                        locationText = $('#txtGoingTo').data('hotelDestination')?.text ||
+                            $('#txtGoingTo option:selected').text() || '';
+
+                        // Display ke liye search params save karein
+                        var searchDetails = {
+                            locationName: locationText,
+                            cityId: finalPayload.cityId, hotelCodes: finalPayload.hotelCodes, locationId: finalPayload.locationId,
+                            checkIn: checkInStr,
+                            checkOut: checkOutStr,
+                            guestNationality: finalPayload.guestNationality,
+                            destinationCountryCode: destination.countryCode || null,
+                            rooms: paxRooms,
+                            noOfRooms: finalPayload.noOfRooms,
+                            nights: $("#txtNoofNights").val(),
+                            guests: paxRooms.reduce((a, b) => a + b.adults + b.children, 0)
+                        };
+
+                        localStorage.setItem('searchParams', JSON.stringify(searchDetails));
+                        // Redirect to Results Page
+                        window.location.href = "/SearchHotelDetails/SearchHotelDetails";
+                    },
+                    error: function (err) {
+                        console.error("Error:", err);
+                        alert("Something went wrong. Please check API or connection.");
+                        $("#btnSearchHotels")
+                            .html('<i class="fa fa-search"></i> SEARCH HOTELS')
+                            .prop('disabled', false);
+                    }
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,132 @@
+@model ALNASA.PORTAL.BOL.Portal.tCurrencyExchanges
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+}
+@*<script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>*@
+@using (Ajax.BeginForm("Save", "CurrencyExchange", options, htmlAttributes: new { @autocomplete = "off" }))
+{
+    <input autocomplete="false" name="hidden" type="text" style="display:none;">
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.CEID)
+    <div class="form-horizontal" style="padding-top:15px">
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.BaseCurrencyId, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.BaseCurrencyId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Currencys } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.BaseCurrencyId, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.ToCurrencyId, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.ToCurrencyId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Currencys } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.ToCurrencyId, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.ExchangeRate, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.ExchangeRate, new { htmlAttributes = new { @class = "form-control"} })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.ExchangeRate, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-5">
+                <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                    <span class="glyphicon glyphicon-floppy-disk"> </span>
+                    <span>@Common.Save</span>
+                </button>
+                <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-refresh"></span>
+                    <span>@Common.Reset</span>
+                </button>
+                <button id="btnBack" type="button" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-arrow-@Common.Left"></span>
+                    <span>@Common.Back</span>
+                </button>
+            </div>
+        </div>
+    </div>
+}
+<script type="text/javascript">
+    var lstAgents = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Agents)));
+    var lstb2cUsers = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.B2CUsers)));
+    var stateChanging = false;
+    $('#ExchangeRate').off('keypress');
+    $("#ExchangeRate").on('keypress', function (e) {
+        var txtDec = $(this);
+        var keynum = $.common.getKeyNum(e);
+        var txtId = txtDec.attr("id");
+        if (keynum) {
+            if (txtDec.val().indexOf('.') !== -1) {
+                if (txtDec.val().split('.')[1].length == 8 && $.common.ShowSelection(txtId) != txtDec.val()) return false;
+            }
+            if (keynum == 8) return true;
+            if (keynum == 13) return false;
+            else {
+                var newVal = txtDec.val();
+                var keychar = String.fromCharCode(keynum);
+                var numcheck = /\d/;
+                if (keychar == '.' && $.common.ShowSelection(txtId) != "") return false;
+                return (numcheck.test(keychar) || (keychar == '.' && newVal.indexOf('.') < 0 && newVal != ""));
+            }
+        }
+        return true;
+    });
+
+    function OnSuccessSave(data) {
+        var queryResult=$.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("CurrencyExchangeGrid");
+            $.common.selectTab("divCurrencyExchangeList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+        }
+        else {
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            //$.common.confirm("Comfirm Message", queryResult.ErrorDesc,null,null,"yes","no");
+        }
+    }
+
+    function OnSuccessDelete(data) {
+
+    }
+
+
+    $("#btnBack").on("click", function () {
+        currentTabIndex = 0;
+        $.common.selectTab("divCurrencyExchangeList");
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    if ($("#hidPermission").val().split('')[3] == "0") {
+        $("#btnDelete").hide();
+    }
+
+
+    $("#btnsubmit").on("click", function () {
+
+    });
+
+</script>

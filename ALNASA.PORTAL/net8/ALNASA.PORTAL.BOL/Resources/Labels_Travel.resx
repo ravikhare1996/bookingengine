@@ -1,0 +1,513 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AdultQuantity" xml:space="preserve">
+    <value>Adult Qty</value>
+  </data>
+  <data name="AdultRate" xml:space="preserve">
+    <value>Adult Rate</value>
+  </data>
+  <data name="Agent" xml:space="preserve">
+    <value>Agent</value>
+  </data>
+  <data name="AirLine" xml:space="preserve">
+    <value>Airline</value>
+  </data>
+  <data name="AirLineAr" xml:space="preserve">
+    <value>Airline (Arb)</value>
+  </data>
+  <data name="AirLineCode" xml:space="preserve">
+    <value>Airline Code</value>
+  </data>
+  <data name="AirLineEn" xml:space="preserve">
+    <value>Airline (Eng)</value>
+  </data>
+  <data name="AirPNR" xml:space="preserve">
+    <value>Air PNR</value>
+  </data>
+  <data name="Amex" xml:space="preserve">
+    <value>Amex</value>
+  </data>
+  <data name="AutoInv" xml:space="preserve">
+    <value>Auto Inv</value>
+  </data>
+  <data name="BFare" xml:space="preserve">
+    <value>B Fare </value>
+  </data>
+  <data name="BookingDate" xml:space="preserve">
+    <value>BookingDate</value>
+  </data>
+  <data name="BookingType" xml:space="preserve">
+    <value>Booking Type</value>
+  </data>
+  <data name="BSign" xml:space="preserve">
+    <value>BSign</value>
+  </data>
+  <data name="CCCharges" xml:space="preserve">
+    <value>CC Charges</value>
+  </data>
+  <data name="CGST" xml:space="preserve">
+    <value>CGST</value>
+  </data>
+  <data name="ChildQuantity" xml:space="preserve">
+    <value>Child Qty</value>
+  </data>
+  <data name="City" xml:space="preserve">
+    <value>City</value>
+  </data>
+  <data name="ClientName" xml:space="preserve">
+    <value>Client Name</value>
+  </data>
+  <data name="Commission" xml:space="preserve">
+    <value>Commission</value>
+  </data>
+  <data name="CostCenter" xml:space="preserve">
+    <value>Cost Center</value>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>Country</value>
+  </data>
+  <data name="CreatedUser" xml:space="preserve">
+    <value>CreatedUser</value>
+  </data>
+  <data name="CRS" xml:space="preserve">
+    <value>CRS</value>
+  </data>
+  <data name="Days" xml:space="preserve">
+    <value>Days</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Designator" xml:space="preserve">
+    <value>Designator</value>
+  </data>
+  <data name="Discount" xml:space="preserve">
+    <value>Discount</value>
+  </data>
+  <data name="DiscountType" xml:space="preserve">
+    <value>Disc Type</value>
+  </data>
+  <data name="DueDate" xml:space="preserve">
+    <value>Due Date</value>
+  </data>
+  <data name="EmployeeNo" xml:space="preserve">
+    <value>Employee No</value>
+  </data>
+  <data name="ExtraEarning" xml:space="preserve">
+    <value>Extra Earning</value>
+  </data>
+  <data name="Fare" xml:space="preserve">
+    <value>Fare</value>
+  </data>
+  <data name="FareBasis" xml:space="preserve">
+    <value>Fare Basis</value>
+  </data>
+  <data name="FileName" xml:space="preserve">
+    <value>File Name</value>
+  </data>
+  <data name="FirstEMDAmount" xml:space="preserve">
+    <value>First EMD Amount</value>
+  </data>
+  <data name="FirstTimeLimit" xml:space="preserve">
+    <value>First Time Limit</value>
+  </data>
+  <data name="FlightClass" xml:space="preserve">
+    <value>Flight Class</value>
+  </data>
+  <data name="FlightNo" xml:space="preserve">
+    <value>Flight No</value>
+  </data>
+  <data name="GLMofaNo" xml:space="preserve">
+    <value>G Lead Mofa No</value>
+  </data>
+  <data name="GLPassportNo" xml:space="preserve">
+    <value>G Lead Passport No</value>
+  </data>
+  <data name="GoingDate" xml:space="preserve">
+    <value>Going Date</value>
+  </data>
+  <data name="GPNRNO" xml:space="preserve">
+    <value>GPNR No</value>
+  </data>
+  <data name="GroupCode" xml:space="preserve">
+    <value>GroupCode</value>
+  </data>
+  <data name="GroupLeader" xml:space="preserve">
+    <value>GroupLeader</value>
+  </data>
+  <data name="GroupName" xml:space="preserve">
+    <value>GroupName</value>
+  </data>
+  <data name="IATACom" xml:space="preserve">
+    <value>IATA Com</value>
+  </data>
+  <data name="IATANO" xml:space="preserve">
+    <value>IATA No</value>
+  </data>
+  <data name="IGST" xml:space="preserve">
+    <value>IGST</value>
+  </data>
+  <data name="InfantQuantity" xml:space="preserve">
+    <value>Infant Qty</value>
+  </data>
+  <data name="InfantRate" xml:space="preserve">
+    <value>Infant Rate</value>
+  </data>
+  <data name="InputVat" xml:space="preserve">
+    <value>Input Vat</value>
+  </data>
+  <data name="InvoiceDate" xml:space="preserve">
+    <value>Invoice Date</value>
+  </data>
+  <data name="InvoiceNo" xml:space="preserve">
+    <value>Invoice No</value>
+  </data>
+  <data name="IsGST" xml:space="preserve">
+    <value>Apply GST?</value>
+  </data>
+  <data name="IssuedDate" xml:space="preserve">
+    <value>Issued Date</value>
+  </data>
+  <data name="JourneyType" xml:space="preserve">
+    <value>Journey Type</value>
+  </data>
+  <data name="K3" xml:space="preserve">
+    <value>K3</value>
+  </data>
+  <data name="Location" xml:space="preserve">
+    <value>Location</value>
+  </data>
+  <data name="LocationAr" xml:space="preserve">
+    <value>Location (Arb)</value>
+  </data>
+  <data name="LocationEn" xml:space="preserve">
+    <value>Location (Eng)</value>
+  </data>
+  <data name="LPONO" xml:space="preserve">
+    <value>LPO No</value>
+  </data>
+  <data name="MarketFare" xml:space="preserve">
+    <value>Market Fare</value>
+  </data>
+  <data name="MofaDate" xml:space="preserve">
+    <value>Mofa Date</value>
+  </data>
+  <data name="NetTotal" xml:space="preserve">
+    <value>Net Total</value>
+  </data>
+  <data name="NoOfSegment" xml:space="preserve">
+    <value>No Of Segment</value>
+  </data>
+  <data name="OTRTax" xml:space="preserve">
+    <value>OTR Tax</value>
+  </data>
+  <data name="OutputVat" xml:space="preserve">
+    <value>Output Vat</value>
+  </data>
+  <data name="PassengerName" xml:space="preserve">
+    <value>Passenger Name</value>
+  </data>
+  <data name="PaxName" xml:space="preserve">
+    <value>Pax Name</value>
+  </data>
+  <data name="PaxType" xml:space="preserve">
+    <value>Pax Type</value>
+  </data>
+  <data name="PaybackAmount" xml:space="preserve">
+    <value>Payback Amount</value>
+  </data>
+  <data name="PCC" xml:space="preserve">
+    <value>PCC</value>
+  </data>
+  <data name="PLBCom" xml:space="preserve">
+    <value>PLB Com</value>
+  </data>
+  <data name="PNRNo" xml:space="preserve">
+    <value>PNR/REF No</value>
+  </data>
+  <data name="Profit" xml:space="preserve">
+    <value>Profit</value>
+  </data>
+  <data name="PublishedFare" xml:space="preserve">
+    <value>Published Fare</value>
+  </data>
+  <data name="PurchaseCost" xml:space="preserve">
+    <value>Purchase Cost</value>
+  </data>
+  <data name="Qty" xml:space="preserve">
+    <value>Qty</value>
+  </data>
+  <data name="ReIssue" xml:space="preserve">
+    <value>Re-Issue</value>
+  </data>
+  <data name="Remarks" xml:space="preserve">
+    <value>Remarks</value>
+  </data>
+  <data name="ReturnDate" xml:space="preserve">
+    <value>Return Date</value>
+  </data>
+  <data name="ROE" xml:space="preserve">
+    <value>ROE</value>
+  </data>
+  <data name="Route" xml:space="preserve">
+    <value>Route</value>
+  </data>
+  <data name="SCType" xml:space="preserve">
+    <value>SC Type</value>
+  </data>
+  <data name="SCValue" xml:space="preserve">
+    <value>SC Value</value>
+  </data>
+  <data name="Seats" xml:space="preserve">
+    <value>Seats</value>
+  </data>
+  <data name="SecondEMDAmount" xml:space="preserve">
+    <value>Second EMD Amount</value>
+  </data>
+  <data name="SecondTimeLimit" xml:space="preserve">
+    <value>Second Time Limit</value>
+  </data>
+  <data name="Sector" xml:space="preserve">
+    <value>Sector</value>
+  </data>
+  <data name="SellingCost" xml:space="preserve">
+    <value>Selling Cost</value>
+  </data>
+  <data name="SellingPrice" xml:space="preserve">
+    <value>Selling Price</value>
+  </data>
+  <data name="ServiceDate" xml:space="preserve">
+    <value>Service Date</value>
+  </data>
+  <data name="ServiceFee" xml:space="preserve">
+    <value>Service Fee</value>
+  </data>
+  <data name="SGST" xml:space="preserve">
+    <value>SGST</value>
+  </data>
+  <data name="StaffCode" xml:space="preserve">
+    <value>Staff Code</value>
+  </data>
+  <data name="StaffName" xml:space="preserve">
+    <value>Staff Name</value>
+  </data>
+  <data name="StaffNameAr" xml:space="preserve">
+    <value>Staff Name (Arb)</value>
+  </data>
+  <data name="StaffNameEn" xml:space="preserve">
+    <value>Staff Name (Eng)</value>
+  </data>
+  <data name="StaffSign" xml:space="preserve">
+    <value>Staff Sign</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="STDCommission" xml:space="preserve">
+    <value>STD Commission</value>
+  </data>
+  <data name="SubAgent" xml:space="preserve">
+    <value>SubAgent</value>
+  </data>
+  <data name="SubAgentNameAr" xml:space="preserve">
+    <value>Sub Agent Name (Arb)</value>
+  </data>
+  <data name="SubAgentNameEn" xml:space="preserve">
+    <value>Sub Agent Name (Eng)</value>
+  </data>
+  <data name="SubTotal" xml:space="preserve">
+    <value>Sub Total</value>
+  </data>
+  <data name="Supplier" xml:space="preserve">
+    <value>Supplier</value>
+  </data>
+  <data name="SupplierAmount" xml:space="preserve">
+    <value>Supplier Amount</value>
+  </data>
+  <data name="SupplierFee" xml:space="preserve">
+    <value>Supplier Fee</value>
+  </data>
+  <data name="SupplierType" xml:space="preserve">
+    <value>Supplier Type</value>
+  </data>
+  <data name="Tax" xml:space="preserve">
+    <value>Tax</value>
+  </data>
+  <data name="TaxDetails" xml:space="preserve">
+    <value>Tax Details</value>
+  </data>
+  <data name="TaxDetails1" xml:space="preserve">
+    <value>Tax Details</value>
+  </data>
+  <data name="TDS" xml:space="preserve">
+    <value>TDS</value>
+  </data>
+  <data name="TDSType" xml:space="preserve">
+    <value>TDS Type</value>
+  </data>
+  <data name="TDSValue" xml:space="preserve">
+    <value>TDS Value</value>
+  </data>
+  <data name="ThirdTimeLimit" xml:space="preserve">
+    <value>Third Time Limit</value>
+  </data>
+  <data name="TicketCost" xml:space="preserve">
+    <value>Travel Cost</value>
+  </data>
+  <data name="TicketNo" xml:space="preserve">
+    <value>Ticket No</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="TotalPaid" xml:space="preserve">
+    <value>Total Paid</value>
+  </data>
+  <data name="TotalTax" xml:space="preserve">
+    <value>Total Tax</value>
+  </data>
+  <data name="TotalVisa" xml:space="preserve">
+    <value>Total Visa</value>
+  </data>
+  <data name="TourCode" xml:space="preserve">
+    <value>Tour Code</value>
+  </data>
+  <data name="TravelDate" xml:space="preserve">
+    <value>Travel Date</value>
+  </data>
+  <data name="Trip" xml:space="preserve">
+    <value>Trip</value>
+  </data>
+  <data name="VatPercent" xml:space="preserve">
+    <value>Vat Percent</value>
+  </data>
+  <data name="VatValue" xml:space="preserve">
+    <value>VAT Value</value>
+  </data>
+  <data name="VisaValidity" xml:space="preserve">
+    <value>Visa Validity</value>
+  </data>
+  <data name="YQ" xml:space="preserve">
+    <value>YQ</value>
+  </data>
+  <data name="YR" xml:space="preserve">
+    <value>YR</value>
+  </data>
+</root>

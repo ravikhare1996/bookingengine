@@ -1,0 +1,200 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common;
+@using Microsoft.AspNetCore.Mvc.Rendering;
+@using ALNASA.PORTAL.BOL.Resources
+@{
+    string day = DateTime.Now.Day.ToString();
+    if (DateTime.Now.Day < 10) { day = "0" + day; }
+    string month = DateTime.Now.Month.ToString();
+    if (DateTime.Now.Month < 10) { month = "0" + month; }
+    string today = day + "/" + month + "/" + DateTime.Now.Year;
+  
+    
+}
+@*<script src="~/MVCGridHandler.axd/script.js"></script>*@
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs bar_tabs">
+            <li class="active"><a href="#divCreditLedgerList" data-toggle="tab">Credit Ledger</a></li>
+            <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                <button id="btnExportToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-excel-o"> </span>
+                </button>
+                <button id="btnExportToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-pdf-o"> </span>
+                </button>
+            </div>
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divCreditLedgerList">
+                <table cellpadding="0" cellspacing="5" width="100%">
+                    <tr>
+                        <td style="width:12%;font-weight:bold">From Date</td>
+                        <td style="width:12%;font-weight:bold">To Date</td>
+                        <td style="width:20%;font-weight:bold">Agent</td>
+                        <td style="width:16%;font-weight:bold"></td>
+                        <td style="width:20%;font-weight:bold"></td>
+                    </tr>
+                    <tr>
+                        <td style="padding-right:4px">
+                            <div class="input-group date">
+                                <input class="form-control" id="txtFromDate" readonly="readonly" type="text" value="@ViewBag.Date1" style="z-index:99" />
+                                <div class="input-group-addon" id="icon-txtDate1" style="cursor:pointer">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding-right:4px">
+                            <div class="input-group date">
+                                <input class="form-control" id="txtToDate" readonly="readonly" type="text" value="@ViewBag.Date2" style="z-index:99" />
+                                <div class="input-group-addon" id="icon-txtDate2" style="cursor:pointer">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding-right:4px">
+                            <select class="form-control" id="cmbAgents" name="cmbAgents"></select>
+                        </td>
+                        <td style="padding-right:4px">
+                        </td>
+                        <td style="padding-right:4px">
+                        </td>
+                    </tr>
+                    <tr><td colspan="6" style="height:10px;font-size:0.01pt"></td></tr>
+                </table>
+                <div class="clsHRLine" style="font-size:0.02pt;height:1px;margin-bottom:10px"></div>
+                @await Html.PartialAsync("~/Areas/Portal/Views/Report/CreditLedgerList.cshtml")
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<script type="text/javascript">
+    $("#cmbAgents").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Agents))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+    $("#cmbAgents").val("0").trigger("change");
+   
+
+    $("#txtFromDate").datepicker({
+        changeMonth: true,
+        changeYear: true,
+        dateFormat: "dd/mm/yy",
+        //beforeShow: fnAddhijridate,
+        //onChangeMonthYear: fnAddhijridate,
+        //beforeShowDay: function (date) { var title = "" + fnGetwriteIslamicDate(0, date, "day"); return [true, "", title]; },
+        //onSelect: function () { fnUpdateAltTextBox($("#txtFromDate"), $("#txtFromDate").val()) },
+    }).on("change", function () {
+        $("#txtToDate").datepicker("option", "minDate", $(this).val());
+        $("#txtFromDate").css("background-color", "#fff");
+    });
+
+    $("#txtToDate").datepicker({
+        changeMonth: true,
+        changeYear: true,
+        dateFormat: "dd/mm/yy",
+        //beforeShow: fnAddhijridate,
+        //onChangeMonthYear: fnAddhijridate,
+        //beforeShowDay: function (date) { var title = "" + fnGetwriteIslamicDate(0, date, "day"); return [true, "", title]; },
+    }).on("change", function () {
+        $("#txtFromDate").datepicker("option", "maxDate", $(this).val());
+        $("#txtToDate").css("background-color", "#fff");
+    });
+
+    $("#txtFromDate").css("background-color", "#fff");
+    $("#txtToDate").css("background-color", "#fff");
+
+    $("#icon-txtDate1").on("click", function () {
+        $("#txtFromDate").datepicker("show");
+    });
+
+    $("#icon-txtDate2").on("click", function () {
+        $("#txtToDate").datepicker("show");
+    });
+
+    var loadNewSearchBox = true;
+    function OnCompleteGridLoading(result) {
+        $(".bgLoading").hide();
+
+        if (loadNewSearchBox) {
+
+            var parent = $('input[type="search"][data-mvcgrid-name="CreditLedgerGrid"]').parent();
+            //            parent.html("");
+            parent.html('<button id="btnSearch" type="button" class="btn btn-primary btn-md"  style="min-width:100px"><span class="fa fa-search"></span><span>&nbsp;@Common.Search</span></button>');
+            //$('input[type="search"][data-mvcgrid-name="HotelReservationGrid"]').after('test');
+            //$('input[type="search"][data-mvcgrid-name="HotelReservationGrid"]').hide();
+            loadNewSearchBox = false;
+
+            $("#btnSearch").on("click", function () {
+                fnSearchCreditLedgers();
+            });
+        }
+    }
+
+    setTimeout(function () { OnCompleteGridLoading(null) }, 500);
+    function fnSearchCreditLedgers() {
+        MVCGrid.setAdditionalQueryOptions('CreditLedgerGrid', {
+            "search": "",
+            "_agentId": $("#cmbAgents").val(),
+            "_fromDate": $("#txtFromDate").val(),
+            "_toDate": $("#txtToDate").val(),
+        });
+    }
+
+
+    $("#btnExportToPdf").on("click", function () {
+        ExportCreditLedgerToPDF();
+    });
+
+    function ExportCreditLedgerToPDF() {
+        var query = {
+            "agentId": $("#cmbAgents").val(),
+            "fromDate": $("#txtFromDate").val(),
+            "toDate": $("#txtToDate").val(),
+        };
+        var url = "/Portal/Report/ExportCreditLedgerToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+
+    $("#btnExportToExcel").on("click", function () {
+        var query = {
+            "agentId": $("#cmbAgents").val(),
+            "fromDate": $("#txtFromDate").val(),
+            "toDate": $("#txtToDate").val(),
+        };
+        var url = "/Portal/Report/ExportCreditLedgerToEXCEL";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+</script>

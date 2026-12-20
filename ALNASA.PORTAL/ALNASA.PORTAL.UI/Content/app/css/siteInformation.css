@@ -1,0 +1,153 @@
+﻿.divSiteCounter {
+text-align:center;
+z-index:99;
+display:block;
+margin-top:-52px;
+width:1150px;
+position:fixed;
+font-weight:bolder;
+font-size:16px;
+}
+
+.divSiteInfoBox {
+    margin:5px;
+    min-width:275px;
+    float:left;
+    border:2px solid #009aa6;
+    border-radius:5px;
+    min-height:327px;
+    padding:4px 4px;
+}
+
+.divSiteInfoHeader {
+    border:2px solid red;
+    background-color:#f4adad;
+    color:red;
+    border-radius:5px;
+    text-align:center;
+    padding:4px 0px;
+    font-weight:bold;
+}
+.divCompliantCSS {
+     border:2px solid #42ffa0;
+    background-color:#c2ffe1;
+    color:#006400;
+}
+.divNotCompliantCSS {
+     border:2px solid #cf0101;
+    background-color:#ffeaea;
+    color:#cf0101;
+}
+
+.divSiteInfoSubHeader {
+    border:2px solid #437377;
+    background-color:#437377;
+    color:#ffffff;
+    border-radius:5px;
+    text-align:center;
+    padding:4px 0px;
+    font-weight:bold;
+}
+
+.divSiteInfoImage {
+    border-radius:5px;
+    padding:4px 0px;
+    cursor:pointer;
+}
+
+.divSiteInfoImage img {
+    border-radius:7px;
+    padding:4px 0px;
+}
+
+.divSiteInfoData {
+    padding:4px 0px;
+}
+
+.divSiteInfoData table
+{
+    border-collapse: separate;
+    text-indent: initial;
+    border-spacing: 2px;
+    font-family:Verdana;
+    color:#333333;
+}
+.divSiteInfoData td {
+    display: table-cell;
+    font-size:8px;
+    border: thin dotted #C0C0C0;
+     width: 50%; 
+     text-align: left;
+     padding:2px;
+     color:#333333;
+}
+
+.divSiteInfoData td:nth-child(2) {
+    font-weight:bold;
+}
+
+/*status styles*/
+.closurelistCSS {
+    background-color:#ffe089;
+    border:1px solid #ffe089;
+    border-radius:5px;
+    color:black;
+    font-weight:bold;
+    float:left;
+    padding:2px 5px;
+}
+
+.closedCSS, .notActiveCSS {
+    background-color:#cd5c5c;
+    border:1px solid #cd5c5c;
+    border-radius:5px;
+    color:#ffffff;
+    font-weight:bold;
+    float:left;
+    padding:2px 5px;
+}
+
+.activeCSS,.ownedCSS, .operationalCSS {
+    background-color:#ffffff;
+    border:1px solid #42ffa0;
+    border-radius:5px;
+    color:#006400;
+    font-weight:bold;
+    float:left;
+    padding:2px 5px;
+}
+
+.rentedCSS {
+    background-color:#ffffe0;
+    border:1px solid #ffff00;
+    border-radius:5px;
+    color:#333333;
+    font-weight:bold;
+    float:left;
+    padding:2px 5px;
+}
+
+.missingCSS {
+    background-color:#ffffff;
+    border:1px solid #ff0000;
+    border-radius:5px;
+    color:#8b0000;
+    font-weight:bold;
+    float:left;
+    padding:2px 5px;
+}
+
+.dropdown-context-menu {
+border-radius:5px;
+border:1pt solid #03656e;
+background-color:#03656e;
+padding:0px;
+margin-top:4px;
+}
+
+.dropdown-context-menu > li {
+    padding:5px 10px;
+    border-bottom: 1pt solid #03656e;
+    font-size:12px;
+    background-color:#063f44;
+}

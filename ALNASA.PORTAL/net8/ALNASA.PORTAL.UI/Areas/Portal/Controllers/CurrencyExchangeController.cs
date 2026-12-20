@@ -1,0 +1,253 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using ALNASA.PORTAL.UI.Models;
+using Newtonsoft.Json;
+using ALNASA.PORTAL.UI.Controllers;
+using ALNASA.PORTAL.BOL;
+using ALNASA.PORTAL.BOL.Admin;
+using ALNASA.PORTAL.BOL.Portal;
+using ALNASA.PORTAL.BLL;
+using ALNASA.PORTAL.BLL.Admin;
+using ALNASA.PORTAL.BLL.Portal;
+using System.IO;
+using System.Threading;
+using System.Data;
+using ALNASA.PORTAL.Common;
+using ALNASA.PORTAL.BOL.Resources;
+
+namespace ALNASA.PORTAL.UI.Areas.Portal.Controllers
+{
+    [Area("Portal")]
+    public class CurrencyExchangeController : BaseController
+    {
+        public ActionResult CurrencyExchange()
+        {
+            //UserPrivileges userPrivilege = this.UserPrivileges.Where(u=>u.Action == "CurrencyExchange").Single();
+            ViewBag.Permissions = "111111111111111";// userPrivilege.Permissions;
+
+            ViewBag.CompanyId = this.CompanyId;
+            ViewBag.Language = this.CurrentLanguage;
+            ViewData.Model = new tCurrencyExchanges();
+            return View();
+        }
+
+        public ActionResult List()
+        {
+            return View();
+        }
+
+        public ActionResult Add()
+        {
+            // ViewBag.Companies = JsonConvert.SerializeObject(new Combos().GetCompanies());
+            ViewData.Model = new tCurrencyExchanges();
+            List<ComboData> lstAgents = new Combos().GetAllCurrencys(this.CompanyId, this.CurrentLanguage);
+            ViewBag.Currencys = JsonConvert.SerializeObject(lstAgents);
+
+            return PartialView("~/Areas/Portal/Views/CurrencyExchange/AddEdit.cshtml");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken()]
+        public string Save(tCurrencyExchanges agent)
+        {
+            agent.CreatedBy = this.UserId;
+            agent.CompanyId = this.CompanyId;
+            
+            CurrencyExchange flightMarkUpBLL = new CurrencyExchange();
+            QueryResult queryResult = flightMarkUpBLL.Save(agent);
+            return JsonConvert.SerializeObject(queryResult);
+        }
+
+
+        [HttpPost]
+        public string Update(int id,decimal markUpValue)
+        {
+            QueryResult queryResult = new CurrencyExchange().Update(id, markUpValue,this.UserId);
+            return JsonConvert.SerializeObject(queryResult);
+        }
+
+        public string ExportCurrencyExchangesToPDF()
+        {
+            this.DeleteExistingFiles(Server.MapPath("~/") + "UserFiles");
+            Random random = new Random();
+            string fileName = "CurrencyExchanges_" + this.UserId + "_" + random.Next(9999) + ".pdf";
+            string filePath = Server.MapPath("~/") + "UserFiles/" + fileName;
+            DataTable oDt = new DataTable();
+            string datetimeNow = DateTime.Now.Day + "/" + DateTime.Now.Month + "/" + DateTime.Now.Year + " " + DateTime.Now.ToShortTimeString();
+            QueryResult queryResult = new QueryResult();
+            try
+            {
+                string query = this.CompanyId + ",'" + this.CurrentLanguage + "'";
+
+                GridParram gridParram = new GridParram();
+                gridParram.FunctionDetails = "[Portal].[Fn_tCurrencyExchanges_SellAll](" + query + ")";
+                gridParram.StartIndex = 0;
+                gridParram.EndIndex = 1000;
+                gridParram.OrderByColumn = "SlNO asc";
+                gridParram.WhereColumn = "";
+                gridParram.SearchValue = "";
+                gridParram.Flag = 1;
+
+                oDt = new BLL.Admin.Company().GetDataForGrid(gridParram).Tables[0];
+                PDFGenerator pdfGenerator = new PDFGenerator(PDFGenerator.Language.English);
+                if (this.CurrentLanguage == "ar")
+                {
+                    pdfGenerator = new PDFGenerator(PDFGenerator.Language.Arabic);
+                }
+
+                List<TableRow> tableRows = GetTableRows(oDt);
+                List<InfoRow> infoRows = new List<InfoRow>();
+
+                string pdfPath = Server.MapPath("~/") + "UserFiles/" + fileName;
+                string logoPath = this.GetLogoPath();
+                pdfGenerator.GeneratePDF(pdfPath, "CurrencyExchanges", PDFGenerator.PageFormat.Potrait, logoPath,
+                   this.CompanyName, this.CompanyAddress, "", "CurrencyExchanges",
+                   BOL.Resources.Labels_Finance.VatNo + " : " + this.VatNo,
+                   tableRows, infoRows,
+                   datetimeNow, this.UserName, 0
+                    );
+                queryResult.ErrorNo = 0;
+                queryResult.OtherData = fileName;
+            }
+            catch (Exception Ex)
+            {
+                queryResult.ErrorNo = -1;
+                queryResult.ErrorDesc = Ex.Message.ToString();
+            }
+            return JsonConvert.SerializeObject(queryResult);
+
+        }
+
+        public List<TableRow> GetTableRows(DataTable oDt)
+        {
+            List<TableRow> rows = new List<TableRow>();
+            TableRow row = new TableRow();
+            row = new TableRow();
+            row.DataTable = oDt;
+            row.Title = "";
+            row.ShowTitle = false;
+
+            PDFColumn oPDFColumn = new PDFColumn();
+            oPDFColumn.Width = 40;
+            oPDFColumn.Height = 18;
+            oPDFColumn.Padding = 4;
+            oPDFColumn.Value = BOL.Resources.Labels_Portal.SLNO;
+            oPDFColumn.DataField = "SLNO";
+            if (this.CurrentLanguage == "en")
+                oPDFColumn.Alignment = PDFColumn.TextAlignment.Center;
+            else
+                oPDFColumn.Alignment = PDFColumn.TextAlignment.Center;
+            row.Columns.Add(oPDFColumn);
+
+            oPDFColumn = new PDFColumn();
+            oPDFColumn.Width = 65;
+            oPDFColumn.Height = 18;
+            oPDFColumn.Padding = 4;
+            oPDFColumn.Value = BOL.Resources.Labels_Portal.Date;
+            oPDFColumn.DataField = "CreatedDate";
+            if (this.CurrentLanguage == "en")
+                oPDFColumn.Alignment = PDFColumn.TextAlignment.Center;
+            else
+                oPDFColumn.Alignment = PDFColumn.TextAlignment.Center;
+            row.Columns.Add(oPDFColumn);
+
+            oPDFColumn = new PDFColumn();
+            oPDFColumn.Width = 60;
+            oPDFColumn.Height = 18;
+            oPDFColumn.Padding = 4;
+            oPDFColumn.Value = BOL.Resources.Labels_Portal.UserType;
+            oPDFColumn.DataField = "UserType";
+            oPDFColumn.Alignment = PDFColumn.TextAlignment.Center;
+            row.Columns.Add(oPDFColumn);
+
+            oPDFColumn = new PDFColumn();
+            oPDFColumn.Width = 270;
+            oPDFColumn.Height = 18;
+            oPDFColumn.Padding = 4;
+            oPDFColumn.Value = BOL.Resources.Labels_Portal.AgentB2C;
+            oPDFColumn.DataField = "AgentB2C";
+            oPDFColumn.Alignment = PDFColumn.TextAlignment.Center;
+            row.Columns.Add(oPDFColumn);
+
+            oPDFColumn = new PDFColumn();
+            oPDFColumn.Width = 80;
+            oPDFColumn.Height = 18;
+            oPDFColumn.Padding = 4;
+            oPDFColumn.Value = BOL.Resources.Labels_Portal.MarkUpType;
+            oPDFColumn.DataField = "MarkUpTypeText";
+            oPDFColumn.Alignment = PDFColumn.TextAlignment.Center;
+            row.Columns.Add(oPDFColumn);
+
+            oPDFColumn = new PDFColumn();
+            oPDFColumn.Width = 70;
+            oPDFColumn.Height = 18;
+            oPDFColumn.Padding = 4;
+            oPDFColumn.Value = BOL.Resources.Labels_Portal.MarkUpValue;
+            oPDFColumn.DataField = "MarkUpValue";
+            oPDFColumn.Alignment = PDFColumn.TextAlignment.Center;
+            row.Columns.Add(oPDFColumn);
+
+            rows.Add(row);
+            return rows;
+        }
+
+        public string ExportCurrencyExchangesToEXCEL()
+        {
+            Random random = new Random();
+            string fileName = "CurrencyExchange_" + this.UserId + "_" + random.Next(9999) + ".xlsx";
+            string FilePath = Server.MapPath("~/") + "UserFiles/" + fileName;
+            FileInfo file = new FileInfo(Server.MapPath("~/") + "UserFiles/EmptyExcelFile.xlsx");
+            file.CopyTo(FilePath, true);
+            QueryResult queryResult = new QueryResult();
+            queryResult.OtherData = FilePath;
+            DataTable oDt = new DataTable();
+            string logoPath = this.GetLogoPath();
+            logoPath = this.GetLogoPath();
+            try
+            {
+                string query = this.CompanyId + ",'" + this.CurrentLanguage + "'";
+
+                GridParram gridParram = new GridParram();
+                gridParram.FunctionDetails = "[Portal].[Fn_tCurrencyExchanges_SellAll](" + query + ")";
+                gridParram.StartIndex = 0;
+                gridParram.EndIndex = 1000;
+                gridParram.OrderByColumn = "SlNO asc";
+                gridParram.WhereColumn = "";
+                gridParram.SearchValue = "";
+                gridParram.Flag = 1;
+
+                oDt = new BLL.Admin.Company().GetDataForGrid(gridParram).Tables[0];
+                List<ExcelColumn> exportColumns = new List<ExcelColumn>();
+
+                ExcelColumn column = new ExcelColumn(Labels_Portal.SLNO, "SLNO", 10, ExcelColumn.TextAlignment.Center);
+                exportColumns.Add(column);
+                column = new ExcelColumn(Labels_Portal.Date, "CreatedDate", 15, ExcelColumn.TextAlignment.Center);
+                exportColumns.Add(column);
+                column = new ExcelColumn(Labels_Portal.UserType, "UserType", 15, ExcelColumn.TextAlignment.Center);
+                exportColumns.Add(column);
+                column = new ExcelColumn(Labels_Portal.AgentB2C, "AgentB2C", 50, ExcelColumn.TextAlignment.Center);
+                exportColumns.Add(column);
+                column = new ExcelColumn(Labels_Portal.MarkUpType, "MarkUpTypeText", 15, ExcelColumn.TextAlignment.Center);
+                exportColumns.Add(column);
+                column = new ExcelColumn(Labels_Portal.MarkUpValue, "MarkUpValue", 15, ExcelColumn.TextAlignment.Right);
+                exportColumns.Add(column);
+
+                ExcelFile.GenerateExcel(FilePath, oDt, exportColumns, this.CompanyName, this.CompanyAddress, "CurrencyExchange List", "");
+
+                queryResult.ErrorNo = 0;
+
+            }
+            catch (Exception ex)
+            {
+                queryResult.ErrorNo = -1;
+                queryResult.ErrorDesc = ex.Message;
+            }
+            if (queryResult.ErrorNo == 0) queryResult.OtherData = fileName;
+            return JsonConvert.SerializeObject(queryResult);
+        }
+    }
+}

@@ -1,0 +1,134 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessTab";
+    options.LoadingElementDuration = 10;
+    options.UpdateTargetId = "divShowFlight";
+    options.InsertionMode = InsertionMode.Replace;
+    string action = "Add/0";
+    if (ViewBag.Module == "Company")
+    {
+        action = "Add/1";
+    }
+    else if (ViewBag.Module == "Agent")
+    {
+        action = "Add/2";
+    }
+    else if (ViewBag.Module == "Supplier")
+    {
+        action = "Add/3";
+    }
+}
+@*<script src="~/MVCGridHandler.axd/script.js"></script>*@
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="col-md-12">
+    <div class="nav-tabs-custom" >
+        <ul class="nav nav-tabs">
+            <li class="active"><a href="#divUserRoleList" data-toggle="tab">@Common.ManageUserRole</a></li>
+            <li id="liAddTab">
+                <a href="#divAddUserRole" data-toggle="tab">@Common.AddUserRole</a>
+                @Ajax.ActionLink("New UserRole", action, "UserRole", options, htmlAttributes: new { id = "newUserRole", style = "display:none" })
+            </li>
+            <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                <button id="btnExportToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-excel-o"> </span>
+                </button>
+                <button id="btnExportToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-pdf-o"> </span>
+                </button>
+            </div>
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divUserRoleList">
+                @await Html.PartialAsync("~/Views/UserRole/List.cshtml")
+            </div>
+            <div class="tab-pane" id="divAddUserRole" style="margin-bottom:-14px">
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<script type="text/javascript">
+    $('#divAddUserRole').tab('show');
+    function OnSuccessEdit(data) {
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").show();
+        }
+        currentTabIndex = 1;
+        $.common.selectTab("divAddUserRole");
+    }
+
+    var currentTabIndex = 0;
+    $('.nav-tabs a[href="#divUserRoleList"]').on("click", function (e) {
+        currentTabIndex = 0;
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    $('.nav-tabs a[href="#divAddUserRole"]').on("click", function () {
+        if ($(this).parent().index() == 1 && currentTabIndex != 1) {
+            $('#newUserRole').trigger('click');
+        }
+        currentTabIndex = $(this).parent().index();
+    });
+
+    function OnSuccessTab() {
+    }
+
+    if ($("#hidPermission").val().split('')[1] == "0") {
+        $("#liAddTab").hide();
+    }
+
+    $("#btnExportToPdf").on("click", function () {
+        ExportUserRoleToPDF();
+    });
+
+    function ExportUserRoleToPDF() {
+        query = {
+        };
+        var url = "/UserRole/ExportUserRoleToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    $("#btnExportToExcel").on("click", function () {
+        var query = {};
+        var url = "/UserRole/ExportUserRolesToEXCEL";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+</script>
+

@@ -1,0 +1,436 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common;
+@using Microsoft.AspNetCore.Mvc.Rendering;
+@using ALNASA.PORTAL.BOL.Resources
+@{
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessTab";
+    options.LoadingElementDuration = 10;
+    options.UpdateTargetId = "divAddTicketBooking";
+    options.InsertionMode = InsertionMode.Replace;
+
+    char[] permissions = Convert.ToString(ViewBag.Permissions).ToCharArray();
+}
+@*<script src="~/MVCGridHandler.axd/script.js"></script>*@
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs bar_tabs">
+            <li class="active"><a href="#divTicketBookingList" data-toggle="tab">@Common_Travel.ManageTicketBooking</a></li>
+            <li id="liAddTab">
+                <a href="#divAddTicketBooking" data-toggle="tab">@Common_Travel.AddTicketBooking</a>
+                @Ajax.ActionLink("New TicketBooking", "Add", "TicketBooking", options, htmlAttributes: new { id = "newTicketBooking", style = "display:none" })
+            </li>
+            @if (permissions.Length >= 6 && permissions[5] == '1')
+            {
+                <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                    <button id="btnExportAATLToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-excel-o"></span>
+                        <span>Agent Air Ticket List</span>
+                    </button>
+                    <button id="btnExportSATLToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-excel-o"></span>
+                        <span>Supplier Air Ticket List</span>
+                    </button>
+                    <button id="btnExportToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-pdf-o"> </span>
+                    </button>
+                </div>
+            }
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divTicketBookingList">
+                <table cellpadding="0" cellspacing="5" width="100%">
+                    <tr>
+                        <td style="width:12%;font-weight:bold">From Date</td>
+                        <td style="width:12%;font-weight:bold">To Date</td>
+                        <td style="width:20%;font-weight:bold">Agent</td>
+                        <td style="width:16%;font-weight:bold">Supplier</td>
+                        <td style="width:20%;font-weight:bold">Journey Type</td>
+                    </tr>
+                    <tr>
+                        <td style="padding-right:4px">
+                            <div class="input-group date">
+                                <input class="form-control" id="txtFromDate" readonly="readonly" type="text" value="@ViewBag.Date1" style="z-index:99" />
+                                <div class="input-group-addon" id="icon-txtDate1" style="cursor:pointer">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding-right:4px">
+                            <div class="input-group date">
+                                <input class="form-control" id="txtToDate" readonly="readonly" type="text" value="@ViewBag.Date2" style="z-index:99" />
+                                <div class="input-group-addon" id="icon-txtDate2" style="cursor:pointer">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding-right:4px">
+                            <select class="form-control" id="cmbAgents" name="cmbAgents"></select>
+                        </td>
+                        <td style="padding-right:4px">
+                            <select class="form-control" id="cmbSuppliers" name="cmbSuppliers"></select>
+                        </td>
+                        <td style="padding-right:4px">
+                            <select class="form-control" id="cmbJourneyTypes" name="cmbJourneyTypes"></select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="6" style="height:10px;font-size:0.01pt">&nbsp;</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="font-weight:bold">Cost Center</td>
+                        <td style="font-weight:bold">Staff Sign</td>
+                        <td style="font-weight:bold">Airline</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="padding-right:4px">
+                            <select class="form-control" id="cmbCostCenters" name="cmbCostCenters"></select>
+                        </td>
+                        <td style="padding-right:4px">
+                            <select class="form-control" id="cmbStaffSigns" name="cmbStaffSigns"></select>
+                        </td>
+                        <td style="padding-right:4px">
+                            <select class="form-control" id="CmbAirlines" name="CmbAirlines"></select>
+                        </td>
+                    </tr>
+                    <tr><td colspan="6" style="height:10px;font-size:0.01pt"></td></tr>
+                </table>
+                <div class="clsHRLine" style="font-size:0.02pt;height:1px;margin-bottom:10px"></div>
+                @await Html.PartialAsync("~/Areas/Travel/Views/TicketBooking/List.cshtml")
+            </div>
+            <div class="tab-pane" id="divAddTicketBooking">
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<script type="text/javascript">
+    $('#divAddTicketBooking').tab('show');
+    function OnSuccessEdit(data) {
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").show();
+        }
+        currentTabIndex = 1;
+        $.common.selectTab("divAddTicketBooking");
+    }
+
+    var currentTabIndex = 0;
+    $('.nav-tabs a[href="#divTicketBookingList"]').on("click", function (e) {
+        currentTabIndex = 0;
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    $('.nav-tabs a[href="#divAddTicketBooking"]').on("click", function () {
+        if ($(this).parent().index() == 1 && currentTabIndex != 1) {
+            $('#newTicketBooking').trigger('click');
+        }
+        currentTabIndex = $(this).parent().index();
+    });
+
+    function OnSuccessTab()
+    {
+    }
+
+    if ($("#hidPermission").val().split('')[1] == "0") {
+        $("#liAddTab").hide();
+    }
+
+    //function OnCompleteGridLoading() {
+    //    $(".bgLoading").hide();
+    //    //if ($("#hidPermission").val().split('')[2] == "0") {
+    //    //    $('td:nth-child(5),th:nth-child(5)').hide();
+    //    //}
+    //    //if ($("#hidPermission").val().split('')[3] == "0") {
+    //    //    $('td:nth-child(6),th:nth-child(6)').hide();
+    //    //}
+    //    $('input[type="checkbox"].chkActive').iCheck({
+    //        checkboxClass: 'icheckbox_minimal-red'
+    //    }).on("ifChecked", function () {
+    //        var dataId = 0;
+    //        dataId = $(this).attr("dataId");
+    //        updateActiveStatus(dataId, true);
+
+    //    }).on("ifUnchecked", function () {
+    //        var dataId = 0;
+    //        dataId = $(this).attr("dataId");
+    //        updateActiveStatus(dataId, false);
+    //    });
+
+    //}
+
+    function updateActiveStatus(dataId, checked) {
+
+        var url = "/TicketBooking/ChangeStatus";
+        var query = { id: dataId, status: checked };
+        $.common.ajax("post", url, query, function (result) {
+        }, true);
+    }
+
+    setTimeout(function () { OnCompleteGridLoading(); }, 500);
+
+    $("#btnExportToPdf").on("click", function () {
+        ExportTicketBookingsToPDF();
+    });
+
+    function ExportTicketBookingsToPDF() {
+        query = {
+            "_fromDate": $("#txtFromDate").val(),
+            "_toDate": $("#txtToDate").val(),
+            "_agentId": $("#cmbAgents").val(),
+            "_supplierId": $("#cmbSuppliers").val(),
+            "_journeyTypeId": $("#cmbJourneyTypes").val(),
+            "_costCenterId": $("#cmbCostCenters").val(),
+            "_staffId": $("#cmbStaffSigns").val(),
+            "_airlineId": $("#CmbAirlines").val(),
+        };
+        var url = "/TicketBooking/ExportTicketBookingsToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    $("#btnExportToExcel").on("click", function () {
+        var query = {};
+        var url = "/TicketBooking/ExportTicketBookingsToEXCEL";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+
+    function fnExportSalesInvoicePDF(mgeid) {
+        query = { "id": mgeid };
+        var url = "/TicketBooking/ExportSalesInvoiceToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    function fnExportPurchaseInvoicePDF(mgeid) {
+        query = { "id": mgeid };
+        var url = "/TicketBooking/ExportPurchaseInvoiceToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+</script>
+@*search*@
+<script type="text/javascript">
+    var loadNewSearchBox = true;
+    function OnCompleteGridLoading(result) {
+        $(".bgLoading").hide();
+
+        if (loadNewSearchBox) {
+
+            var parent = $('input[type="search"][data-mvcgrid-name="TicketBookingGrid"]').parent();
+            //            parent.html("");
+            parent.html('<button id="btnSearch" type="button" class="btn btn-primary btn-md"  style="min-width:100px"><span class="fa fa-search"></span><span>&nbsp;@Common.Search</span></button>');
+            //$('input[type="search"][data-mvcgrid-name="HotelReservationGrid"]').after('test');
+            //$('input[type="search"][data-mvcgrid-name="HotelReservationGrid"]').hide();
+            loadNewSearchBox = false;
+
+            $("#btnSearch").on("click", function () {
+                fnSearchTicketBookings();
+            });
+        }
+    }
+
+    setTimeout(function () { OnCompleteGridLoading(null) }, 10);
+    setTimeout(function () { OnCompleteGridLoading(null) }, 100);
+    setTimeout(function () { OnCompleteGridLoading(null) }, 500);
+
+    $("#cmbAgents").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Customers))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+    $("#cmbAgents").val("0").trigger("change");
+
+    $("#cmbSuppliers").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Suppliers))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+    $("#cmbSuppliers").val("0").trigger("change");
+
+    $("#cmbJourneyTypes").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.JourneyTypes))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+    $("#cmbJourneyTypes").val("0").trigger("change");
+    //cmbJourneyTypes cmbCostCenters cmbStaffSigns CmbAirlines
+    $("#cmbCostCenters").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.CostCenters))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+    $("#cmbCostCenters").val("0").trigger("change");
+
+    $("#cmbStaffSigns").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Staffs))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+    $("#cmbStaffSigns").val("0").trigger("change");
+
+    $("#CmbAirlines").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.AirLines))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+    $("#CmbAirlines").val("0").trigger("change");
+
+    $("#txtFromDate").datepicker({
+        changeMonth: true,
+        changeYear: true,
+        dateFormat: "dd/mm/yy",
+    }).on("change", function () {
+        $("#txtToDate").datepicker("option", "minDate", $(this).val());
+        $("#txtFromDate").css("background-color", "#fff");
+    });
+
+    $("#txtToDate").datepicker({
+        changeMonth: true,
+        changeYear: true,
+        dateFormat: "dd/mm/yy",
+    }).on("change", function () {
+        $("#txtFromDate").datepicker("option", "maxDate", $(this).val());
+        $("#txtToDate").css("background-color", "#fff");
+    });
+
+    $("#txtFromDate").css("background-color", "#fff");
+    $("#txtToDate").css("background-color", "#fff");
+
+    $("#icon-txtDate1").on("click", function () {
+        $("#txtFromDate").datepicker("show");
+    });
+
+    $("#icon-txtDate2").on("click", function () {
+        $("#txtToDate").datepicker("show");
+    });
+    function fnSearchTicketBookings() {
+        MVCGrid.setAdditionalQueryOptions('TicketBookingGrid', {
+            "search": "",
+            "_fromDate": $("#txtFromDate").val(),
+            "_toDate": $("#txtToDate").val(),
+            "_agentId": $("#cmbAgents").val(),
+            "_supplierId": $("#cmbSuppliers").val(),
+            "_journeyTypeId": $("#cmbJourneyTypes").val(),
+            "_costCenterId": $("#cmbCostCenters").val(),
+            "_staffId": $("#cmbStaffSigns").val(),
+            "_airlineId": $("#CmbAirlines").val(),
+        });
+    }
+
+    $("#btnExportAATLToExcel").on("click", function () {
+        var query = {
+            "_fromDate": $("#txtFromDate").val(),
+            "_toDate": $("#txtToDate").val(),
+            "_agentId": $("#cmbAgents").val(),
+            "_supplierId": $("#cmbSuppliers").val(),
+            "_journeyTypeId": $("#cmbJourneyTypes").val(),
+            "_costCenterId": $("#cmbCostCenters").val(),
+            "_staffId": $("#cmbStaffSigns").val(),
+            "_airlineId": $("#CmbAirlines").val(),
+            "_paxTypeId": "0"
+        };
+        var url = "/Travel/TicketBooking/ExportAgentTicketListToEXCEL";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+
+    $("#btnExportSATLToExcel").on("click", function () {
+        var query = {
+            "_fromDate": $("#txtFromDate").val(),
+            "_toDate": $("#txtToDate").val(),
+            "_agentId": $("#cmbAgents").val(),
+            "_supplierId": $("#cmbSuppliers").val(),
+            "_journeyTypeId": $("#cmbJourneyTypes").val(),
+            "_costCenterId": $("#cmbCostCenters").val(),
+            "_staffId": $("#cmbStaffSigns").val(),
+            "_airlineId": $("#CmbAirlines").val(),
+            "_paxTypeId": "0"
+        };
+        var url = "/Travel/TicketBooking/ExportSupplierTicketListToEXCEL";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+
+</script>

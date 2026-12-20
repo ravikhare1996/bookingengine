@@ -1,0 +1,222 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common
+@using ALNASA.PORTAL.BOL.Resources
+@using ALNASA.PORTAL.BOL
+@{
+    var chartModel = ViewBag.ChartModel;
+    var ledgerModel = ViewBag.LedgerModel;
+    int companyId = ViewBag.CompanyId;
+
+    char[] permissions = Convert.ToString(ViewBag.Permissions).ToCharArray();
+}
+<script type="text/javascript">
+    var labelAddGroupLedger = "@Labels_Finance.AddGroupLedger";
+    var ledgers = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Ledgers)));
+    var charts = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Charts)));
+</script>
+<link href="~/Content/app/css/jquery.treetable.css?1=7" rel="stylesheet" />
+<script src="~/Content/app/js/jquery.treetable.js"></script>
+<script src="~/Content/app/js/chart.js"></script>
+<style type="text/css">
+    table.treetable span {
+    padding:0px;
+    }
+</style>
+<script type="text/javascript">
+    var alertMessage = "@JavaScriptMessages.AlertMessage";
+    
+    var chartTypes = [{ id: "1", text: "Group" }, { id: "2", text: "Account" }];
+    var contantNumber = "@Settings.contantNumber";
+    $("#cmbChartType").select2({
+        dropdownParent: $("#divLedgerDetails"),
+        data: chartTypes,
+        minimumResultsForSearch: Infinity,
+        width: "100%"
+    })
+    $("#cmbChartType").val("1").trigger("change");
+</script>
+<style type="text/css">
+    .table {
+        background-color: #dae2e8;
+    }
+
+    .table-striped > tbody > tr:nth-of-type(odd) {
+        background-color: #dae2e8;
+    }
+</style>
+<input type="hidden" id="hidCompanyChartLevel" value="@ViewBag.CompanyChartLevel" />
+<input type="hidden" id="hidChartId" value="0" />
+<input type="hidden" id="hidParentId" value="0" />
+<input type="hidden" id="hidLedgerId" value="0" />
+<input type="hidden" id="hidRootId" value="0" />
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="container" style="width:100%;padding:0px">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs">
+            <li class="active"><a href="#divAssets" data-toggle="tab">@Labels_Finance.Assets</a></li>
+            <li><a href="#divLiabilities" data-toggle="tab">@Labels_Finance.Liabilities</a></li>
+            <li><a href="#divEquity" data-toggle="tab">@Labels_Finance.Equity</a></li>
+            <li><a href="#divIncome" data-toggle="tab">@Labels_Finance.Income</a></li>
+            <li><a href="#divExpenses" data-toggle="tab">@Labels_Finance.Expenses</a></li>
+            <li><a href="#divAll" data-toggle="tab">@Labels_Finance.All</a></li>
+            @if (permissions.Length >= 5 && permissions[4] == '1')
+            {
+                <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                    <button id="btnExportToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-excel-o"> </span>
+                    </button>
+                    <button id="btnExportToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-pdf-o"> </span>
+                    </button>
+                </div>
+            }
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divAssets">
+                @await Html.PartialAsync("~/Areas/Finance/Views/Chart/ChartTree.cshtml")
+            </div>
+            <div class="tab-pane" id="divLiabilities">
+
+            </div>
+            <div class="tab-pane" id="divEquity">
+
+            </div>
+            <div class="tab-pane" id="divIncome">
+
+            </div>
+            <div class="tab-pane" id="divExpenses">
+
+            </div>
+            <div class="tab-pane" id="divAll">
+
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    @Html.Hidden("hidCompanyId", companyId)
+    <div id="divGroupDetails" style="overflow:hidden">
+        <div style="padding:10px;">
+            <div class="form-horizontal">
+                
+                <div style="border-top:1px solid #3a87b0;padding-top:10px;text-align:right">
+                    <button id="btnSaveGroup" type="button" class="btn btn-primary btnMinWidth">
+                        <span class="glyphicon glyphicon-floppy-disk"> </span>
+                        <span>@Common.Save</span>
+                    </button>
+                    <button id="btnCancelChart" type="button" class="btn btn-primary btnMinWidth">
+                        <span class="fa fa-close"> </span>
+                        <span>@Common.Cancel</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="divLedgerDetails">
+        <div style="padding:10px;">
+            <div class="form-horizontal">
+                <div class="form-group" id="divChartType">
+                    <label class="control-label col-md-4" for="txtGroupName">@Labels_Finance.Type : <span class="fa fa-asterisk text-danger"></span></label>
+                    <div class="col-md-4">
+                        <select class="form-control" id="cmbChartType" name="cmbChartType"></select>
+                    </div>
+                </div>
+
+                <div class="form-group chartGroup" >
+                    <label class="control-label col-md-4" for="txtGroupName">@Labels_Finance.COAChartName : <span class="fa fa-asterisk text-danger"></span></label>
+                    <div class="col-md-4">
+                        <input class="form-control" data-val-required="Please enter value." id="txtGroupName" maxlength="50" name="txtGroupName" type="text" value="" />
+                    </div>
+                    <div class="col-md-4">
+                        <span id="errGroupName" class="fa fa-close text-danger errorIcon-Style" data-showTooltip="yes" data-placement="left" title="@Common.PleaseEnterValue"></span>
+                    </div>
+                </div>
+
+                <div class="form-group chartAccount">
+                    <label class="control-label col-md-4" for="txtLedgerName">@Labels_Finance.LedgerName : <span class="fa fa-asterisk text-danger"></span></label>
+                    <div class="col-md-4">
+                        <input class="form-control" data-val-required="Please enter value." id="txtLedgerName" maxlength="50" name="txtLedgerName" type="text" value="" />
+                    </div>
+                    <div class="col-md-4">
+                        <span id="errLedgerName" class="fa fa-close text-danger errorIcon-Style" data-showTooltip="yes" data-placement="left" title="@Common.PleaseEnterValue"></span>
+                    </div>
+                </div>
+
+                <div class="form-group chartAccount">
+                    <label class="control-label col-md-4">@Labels_Finance.LedgerAlias : </label>
+                    <div class="col-md-4">
+                        <input class="form-control" id="txtLedgerAlias" maxlength="20" name="txtLedgerAlias" type="text" value="" />
+                    </div>
+                </div>
+
+                <div class="form-group chartAccount" >
+                    <label class="control-label col-md-4">Manual Code ? : </label>
+                    <div class="col-md-4">
+                        <input type="checkbox" id="chkManualCode" class="minimal" />
+                    </div>
+                </div>
+
+                <div class="form-group chartAccount">
+                    <label class="control-label col-md-4">LedgerCode : </label>
+                    <div class="col-md-4">
+                        <input class="form-control" id="txtLedgerCode" maxlength="30"  type="text" value="" />
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div style="border-top:1px solid #3a87b0;padding-top:10px;text-align:right">
+            <button id="btnSaveLedger" type="button" class="btn btn-primary btnMinWidth">
+                <span class="glyphicon glyphicon-floppy-disk"> </span>
+                <span>@Common.Save</span>
+            </button>
+            <button id="btnCancelLedger" type="button" class="btn btn-primary btnMinWidth">
+                <span class="fa fa-close"> </span>
+                <span>@Common.Cancel</span>
+            </button>
+        </div>
+    </div>
+</div>    <!-- /container -->
+
+<script type="text/javascript">
+    $("#btnExportToPdf").on("click", function () {
+        ExportChartsToPDF();
+    });
+
+    function ExportChartsToPDF() {
+        query = {  };
+        var url = "/Chart/ExportChartsToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    $("#btnExportToExcel").on("click", function () {
+        var query = {};
+        var url = "/Chart/ExportChartsToEXCEL";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+</script>

@@ -1,0 +1,40 @@
+@model bool?
+@{
+    string fieldId = "" + ViewData.TemplateInfo.GetFullHtmlFieldName(string.Empty);
+    bool fieldValue = Convert.ToBoolean(ViewData.TemplateInfo.FormattedModelValue);
+
+    RouteValueDictionary htmlAttributes = new RouteValueDictionary() { };
+    string dataText = "";
+    if (ViewData["htmlAttributes"] != null)
+    {
+        htmlAttributes = new RouteValueDictionary(ViewData["htmlAttributes"]);
+        htmlAttributes.Add("id", fieldId);
+        htmlAttributes["class"] = "minimal";
+        if (htmlAttributes["dataText"] != null)
+        {
+            dataText = htmlAttributes["dataText"].ToString();
+        }
+    }
+    else
+    {
+        htmlAttributes.Add("id", fieldId);
+        htmlAttributes.Add("class", "minimal");
+        htmlAttributes.Add("dataGroup", "");
+        dataText = ViewData.TemplateInfo.GetFullHtmlFieldName(string.Empty);
+    }
+}
+@Html.CheckBox(string.Empty, fieldValue, htmlAttributes)<span class="checkBoxTextStyle" style="padding-right:15px;">@dataText</span>
+<input type="hidden" id="@ViewData.TemplateInfo.GetFullHtmlFieldName(string.Empty)" name="@ViewData.TemplateInfo.GetFullHtmlFieldName(string.Empty)" value="@fieldValue" />
+<script type="text/javascript">
+    $("#" + "@fieldId").iCheck({
+        checkboxClass: 'icheckbox_minimal-blue',
+        radioClass: 'iradio_minimal-blue'
+
+    })
+    $("#"+"@fieldId").on("ifChecked", function () {
+        $("#@ViewData.TemplateInfo.GetFullHtmlFieldName(string.Empty)").val("true");
+    }).on("ifUnchecked", function () {
+        $("#@ViewData.TemplateInfo.GetFullHtmlFieldName(string.Empty)").val("false");
+    });
+    $("@fieldId").css("padding-top", "5px");
+</script>

@@ -1,0 +1,77 @@
+@{
+    ViewBag.Title = "Contact ALNASA";
+    Layout = "~/Views/Shared/_LayoutPortal.cshtml";
+}
+<style>
+    .contact-page { --navy:#102a43; --teal:#087f78; --gold:#e3ad58; --muted:#61758a; color:#263e52; background:#f5f8fa; }
+    .contact-hero { position:relative; display:flex; min-height:330px; align-items:center; overflow:hidden; padding:60px max(7vw,24px); background:linear-gradient(105deg,rgba(8,32,52,.86),rgba(8,58,72,.45)),url('/Content/portal/img/banners/contactbanner.jpg') center/cover; }
+    .contact-hero__copy { position:relative;z-index:1; }
+    .contact-hero__eyebrow { color:#f4c96f; font-size:12px;font-weight:750;letter-spacing:.15em;text-transform:uppercase; }
+    .contact-hero h1 { margin:13px 0 10px;color:#fff;font-size:clamp(40px,6vw,62px);font-weight:800;letter-spacing:-.04em; }
+    .contact-hero p { max-width:580px;margin:0;color:rgba(255,255,255,.84);font-size:17px;line-height:1.7; }
+    .contact-main { padding:62px 22px 78px; }
+    .contact-container { display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:26px;width:min(1120px,100%);margin:auto;align-items:start; }
+    .contact-card { padding:34px;border:1px solid #e5edf0;border-radius:20px;background:#fff;box-shadow:0 15px 44px rgba(16,42,67,.07); }
+    .contact-card__kicker { color:var(--teal);font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase; }
+    .contact-card h2 { margin:11px 0 9px;color:var(--navy);font-size:27px;font-weight:780;letter-spacing:-.03em; }
+    .contact-card__intro { margin:0 0 25px;color:var(--muted);font-size:14px;line-height:1.7; }
+    .contact-form .form-group { margin-bottom:14px; }
+    .contact-form .form-control { width:100%;height:49px;padding:12px 14px;border:1px solid #dce6e9!important;border-radius:10px;background:#fbfcfd;color:#213a50;box-shadow:none; }
+    .contact-form textarea.form-control { min-height:130px;height:auto;resize:vertical; }
+    .contact-form .form-control:focus { border-color:var(--teal)!important;box-shadow:0 0 0 3px rgba(8,127,120,.12); }
+    .contact-form button { width:100%;min-height:50px;border:0;border-radius:10px;background:linear-gradient(110deg,#0a9185,#08716c);color:#fff;font-size:15px;font-weight:750;box-shadow:0 9px 20px rgba(8,127,120,.2); }
+    .contact-form button:hover { filter:brightness(1.05); }
+    .contact-details { display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px; }
+    .contact-detail { display:flex;gap:13px;align-items:flex-start;padding:17px 15px;border:1px solid #e8eef0;border-radius:13px;background:#f9fbfc; }
+    .contact-detail__icon { display:grid;flex:0 0 38px;width:38px;height:38px;place-items:center;border-radius:11px;background:#e5f4f1;color:var(--teal);font-size:16px; }
+    .contact-detail strong { display:block;margin:1px 0 4px;color:var(--navy);font-size:13px; }
+    .contact-detail span,.contact-detail a { color:var(--muted);font-size:13px;line-height:1.55;overflow-wrap:anywhere; }
+    .contact-social { display:flex;gap:10px;margin-top:22px; }
+    .contact-social a { display:grid;width:40px;height:40px;place-items:center;border:1px solid #dbe8e8;border-radius:12px;background:#fff;color:var(--teal);font-size:17px;transition:.18s; }
+    .contact-social a:hover { transform:translateY(-2px);background:var(--teal);color:#fff; }
+    @@media(max-width:850px) { .contact-container { grid-template-columns:1fr; } }
+    @@media(max-width:560px) { .contact-page,.contact-page * { box-sizing:border-box; } .contact-page { width:100vw; max-width:100vw; overflow-x:clip; } .contact-hero { min-height:255px;padding:40px 18px; } .contact-hero h1 { width:100%; max-width:100%; white-space:normal !important; font-size:clamp(32px,8vw,38px); line-height:1.08; overflow-wrap:anywhere; } .contact-hero p { max-width:100%; white-space:normal !important; font-size:15px; overflow-wrap:anywhere; } .contact-main { padding:30px 12px 45px; } .contact-container { width:100%; grid-template-columns:minmax(0,1fr); } .contact-container,.contact-card { min-width:0; max-width:100%; } .contact-card { width:100%; padding:23px 17px; } .contact-card h2 { font-size:24px; } .contact-card__intro { white-space:normal !important; overflow-wrap:anywhere; } .contact-details { grid-template-columns:minmax(0,1fr); } .contact-detail { min-width:0; } }
+</style>
+<main class="contact-page">
+    <section class="contact-hero">
+        <div class="contact-hero__copy">
+            <span class="contact-hero__eyebrow"><i class="fa fa-comments" aria-hidden="true"></i> We’re here to help</span>
+            <h1>Let’s plan your next journey.</h1>
+            <p>Questions about pilgrimage, flights, hotels or travel support? Send our team a message and we’ll be glad to help.</p>
+        </div>
+    </section>
+    <section class="contact-main">
+        <div class="contact-container">
+            <div class="contact-card">
+                <div class="contact-card__kicker">Send us a message</div>
+                <h2>How can we help?</h2>
+                <p class="contact-card__intro">Share a few details and our travel team will get back to you.</p>
+                <div class="contact-form">
+                    <div class="text-danger"><strong></strong></div>
+                    <div class="form-group"><input type="text" class="form-control" id="name" name="name" placeholder="Your name" required></div>
+                    <div class="form-group"><input type="number" class="form-control" id="mobileno" name="mobileno" placeholder="Mobile number" required></div>
+                    <div class="form-group"><input type="email" class="form-control" id="email" name="email" placeholder="Email address" required></div>
+                    <div class="form-group"><input type="text" class="form-control" id="subject" name="subject" placeholder="Subject"></div>
+                    <div class="form-group"><textarea class="form-control" id="message" name="message" rows="4" placeholder="Tell us a little about your travel plans" required></textarea></div>
+                    <div class="form-group"><button type="submit">Send your message <i class="fa fa-arrow-right" aria-hidden="true" style="margin-left:8px"></i></button></div>
+                </div>
+            </div>
+            <div class="contact-card">
+                <div class="contact-card__kicker">Get in touch</div>
+                <h2>We’d love to hear from you.</h2>
+                <p class="contact-card__intro">Talk to us about your itinerary, booking needs or how we can support your guests.</p>
+                <div class="contact-details">
+                    <div class="contact-detail"><i class="contact-detail__icon fa fa-phone" aria-hidden="true"></i><div><strong>Call our team</strong><a href="tel:+966583419031">+966-58 341 9031</a></div></div>
+                    <div class="contact-detail"><i class="contact-detail__icon fa fa-envelope" aria-hidden="true"></i><div><strong>Email us</strong><a href="mailto:umrah@hajirides.com">umrah@hajirides.com</a></div></div>
+                    <div class="contact-detail"><i class="contact-detail__icon fa fa-map-marker" aria-hidden="true"></i><div><strong>Head office</strong><span>King Fahad Street, Al Masaniah District 3228, Madinah Al Munawarah, KSA</span></div></div>
+                    <div class="contact-detail"><i class="contact-detail__icon fa fa-commenting" aria-hidden="true"></i><div><strong>Travel support</strong><span>Ask us about pilgrimage services, flights, hotels and transport.</span></div></div>
+                </div>
+                <div class="contact-social" aria-label="Social media">
+                    <a href="https://www.facebook.com/way2umrah/" aria-label="Facebook"><i class="fa fa-facebook" aria-hidden="true"></i></a>
+                    <a href="https://www.instagram.com/way2umrah/" aria-label="Instagram"><i class="fa fa-instagram" aria-hidden="true"></i></a>
+                    <a href="https://twitter.com/way2umrah" aria-label="Twitter"><i class="fa fa-twitter" aria-hidden="true"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>

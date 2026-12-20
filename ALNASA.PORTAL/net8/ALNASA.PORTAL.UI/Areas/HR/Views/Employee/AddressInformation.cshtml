@@ -1,0 +1,291 @@
+@model ALNASA.PORTAL.BOL.HR.tEmployeeAddress
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.BOL.Resources;
+@using ALNASA.PORTAL.UI.Resources;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+    
+}
+
+<div class="col-md-12">
+    <div class="CustomAccordionHeader" container="divSearch">
+        @Labels_HR.AddressInformation
+        @*<div style="float:@Common.Right;"><span class="glyphicon glyphicon-chevron-down"></span></div>*@
+    </div>
+    <div class="CustomAccordionContent" id="divEmployeeSubContainer" style="overflow-x:hidden;overflow-y:auto;background-color:white">
+        @using (Ajax.BeginForm("SaveAddressInformation", "Employee", options))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(model => model.EAID)
+            @Html.HiddenFor(model => model.EmployeeId)
+            @Html.HiddenFor(model => model.UserId)
+            <div class="col-md-12">
+                <div class="form-horizontal" style="padding-top:15px">
+                    <div class="form-group">
+                        <div class="col-md-offset-2 col-md-3" style="text-align:center;font-size:15px" >
+                            <b>Temporary Address</b>
+                        </div>
+                        <div class="col-md-offset-3 col-md-3" style="text-align:center;font-size:15px">
+                            <b>Permanent Address</b>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        @Html.RawLabelFor(model => model.AddressT, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.AddressT, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.AddressT, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+
+                        @Html.RawLabelFor(model => model.AddressP, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.AddressP, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.AddressP, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.RawLabelFor(model => model.CountryIdT, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.CountryIdT, new { htmlAttributes = new { @class = "form-control" , dataList=ViewBag.Countries} })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.CountryIdT, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+
+                        @Html.RawLabelFor(model => model.CountryIdP, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.CountryIdP, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Countries } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.CountryIdP, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.RawLabelFor(model => model.StateNameT, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.StateNameT, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.StateNameT, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+
+                        @Html.RawLabelFor(model => model.StateNameP, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.StateNameP, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.StateNameP, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.RawLabelFor(model => model.CityIdT, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.CityIdT, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.CitiesT } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.CityIdT, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+
+                        @Html.RawLabelFor(model => model.CityIdP, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.CityIdP, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.CitiesP } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.CityIdP, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.RawLabelFor(model => model.PinCodeT, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.PinCodeT, new { htmlAttributes = new { @class = "form-control",@MaxLength ="10"} })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.PinCodeT, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+
+                        @Html.RawLabelFor(model => model.PinCodeP, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.PinCodeP, new { htmlAttributes = new { @class = "form-control", @MaxLength = "10" } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.PinCodeP, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.RawLabelFor(model => model.PhoneT, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.PhoneT, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.PhoneT, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+
+                        @Html.RawLabelFor(model => model.PhoneP, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.PhoneP, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.PhoneP, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.RawLabelFor(model => model.EmailT, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.EmailT, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.EmailT, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+
+                        @Html.RawLabelFor(model => model.EmailP, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.EmailP, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.EmailP, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.RawLabelFor(model => model.LongitudeT, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.LongitudeT, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.LongitudeT, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+
+                        @Html.RawLabelFor(model => model.LongitudeP, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.LongitudeP, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.LongitudeP, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.RawLabelFor(model => model.LatitudeT, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.LatitudeT, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.LatitudeT, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+
+                        @Html.RawLabelFor(model => model.LatitudeP, htmlAttributes: new { @class = "control-label col-md-2" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.LatitudeP, new { htmlAttributes = new { @class = "form-control" } })
+                        </div>
+                        <div class="col-md-1">
+                            @Html.ValidationMessageFor(model => model.LatitudeP, "", new { @class = "text-danger errorIcon-Style" })
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-offset-2 col-md-7">
+                            <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                                <span class="glyphicon glyphicon-floppy-disk"> </span>
+                                <span>@Common.Save</span>
+                            </button>
+                            <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                                <span class="fa fa-refresh"></span>
+                                <span>@Common.Reset</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        }
+        <script type="text/javascript">
+            if ($("#PinCodeT").val() == "0") $("#PinCodeT").val("");
+            if ($("#PinCodeP").val() == "0") $("#PinCodeP").val("");
+            $("#CountryIdT").on("change", function () {
+                var query = { 'countryId': $(this).val() };
+                var url = "/HR/Employee/GetCities";
+                $.common.ajax("post", url, query, function (result) {
+                    var lstCities = $.parseJSON(result);
+                    $("#CityIdT").select2('destroy').empty().select2({
+                        data: lstCities,
+                        placeholder: "@Common.Select",
+                        width: "100%"
+                    });
+                    $("#CityIdT").val("@Model.CityIdT").trigger("change");
+                }, false);
+            });
+
+            $("#CountryIdP").on("change", function () {
+                var query = { 'countryId': $(this).val() };
+                var url = "/HR/Employee/GetCities";
+                $.common.ajax("post", url, query, function (result) {
+                    var lstCities = $.parseJSON(result);
+                    $("#CityIdP").select2('destroy').empty().select2({
+                        data: lstCities,
+                        placeholder: "@Common.Select",
+                        width: "100%"
+                    });
+                    $("#CityIdP").val("@Model.CityIdT").trigger("change");
+                }, false);
+            });
+
+            function OnSuccessSave(data) {
+                var queryResult = $.parseJSON(data);
+                if (queryResult.ErrorNo == 0) {
+                    $.common.selectTab("divEmployeeList");
+                    $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+                }
+                else {
+                    $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+                    //$.common.confirm("Comfirm Message", queryResult.ErrorDesc,null,null,"yes","no");
+                }
+            }
+
+            $("#btnDelete").on("click", function () {
+                $('form').attr("action", "/Employee/Delete/@Model.EmployeeId");
+                $('form').attr("data-ajax-success", "OnSuccessDelete");
+            });
+
+            $("#btnBack").on("click", function () {
+                currentTabIndex = 0;
+                $.common.selectTab("divEmployeeList");
+                if ($("#hidPermission").val().split('')[1] == "0") {
+                    $("#liAddTab").hide();
+                }
+            });
+
+            if ($("#hidPermission").val().split('')[3] == "0") {
+                $("#btnDelete").hide();
+            }
+
+            if ("@Model.EmployeeId" != "0") {
+                if ($("#hidPermission").val().split('')[2] == "0") {
+                    $("#btnsubmit").hide();
+                    $("#btnReset").hide();
+                    $.common.ViewMode("divAddEmployee");
+                }
+            }
+
+            $("#btnImageUploadST").on("click", function () {
+                $("#txtImgUploadST").click();
+            });
+        </script>
+    </div>
+</div>
+
+        

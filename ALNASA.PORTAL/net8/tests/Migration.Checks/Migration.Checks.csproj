@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../ALNASA.PORTAL.BLL/ALNASA.PORTAL.BLL.csproj" />
+    <Reference Include="Rijndael"><HintPath>../../lib/Rijndael.dll</HintPath></Reference>
+    <None Include="legacy-password-fixture.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

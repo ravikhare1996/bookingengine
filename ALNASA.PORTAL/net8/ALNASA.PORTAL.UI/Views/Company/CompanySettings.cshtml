@@ -1,0 +1,205 @@
+@model ALNASA.PORTAL.BOL.Admin.tCompanySettings
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    var Model = ViewData.Model;
+
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBeginCompany";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+
+    string permissions = ViewBag.Permissions;
+
+}
+<script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+@using (Ajax.BeginForm("SaveSettings", "Company", options))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.CompanyId)
+    <div class="col-md-12">
+        <div class="nav-tabs-custom">
+            <ul class="nav nav-tabs">
+                <li class="active"><a href="#divCompanySettings" data-toggle="tab">@Common.CompanySettings</a></li>
+                @if (permissions.ToArray().Length >= 3 && permissions.ToArray()[2] == '1')
+                {
+                    <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                        <a class='btn btn-primary btn-xs' onclick='fnOpenAuditLog("tCompanySettings","@Model.CSID",1)'><i class="fa fa-table"></i><span></span></a>
+                    </div>
+                }
+            </ul>
+            <div class="tab-content">
+                <div class="active tab-pane" id="divCompanySettings">
+                    <div class="form-horizontal">
+                        <div class="col-md-12">
+                            <div class="fieldSet panel-primary">
+                                <div class="fieldSet-body">
+                                    <h3 class="fieldSet-Text text-primary"><strong class="text-uppercase">@Labels.General</strong></h3>
+                                    <div style="padding-top:15px;">
+                                        <div class="form-group">
+                                            @Html.RawLabelFor(model => model.CurrencyId, htmlAttributes: new { @class = "control-label col-md-2" })
+                                            <div class="col-md-2">
+                                                @Html.EditorFor(model => model.CurrencyId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Currencys } })
+                                            </div>
+                                            @Html.ValidationMessageFor(model => model.CurrencyId, "", new { @class = "text-danger errorIcon-Style col-md-1" })
+                                            @Html.RawLabelFor(model => model.CompanyBankId, htmlAttributes: new { @class = "control-label col-md-2" })
+                                            <div class="col-md-2">
+                                                @Html.EditorFor(model => model.CompanyBankId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.CompanyBanks } })
+                                            </div>
+                                            @Html.ValidationMessageFor(model => model.CompanyBankId, "", new { @class = "text-danger errorIcon-Style col-md-1" })
+                                        </div>
+                                        <div class="form-group">
+                                            @Html.RawLabelFor(model => model.PortalAccount, htmlAttributes: new { @class = "control-label col-md-2" })
+                                            <div class="col-md-2">
+                                                @Html.EditorFor(model => model.PortalAccount, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.LedgersLiabilities } })
+                                            </div>
+                                            @Html.ValidationMessageFor(model => model.PortalAccount, "", new { @class = "text-danger errorIcon-Style col-md-1" })
+                                        </div>
+                                    </div>  
+                                </div>
+                            </div>
+
+                            <div style="font-size:0.02pt;height:15px;">&nbsp;</div>
+
+                            <div class="fieldSet panel-primary">
+                                <div class="fieldSet-body">
+                                    <h3 class="fieldSet-Text text-primary"><strong class="text-uppercase">@Labels.Finance</strong></h3>
+                                    <div style="padding-top:15px;">
+                                        <div class="form-group">
+                                            @Html.RawLabelFor(model => model.CurFinYearId, htmlAttributes: new { @class = "control-label col-md-2" })
+                                            <div class="col-md-5">
+                                                @Html.EditorFor(model => model.CurFinYearId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.FinancialYears } })
+                                            </div>
+                                            @Html.ValidationMessageFor(model => model.CurFinYearId, "", new { @class = "text-danger errorIcon-Style col-md-1" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="font-size:0.02pt;height:15px;">&nbsp;</div>
+
+                            <div class="fieldSet panel-primary">
+                                <div class="fieldSet-body">
+                                    <h3 class="fieldSet-Text text-primary"><strong class="text-uppercase">@Labels.VAT</strong></h3>
+                                    <div style="padding-top:15px;">
+                                        <div class="form-group">
+                                            @Html.RawLabelFor(model => model.VatPercent, htmlAttributes: new { @class = "control-label col-md-2" })
+                                            <div class="col-md-3">
+                                                @Html.EditorFor(model => model.VatPercent, new { htmlAttributes = new { @class = "form-control" } })
+                                            </div>
+                                            @Html.ValidationMessageFor(model => model.VatPercent, "", new { @class = "text-danger errorIcon-Style col-md-1" })
+                                            @Html.RawLabelFor(model => model.VatDescription, htmlAttributes: new { @class = "control-label col-md-2" })
+                                            <div class="col-md-3">
+                                                @Html.EditorFor(model => model.VatDescription, new { htmlAttributes = new { @class = "form-control" } })
+                                            </div>
+                                        </div>                                       
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="font-size:0.02pt;height:15px;">&nbsp;</div>
+
+                            <div class="fieldSet panel-primary">
+                                <div class="fieldSet-body">
+                                    <h3 class="fieldSet-Text text-primary"><strong class="text-uppercase">@Labels.Sales</strong></h3>
+                                    <div style="padding-top:15px;">
+                                        <div class="form-group">
+                                            @Html.RawLabelFor(model => model.SupplierGroupId, htmlAttributes: new { @class = "control-label col-md-2" })
+                                            <div class="col-md-3">
+                                                @Html.EditorFor(model => model.SupplierGroupId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.GroupsLiabilities } })
+                                            </div>
+                                            @Html.ValidationMessageFor(model => model.SupplierGroupId, "", new { @class = "text-danger errorIcon-Style col-md-1" })
+                                            @Html.RawLabelFor(model => model.CustomerGroupId, htmlAttributes: new { @class = "control-label col-md-2" })
+                                            <div class="col-md-3">
+                                                @Html.EditorFor(model => model.CustomerGroupId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.GroupsAssets } })
+                                            </div>
+                                            @Html.ValidationMessageFor(model => model.CustomerGroupId, "", new { @class = "text-danger errorIcon-Style col-md-1" })
+                                        </div>
+                                        <div class="form-group">
+                                            @Html.RawLabelFor(model => model.IndirectExpensesGroupId, htmlAttributes: new { @class = "control-label col-md-2" })
+                                            <div class="col-md-3">
+                                                @Html.EditorFor(model => model.IndirectExpensesGroupId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.GroupsExpenses } })
+                                            </div>
+                                            @Html.ValidationMessageFor(model => model.IndirectExpensesGroupId, "", new { @class = "text-danger errorIcon-Style col-md-1" })
+                                            @Html.RawLabelFor(model => model.PurchaseAccount, htmlAttributes: new { @class = "control-label col-md-2" })
+                                            <div class="col-md-3">
+                                                @Html.EditorFor(model => model.PurchaseAccount, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.LedgersExpenses } })
+                                            </div>
+                                            @Html.ValidationMessageFor(model => model.PurchaseAccount, "", new { @class = "text-danger errorIcon-Style col-md-1" })
+                                        </div>
+                                        <div class="form-group">
+                                            @Html.RawLabelFor(model => model.SalesAccount, htmlAttributes: new { @class = "control-label col-md-2" })
+                                            <div class="col-md-3">
+                                                @Html.EditorFor(model => model.SalesAccount, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.LedgersIncome } })
+                                            </div>
+                                            @Html.ValidationMessageFor(model => model.SalesAccount, "", new { @class = "text-danger errorIcon-Style col-md-1" })
+                                            @Html.RawLabelFor(model => model.VATAccount, htmlAttributes: new { @class = "control-label col-md-2" })
+                                            <div class="col-md-3">
+                                                @Html.EditorFor(model => model.VATAccount, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.LedgersLiabilities } })
+                                            </div>
+                                            @Html.ValidationMessageFor(model => model.VATAccount, "", new { @class = "text-danger errorIcon-Style col-md-1" })
+                                        </div>
+
+                                        <div class="form-group">
+                                            @Html.RawLabelFor(model => model.CashBackAccount, htmlAttributes: new { @class = "control-label col-md-2" })
+                                            <div class="col-md-3">
+                                                @Html.EditorFor(model => model.CashBackAccount, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.LedgersExpenses } })
+                                            </div>
+                                            @Html.ValidationMessageFor(model => model.CashBackAccount, "", new { @class = "text-danger errorIcon-Style col-md-1" })
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="font-size:0.02pt;height:15px;">&nbsp;</div>
+
+                            <div class="form-group">
+                                <div class="col-md-offset-2 col-md-5">
+                                    <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                                        <span class="glyphicon glyphicon-floppy-disk"> </span>
+                                        <span>@Common.Save</span>
+                                    </button>
+                                    <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                                        <span class="fa fa-refresh"></span>
+                                        <span>@Common.Reset</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /.tab-pane -->
+            </div>
+            <!-- /.tab-content -->
+        </div>
+        <!-- /.nav-tabs-custom -->
+    </div>
+    <script type="text/javascript">
+        function OnSuccessSave(data) {
+            var queryResult = $.parseJSON(data);
+            if (queryResult.ErrorNo == 0) {
+                currentTabIndex = 0;
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            }
+        }
+
+        function OnBeginCompany() {
+            $(".bgLoading").show();
+        }
+
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#btnsubmit").hide();
+            $.common.ViewMode("divCompanySettings");
+        }
+    </script>
+}
+
+

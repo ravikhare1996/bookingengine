@@ -1,0 +1,99 @@
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL;
+@using ALNASA.PORTAL.BOL.Resources;
+@using ALNASA.PORTAL.BOL.Admin;
+@using ALNASA.PORTAL.BOL.Finance;
+@{ 
+    List<ChartTree> chartsData = ViewBag.ChartsData;
+    int levelCount = chartsData.GroupBy(p => p.Level).Count();
+    string permissions = ViewBag.Permissions;
+}
+<table id="tableChart-@ViewBag.TypeId" class="table tree-@ViewBag.TypeId table-bordered table-striped table-condensed" style="margin:0px">
+    <thead>
+        <tr>
+            <th style="width:80%">@Labels_Finance.Name</th>
+            @if (!(permissions.ToCharArray()[1].ToString() == "0" && permissions.ToCharArray()[2].ToString() == "0" && permissions.ToCharArray()[3].ToString() == "0"))
+            {
+            <th style="width:20%"></th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (ChartTree chart in chartsData)
+        {
+            string rowStyle = "";
+            string display = "";
+            string chartOrLedger = "chart";
+            rowStyle = "style=\"background-color:#f0f0f0\"";
+            if (chart.Type == 1)
+            {
+                chartOrLedger = "ledger";
+                rowStyle = "style=\"background-color:#cbd2d6\"";
+                display = "style=\"display:none\"";
+            }
+
+            <tr data-tt-id='@chart.Id' data-tt-parent-id='@chart.ParentId' @Html.Raw(rowStyle)>
+                <td>@chart.Name - @chart.Code</td>
+                @if (!(permissions.ToCharArray()[1].ToString() == "0" && permissions.ToCharArray()[2].ToString() == "0" && permissions.ToCharArray()[3].ToString() == "0"))
+                {
+                <td>
+                    @if (!chart.IsSystem)
+                    {
+                        if (permissions.ToCharArray()[1].ToString() == "1")
+                        {
+                            <button dataId="@chart.Id" type="button" class="btn btn-primary btn-xs btnAdd" rootId="@ViewBag.TypeId" @Html.Raw(display)>
+                                <span class="glyphicon glyphicon-plus"></span>
+                                <span>@Common.Add</span>
+                            </button>
+                        }
+                        if (permissions.ToCharArray()[2].ToString() == "1")
+                        {
+                            <button chartOrLedger="@chartOrLedger" parentId="@chart.ParentId" dataId="@chart.Id"  rootId="@ViewBag.TypeId"type="button" class="btn btn-primary btn-xs btnEdit">
+                                <span class="glyphicon glyphicon-edit"></span>
+                                <span>@Common.Edit</span>
+                            </button>
+                        }
+                        if (permissions.ToCharArray()[3].ToString() == "1")
+                        {
+                            <button dataId="@chart.Id" chartOrLedger="@chartOrLedger" type="button" rootId="@ViewBag.TypeId" class="btn btn-primary btn-xs btnDelete">
+                                <span class="glyphicon glyphicon-trash"></span>
+                                <span>@Common.Delete</span>
+                            </button>
+                        }
+                    }
+                </td>
+                }
+            </tr>
+            
+        }
+        <tr id="trTemplate-@ViewBag.TypeId" style="display:none">
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+@if (permissions.ToCharArray()[1].ToString() == "1")
+{
+    <button id="btnAddFirst-@ViewBag.TypeId" dataId="@ViewBag.TypeId" rootId="@ViewBag.TypeId" type="button" class="btn btn-primary btn-xs">
+        <span class="glyphicon glyphicon-plus"></span>
+        <span>@Common.Add</span>
+    </button>
+}
+
+<script type="text/javascript">
+    ledgers = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Ledgers)));
+    charts = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Charts)));
+    $(document).ready(function () {
+        $("#tableChart-"+@ViewBag.TypeId).treetable({ expandable: true });
+
+        $("#btnAddFirst-@ViewBag.TypeId").bind("click", $.chart.AddGroupOrLedger);
+
+        $(".btnAdd").unbind("click", $.chart.AddGroupOrLedger);
+        $(".btnAdd").bind("click", $.chart.AddGroupOrLedger);
+
+        $(".btnEdit").unbind("click", $.chart.EditGroupOrLedger);
+        $(".btnEdit").bind("click", $.chart.EditGroupOrLedger);
+
+        $(".btnDelete").unbind("click", $.chart.DeleteGroupOrLedger);
+        $(".btnDelete").bind("click", $.chart.DeleteGroupOrLedger);
+    });
+</script>  

@@ -1,0 +1,28 @@
+@{
+
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.UpdateTargetId = "divContainer1";
+    options.InsertionMode = InsertionMode.Replace;
+}
+<p>Use this area to provide additional information.</p>
+@using (Ajax.BeginForm("Performance2", "Company", options))
+{
+    <button id="btntest" type="submit">Test</button>
+    <div id="divContainer1"></div>
+    <script>
+
+    //$("#btntest").on("click", function () { });
+    var dt = new Date();
+    function OnBegin1() {
+        console.log(dt.getHours() + ":" + dt.getMinutes() + ":" + dt.getSeconds());
+        console.log("OnBegin");
+    }
+    function OnComplete1() {
+        console.log(dt.getHours() + ":" + dt.getMinutes() + ":" + dt.getSeconds());
+        console.log("OnComplete");
+    }
+    </script>
+}

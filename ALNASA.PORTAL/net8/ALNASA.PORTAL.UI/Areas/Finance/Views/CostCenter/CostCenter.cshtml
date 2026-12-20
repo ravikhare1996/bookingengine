@@ -1,0 +1,163 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common
+@using ALNASA.PORTAL.BOL.Resources
+@using ALNASA.PORTAL.BOL
+@using Newtonsoft.Json
+@{
+    var chartModel = ViewBag.ChartModel;
+    var ledgerModel = ViewBag.CostCenterModel;
+    int companyId = ViewBag.CompanyId;
+    char[] permissions = Convert.ToString(ViewBag.Permissions).ToCharArray();
+}
+
+<script type="text/javascript">
+    var labelAddGroupCostCenter = "@Labels_Finance.AddGroupCostCenter";
+    var charts = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(JsonConvert.SerializeObject(ViewBag.CostCentersData))));
+</script>
+<link href="~/Content/app/css/jquery.treetable.css" rel="stylesheet" />
+<script src="~/Content/app/js/jquery.treetable.js"></script>
+<script src="~/Content/app/js/costcenter.js"></script>
+<script type="text/javascript">
+    var alertMessage = "@JavaScriptMessages.AlertMessage";
+    
+    var chartTypes = [{ id: "1", text: "Group" }, { id: "2", text: "Cost Center" }];
+    var contantNumber = "@Settings.contantNumber";
+    $("#cmbChartType").select2({
+        dropdownParent: $("#divCostCenterDetails"),
+        data: chartTypes,
+        minimumResultsForSearch: Infinity,
+        width: "100%"
+    })
+    $("#cmbChartType").val("1").trigger("change");
+</script>
+<style type="text/css">
+    .table {
+        background-color: #dae2e8;
+    }
+
+    .table-striped > tbody > tr:nth-of-type(odd) {
+        background-color: #dae2e8;
+    }
+     table.treetable span {
+    padding:0px;
+    }
+</style>
+<input type="hidden" id="hidCompanyChartLevel" value="@ViewBag.CompanyChartLevel" />
+<input type="hidden" id="hidChartId" value="0" />
+<input type="hidden" id="hidParentId" value="0" />
+<input type="hidden" id="hidCostCenterId" value="0" />
+<input type="hidden" id="hidRootId" value="0" />
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="container col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs">
+            <li class="active"><a href="#divAssets" data-toggle="tab">@Labels_Finance.CostCenter</a></li>
+            @if (permissions.Length >= 6 && permissions[5] == '1')
+            {
+                <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                    <button id="btnExportToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-excel-o"> </span>
+                    </button>
+                    <button id="btnExportToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-pdf-o"> </span>
+                    </button>
+                </div>
+            }
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divAssets">
+                @await Html.PartialAsync("~/Areas/Finance/Views/CostCenter/CostCenterTree.cshtml")
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    @Html.Hidden("hidCompanyId", companyId)
+    <div id="divCostCenterDetails">
+        <div style="padding:10px;">
+            <div class="form-horizontal">
+                <div class="form-group" id="divChartType">
+                    <label class="control-label col-md-4" for="txtGroupName">@Labels_Finance.Type : <span class="fa fa-asterisk text-danger"></span></label>
+                    <div class="col-md-4">
+                        <select class="form-control" id="cmbChartType" name="cmbChartType"></select>
+                    </div>
+                </div>
+
+                <div class="form-group chartGroup" >
+                    <label class="control-label col-md-4" for="txtGroupName">@Labels_Finance.GroupName : <span class="fa fa-asterisk text-danger"></span></label>
+                    <div class="col-md-4">
+                        <input class="form-control" data-val-required="Please enter value." id="txtGroupName" maxlength="50" name="txtGroupName" type="text" value="" />
+                    </div>
+                    <div class="col-md-4">
+                        <span id="errGroupName" class="fa fa-close text-danger errorIcon-Style" data-showTooltip="yes" data-placement="left" title="@Common.PleaseEnterValue"></span>
+                    </div>
+                </div>
+
+                <div class="form-group chartAccount">
+                    <label class="control-label col-md-4" for="txtCostCenterName">@Labels_Finance.CostCenter : <span class="fa fa-asterisk text-danger"></span></label>
+                    <div class="col-md-4">
+                        <input class="form-control" data-val-required="Please enter value." id="txtCostCenterName" maxlength="50" name="txtCostCenterName" type="text" value="" />
+                    </div>
+                    <div class="col-md-4">
+                        <span id="errCostCenterName" class="fa fa-close text-danger errorIcon-Style" data-showTooltip="yes" data-placement="left" title="@Common.PleaseEnterValue"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div style="border-top:1px solid #3a87b0;padding-top:10px;text-align:right">
+            <button id="btnSaveCostCenter" type="button" class="btn btn-primary btnMinWidth">
+                <span class="glyphicon glyphicon-floppy-disk"> </span>
+                <span>@Common.Save</span>
+            </button>
+            <button id="btnCancelCostCenter" type="button" class="btn btn-primary btnMinWidth">
+                <span class="fa fa-close"> </span>
+                <span>@Common.Cancel</span>
+            </button>
+        </div>
+    </div>
+</div>    <!-- /container -->
+
+<script type="text/javascript">
+
+    $("#btnExportToPdf").on("click", function () {
+        ExportCostCenterToPDF();
+    });
+
+    function ExportCostCenterToPDF() {
+        query = {  };
+        var url = "/CostCenter/ExportCostCenterToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    $("#btnExportToExcel").on("click", function () {
+        var query = {};
+        var url = "/CostCenter/ExportCostCentersToEXCEL";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+</script>

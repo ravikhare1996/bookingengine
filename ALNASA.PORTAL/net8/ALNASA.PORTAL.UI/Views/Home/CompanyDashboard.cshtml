@@ -1,0 +1,254 @@
+@using System.Data;
+@using ALNASA.PORTAL.BOL;
+@using ALNASA.PORTAL.BOL.Resources;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.Common;
+@{
+}
+<div class="form-horizontal" style="padding-top:15px">
+    <div class="col-md-3" style="background-color:#ffffff;">
+        <div style="height:100px;border-radius:8px;color:#ffffff" class="dashboardBox">
+            <div style="float:left;width:30%;text-align: center;font-size: 50px;padding-top: 15px;">
+                <span class="glyphicon glyphicon-user"></span>
+            </div>
+            <div style="float:left;width:70%;padding-top:15px">
+                <div style="padding-left:10px;font-weight:bold">
+                    Total Agents: 121
+                </div>
+                <div style="padding-top:5px">
+                    <div style="float:left;width:50%;padding-left:10px;">Active</div>
+                    <div style="float:right;width:50%;text-align:center">In Active</div>
+                </div>
+                <div style="padding-top:5px">
+                    <div style="float:left;width:50%;padding-left:10px;">118</div>
+                    <div style="float:right;width:50%;text-align:center">3</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3" style="background-color:#ffffff;">
+        <div style="height:100px;border-radius:8px;color:#ffffff" class="dashboardBox">
+            <div style="float:left;width:30%;text-align: center;font-size: 50px;padding-top: 15px;">
+                <span class="glyphicon glyphicon-user"></span>
+            </div>
+            <div style="float:left;width:70%;padding-top:15px">
+                <div style="padding-left:10px;font-weight:bold">
+                    Total B2c Users
+                </div>
+                <div style="padding-top:5px">
+                    <div style="float:left;width:100%;padding-left:10px;">Active</div>
+                </div>
+                <div style="padding-top:5px">
+                    <div style="float:left;width:100%;padding-left:10px;">118</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3" style="background-color:#ffffff;">
+        <div style="height:100px;border-radius:8px;color:#ffffff" class="dashboardBox">
+            <div style="padding:10px;font-weight:bold">Total Confirmed Flight Bookings (Cash)</div>
+            <div>
+                <div style="float:left;width:60%;padding-left:10px">Last 30 Days</div>
+                <div style="float:right;width:40%;text-align:center">Today</div>
+            </div>
+            <div>
+                <div style="float:left;width:60%;padding-left:10px">20</div>
+                <div style="float:right;width:40%;text-align:center">5</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3" style="background-color:#ffffff">
+        <div style="height:100px;border-radius:8px;color:#ffffff" class="dashboardBox">
+            <div style="padding:10px;font-weight:bold">Total Confirmed Flight Bookings (Credit)</div>
+            <div>
+                <div style="float:left;width:60%;padding-left:10px">Last 30 Days</div>
+                <div style="float:right;width:40%;text-align:center">Today</div>
+            </div>
+            <div>
+                <div style="float:left;width:60%;padding-left:10px">20</div>
+                <div style="float:right;width:40%;text-align:center">5</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12" style="height:15px"></div>
+
+
+    <div class="col-md-3" style="background-color:#ffffff;">
+        <div style="height:100px;border-radius:8px;color:#ffffff" class="dashboardBox">
+            <div style="padding:10px;font-weight:bold">Total Confirmed Hotel Bookings (Cash)</div>
+            <div>
+                <div style="float:left;width:60%;padding-left:10px">Last 30 Days</div>
+                <div style="float:right;width:40%;text-align:center">Today</div>
+            </div>
+            <div>
+                <div style="float:left;width:60%;padding-left:10px">20</div>
+                <div style="float:right;width:40%;text-align:center">5</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3" style="background-color:#ffffff">
+        <div style="height:100px;border-radius:8px;color:#ffffff" class="dashboardBox">
+            <div style="padding:10px;font-weight:bold">Total Confirmed Hotel Bookings (Credit)</div>
+            <div>
+                <div style="float:left;width:60%;padding-left:10px">Last 30 Days</div>
+                <div style="float:right;width:40%;text-align:center">Today</div>
+            </div>
+            <div>
+                <div style="float:left;width:60%;padding-left:10px">20</div>
+                <div style="float:right;width:40%;text-align:center">5</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3" style="background-color:#ffffff;">
+        <div style="height:100px;border-radius:8px;color:#ffffff" class="dashboardBox">
+            <div style="float:left;width:20%;text-align: center;font-size: 60px;padding-top: 2px;">
+                <span class="fa fa-dollar"></span>
+            </div>
+            <div style="float:left;width:80%;padding-top:15px">
+                <div>
+                    <div style="float:left;width:60%;padding-left:10px;font-weight:bold">Net Payable</div>
+                    <div style="float:right;width:40%;text-align:center">Today</div>
+                </div>
+                <div style="padding-top:5px">
+                    <div style="float:left;width:60%;padding-left:10px;">20000.00</div>
+                    <div style="float:right;width:40%;text-align:center">5000.00</div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3" style="background-color:#ffffff;">
+        <div style="height:100px;border-radius:8px;color:#ffffff" class="dashboardBox">
+            <div style="float:left;width:20%;text-align: center;font-size: 60px;padding-top: 2px;">
+                <span class="fa fa-dollar"></span>
+            </div>
+            <div style="float:left;width:80%;padding-top:15px">
+                <div>
+                    <div style="float:left;width:60%;padding-left:10px;font-weight:bold">Net Receivable</div>
+                    <div style="float:right;width:40%;text-align:center">Today</div>
+                </div>
+                <div style="padding-top:5px">
+                    <div style="float:left;width:60%;padding-left:10px;">20000.00</div>
+                    <div style="float:right;width:40%;text-align:center">5000.00</div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12" style="height:15px"></div>
+
+    <div class="col-md-3" style="background-color:#ffffff;">
+        <div style="height:100px;border-radius:8px;color:#ffffff" class="dashboardBox">
+            <div style="padding:10px;font-weight:bold">Hotel Booking Cancelled</div>
+            <div>
+                <div style="float:left;width:60%;padding-left:10px">Last 30 Days</div>
+                <div style="float:right;width:40%;text-align:center">Today</div>
+            </div>
+            <div>
+                <div style="float:left;width:60%;padding-left:10px">20</div>
+                <div style="float:right;width:40%;text-align:center">5</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3" style="background-color:#ffffff">
+        <div style="height:100px;border-radius:8px;color:#ffffff" class="dashboardBox">
+            <div style="padding:10px;font-weight:bold">Hotel Bookings Time Limit</div>
+            <div>
+                <div style="float:left;width:60%;padding-left:10px">Last 30 Days</div>
+                <div style="float:right;width:40%;text-align:center">Today</div>
+            </div>
+            <div>
+                <div style="float:left;width:60%;padding-left:10px">20</div>
+                <div style="float:right;width:40%;text-align:center">5</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3" style="background-color:#ffffff">
+        <div style="height:100px;border-radius:8px;color:#ffffff" class="dashboardBox">
+            <div style="padding:10px;font-weight:bold">Air PNR Time Limit</div>
+            <div>
+                <div style="float:left;width:60%;padding-left:10px">Last 30 Days</div>
+                <div style="float:right;width:40%;text-align:center">Today</div>
+            </div>
+            <div>
+                <div style="float:left;width:60%;padding-left:10px">20</div>
+                <div style="float:right;width:40%;text-align:center">5</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3" style="background-color:#ffffff;">
+        <div style="height:100px;border-radius:8px;color:#ffffff" class="dashboardBox">
+            <div style="padding:10px;font-weight:bold">Flight Hold PNR</div>
+            <div>
+                <div style="float:left;width:60%;padding-left:10px">Last 30 Days</div>
+                <div style="float:right;width:40%;text-align:center">Today</div>
+            </div>
+            <div>
+                <div style="float:left;width:60%;padding-left:10px">20</div>
+                <div style="float:right;width:40%;text-align:center">5</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12" style="height:15px"></div>
+
+    <div class="col-md-3" style="background-color:#ffffff">
+        <div style="height:100px;border-radius:8px;color:#ffffff" class="dashboardBox">
+            <div style="padding:10px;font-weight:bold">Hotel Hold Booking Queues</div>
+            <div>
+                <div style="float:left;width:60%;padding-left:10px">Last 30 Days</div>
+                <div style="float:right;width:40%;text-align:center">Today</div>
+            </div>
+            <div>
+                <div style="float:left;width:60%;padding-left:10px">20</div>
+                <div style="float:right;width:40%;text-align:center">5</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3" style="background-color:#ffffff;">
+        <div style="height:100px;border-radius:8px;color:#ffffff" class="dashboardBox">
+            <div style="padding:10px;font-weight:bold">Change Req Flight</div>
+            <div>
+                <div style="float:left;width:60%;padding-left:10px">Last 30 Days</div>
+                <div style="float:right;width:40%;text-align:center">Today</div>
+            </div>
+            <div>
+                <div style="float:left;width:60%;padding-left:10px">20</div>
+                <div style="float:right;width:40%;text-align:center">5</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3" style="background-color:#ffffff;">
+        <div style="height:100px;border-radius:8px;color:#ffffff" class="dashboardBox">
+            <div style="float:left;width:20%;text-align: center;font-size: 60px;padding-top: 2px;">
+                <span class="fa fa-dollar"></span>
+            </div>
+            <div style="float:left;width:80%;padding-top:15px">
+                <div>
+                    <div style="padding-left:10px;font-weight:bold">Net Receivable Ticket Refund</div>
+                </div>
+                <div style="padding-top:5px">
+                    <div style="padding-left:10px;font-weight:bold">Amount 20000.00</div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3" style="background-color:#ffffff;">
+        <div style="height:100px;border-radius:8px;color:#ffffff" class="dashboardBox">
+            <div style="float:left;width:20%;text-align: center;font-size: 60px;padding-top: 2px;">
+                <span class="fa fa-dollar"></span>
+            </div>
+            <div style="float:left;width:80%;padding-top:15px">
+                <div>
+                    <div style="padding-left:10px;font-weight:bold">Net Receivable Hotel Refund</div>
+                </div>
+                <div style="padding-top:5px">
+                    <div style="padding-left:10px;font-weight:bold">Amount 20000.00</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,610 @@
+@using ALNASA.PORTAL.Common;
+@*@using ALNASA.PORTAL.UI.Resources;*@
+@using ALNASA.PORTAL.BOL.Admin;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+
+
+}
+
+@using (Ajax.BeginForm("Save", "ShowFlight", options))
+{
+    <link href="~/Content/portal/css/customDefault.css" rel="stylesheet" />
+    <script>
+window.API_BASE_URL = '@System.Configuration.ConfigurationManager.AppSettings["ApiBaseUrl"]';
+    </script>
+    <style type="text/css">
+        .btn-tab:hover {
+            background-color: #034ea8;
+        }
+    </style>
+    <main id="content" style="border:2px solid #ffb100">
+        <!-- ========== HERO ========== -->
+        <div class="container-fluid" style="background-repeat: no-repeat; background-size: cover; background-position: center center; height:600px; /*filter: blur(5px); -webkit-filter: blur(5px); */ margin: 0 auto; margin-top: 140px; background-position-y: 0px;">
+        </div>
+        <div id="slider">
+            <figure>
+                <img class="img-responsive" src="~/Content/portal/img/sliders/CS9.jpg" alt="Hajirides.com" style="height:600px;" title="Hajirides.com" />
+                <img class="img-responsive" src="~/Content/portal/img/sliders/s3.jpg" alt="Hajirides.com" style="height:600px;" title="Hajirides.com" />
+                <img class="img-responsive" src="~/Content/portal/img/sliders/CS12.jpg" alt="Hajirides.com" style="height:600px;" title="Hajirides.com" />
+                <img class="img-responsive" src="~/Content/portal/img/sliders/CS7.jpg" alt="Hajirides.com" style="height:600px;" title="Hajirides.com" />
+                <img class="img-responsive" src="~/Content/portal/img/sliders/CS13.jpg" alt="Hajirides.com" style="height:600px;" title="Hajirides.com" />
+            </figure>
+
+        </div>
+        <div class="backimg" style="border:0px solid #ffb100;">
+            <div class="backblur">
+                <div class="container">
+                    <div class="row m-t-30">
+                        <div class="col-md-12">
+                            <!-- Nav tabs -->
+                            <div class="tab">
+                                <!-- Nav tabs -->
+                                <ul class="nav nav-tabs tabstab" id="umratab" role="tablist">
+                                    <li class="nav-item" role="presentation">
+                                        <a href="#hotel" class="nav-link active " role="tab" data-toggle="tab" aria-expanded="true">
+                                            <i class="fa fa-building"></i>
+                                            <span>Hotel</span>
+                                        </a>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <a href="#flight" class="nav-link" role="tab" data-toggle="tab" aria-expanded="false">
+                                            <i class="fa fa-plane"></i>
+                                            <span>Flight</span>
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <div class="tab-content hero-tab-pane">
+                                @*<%-- flight started--%>*@
+                                <div class="tab-pane" id="flight" role="tabpanel" aria-labelledby="flight-tab">
+                                    <!-- Search Jobs Form -->
+                                    <div>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <button id="btnOneWay" type="button" class="btn-tab flytbtn" style="color:#ffffff;padding:0px 10px;font-weight:bold;background-color:#034ea8">
+                                                    <span>One Way</span>
+                                                </button>
+                                                <button id="btnRoundTrip" type="button" class="btn-tab flytbtn" style="color:#ffffff;padding:0px 10px;font-weight:bold;margin-left:10px">
+                                                    <span>Round Trip</span>
+                                                </button>
+                                                <button id="btnMultiCity" type="button" class="btn-tab flytbtn" style="color:#ffffff;padding:0px 10px;font-weight:bold;margin-left:10px">
+                                                    <span>Multi City</span>
+                                                </button>
+                                            </div>
+                                            <div id="divOneWayRoundTrip" style="margin-top:10px">
+                                                <div class="row">
+                                                    <div class="col-md-3">From</div>
+                                                    <div class="col-md-3">To</div>
+                                                    <div class="col-md-3">Departure</div>
+                                                    <div class="col-md-3">Return</div>
+                                                </div>
+                                                <div class="row" style="margin-top:5px">
+                                                    <div class="col-md-3">
+                                                        <input class="form-control" id="txtFromCity1" maxlength="50" type="text" value="" />
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <input class="form-control" id="txtToCity1" maxlength="20" type="text" value="" />
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <input class="form-control" id="txtDepartureDate1" maxlength="20" type="text" value="" readonly />
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <input class="form-control" id="txtReturnDate1" maxlength="20" type="text" value="" readonly disabled="disabled" />
+                                                    </div>
+                                                </div>
+                                                <div class="row" style="margin-top:20px">
+                                                    <div class="col-md-3">Travellers</div>
+                                                    <div class="col-md-3"></div>
+                                                    <div class="col-md-3">Class</div>
+                                                    <div class="col-md-3">Flight Type</div>
+                                                </div>
+                                                <div class="row" style="margin-top:5px">
+                                                    <div class="col-md-3">
+                                                        <select class="form-control" id="cmbTravellers1" name="cmbTravellers1"></select>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <button id="btnSearchFlights1" type="button" class="btn btn-warning" style="width:100%;color:#ffffff;padding:0px;font-weight:bold">
+                                                            <span class="glyphicon glyphicon-search"></span>
+                                                            <span>Search</span>
+                                                        </button>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <select class="form-control" id="cmbClass1" name="cmbClass1"></select>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <select class="form-control" id="cmbFlightType1" name="cmbFlightType1"></select>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div id="divMultiCity" style="margin-top:10px;display:none">
+                                                <div class="row">
+                                                    <div class="col-md-3">From</div>
+                                                    <div class="col-md-3">To</div>
+                                                    <div class="col-md-3">Departure</div>
+                                                    <div class="col-md-3">Class</div>
+                                                </div>
+                                                <div class="row" style="margin-top:5px">
+                                                    <div class="col-md-3">
+                                                        <input class="form-control" id="txtFromCity2" maxlength="50" type="text" value="" />
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <input class="form-control" id="txtToCity2" maxlength="20" type="text" value="" />
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <input class="form-control" id="txtDepartureDate2" maxlength="20" type="text" value="" readonly />
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <select class="form-control" id="cmbClass2" name="cmbClass2"></select>
+                                                    </div>
+                                                </div>
+                                                <div class="row" style="margin-top:20px">
+                                                    <div class="col-md-3">From</div>
+                                                    <div class="col-md-3">To</div>
+                                                    <div class="col-md-3">Departure</div>
+                                                    <div class="col-md-3">Flight Type</div>
+                                                </div>
+                                                <div class="row" style="margin-top:5px">
+                                                    <div class="col-md-3">
+                                                        <input class="form-control" id="txtFromCity3" maxlength="50" type="text" value="" />
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <input class="form-control" id="txtToCity3" maxlength="20" type="text" value="" />
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <input class="form-control" id="txtDepartureDate3" maxlength="20" type="text" value="" readonly />
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <select class="form-control" id="cmbFlightType2" name="cmbFlightType2"></select>
+                                                    </div>
+                                                </div>
+                                                <div class="row" style="margin-top:20px">
+                                                    <div class="col-md-3">Travellers</div>
+                                                    <div class="col-md-9"></div>
+                                                </div>
+                                                <div class="row" style="margin-top:5px">
+                                                    <div class="col-md-3">
+                                                        <select class="form-control" id="cmbTravellers2" name="cmbTravellers2"></select>
+                                                        <span class="error" id="errorTravellers2" style="display:none">Please select number of travelers</span>
+                                                    </div>
+                                                    <div class="col-md-3">
+                                                        <button id="btnSearchFlights2" type="button" class="btn btn-warning" style="width:100%;color:#ffffff;padding:0px;font-weight:bold">
+                                                            <span class="glyphicon glyphicon-search"></span>
+                                                            <span>Search</span>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <!-- End Search Jobs Form -->
+                                    </div>
+                                </div>
+                                @*<%-- flight ended--%>*@
+                                @*<%--hotel started--%>*@
+                                <div class="tab-pane active" id="hotel">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-3">Going to</div>
+                                            <div class="col-md-3">Check-in</div>
+                                            <div class="col-md-3">Check-out</div>
+                                            <div class="col-md-3">Nights</div>
+                                        </div>
+                                        <div class="row" style="margin-top:5px">
+                                            <div class="col-md-3">
+                                                <input class="form-control" id="txtGoingTo" maxlength="50" type="text" value="" />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <input class="form-control" id="txtCheckIn" maxlength="20" type="text" value="" readonly />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <input class="form-control" id="txtCheckOut" maxlength="20" type="text" value="" readonly />
+                                            </div>
+                                            <div class="col-md-3">
+                                                <input class="form-control" id="txtNoofNights" maxlength="20" type="text" value="0" autocomplete="off" />
+                                            </div>
+                                        </div>
+                                        <div class="row" style="margin-top:20px">
+                                            <div class="col-md-3">Room</div>
+                                            <div class="col-md-6">Nationality</div>
+                                            <div class="col-md-3"></div>
+                                        </div>
+                                        <div class="row" style="margin-top:5px">
+                                            <div class="col-md-3">
+                                                <select class="form-control" id="cmbRooms" name="cmbRooms"></select>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <select class="form-control" id="cmbNationality" name="cmbNationality"></select>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <button id="btnSearchHotels" type="button" class="btn btn-warning" style="width:100%;color:#ffffff;padding:0px;font-weight:bold">
+                                                    <span class="glyphicon glyphicon-search"></span>
+                                                    <span>Search</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                @*<%--hotel ended--%>*@
+                            </div>
+                        </div>
+                        <!--end panel body-->
+                    </div>
+                    <!--end tabs-->
+                </div>
+            </div>
+        </div>
+        <div class="boddyy" style="padding: 0">
+            <div class="country123">
+                <div class="container">
+                    <!-- /.section title start-->
+                    <div class="owl-carousel owl-theme">
+                        <div class="item row">
+                            <div class="col-md-3 col-sm-6 col-12">
+                                <div class="our-team">
+                                    <img src="./upload/admindoc/package/gallery/85ad7be5cfd1c186b50fb0e690d7e187.jpg" alt="">
+
+                                    <div class="team-content">
+                                        <h3 class="title">SALAAM UMRAH</h3>
+                                        <span class="post">From <i class="fa fa-inr">71000 /- Per Person*</i></span>
+                                        <ul class="social-links">
+                                            <li>
+                                                <a href="#">
+                                                    <button class="btn btn-danger" style="padding-top: 3px; padding-bottom: 2px">Book now</button>
+                                                </a>
+                                            </li>
+                                        </ul>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3 col-sm-6 col-12">
+                                <div class="our-team">
+                                    <img src="upload/admindoc/package/gallery/deaa332f5d0200a48be64b426d4f89c1.jpg" alt="">
+
+                                    <div class="team-content">
+                                        <h3 class="title">RAJAB UMRAH</h3>
+                                        <span class="post">From <i class="fa fa-inr">68786 /- Per Person*</i></span>
+                                        <ul class="social-links">
+                                            <li>
+                                                <a href="#">
+                                                    <button class="btn btn-danger" style="padding-top: 3px; padding-bottom: 2px">Book now</button>
+                                                </a>
+                                            </li>
+                                        </ul>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <section class="banner4">
+                    <div class="top-destination-images">
+                        <div class="section-title text-center">
+                            <!-- section title start-->
+                            <h2>Trending Destination</h2>
+                        </div>
+                        <div class="p-r-20 p-l-20">
+                            <div class="row m-b-20">
+                                <div class="col-md-4">
+                                    <div class="our-team-destionation">
+                                        <img src="~/Content/portal/img/banners/aquaventure-parmk.jpg" alt="">
+                                        <div class="team-content">
+                                            <h3 class="title">Jeddah Quarantine Package</h3>
+
+                                            <ul class="social-links">
+                                                <li><a href="HotelsJeddah.aspx" class="btn btn-jrny">View Package</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="our-team-destionation">
+                                        <img src="~/Content/portal/img/banners/mumbai.jpg" alt="">
+                                        <div class="team-content">
+                                            <h3 class="title">Medinah Quarentine Packages</h3>
+
+                                            <ul class="social-links">
+                                                <li><a href="HotelsMedinah.aspx" class="btn btn-jrny">View Package</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="our-team-destionation">
+                                        <img src="~/Content/portal/img/banners/singapore.jpg" alt="">
+                                        <div class="team-content" style="position: absolute; right: 30px;">
+                                            <h3 class="title">Riyadh Quarentine Packages</h3>
+
+                                            <ul class="social-links">
+                                                <li><a href="HotelsRiyadh.aspx" class="btn btn-jrny">View Package</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="our-team-destionation">
+                                        <img src="~/Content/portal/img/banners/new-york.jpg" alt="" />
+                                        <div class="team-content">
+                                            <h3 class="title">Dammam Quarentine Packages</h3>
+
+                                            <ul class="social-links">
+                                                <li><a href="HotelsDammam.aspx" class="btn btn-jrny">View Package</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="our-team-destionation">
+                                        <img src="~/Content/portal/img/banners/amsterdam.jpg" alt="">
+                                        <div class="team-content">
+                                            <h3 class="title">Al Qasim</h3>
+
+                                            <ul class="social-links">
+                                                <li><a href="HotelsAlQasim.aspx">View Package</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+    <script id="tab-renderer">
+        $(document).ready(function () {
+            $('ul li a').click(function () {
+                $('li a').removeClass("active");
+                $(this).addClass("active");
+            });
+        });
+    </script>
+    <!--Start of Tawk.to Script-->
+    <script type="text/javascript">
+        var Tawk_API = Tawk_API || {}, Tawk_LoadStart = new Date();
+        (function () {
+            var s1 = document.createElement("script"), s0 = document.getElementsByTagName("script")[0];
+            s1.async = true;
+            s1.src = 'https://embed.tawk.to/617f83d7f7c0440a5920df76/1fjd1m0s8';
+            s1.charset = 'UTF-8';
+            s1.setAttribute('crossorigin', '*');
+            s0.parentNode.insertBefore(s1, s0);
+        })();
+    </script>
+    <!--End of Tawk.to Script-->
+    <!-- GetButton.io widget -->
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+    <script type="text/javascript">
+        (function () {
+            var options = {
+                whatsapp: "+966555534802", // WhatsApp number
+                call_to_action: "Message us", // Call to action
+                position: "left", // Position may be 'right' or 'left'
+            };
+            var proto = document.location.protocol, host = "getbutton.io", url = proto + "//static." + host;
+            var s = document.createElement('script'); s.type = 'text/javascript'; s.async = true; s.src = url + '/widget-send-button/js/init.js';
+            s.onload = function () { WhWidgetSendButton.init(host, proto, options); };
+            var x = document.getElementsByTagName('script')[0]; x.parentNode.insertBefore(s, x);
+        })();
+    </script>
+    <!-- /GetButton.io widget -->
+    @*Hotels*@
+    <script type="text/javascript">
+    $(document).ready(function () {
+        var lstRooms = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Rooms)));
+        var lstNationalities = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Nationalities)));
+
+        $("#cmbRooms").select2({
+            data: lstRooms,
+            width: "100%"
+        });
+        $("#cmbRooms").val("0").trigger("change");
+
+        $("#cmbNationality").select2({
+            data: lstNationalities,
+            width: "100%"
+        });
+        $("#cmbNationality").val("0").trigger("change");
+
+        $("#txtCheckIn").css("backgroundColor", "#ffffff");
+        $("#txtCheckOut").css("backgroundColor", "#ffffff");
+        $("#txtCheckIn").datepicker({
+            dateFormat: "dd/mm/yy",
+            changeMonth: true,
+            changeYear: true,
+        });
+        $("#txtCheckOut").datepicker({
+            dateFormat: "dd/mm/yy",
+            changeMonth: true,
+            changeYear: true,
+        });
+    });
+    </script>
+    @*Flights oneway round trip*@
+    <script type="text/javascript">
+    $(document).ready(function () {
+        var lstClassTypes = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ClassTypes)));
+        var lstFlightTypes = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.FlightTypes)));
+         $("#cmbClass1").select2({
+            data: lstClassTypes,
+            width: "100%"
+        });
+         $("#cmbClass1").val("0").trigger("change");
+
+         $("#cmbFlightType1").select2({
+            data: lstFlightTypes,
+            width: "100%"
+        });
+         $("#cmbFlightType1").val("0").trigger("change");
+
+         $("#txtDepartureDate1").css("backgroundColor", "#ffffff");
+         $("#txtReturnDate1").css("backgroundColor", "#ffffff");
+         $("#txtDepartureDate1").datepicker({
+             dateFormat: "dd/mm/yy",
+             changeMonth: true,
+             changeYear: true,
+         });
+         $("#txtReturnDate1").datepicker({
+             dateFormat: "dd/mm/yy",
+             changeMonth: true,
+             changeYear: true,
+         });
+
+        //btnOneWay btnRoundTrip btnMultiCity
+
+         $("#btnOneWay").on("click", function () {
+             $("#divOneWayRoundTrip").show();
+             $("#divMultiCity").hide();
+             $("#txtReturnDate1").attr("disabled", "disabled");
+
+             $("#btnOneWay").css("backgroundColor", "#034ea8");
+             $("#btnRoundTrip").css("backgroundColor", "#00bcd4");
+             $("#btnMultiCity").css("backgroundColor", "#00bcd4");
+         });
+
+         $("#btnRoundTrip").on("click", function () {
+             $("#divOneWayRoundTrip").show();
+             $("#divMultiCity").hide();
+             $("#txtReturnDate1").removeAttr("disabled");
+
+             $("#btnOneWay").css("backgroundColor", "#00bcd4");
+             $("#btnRoundTrip").css("backgroundColor", "#034ea8");
+             $("#btnMultiCity").css("backgroundColor", "#00bcd4");
+         });
+
+         $("#btnMultiCity").on("click", function () {
+             $("#divOneWayRoundTrip").hide();
+             $("#divMultiCity").show();
+
+             $("#btnOneWay").css("backgroundColor", "#00bcd4");
+             $("#btnRoundTrip").css("backgroundColor", "#00bcd4");
+             $("#btnMultiCity").css("backgroundColor", "#034ea8");
+         });
+    });
+    </script>
+
+    @*Flights multi city*@
+    <script type="text/javascript">
+    $(document).ready(function () {
+        var lstClassTypes = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ClassTypes)));
+        var lstFlightTypes = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.FlightTypes)));
+        var lstTravellers = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Travellers)));
+
+         $("#cmbClass2").select2({
+            data: lstClassTypes,
+            width: "100%"
+        });
+         $("#cmbClass2").val("0").trigger("change");
+
+         $("#cmbFlightType2").select2({
+            data: lstFlightTypes,
+            width: "100%"
+        });
+         $("#cmbFlightType2").val("0").trigger("change");
+
+         $("#cmbTravellers2").select2({
+            data: lstTravellers,
+            width: "100%"
+        });
+         $("#cmbTravellers2").val("0").trigger("change");
+
+         $("#txtDepartureDate2").css("backgroundColor", "#ffffff");
+         $("#txtDepartureDate3").css("backgroundColor", "#ffffff");
+         $("#txtDepartureDate2").datepicker({
+             dateFormat: "dd/mm/yy",
+             changeMonth: true,
+             changeYear: true,
+         });
+         $("#txtDepartureDate3").datepicker({
+             dateFormat: "dd/mm/yy",
+             changeMonth: true,
+             changeYear: true,
+         });
+    });
+    </script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $("#btnSearchFlights2").on("click", function () {
+                let isValid = true;
+                const segments = [
+                    {
+                        fromCity: $("#txtFromCity2").val().trim(),
+                        toCity: $("#txtToCity2").val().trim(),
+                        departureDate: $("#txtDepartureDate2").val().trim()
+                    },
+                    {
+                        fromCity: $("#txtFromCity3").val().trim(),
+                        toCity: $("#txtToCity3").val().trim(),
+                        departureDate: $("#txtDepartureDate3").val().trim()
+                    }
+                ];
+
+                const classSelection = $("#cmbClass2").val().trim();
+                const flightType = $("#cmbFlightType2").val().trim();
+                const travelers = $("#cmbTravellers2").val();
+
+                // Validate segments
+                segments.forEach((segment, index) => {
+                    if (!segment.fromCity) {
+                        $(`#errorFromCity${index + 2}`).show();
+                        isValid = false;
+                    }
+                    if (!segment.toCity) {
+                        $(`#errorToCity${index + 2}`).show();
+                        isValid = false;
+                    }
+                    if (!segment.departureDate) {
+                        $(`#errorDepartureDate${index + 2}`).show();
+                        isValid = false;
+                    }
+                });
+
+                // Validate other fields
+                if (!classSelection || classSelection === "0") {
+                    $("#errorClass2").show();
+                    isValid = false;
+                }
+                if (!flightType || flightType === "0") {
+                    $("#errorFlightType2").show();
+                    isValid = false;
+                }
+                if (!travelers || travelers === "0") {
+                    $("#errorTravellers2").show();
+                    isValid = false;
+                }
+
+                if (isValid) {
+                    const searchParams = {
+                        segments: segments,
+                        classSelection: classSelection,
+                        flightType: flightType,
+                        totalAdults: parseInt(travelers) || 1,
+                        totalChildren: 0,
+                        totalInfants: 0
+                    };
+
+                    postFlightSearchRequest(searchParams);
+                } else {
+                    showSnackbar("Please fill in all required fields for multi-city search");
+                }
+            });
+        });
+    </script>
+}

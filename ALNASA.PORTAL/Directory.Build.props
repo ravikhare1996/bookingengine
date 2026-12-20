@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <EnableUnsafeBinaryFormatterSerialization>false</EnableUnsafeBinaryFormatterSerialization>
+    <NoWarn>$(NoWarn);CS0168;CS0219;CS0414;CS0618;CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8625;CS8981;CA1416</NoWarn>
+  </PropertyGroup>
+</Project>

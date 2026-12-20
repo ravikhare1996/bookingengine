@@ -1,0 +1,9 @@
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const lifecycle=JSON.parse(fs.readFileSync(path.join(root,'output/Flight-Test-Lifecycle.postman_collection.json'),'utf8'));
+const auth=lifecycle.item[0];
+const verification={name:'Verify existing Non-LCC ticket — read only',request:{method:'POST',auth:{type:'bearer',bearer:[{key:'token',value:'{{apiBearerToken}}',type:'string'}]},header:[{key:'Content-Type',value:'application/json'}],url:'{{apiBase}}/SyncBooking',body:{mode:'raw',raw:'{"TokenId":"session:{{traceId}}","TraceId":"{{traceId}}","PNR":"{{pnr}}","BookingId":"{{bookingId}}"}'}},event:[{listen:'prerequest',script:{type:'text/javascript',exec:["if(pm.collectionVariables.get('verifiedTest')!=='true'){pm.execution.skipRequest();pm.execution.setNextRequest(null);}"]}},{listen:'test',script:{type:'text/javascript',exec:["const d=pm.response.json();pm.test('Final Non-LCC booking details verified',()=>{pm.response.to.have.status(200);pm.expect(d.bookingState).to.eql('Ticketed');const f=d.data.flightItinerary;pm.expect(f.isLCC).to.eql(false);pm.expect(f.passenger.length).to.be.above(0);pm.expect(f.passenger.every(p=>p.ticket&&p.ticket.ticketNumber)).to.eql(true);});pm.execution.setNextRequest(null);"]}}]};
+const variables={apiBase:'http://localhost:5248/api/Flight',apiBearerToken:'',traceId:'c5cd80f1-95c3-4528-b630-2b5cb5ab894e',pnr:'9PLQCD',bookingId:'2216905'};
+fs.writeFileSync(path.join(root,'output/NonLCC-Verify-Existing.postman_collection.json'),JSON.stringify({info:{name:'Non-LCC existing ticket verification — no Book or Ticket mutation',schema:'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},variable:Object.entries(variables).map(([key,value])=>({key,value,type:'string'})),item:[auth,verification]},null,2));
+console.log('Created read-only Non-LCC verification collection');

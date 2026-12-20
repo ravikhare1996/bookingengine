@@ -1,0 +1,159 @@
+@model ALNASA.PORTAL.BOL.Portal.tHotelRooms
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+}
+@*<script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>*@
+@using (Ajax.BeginForm("Save", "HotelRoom", options))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.HotelRoomId)
+    <div class="form-horizontal" style="padding-top:15px">
+        <div class="form-group" >
+            @Html.RawLabelFor(model => model.HotelId, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.HotelId, new { htmlAttributes = new { @class = "form-control",dataList=ViewBag.Hotels } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.HotelId, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.RoomTypeId, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.RoomTypeId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.RoomTypes } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.RoomTypeId, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.RoomAvailabilityTypeId, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.RoomAvailabilityTypeId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.RoomAvailabilityTypes } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.RoomAvailabilityTypeId, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.FromDate, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.FromDate, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.FromDate, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.ToDate, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.ToDate, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.ToDate, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.NoOfRooms, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.NoOfRooms, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.NoOfRooms, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-5">
+                <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                    <span class="glyphicon glyphicon-floppy-disk"> </span>
+                    <span>@Common.Save</span>
+                </button>
+                @if (Model.HotelRoomId > 0)
+                {
+                    <button id="btnDelete" type="submit" class="btn btn-primary btnMinWidth">
+                        <span class="glyphicon glyphicon-trash"> </span>
+                        <span>@Common.Delete</span>
+                    </button>
+                }
+                <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-refresh"></span>
+                    <span>@Common.Reset</span>
+                </button>
+                <button id="btnBack" type="button" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-arrow-@Common.Left"></span>
+                    <span>@Common.Back</span>
+                </button>
+            </div>
+        </div>
+    </div>
+}
+<script type="text/javascript">
+    function OnSuccessSave(data) {
+        var queryResult=$.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("HotelRoomGrid");
+            $.common.selectTab("divHotelRoomList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+        }
+        else {
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            //$.common.confirm("Comfirm Message", queryResult.ErrorDesc,null,null,"yes","no");
+        }
+    }
+
+    function OnSuccessDelete(data) {
+        var queryResult = $.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("HotelRoomGrid");
+            $.common.selectTab("divHotelRoomList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataDeleted");
+        }
+        else {
+            $('form').attr("action", "/HotelRoom/Save");
+            $('form').attr("data-ajax-success", "OnSuccessSave");
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+        }
+    }
+
+    $("#btnDelete").on("click", function () {
+        $('form').attr("action", "/HotelRoom/Delete/@Model.HotelRoomId");
+        $('form').attr("data-ajax-success", "OnSuccessDelete");
+    });
+
+    $("#btnBack").on("click", function () {
+        currentTabIndex = 0;
+        $.common.selectTab("divHotelRoomList");
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    if ($("#hidPermission").val().split('')[3] == "0") {
+        $("#btnDelete").hide();
+    }
+
+    if ("@Model.HotelRoomId" != "0") {
+        if ($("#hidPermission").val().split('')[2] == "0") {
+            $("#btnsubmit").hide();
+            $("#btnReset").hide();
+            $.common.ViewMode("divAddHotelRoom");
+        }
+    }
+</script>

@@ -1,0 +1,16 @@
+@{
+    Layout = null;
+    var apiBase = (System.Configuration.ConfigurationManager.AppSettings["HotelApiBaseUrl"] ?? "/api/").TrimEnd('/') + "/";
+}
+<link rel="stylesheet" href="@Url.Content("~/Content/app/css/hotelReports.css")" />
+<section class="hr-report" data-report="booking" data-api="@apiBase" aria-label="Hotel booking details report">
+    <header class="hr-heading"><div><div class="hr-eyebrow">SEARCH / HOTEL OPERATIONS</div><h1>Hotel booking details</h1><p>Track reservations, guests and the booking audit trail in one place.</p></div><span class="hr-pill">Booking audit</span></header>
+    <div class="hr-message" data-ui="message" role="status" aria-live="polite" hidden></div>
+    <div class="hr-stats" data-ui="stats"></div>
+    <div class="hr-panel"><div class="hr-panel-title"><div><h2>Find bookings</h2><p>Filter by booking creation date, status or reference.</p></div></div>
+        <div class="hr-filters"><label>From<input type="date" data-ui="from" /></label><label>To<input type="date" data-ui="to" /></label><label>Status<select data-ui="status"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>VerifyPrice</option><option>Failed</option><option>Cancelled</option></select></label><label>City ID<input data-ui="city" type="number" min="1" placeholder="All cities" /></label><label class="hr-wide">Booking reference<input data-ui="search" placeholder="Reference, confirmation or trace" /></label><button type="button" class="hr-btn" data-ui="refresh">Load bookings</button></div>
+    </div>
+    <div class="hr-panel"><div class="hr-panel-title"><div><h2>Booking register</h2><p data-ui="resultInfo">Load bookings to see matching records.</p></div></div><div class="hr-table-wrap"><table class="hr-table"><thead><tr><th>Created</th><th>Booking reference</th><th>Confirmation</th><th>Hotel / lead guest</th><th>Amount</th><th>Status</th><th>Voucher</th><th>Details</th></tr></thead><tbody data-ui="rows"><tr><td colspan="8" class="hr-empty">Choose filters and load bookings.</td></tr></tbody></table></div></div>
+    <div class="hr-panel" data-ui="detail" hidden tabindex="-1" aria-label="Selected booking details"></div>
+</section>
+<script src="@Url.Content("~/Content/app/js/hotelReports.js")"></script>

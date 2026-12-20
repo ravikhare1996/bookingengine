@@ -1,0 +1,21 @@
+{
+  "EndUserIp": "103.120.179.213",
+  "TokenId": "b8464a62-94e5-4f9f-902b-9c4296d0ee02",
+  "AdultCount": 1,
+  "ChildCount": 0,
+  "InfantCount": 0,
+  "DirectFlight": false,
+  "OneStopFlight": false,
+  "JourneyType": 1,
+  "PreferredAirlines": null,
+  "Segments": [
+    {
+      "Origin": "del",
+      "Destination": "bom",
+      "FlightCabinClass": 1,
+      "PreferredDepartureTime": "2026-12-16T00:00:00",
+      "PreferredArrivalTime": "2026-12-16T00:00:00"
+    }
+  ],
+  "Sources": null
+}

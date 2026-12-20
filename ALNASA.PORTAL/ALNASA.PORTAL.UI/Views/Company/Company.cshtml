@@ -1,0 +1,60 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common;
+@{
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessTab";
+    options.LoadingElementDuration = 10;
+    options.UpdateTargetId = "divAddCompany";
+    options.InsertionMode = InsertionMode.Replace;
+
+}
+@*<script src="~/MVCGridHandler.axd/script.js"></script>*@
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs">
+            <li class="active"><a href="#divCompanyList" data-toggle="tab">@Common.ManageCompany</a></li>
+            <li>
+                <a href="#divAddCompany" data-toggle="tab">@Common.AddCompany</a>
+                @Ajax.ActionLink("New Company", "Add", "Company", options, htmlAttributes: new { id="newCompany", style="display:none" })
+            </li>
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divCompanyList">
+                @await Html.PartialAsync("~/Views/Company/List.cshtml")
+            </div>
+            <div class="tab-pane" id="divAddCompany"  style="margin-bottom:-14px">
+                
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<script type="text/javascript">
+    $('#divAddCompany').tab('show');
+    function OnSuccessEdit(data) {
+        $.common.selectTab("divAddCompany");
+    }
+
+    var currentTabIndex = 0;
+    $('.nav-tabs a[href="#divCompanyList"]').on("click", function (e) {
+        currentTabIndex = 0;
+    });
+
+    $('.nav-tabs a[href="#divAddCompany"]').on("click", function () {
+        if ($(this).parent().index() == 1 && currentTabIndex != 1) {
+            if ($("#divChartingLevel").length > 0) $("#divChartingLevel").remove();
+            $('#newCompany').trigger('click');
+        }
+        currentTabIndex = $(this).parent().index();
+    });
+
+    function OnSuccessTab()
+    {
+    }
+</script>

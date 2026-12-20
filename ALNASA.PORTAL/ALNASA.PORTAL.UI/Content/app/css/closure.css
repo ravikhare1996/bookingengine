@@ -1,0 +1,76 @@
+﻿.cssCanceled {
+    width:100%;
+    background-color:lightcoral;
+    border-radius:5px;
+    color:#000000;
+    font-weight:bold;
+    padding:2px 5px;
+    font-weight:bold;
+    text-align:center;
+}
+
+.cssCompleted {
+    width:100%;
+    background-color:lightgreen;
+    border-radius:5px;
+    color:#000000;
+    font-weight:bold;
+    padding:2px 5px;
+    font-weight:bold;
+    text-align:center;
+}
+
+.cssInitiated {
+    width:100%;
+    background-color:LightGrey;
+    border-radius:5px;
+    color:#000000;
+    font-weight:bold;
+    padding:2px 5px;
+    font-weight:bold;
+    text-align:center;
+}
+
+.cssPreparing {
+    width:100%;
+    background-color:LightGoldenrodYellow;
+    border-radius:5px;
+    color:#000000;
+    font-weight:bold;
+    padding:2px 5px;
+    font-weight:bold;
+    text-align:center;
+}
+
+.cssReady {
+    width:100%;
+    background-color:orange;
+    border-radius:5px;
+    color:#000000;
+    font-weight:bold;
+    padding:2px 5px;
+    font-weight:bold;
+    text-align:center;
+}
+
+.cssAppian {
+    width:100%;
+    background-color:lightskyblue;
+    border-radius:5px;
+    color:#000000;
+    font-weight:bold;
+    padding:2px 5px;
+    font-weight:bold;
+    text-align:center;
+}
+
+.cssHold {
+    width:100%;
+    background-color:LightPink;
+    border-radius:5px;
+    color:#000000;
+    font-weight:bold;
+    padding:2px 5px;
+    font-weight:bold;
+    text-align:center;
+}

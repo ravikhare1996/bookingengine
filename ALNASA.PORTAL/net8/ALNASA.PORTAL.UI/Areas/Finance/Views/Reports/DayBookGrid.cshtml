@@ -1,0 +1,11 @@
+@using ALNASA.PORTAL.Common;
+@using MVCGrid.Web;
+@await Html.PartialAsync("_MVCGridToolbar", new MVCGridToolbarModel()
+{
+    MVCGridName = "DayBookGrid",
+    PageSize = false,
+    ColumnVisibility = true,
+    Export = false,
+    GlobalSearch = false
+})
+@Html.MVCGrid("DayBookGrid", new { CompanyId = ViewBag.CompanyId, Language = ViewBag.Language })

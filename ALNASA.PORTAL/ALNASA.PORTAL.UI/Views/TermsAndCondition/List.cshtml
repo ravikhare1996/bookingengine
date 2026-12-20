@@ -1,0 +1,12 @@
+
+@using ALNASA.PORTAL.Common;
+@using MVCGrid.Web;
+@await Html.PartialAsync("_MVCGridToolbar", new MVCGridToolbarModel()
+{
+    MVCGridName = "TermsAndConditionGrid",
+    PageSize = true,
+    ColumnVisibility = true,
+    Export = false,
+    GlobalSearch = true
+})
+@Html.MVCGrid("TermsAndConditionGrid", new { ForId = ViewBag.ForId, Language = ViewBag.Language, Permissions = ViewBag.Permissions })

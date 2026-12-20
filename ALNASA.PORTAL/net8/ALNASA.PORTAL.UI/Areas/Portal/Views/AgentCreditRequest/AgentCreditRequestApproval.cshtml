@@ -1,0 +1,240 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common
+@using Microsoft.AspNetCore.Mvc.Rendering;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessTab";
+    options.LoadingElementDuration = 10;
+    options.UpdateTargetId = "divAddAgentCreditRequest";
+    options.InsertionMode = InsertionMode.Replace;
+
+    char[] permissions = Convert.ToString(ViewBag.Permissions).ToCharArray();
+}
+@*<script src="~/MVCGridHandler.axd/script.js"></script>*@
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs bar_tabs">
+            <li class="active"><a href="#divAgentCreditRequestList" data-toggle="tab">@Common_Portal.ManageAgentCreditRequest</a></li>
+            @if (permissions.Length >= 6 && permissions[5] == '1')
+            {
+                <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                    <button id="btnExportToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-excel-o"> </span>
+                    </button>
+                    <button id="btnExportToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-pdf-o"> </span>
+                    </button>
+                </div>
+            }
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divAgentCreditRequestList">
+                @await Html.PartialAsync("~/Areas/Portal/Views/AgentCreditRequest/ApprovalList.cshtml")
+            </div>
+            <div class="tab-pane" id="divAddAgentCreditRequest">
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <div id="divPopUp_ViewCreditRequest" style="z-index:99999;overflow-y:hidden;overflow-x:hidden;padding:0px">
+            <table cellpadding="0" cellspacing="0" style="width:100%;border:0px">
+                <tr>
+                    <td style="width:25%;font-size:0.01pt;height:2px;"></td>
+                    <td style="width:55%;font-size:0.01pt;height:2px;"></td>
+                    <td style="width:20%;font-size:0.01pt;height:2px;"></td>
+                </tr>
+                <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+                <tr>
+                    <td style="padding-left:5px;font-weight:bold;text-align:right;">@Labels_Portal.Date &nbsp;:&nbsp;&nbsp;</td>
+                    <td><input class="form-control" id="txtDate" maxlength="100" type="text" value="" readonly /></td>
+                </tr>
+                <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+                <tr>
+                    <td style="padding-left:5px;font-weight:bold;text-align:right">@Labels_Portal.Agent &nbsp;:&nbsp;&nbsp;</td>
+                    <td><input class="form-control" id="txtAgent" maxlength="100" type="text" value="" readonly /></td>
+                </tr>
+                <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+                <tr>
+                    <td style="padding-left:5px;font-weight:bold;text-align:right">@Labels_Portal.CreditTowards &nbsp;:&nbsp;&nbsp;</td>
+                    <td><input class="form-control" id="txtCreditTowards" maxlength="100" type="text" value="" readonly /></td>
+                </tr>
+                <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+                <tr>
+                    <td style="padding-left:5px;font-weight:bold;text-align:right">@Labels_Portal.CreditAmount &nbsp;:&nbsp;&nbsp;</td>
+                    <td><input class="form-control" id="txtCreditAmount" maxlength="100" type="text" value="" readonly /></td>
+                </tr>
+                <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+                <tr>
+                    <td style="padding-left:5px;font-weight:bold;text-align:right">@Labels_Portal.Description &nbsp;:&nbsp;&nbsp;</td>
+                    <td><input class="form-control" id="txtDescription" maxlength="100" type="text" value="" readonly /></td>
+                </tr>
+                <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+                <tr>
+                    <td style="padding-left:5px;font-weight:bold;text-align:right">Rejection Remarks&nbsp;:&nbsp;&nbsp;</td>
+                    <td><textarea class="form-control" id="txtRejectionRemarks" rows="4" cols="50" maxlength="500"></textarea></td>
+                </tr>
+                <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+                <tr>
+                    <td></td>
+                    <td>
+                        <button id="btnAcceptCRA" type="submit" class="btn btn-primary btnMinWidth">
+                            <span class="glyphicon glyphicon-ok"> </span>
+                            <span>@Common.Approve</span>
+                        </button>
+                        <button id="btnRejectRA" type="reset" class="btn btn-primary btnMinWidth">
+                            <span class="glyphicon glyphicon-remove"></span>
+                            <span>@Common.Reject</span>
+                        </button>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<script type="text/javascript">
+    $('#divAddAgentCreditRequest').tab('show');
+
+    $("#divPopUp_ViewCreditRequest").dialog({
+        autoOpen: false,
+        resizable: false,
+        closeOnEscape: true,
+        title: "View Credit Request",
+        width: 600,
+        height: 430,
+        modal: true,
+        open: function (event, ui) {
+            $("#divPopUp_AuditLog_Container").height($(this).parent().height());
+            //hide close button.
+            //$(this).parent().children().children('.ui-dialog-titlebar-close').hide();
+        },
+        close: function () {
+            $("#divPopUp_AuditLog_Container").html("");
+        }
+    });
+
+    $("#btnAcceptCRA").on("click", function () {
+        var query = { "crid": $.common.CRID, "statusId": 2, "RejectionRemarks": $("#txtRejectionRemarks").val() };
+        var url = "/Portal/Agent/UpdateCreditStatus";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                MVCGrid.reloadGrid("AgentCreditRequestApprovalGrid");
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Approved Successfully");
+                $("#divPopUp_ViewCreditRequest").dialog("close");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Error while getting Approving request");
+            }
+        }, true);
+    });
+
+    $("#btnRejectRA").on("click", function () {
+        var isValid = true;
+
+        if ($("#txtRejectionRemarks").val() == "") {
+            $("#txtRejectionRemarks").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+        if (!isValid) return;
+        var query = { "crid": $.common.CRID, "statusId": 3, "RejectionRemarks": $("#txtRejectionRemarks").val() };
+        var url = "/Portal/Agent/UpdateCreditStatus";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                MVCGrid.reloadGrid("AgentCreditRequestApprovalGrid");
+                $("#divPopUp_ViewCreditRequest").dialog("close");
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Rejected Successfully");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Error while getting Rejecting request");
+            }
+        }, true);
+    });
+    //txtDate txtAgent txtCreditTowards txtCreditAmount txtDescription
+    function fnApproveRejectRequest(crid)
+    {
+        $.common.CRID = crid;
+        var query = { "crid": crid };
+        var url = "/Portal/Agent/GetCreditRequest";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var data = queryResult.OtherData;
+                $("#txtDate").val(data.CreatedDate);
+                $("#txtAgent").val(data.AgentName);
+                $("#txtCreditTowards").val(data.CreditTowardsText);
+                $("#txtCreditAmount").val(parseFloat(data.CreditAmount).toFixed(2));
+                $("#txtDescription").val(data.Description);
+                $("#txtRejectionRemarks").val(data.RejectionRemarks);
+                if (data.Status.toLowerCase() == "pending") {
+                    $("#btnAcceptCRA").removeAttr("disabled");
+                    $("#btnRejectRA").removeAttr("disabled");
+                }
+                else {
+                    $("#btnAcceptCRA").attr("disabled", "disabled");
+                    $("#btnRejectRA").attr("disabled", "disabled");
+                }
+                $("#divPopUp_ViewCreditRequest").dialog("open");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Error while getting credit datas");
+            }
+        }, true);
+
+    }
+
+    function OnCompleteGridLoading(result) {
+        $(".bgLoading").hide();
+    }
+    setTimeout(function () { OnCompleteGridLoading(null) }, 500);
+
+    $("#btnExportToPdf").on("click", function () {
+        ExportAgentCreditRequestToPDF();
+    });
+
+    function ExportAgentCreditRequestToPDF() {
+        var query = {  };
+        var url = "/Portal/Agent/ExportAgentCreditRequestToPDF_Approval";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    $("#btnExportToExcel").on("click", function () {
+        var query = {};
+        var url = "/Portal/Agent/ExportAgentCreditRequestToEXCEL_Approval";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+
+</script>

@@ -1,0 +1,85 @@
+@using ALNASA.PORTAL.BOL.Finance;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Resources;
+@using ALNASA.PORTAL.Common;
+@{
+    List<tChartBalances> chartsBalanceLiabilities = ViewBag.ChartsBalanceLiabilities;
+    List<tChartBalances> chartsBalanceAssets = ViewBag.ChartsBalanceAssets;
+}
+
+<div class="col-sm-12">
+    <div class="col-sm-6">
+        <table id="tblExpense" class="table table-bordered table-striped table-condensed" style="margin:0px">
+            <thead>
+                <tr>
+                    <th style="width:80%">@Labels_Finance.Name</th>
+                    <th style="width:20%;text-align:right">@Labels_Finance.Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (tChartBalances chart in chartsBalanceLiabilities)
+                {
+                    <tr data-tt-id='@chart.Id' data-tt-parent-id='@chart.ParentId'>
+                        <td>@chart.Code @chart.Name</td>
+                        @if (chart.ChartLevel == 1)
+                        {
+                            <td align="right"><span style="padding:3px 6px;background-color:#000000;border-radius:5px;color:#ffffff;font-weight:bold">@Settings.ConvertToCurrency(chart.CBCredit.ToString())</span></td>
+                        }
+                        else if (chart.Id == 999999998)
+                        {
+                            <td align="right"><span style="padding:3px 6px;background-color:#0e850e;border-radius:5px;color:#ffffff;font-weight:bold">@Settings.ConvertToCurrency(chart.CBCredit.ToString())</span></td>
+                        }
+                        else
+                        {
+                            <td align="right">@Settings.ConvertToCurrency(chart.CBCredit.ToString())</td>
+                        }
+                    </tr>
+                }
+                @if (1 == 1)
+                {
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="col-sm-6">
+        <table id="tblIncome" class="table table-bordered table-striped table-condensed" style="margin:0px">
+            <thead>
+                <tr>
+                    <th style="width:80%">@Labels_Finance.Name</th>
+                    <th style="width:20%;text-align:right">@Labels_Finance.Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (tChartBalances chart in chartsBalanceAssets)
+                {
+                    <tr data-tt-id='@chart.Id' data-tt-parent-id='@chart.ParentId'>
+                        <td>@chart.Code @chart.Name</td>
+                        @if (chart.ChartLevel == 1)
+                        {
+                            <td align="right"><span style="padding:3px 6px;background-color:#000000;border-radius:5px;color:#ffffff;font-weight:bold">@Settings.ConvertToCurrency(chart.CBDebit.ToString())</span></td>
+                        }
+                        else if (chart.Id == 999999998)
+                        {
+                            <td align="right"><span style="padding:3px 6px;background-color:#c72020;border-radius:5px;color:#ffffff;font-weight:bold">@Settings.ConvertToCurrency(chart.CBDebit.ToString())</span></td>
+                        }
+                        else
+                        {
+                            <td align="right">@Settings.ConvertToCurrency(chart.CBDebit.ToString())</td>
+                        }
+                    </tr>
+                }
+                @if (1 == 1)
+                {
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script type="text/javascript">
+    $("#tblExpense").treetable({ expandable: true });
+    $("#tblIncome").treetable({ expandable: true });
+
+    $("#tblExpense").treetable("expandAll");
+    $("#tblIncome").treetable("expandAll");
+</script>

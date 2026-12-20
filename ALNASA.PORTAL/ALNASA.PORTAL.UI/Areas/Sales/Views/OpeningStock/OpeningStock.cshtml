@@ -1,0 +1,547 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.BOL.Sales;
+@using ALNASA.PORTAL.BOL.Resources;
+@using Newtonsoft.Json
+@{
+    var openingStocks = ViewBag.OpeningStocks;
+    char[] permissions = Convert.ToString(ViewBag.Permissions).ToCharArray();
+}
+<style type="text/css">
+    .table {
+        background-color: #dae2e8;
+    }
+
+    .table-striped > tbody > tr:nth-of-type(odd) {
+        background-color: #dae2e8;
+    }
+</style>
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="container col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs">
+            <li class="active"><a href="#divItemOpeningStock" data-toggle="tab">@Common_Sales.ItemOpeningStock</a></li>
+            @if (permissions.Length >= 5 && permissions[4] == '1')
+            {
+                <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                    <button id="btnExportToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-excel-o"> </span>
+                    </button>
+                    <button id="btnExportToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-pdf-o"> </span>
+                    </button>
+                </div>
+            }
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divItemOpeningStock">
+                <table class="table tree-1 table-bordered table-striped table-condensed" style="margin:0px">
+                    <thead>
+                        <tr>
+                            <th style="width:60%">@Labels_Sales.Item</th>
+                            <th style="width:10%">@Labels_Sales.Quantity</th>
+                            <th style="width:10%">@Labels_Sales.Price</th>
+                            <th style="width:10%">@Labels_Sales.Total</th>
+                            <th style="width:10%"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (tItemsOpeningStock stock in openingStocks)
+                        {
+                            <tr rowId="@stock.IOSID">
+                                <td>@stock.ItemName</td>
+                                <td align="center">@stock.Quantity</td>
+                                <td align="right">@stock.Price</td>
+                                <td align="right">@stock.Total</td>
+                                <td align="right">
+                                    <button dataId="@stock.IOSID" type="button" class="btn btn-primary btn-xs btnSaveItem" style="display:none;margin-@Common.Right:5px;">
+                                        <span class="glyphicon glyphicon-floppy-disk"></span> <span></span>
+                                    </button>
+                                    @if (permissions.Length >= 3 && permissions[2] == '1')
+                                    {
+                                        <button dataId="@stock.IOSID" type="button" class="btn btn-primary btn-xs btnEditItem" style="margin-@Common.Right:5px;">
+                                            <span class="glyphicon glyphicon-edit"></span> <span></span>
+                                        </button>
+                                    }
+                                    @if (permissions.Length >= 4 && permissions[3] == '1')
+                                    {
+                                        <button dataId="@stock.IOSID" type="button" class="btn btn-primary btn-xs btnDelete">
+                                            <span class="glyphicon glyphicon-trash"></span> <span></span>
+                                        </button>
+                                    }
+                                    @if (permissions.Length >= 5 && permissions[4] == '1')
+                                    {
+                                        <a class='btn btn-primary btn-xs' onclick="fnOpenAuditLog('tItemsOpeningStock', '@(stock.IOSID)', 1)"><i class="fa fa-table"></i> <span></span></a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        <tr id="trTemplate">
+                            <td>
+                                <select class="form-control" id="cmbItem" name="cmbItem"></select>
+                            </td>
+                            <td>
+                                <input class="form-control" id="txtQuantity" style="text-align:center" maxlength="6" type="text" value="" />
+                            </td>
+                            <td>
+                                <input class="form-control" id="txtPrice" style="text-align:right" maxlength="12" type="text" value="" />
+                            </td>
+                            <td>
+                                <input class="form-control" id="txtTotal" style="text-align:right" maxlength="12" type="text" value="" disabled="disabled" />
+                            </td>
+                            <td align="right">
+                                <button id="btnAdd" type="button" class="btn btn-primary btn-sm">
+                                    <span class="glyphicon glyphicon-plus"></span>
+                                    <span>@Common.Add</span>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <br />
+                <div style="padding-top:10px;">
+                    <button id="btnSave" type="button" class="btn btn-primary btnMinWidth" style="width:150px">
+                        <span class="glyphicon glyphicon-floppy-disk"> </span>
+                        <span>@Common.Save</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- /.tab-content -->
+    </div>
+</div>    <!-- /container -->
+<script type="text/javascript">
+    var items = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Items)));
+    var openingStocks = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(JsonConvert.SerializeObject(ViewBag.OpeningStocks))));
+
+    $.each(openingStocks, function (index, data) {
+        $.each(items, function (index, item) {
+            if (item.id == data.ItemId) {
+                item.disabled = "disabled";
+                return false;
+            }
+        });
+    });
+
+    $("#cmbItem").select2({
+        data: items,
+        placeholder: "@Common.Select",
+        width: "100%"
+    })
+    $("#cmbItem").val("-1").trigger("change");
+
+    $("#cmbItem").on("change", function () {
+        $(this).next().find('.select2-selection').css({
+            backgroundColor: "#fff"
+        });
+    });
+
+    $("#txtPrice").on('keypress', function (e) {
+        return $.common.inputDecimals($(this), e);
+    });
+
+    $("#txtPrice").on('blur', function (e) {
+        if ($(this).val() == ".") $(this).val("0");
+    });
+
+    $("#txtPrice").on('paste', function (e) {
+        e.preventDefault();
+    });
+
+    $("#txtPrice").on('focus', function (e) {
+        $(this).select();
+    });
+
+    $("#txtQuantity").on('keypress', function (e) {
+        return $.common.inputNumbers(e);
+    });
+
+    $("#txtQuantity").on('blur', function (e) {
+        if ($(this).val() == ".") $(this).val("0");
+        if ($("#txtQuantity").val() != "" && $("#txtQuantity").val() != "0")
+            $("#txtQuantity").css("backgroundColor", "#ffffff");
+
+    });
+
+    $("#txtQuantity").on('paste', function (e) {
+        e.preventDefault();
+    });
+
+    $("#txtQuantity").on('focus', function (e) {
+        $(this).select();
+    });
+
+    $("#txtQuantity, #txtPrice").on('keyup', function (e) {
+        var quantity = $("#txtQuantity").val();
+        if (quantity == "") quantity = 0; else quantity = parseFloat(quantity);
+
+        var price = $("#txtPrice").val();
+        if (price == "") price = 0; else price = parseFloat(price);
+
+        var total = parseFloat(quantity * price).toFixed(2);
+        $("#txtTotal").val(total);
+    });
+
+    $("#btnAdd").on("click", function (e) {
+        var isValid = true;
+        if ($("#cmbItem").val() == null) {
+            $("#cmbItem").next().find('.select2-selection').css({
+                backgroundColor: "#eddddd"
+            });
+            isValid=false;
+        }
+        if ($("#txtQuantity").val() == "" || $("#txtQuantity").val() == "0") {
+            $("#txtQuantity").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+        
+        if ($("#txtPrice").val() == "" || $("#txtPrice").val() == "0") {
+            $("#txtPrice").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+
+        if (isValid == false) return false;
+
+        $.each(openingStocks, function (index, data) {
+            if (data.ItemId == $("#cmbItem").val() && data.Flag==1) {
+                isValid = false;
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Item already added");
+            }
+        });
+        if (!isValid) return;
+
+        var selectedItem = getSelectedItem("cmbItem");
+        var newitem = {
+            IOSID: $.common.uniqueNumberNegative(), ItemId: selectedItem.id, ItemName: selectedItem.text,Flag:1,
+            Quantity: $("#txtQuantity").val(), Price: parseFloat($("#txtPrice").val()).toFixed(2), Total: parseFloat($("#txtTotal").val()).toFixed(2)
+        };
+        openingStocks.push(newitem);
+        addNodetoTree(newitem);
+        $("#cmbItem").val("-1").trigger("change");
+        $("#txtQuantity").val("");
+        $("#txtPrice").val("");
+        $("#txtTotal").val("");
+
+        fnDisableSelectedItem(newitem.ItemId);
+    });
+
+
+    function getSelectedItem(cmbName) {
+        var selectedValue = $("#"+cmbName).val();
+        var selectedItem = null;
+        $.each(items, function (index, data) {
+            if (data.id == selectedValue) {
+                selectedItem = data;
+                return false;
+            }
+        });
+        return selectedItem;
+    }
+
+    function fnDisableSelectedItem(itemId) {
+        $.each(items, function (index, data) {
+            if (data.id == itemId) {
+                data.disabled = "disabled";
+                $("#cmbItem").select2('destroy').empty().select2({
+                    data: items,
+                    placeholder: "@Common.Select",
+                    width: "100%"
+                })
+                $("#cmbItem").val("-1").trigger("change");
+                return false;
+            }
+        });
+    }
+
+    function addNodetoTree(newitem) {
+        var sNodeTemplate = "";
+        sNodeTemplate = '<tr rowId="' + newitem.IOSID + '">';
+        sNodeTemplate += '<td>' + newitem.ItemName + '</td>'
+        sNodeTemplate += '<td align="center">' + newitem.Quantity + '</td>';
+        sNodeTemplate += '<td align="right">' + newitem.Price + '</td>';
+        sNodeTemplate += '<td align="right">' + newitem.Total + '</td>';
+        sNodeTemplate += '<td align="right">'
+        sNodeTemplate += '<button dataId="' + newitem.IOSID + '" type="button" class="btn btn-primary btn-xs btnSaveItem" style="display:none;margin-@Common.Right:5px;"> <span class="glyphicon glyphicon-floppy-disk"></span> <span></span></button>';
+        sNodeTemplate += '<button style="margin-@Common.Right:5px;" dataId="' + newitem.IOSID + '" type="button" class="btn btn-primary btn-xs btnEditItem"> <span class="glyphicon glyphicon-edit"></span> <span></span></button>';
+        sNodeTemplate += '<button dataId="' + newitem.IOSID + '" type="button" class="btn btn-primary btn-xs btnDelete"><span class="glyphicon glyphicon-trash"></span> <span></span> </button>';
+        sNodeTemplate += '</td></tr>';
+        $("#trTemplate").before(sNodeTemplate);
+
+        $(".btnDelete").unbind("click", DeleteItem);
+        $(".btnDelete").bind("click", DeleteItem);
+
+        $(".btnEditItem").unbind("click", fnEditItem);
+        $(".btnEditItem").bind("click", fnEditItem);
+
+        $(".btnSaveItem").unbind("click", fnSaveItem);
+        $(".btnSaveItem").bind("click", fnSaveItem);
+    }
+
+    $("#btnSave").on('click', function (e) {
+        var url = "/Item/SaveItemOpeningStock";
+        var query = { 'openingStocks': openingStocks };
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            }
+        }, true);
+    });
+
+    if ($("#hidPermission").val().split('')[2] == "0" && $("#hidPermission").val().split('')[1]) {
+        $("#btnSave").hide();
+    }
+    if ($("#hidPermission").val().split('')[1] == "0") {
+        $("#trTemplate").hide();
+    }
+
+    if ($("#hidPermission").val().split('')[3] == "0") {
+        $(".btnDelete").hide();
+    }
+</script>
+<script type="text/javascript">
+    var editMode = true;
+    $.common.editRow = 0;
+    function fnEditItem() {
+        if ($.common.editRow != 0) return;
+        if (!editMode) return;
+        $.common.editRow = parseFloat($(this).attr("dataId"));
+        var currRow = $('[rowId="' + $.common.editRow + '"]');
+        currRow.find("td").each(function (index) {
+            if (index == 0) {
+                $(this).html('<select class="form-control" id="cmbItemE" name="cmbItemE"></select>');
+            }
+            else if (index == 1) {
+                $(this).html('<input class="form-control" id="txtQuantityE" style="text-align:center" maxlength="12" type="text" value="" />');
+            }
+            else if (index == 2) {
+                $(this).html('<input class="form-control" id="txtPriceE" style="text-align:right" maxlength="12" type="text" value="" />');
+            }
+            else if (index == 3) {
+                $(this).html('<input class="form-control" id="txtTotalE" style="text-align:right" maxlength="12" type="text" value="" disabled="disabled" />');
+            }
+        });
+
+        var currItem;
+        $.each(openingStocks, function (index, data) {
+            if (data.IOSID == $.common.editRow) {
+                currItem = data
+                return false;
+            }
+        });
+
+        InitialiseEditControlls(currItem);
+        $("#cmbItemE").val(currItem.ItemId).trigger("change");
+        $("#txtQuantityE").val(currItem.Quantity);
+        $("#txtPriceE").val(parseFloat(currItem.Price).toFixed(2));
+        $("#txtTotalE").val(parseFloat(currItem.Total).toFixed(2));
+        $('button[dataId="' + $.common.editRow + '"][class$="btnEditItem"]').hide();
+        $('button[dataId="' + $.common.editRow + '"][class$="btnSaveItem"]').show();
+    }
+
+    function InitialiseEditControlls(currItem) {
+        $.each(items, function (index, data) {
+            if (data.id == currItem.ItemId) {
+                data.disabled = "";
+                return false;
+            }
+        });
+        $("#cmbItemE").select2({
+            data: items,
+            placeholder: "@Common.Select",
+            width: "100%"
+        });
+        $("#cmbItemE").val("-1").trigger("change");
+
+        $("#cmbTypeE").select2({
+            placeholder: "@Common.Select",
+            width: "100%"
+        });
+        $("#cmbTypeE").val("-1").trigger("change");
+
+        $("#txtPriceE").on('keypress', function (e) {
+            return $.common.inputDecimals($(this), e);
+        });
+
+        $("#txtPriceE").on('blur', function (e) {
+            if ($(this).val() == ".") $(this).val("0");
+        });
+
+        $("#txtPriceE").on('paste', function (e) {
+            e.preventDefault();
+        });
+
+        $("#txtPriceE").on('focus', function (e) {
+            $(this).select();
+        });
+
+        $("#txtQuantityE").on('keypress', function (e) {
+            return $.common.inputNumbers(e);
+        });
+
+        $("#txtQuantityE").on('blur', function (e) {
+            if ($(this).val() == ".") $(this).val("0");
+        });
+
+        $("#txtQuantityE").on('paste', function (e) {
+            e.preventDefault();
+        });
+
+        $("#txtQuantityE").on('focus', function (e) {
+            $(this).select();
+        });
+
+        $("#txtQuantityE, #txtPriceE").on('keyup', function (e) {
+            var quantity = $("#txtQuantityE").val();
+            if (quantity == "") quantity = 0; else quantity = parseFloat(quantity);
+
+            var price = $("#txtPriceE").val();
+            if (price == "") price = 0; else price = parseFloat(price);
+
+            var total = parseFloat(quantity * price).toFixed(2);
+            $("#txtTotalE").val(total);
+        });
+    }
+
+    function fnSaveItem() {
+        var isValid = true;
+        if ($("#txtQuantityE").val() == "" || $("#txtQuantityE").val() == "0") {
+            $("#txtQuantity").css("backgroundColor", "#eddddd");
+            return;
+        }
+        if ($("#txtPriceE").val() == "" || $("#txtPriceE").val() == "0") {
+            $("#txtPriceE").css("backgroundColor", "#eddddd");
+            return;
+        }
+
+        $.each(openingStocks, function (index, data) {
+            if (data.ItemId == $("#cmbItemE").val() && data.IOSID!=$.common.editRow) {
+                isValid = false;
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Item already added");
+            }
+        });
+        if (!isValid) return;
+
+        var selectedItem = getSelectedItem("cmbItemE");
+
+        var currItem;
+        $.each(openingStocks, function (index, data) {
+            if (data.IOSID == $.common.editRow) {
+                currItem = data
+                return false;
+            }
+        });
+
+        currItem.ItemId = selectedItem.id;
+        currItem.ItemName = selectedItem.text;
+        currItem.Quantity = $("#txtQuantityE").val();
+        currItem.Price = parseFloat($("#txtPriceE").val()).toFixed();
+        currItem.Total = parseFloat($("#txtTotalE").val()).toFixed();
+
+        var currRow = $('[rowId="' + $.common.editRow + '"]');
+        currRow.find("td").each(function (index) {
+            if (index == 0) {
+                $(this).html(currItem.ItemName);
+            }
+            else if (index == 1) {
+                $(this).html(currItem.Quantity);
+            }
+            else if (index == 2) {
+                $(this).html(currItem.Price);
+            }
+            else if (index == 3) {
+                $(this).html(currItem.Total);
+            }
+        });
+
+        $('button[dataId="' + $.common.editRow + '"][class$="btnEditItem"]').show();
+        $('button[dataId="' + $.common.editRow + '"][class$="btnSaveItem"]').hide();
+        $.common.editRow = 0;
+        editMode = true;
+
+        fnDisableSelectedItem(currItem.ItemId);
+    }
+
+    function DeleteItem() {
+        var IOSID = $(this).attr("dataId");
+        var itemId = 0;
+        $.each(openingStocks, function (index, data) {
+            if (data.IOSID == IOSID) {
+                itemId = data.ItemId;
+                //openingStocks.splice(index, 1);
+                data.Flag = 0;
+                return false;
+            }
+        });
+
+        $.each(items, function (index, data) {
+            if (data.id == itemId) {
+                data.disabled = "";
+                $("#cmbItem").select2('destroy').empty().select2({
+                    data: items,
+                    placeholder: "@Common.Select",
+                    width: "100%"
+                })
+                $("#cmbItem").val("-1").trigger("change");
+                return false;
+            }
+        });
+        $('[rowId="' + IOSID + '"]').remove();
+    }
+
+    //On Load changes
+    $(".btnDelete").unbind("click", DeleteItem);
+    $(".btnDelete").bind("click", DeleteItem);
+
+    $(".btnEditItem").unbind("click", fnEditItem);
+    $(".btnEditItem").bind("click", fnEditItem);
+
+    $(".btnSaveItem").unbind("click", fnSaveItem);
+    $(".btnSaveItem").bind("click", fnSaveItem);
+
+
+    $("#btnExportToPdf").on("click", function () {
+        ExportOpeningStocksToPDF();
+    });
+
+    function ExportOpeningStocksToPDF() {
+        query = {  };
+        var url = "/Item/ExportOpeningStocksToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    $("#btnExportToExcel").on("click", function () {
+        var query = {};
+        var url = "/Item/ExportOpeningStocksToEXCEL";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+</script>

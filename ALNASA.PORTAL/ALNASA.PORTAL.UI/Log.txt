@@ -1,0 +1,179 @@
+1:53:40 PM ======= Start ========
+Message:   at System.Data.Common.DbConnectionOptions.ParseInternal(Hashtable parsetable, String connectionString, Boolean buildChain, Hashtable synonyms, Boolean firstKey)
+   at System.Data.Common.DbConnectionOptions..ctor(String connectionString, Hashtable synonyms, Boolean useOdbcRules)
+   at System.Data.SqlClient.SqlConnectionString..ctor(String connectionString)
+   at System.Data.SqlClient.SqlConnectionFactory.CreateConnectionOptions(String connectionString, DbConnectionOptions previous)
+   at System.Data.ProviderBase.DbConnectionFactory.GetConnectionPoolGroup(DbConnectionPoolKey key, DbConnectionPoolGroupOptions poolOptions, DbConnectionOptions& userConnectionOptions)
+   at System.Data.SqlClient.SqlConnection.ConnectionString_Set(DbConnectionPoolKey key)
+   at System.Data.SqlClient.SqlConnection.set_ConnectionString(String value)
+   at ALJ.ERECORDS.DAL.Admin.Account.IsValidUser(String userName, String password) in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.DAL\Admin\Account.cs:line 55
+StackTrace:   at System.Data.Common.DbConnectionOptions.ParseInternal(Hashtable parsetable, String connectionString, Boolean buildChain, Hashtable synonyms, Boolean firstKey)
+   at System.Data.Common.DbConnectionOptions..ctor(String connectionString, Hashtable synonyms, Boolean useOdbcRules)
+   at System.Data.SqlClient.SqlConnectionString..ctor(String connectionString)
+   at System.Data.SqlClient.SqlConnectionFactory.CreateConnectionOptions(String connectionString, DbConnectionOptions previous)
+   at System.Data.ProviderBase.DbConnectionFactory.GetConnectionPoolGroup(DbConnectionPoolKey key, DbConnectionPoolGroupOptions poolOptions, DbConnectionOptions& userConnectionOptions)
+   at System.Data.SqlClient.SqlConnection.ConnectionString_Set(DbConnectionPoolKey key)
+   at System.Data.SqlClient.SqlConnection.set_ConnectionString(String value)
+   at ALJ.ERECORDS.DAL.Admin.Account.IsValidUser(String userName, String password) in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.DAL\Admin\Account.cs:line 55
+======= End ========
+1:53:58 PM ======= Start ========
+Message:   at ALJ.ERECORDS.DAL.DBObject.rollBackTrans() in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.DAL\DBObject.cs:line 60
+   at ALJ.ERECORDS.DAL.Admin.Account.IsValidUser(String userName, String password) in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.DAL\Admin\Account.cs:line 74
+   at ALJ.ERECORDS.BLL.Admin.Account.IsValidUser(String userName, String password) in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.BLL\Admin\Account.cs:line 16
+   at ALJ.ERECORDS.UI.Controllers.AccountController.CheckLoginCredentials(Login login) in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.UI\Controllers\AccountController.cs:line 82
+   at lambda_method(Closure , ControllerBase , Object[] )
+   at System.Web.Mvc.ActionMethodDispatcher.Execute(ControllerBase controller, Object[] parameters)
+   at System.Web.Mvc.ReflectedActionDescriptor.Execute(ControllerContext controllerContext, IDictionary`2 parameters)
+   at System.Web.Mvc.ControllerActionInvoker.InvokeActionMethod(ControllerContext controllerContext, ActionDescriptor actionDescriptor, IDictionary`2 parameters)
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.<>c.<BeginInvokeSynchronousActionMethod>b__9_0(IAsyncResult asyncResult, ActionInvocation innerInvokeState)
+   at System.Web.Mvc.Async.AsyncResultWrapper.WrappedAsyncResult`2.CallEndDelegate(IAsyncResult asyncResult)
+   at System.Web.Mvc.Async.AsyncResultWrapper.WrappedAsyncResultBase`1.End()
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.EndInvokeActionMethod(IAsyncResult asyncResult)
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.AsyncInvocationWithFilters.<InvokeActionMethodFilterAsynchronouslyRecursive>b__11_0()
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.AsyncInvocationWithFilters.<>c__DisplayClass11_1.<InvokeActionMethodFilterAsynchronouslyRecursive>b__2()
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.<>c__DisplayClass7_0.<BeginInvokeActionMethodWithFilters>b__1(IAsyncResult asyncResult)
+   at System.Web.Mvc.Async.AsyncResultWrapper.WrappedAsyncResult`1.CallEndDelegate(IAsyncResult asyncResult)
+   at System.Web.Mvc.Async.AsyncResultWrapper.WrappedAsyncResultBase`1.End()
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.EndInvokeActionMethodWithFilters(IAsyncResult asyncResult)
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.<>c__DisplayClass3_6.<BeginInvokeAction>b__3()
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.<>c__DisplayClass3_1.<BeginInvokeAction>b__5(IAsyncResult asyncResult)
+StackTrace:   at ALJ.ERECORDS.DAL.DBObject.rollBackTrans() in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.DAL\DBObject.cs:line 60
+   at ALJ.ERECORDS.DAL.Admin.Account.IsValidUser(String userName, String password) in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.DAL\Admin\Account.cs:line 74
+   at ALJ.ERECORDS.BLL.Admin.Account.IsValidUser(String userName, String password) in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.BLL\Admin\Account.cs:line 16
+   at ALJ.ERECORDS.UI.Controllers.AccountController.CheckLoginCredentials(Login login) in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.UI\Controllers\AccountController.cs:line 82
+   at lambda_method(Closure , ControllerBase , Object[] )
+   at System.Web.Mvc.ActionMethodDispatcher.Execute(ControllerBase controller, Object[] parameters)
+   at System.Web.Mvc.ReflectedActionDescriptor.Execute(ControllerContext controllerContext, IDictionary`2 parameters)
+   at System.Web.Mvc.ControllerActionInvoker.InvokeActionMethod(ControllerContext controllerContext, ActionDescriptor actionDescriptor, IDictionary`2 parameters)
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.<>c.<BeginInvokeSynchronousActionMethod>b__9_0(IAsyncResult asyncResult, ActionInvocation innerInvokeState)
+   at System.Web.Mvc.Async.AsyncResultWrapper.WrappedAsyncResult`2.CallEndDelegate(IAsyncResult asyncResult)
+   at System.Web.Mvc.Async.AsyncResultWrapper.WrappedAsyncResultBase`1.End()
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.EndInvokeActionMethod(IAsyncResult asyncResult)
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.AsyncInvocationWithFilters.<InvokeActionMethodFilterAsynchronouslyRecursive>b__11_0()
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.AsyncInvocationWithFilters.<>c__DisplayClass11_1.<InvokeActionMethodFilterAsynchronouslyRecursive>b__2()
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.<>c__DisplayClass7_0.<BeginInvokeActionMethodWithFilters>b__1(IAsyncResult asyncResult)
+   at System.Web.Mvc.Async.AsyncResultWrapper.WrappedAsyncResult`1.CallEndDelegate(IAsyncResult asyncResult)
+   at System.Web.Mvc.Async.AsyncResultWrapper.WrappedAsyncResultBase`1.End()
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.EndInvokeActionMethodWithFilters(IAsyncResult asyncResult)
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.<>c__DisplayClass3_6.<BeginInvokeAction>b__3()
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.<>c__DisplayClass3_1.<BeginInvokeAction>b__5(IAsyncResult asyncResult)
+======= End ========
+1:54:05 PM ======= Start ========
+Message:   at System.Data.Common.DbConnectionOptions.ParseInternal(Hashtable parsetable, String connectionString, Boolean buildChain, Hashtable synonyms, Boolean firstKey)
+   at System.Data.Common.DbConnectionOptions..ctor(String connectionString, Hashtable synonyms, Boolean useOdbcRules)
+   at System.Data.SqlClient.SqlConnectionString..ctor(String connectionString)
+   at System.Data.SqlClient.SqlConnectionFactory.CreateConnectionOptions(String connectionString, DbConnectionOptions previous)
+   at System.Data.ProviderBase.DbConnectionFactory.GetConnectionPoolGroup(DbConnectionPoolKey key, DbConnectionPoolGroupOptions poolOptions, DbConnectionOptions& userConnectionOptions)
+   at System.Data.SqlClient.SqlConnection.ConnectionString_Set(DbConnectionPoolKey key)
+   at System.Data.SqlClient.SqlConnection.set_ConnectionString(String value)
+   at ALJ.ERECORDS.DAL.Admin.Account.IsValidUser(String userName, String password) in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.DAL\Admin\Account.cs:line 55
+StackTrace:   at System.Data.Common.DbConnectionOptions.ParseInternal(Hashtable parsetable, String connectionString, Boolean buildChain, Hashtable synonyms, Boolean firstKey)
+   at System.Data.Common.DbConnectionOptions..ctor(String connectionString, Hashtable synonyms, Boolean useOdbcRules)
+   at System.Data.SqlClient.SqlConnectionString..ctor(String connectionString)
+   at System.Data.SqlClient.SqlConnectionFactory.CreateConnectionOptions(String connectionString, DbConnectionOptions previous)
+   at System.Data.ProviderBase.DbConnectionFactory.GetConnectionPoolGroup(DbConnectionPoolKey key, DbConnectionPoolGroupOptions poolOptions, DbConnectionOptions& userConnectionOptions)
+   at System.Data.SqlClient.SqlConnection.ConnectionString_Set(DbConnectionPoolKey key)
+   at System.Data.SqlClient.SqlConnection.set_ConnectionString(String value)
+   at ALJ.ERECORDS.DAL.Admin.Account.IsValidUser(String userName, String password) in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.DAL\Admin\Account.cs:line 55
+======= End ========
+1:54:10 PM ======= Start ========
+Message:   at ALJ.ERECORDS.DAL.DBObject.rollBackTrans() in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.DAL\DBObject.cs:line 60
+   at ALJ.ERECORDS.DAL.Admin.Account.IsValidUser(String userName, String password) in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.DAL\Admin\Account.cs:line 74
+   at ALJ.ERECORDS.BLL.Admin.Account.IsValidUser(String userName, String password) in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.BLL\Admin\Account.cs:line 16
+   at ALJ.ERECORDS.UI.Controllers.AccountController.CheckLoginCredentials(Login login) in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.UI\Controllers\AccountController.cs:line 82
+   at lambda_method(Closure , ControllerBase , Object[] )
+   at System.Web.Mvc.ActionMethodDispatcher.Execute(ControllerBase controller, Object[] parameters)
+   at System.Web.Mvc.ReflectedActionDescriptor.Execute(ControllerContext controllerContext, IDictionary`2 parameters)
+   at System.Web.Mvc.ControllerActionInvoker.InvokeActionMethod(ControllerContext controllerContext, ActionDescriptor actionDescriptor, IDictionary`2 parameters)
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.<>c.<BeginInvokeSynchronousActionMethod>b__9_0(IAsyncResult asyncResult, ActionInvocation innerInvokeState)
+   at System.Web.Mvc.Async.AsyncResultWrapper.WrappedAsyncResult`2.CallEndDelegate(IAsyncResult asyncResult)
+   at System.Web.Mvc.Async.AsyncResultWrapper.WrappedAsyncResultBase`1.End()
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.EndInvokeActionMethod(IAsyncResult asyncResult)
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.AsyncInvocationWithFilters.<InvokeActionMethodFilterAsynchronouslyRecursive>b__11_0()
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.AsyncInvocationWithFilters.<>c__DisplayClass11_1.<InvokeActionMethodFilterAsynchronouslyRecursive>b__2()
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.<>c__DisplayClass7_0.<BeginInvokeActionMethodWithFilters>b__1(IAsyncResult asyncResult)
+   at System.Web.Mvc.Async.AsyncResultWrapper.WrappedAsyncResult`1.CallEndDelegate(IAsyncResult asyncResult)
+   at System.Web.Mvc.Async.AsyncResultWrapper.WrappedAsyncResultBase`1.End()
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.EndInvokeActionMethodWithFilters(IAsyncResult asyncResult)
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.<>c__DisplayClass3_6.<BeginInvokeAction>b__3()
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.<>c__DisplayClass3_1.<BeginInvokeAction>b__5(IAsyncResult asyncResult)
+StackTrace:   at ALJ.ERECORDS.DAL.DBObject.rollBackTrans() in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.DAL\DBObject.cs:line 60
+   at ALJ.ERECORDS.DAL.Admin.Account.IsValidUser(String userName, String password) in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.DAL\Admin\Account.cs:line 74
+   at ALJ.ERECORDS.BLL.Admin.Account.IsValidUser(String userName, String password) in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.BLL\Admin\Account.cs:line 16
+   at ALJ.ERECORDS.UI.Controllers.AccountController.CheckLoginCredentials(Login login) in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.UI\Controllers\AccountController.cs:line 82
+   at lambda_method(Closure , ControllerBase , Object[] )
+   at System.Web.Mvc.ActionMethodDispatcher.Execute(ControllerBase controller, Object[] parameters)
+   at System.Web.Mvc.ReflectedActionDescriptor.Execute(ControllerContext controllerContext, IDictionary`2 parameters)
+   at System.Web.Mvc.ControllerActionInvoker.InvokeActionMethod(ControllerContext controllerContext, ActionDescriptor actionDescriptor, IDictionary`2 parameters)
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.<>c.<BeginInvokeSynchronousActionMethod>b__9_0(IAsyncResult asyncResult, ActionInvocation innerInvokeState)
+   at System.Web.Mvc.Async.AsyncResultWrapper.WrappedAsyncResult`2.CallEndDelegate(IAsyncResult asyncResult)
+   at System.Web.Mvc.Async.AsyncResultWrapper.WrappedAsyncResultBase`1.End()
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.EndInvokeActionMethod(IAsyncResult asyncResult)
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.AsyncInvocationWithFilters.<InvokeActionMethodFilterAsynchronouslyRecursive>b__11_0()
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.AsyncInvocationWithFilters.<>c__DisplayClass11_1.<InvokeActionMethodFilterAsynchronouslyRecursive>b__2()
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.<>c__DisplayClass7_0.<BeginInvokeActionMethodWithFilters>b__1(IAsyncResult asyncResult)
+   at System.Web.Mvc.Async.AsyncResultWrapper.WrappedAsyncResult`1.CallEndDelegate(IAsyncResult asyncResult)
+   at System.Web.Mvc.Async.AsyncResultWrapper.WrappedAsyncResultBase`1.End()
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.EndInvokeActionMethodWithFilters(IAsyncResult asyncResult)
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.<>c__DisplayClass3_6.<BeginInvokeAction>b__3()
+   at System.Web.Mvc.Async.AsyncControllerActionInvoker.<>c__DisplayClass3_1.<BeginInvokeAction>b__5(IAsyncResult asyncResult)
+======= End ========
+1:54:22 PM ======= Start ========
+Message:   at System.Data.Common.DbConnectionOptions.ParseInternal(Hashtable parsetable, String connectionString, Boolean buildChain, Hashtable synonyms, Boolean firstKey)
+   at System.Data.Common.DbConnectionOptions..ctor(String connectionString, Hashtable synonyms, Boolean useOdbcRules)
+   at System.Data.SqlClient.SqlConnectionString..ctor(String connectionString)
+   at System.Data.SqlClient.SqlConnectionFactory.CreateConnectionOptions(String connectionString, DbConnectionOptions previous)
+   at System.Data.ProviderBase.DbConnectionFactory.GetConnectionPoolGroup(DbConnectionPoolKey key, DbConnectionPoolGroupOptions poolOptions, DbConnectionOptions& userConnectionOptions)
+   at System.Data.SqlClient.SqlConnection.ConnectionString_Set(DbConnectionPoolKey key)
+   at System.Data.SqlClient.SqlConnection.set_ConnectionString(String value)
+   at ALJ.ERECORDS.DAL.Admin.Account.IsValidUser(String userName, String password) in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.DAL\Admin\Account.cs:line 55
+StackTrace:   at System.Data.Common.DbConnectionOptions.ParseInternal(Hashtable parsetable, String connectionString, Boolean buildChain, Hashtable synonyms, Boolean firstKey)
+   at System.Data.Common.DbConnectionOptions..ctor(String connectionString, Hashtable synonyms, Boolean useOdbcRules)
+   at System.Data.SqlClient.SqlConnectionString..ctor(String connectionString)
+   at System.Data.SqlClient.SqlConnectionFactory.CreateConnectionOptions(String connectionString, DbConnectionOptions previous)
+   at System.Data.ProviderBase.DbConnectionFactory.GetConnectionPoolGroup(DbConnectionPoolKey key, DbConnectionPoolGroupOptions poolOptions, DbConnectionOptions& userConnectionOptions)
+   at System.Data.SqlClient.SqlConnection.ConnectionString_Set(DbConnectionPoolKey key)
+   at System.Data.SqlClient.SqlConnection.set_ConnectionString(String value)
+   at ALJ.ERECORDS.DAL.Admin.Account.IsValidUser(String userName, String password) in C:\ALJ\ERECORDS\ALJ.ERECORDS\ALJ.ERECORDS.DAL\Admin\Account.cs:line 55
+======= End ========
+6:01:32 AM  -   false
+7:23:22 AM  -   false
+7:30:12 AM  -   false
+7:31:48 AM  -   false
+7:56:49 AM  -   false
+9:21:19 AM  -   false
+12:36:03 PM  -   false
+12:37:28 PM  -   false
+12:37:36 PM  -   false
+12:38:35 PM  -   false
+12:40:06 PM  -   false
+1:10:38 PM  -   false
+2:06:15 PM  -   false
+2:11:27 PM  -   false
+5:41:31 AM  -   false
+11:08:18 AM  -   false
+12:08:35 PM  -   false
+12:09:49 PM  -   false
+12:13:05 PM  -   false
+3:17:20 PM  -   false
+3:33:00 PM  -   false
+4:43:06 PM  -   false
+4:57:23 PM  -   false
+5:26:50 PM  -   false
+8:03:08 AM  -   false
+8:08:22 AM  -   false
+8:10:21 AM  -   false
+8:12:38 AM  -   false
+8:29:28 AM  -   false
+8:29:38 AM  -   false
+8:51:04 AM  -   false
+9:04:12 AM  -   false
+11:59:07 AM  -   false
+12:13:37 PM  -   false
+12:16:58 PM  -   false
+12:22:47 PM  -   false
+7:43:36 PM  -   false
+7:45:19 PM  -   false
+7:54:36 PM  -   false
+8:00:46 PM  -   false
+8:07:04 PM  -   false

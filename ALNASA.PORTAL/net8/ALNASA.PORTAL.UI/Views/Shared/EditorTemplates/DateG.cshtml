@@ -1,0 +1,112 @@
+@model object
+@using ALNASA.PORTAL.Common;
+@{
+    string fieldId = "" + ViewData.TemplateInfo.GetFullHtmlFieldName(string.Empty);
+    object fieldValue = ViewData.TemplateInfo.FormattedModelValue;
+
+    string finStartdate = "";
+    string finEndDate = "";
+    try
+    {
+        finStartdate = Session["FinStartDate"].ToString();
+        finEndDate = Session["FinEndDate"].ToString();
+    }
+    catch { }
+
+    RouteValueDictionary htmlAttributes = new RouteValueDictionary() { };
+    string dateType = "date";
+    string otherControlId = "";
+    if (ViewData["htmlAttributes"] != null)
+    {
+        htmlAttributes = new RouteValueDictionary(ViewData["htmlAttributes"]);
+        htmlAttributes.Add("id", fieldId);
+        htmlAttributes.Add("controlType", "date");
+        htmlAttributes.Add("readonly", "readonly");
+        htmlAttributes.Add("style", "background-color:#ffffff");
+        try
+        {
+            dateType = htmlAttributes["dateType"].ToString();
+            otherControlId = htmlAttributes["ControllerId"].ToString();
+        }
+        catch
+        {
+
+        }
+    }
+
+    ModelMetadata metadata = ViewData.ModelMetadata;
+    var maxLength = Extensions.getMaxLength(metadata);
+    if (maxLength != null)
+    {
+        htmlAttributes.Add("maxlength", maxLength.Length);
+    }
+    htmlAttributes.Add("autocomplete", "off");
+}
+@*@Html.RenderHtmlAttributes(ViewData["htmlAttributes"])*@
+<div class="input-group date">
+    @Html.TextBox(string.Empty, fieldValue, htmlAttributes)
+    <div class="input-group-addon" id="icon-@fieldId" style="cursor:pointer">
+        <i class="fa fa-calendar"></i>
+    </div>
+</div>
+
+<script type="text/javascript">
+    setTimeout(function () {
+        $("#@(fieldId)").css("zIndex", "99");
+        dateFormat = "dd/mm/yy";
+        if ("@dateType" == "date") {
+            $("#@(fieldId)").datepicker({
+                dateFormat: "dd/mm/yy",
+                changeMonth: true,
+                changeYear: true,
+                //beforeShow: fnAddhijridate,
+                //onChangeMonthYear: fnAddhijridate,
+                //beforeShowDay: function (date) { var title = "" + fnGetwriteIslamicDate(0, date, "day"); return [true, "", title]; },
+            });
+        }
+        else if ("@dateType" == "from") {
+            $("#@(fieldId)").datepicker({
+                dateFormat: "dd/mm/yy",
+                changeMonth: true,
+                changeYear: true,
+                //beforeShow: fnAddhijridate,
+                //onChangeMonthYear: fnAddhijridate,
+                //beforeShowDay: function (date) { var title = "" + fnGetwriteIslamicDate(0, date, "day"); return [true, "", title]; },
+            })
+            .on("change", function () {
+                $("#@(otherControlId)").datepicker("option", "minDate", $(this).val());
+            });
+        }
+        else if ("@dateType" == "to") {
+            $("#@(fieldId)").datepicker({
+                dateFormat: "dd/mm/yy",
+                changeMonth: true,
+                changeYear: true,
+                //beforeShow: fnAddhijridate,
+                //onChangeMonthYear: fnAddhijridate,
+                //beforeShowDay: function (date) { var title = "" + fnGetwriteIslamicDate(0, date, "day"); return [true, "", title]; },
+            })
+            .on("change", function () {
+                $("#@(otherControlId)").datepicker("option", "maxDate", $(this).val());
+            });
+        }
+        //animation
+        $("#@(fieldId)").datepicker("option", "showAnim", "slideDown");
+        //icon click show date
+        $("#icon-@fieldId").on("click", function () {
+            $("#@(fieldId)").datepicker("show");
+        });
+
+    }, 100);
+
+    function getDate(element) {
+        var date;
+        try {
+            date = $.datepicker.parseDate(dateFormat, element.val());
+        } catch (error) {
+            date = null;
+        }
+
+        return date;
+    }
+</script>

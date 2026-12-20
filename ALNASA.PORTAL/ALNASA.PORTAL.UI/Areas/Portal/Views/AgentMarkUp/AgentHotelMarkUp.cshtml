@@ -1,0 +1,94 @@
+@model ALNASA.PORTAL.BOL.Portal.tAgentHotelMarkUps
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common
+@using Microsoft.AspNetCore.Mvc.Rendering;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+
+    char[] permissions = Convert.ToString(ViewBag.Permissions).ToCharArray();
+}
+@*<script src="~/MVCGridHandler.axd/script.js"></script>*@
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs bar_tabs">
+            <li class="active"><a href="#divAgentFlightMarkUpList" data-toggle="tab">Hotel Markup</a></li>
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divAgentFlightMarkUpList">
+                @using (Ajax.BeginForm("SaveHotelMarKUp", "AgentMarkUp", options, htmlAttributes: new { @autocomplete = "off" }))
+                {
+                    <input autocomplete="false" name="hidden" type="text" style="display:none;">
+                    @Html.AntiForgeryToken()
+                    @Html.HiddenFor(model => model.AHMID)
+                    @Html.HiddenFor(model => model.AgentId)
+                    <div class="form-horizontal" style="padding-top:15px">
+                        <div class="form-group">
+                            @Html.RawLabelFor(model => model.MarkUpType, htmlAttributes: new { @class = "control-label col-md-2" })
+                            <div class="col-md-5">
+                                @Html.EditorFor(model => model.MarkUpType, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.MarkUpTypes } })
+                            </div>
+                            <div class="col-md-5">
+                                @Html.ValidationMessageFor(model => model.MarkUpType, "", new { @class = "text-danger errorIcon-Style" })
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.RawLabelFor(model => model.MarkUpValue, htmlAttributes: new { @class = "control-label col-md-2" })
+                            <div class="col-md-5">
+                                @Html.EditorFor(model => model.MarkUpValue, new { htmlAttributes = new { @class = "form-control" } })
+                            </div>
+                            <div class="col-md-5">
+                                @Html.ValidationMessageFor(model => model.MarkUpValue, "", new { @class = "text-danger errorIcon-Style" })
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-md-offset-2 col-md-5">
+                                <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                                    <span class="glyphicon glyphicon-floppy-disk"> </span>
+                                    <span>@Common.Save</span>
+                                </button>
+                                <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                                    <span class="fa fa-refresh"></span>
+                                    <span>@Common.Reset</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+             
+            </div>
+            <div class="tab-pane" id="divAddAgentFlightMarkUp">
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<script type="text/javascript">
+     function OnCompleteGridLoading(result) {
+        $(".bgLoading").hide();
+    }
+</script>
+<script type="text/javascript">
+    function OnSuccessSave(data) {
+        var queryResult=$.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+        }
+        else {
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            //$.common.confirm("Comfirm Message", queryResult.ErrorDesc,null,null,"yes","no");
+        }
+    }
+</script>

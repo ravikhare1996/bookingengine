@@ -1,0 +1,277 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.BOL.Resources
+@{
+    string finStartdate = "";
+    string finEndDate = "";
+    try
+    {
+            finStartdate = Session["FinStartDate"].ToString();
+            finEndDate = Session["FinEndDate"].ToString();
+    }
+    catch { }
+}
+
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs">
+            <li class="active"><a href="#divReports" data-toggle="tab">Customer Report</a></li>
+            <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                <button id="btnExportToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-excel-o"> </span>
+                </button>
+                <button id="btnExportToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-pdf-o"> </span>
+                </button>
+            </div>
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divReports">
+                <div class="form-horizontal">
+                    <div style="display:none">
+                        <select class="form-control" id="cmbBranch" name="cmbBranch"></select>
+                        <select class="form-control" id="cmbDivsion" name="cmbBranch"></select>
+                        <input type="checkbox" id="chkWithPreviousBalance" class="minimal">&nbsp;&nbsp;
+                    </div>
+                    <div class="form-group">
+                        @if (ViewBag.UserType != "Agent")
+                        {
+                            <label class="control-label col-md-1" for="cmbLedger">@Labels_Umrah.Customer : </label>
+                            <div class="col-md-4">
+                                <select class="form-control" id="cmbLedger" name="cmbLedger"></select>
+                            </div>
+                        }
+                        else
+                        {
+                            <div style="display:none">
+                                <select class="form-control" id="cmbLedger" name="cmbLedger"></select>
+                            </div>
+                        }
+                        <label class="control-label col-md-1" for="txtGroupName">@Labels_Finance.Date&nbsp;: </label>
+                        <div class="col-md-4">
+                            @await Html.PartialAsync("~/Views/Shared/EditorTemplates/DateRangeWM.cshtml")
+                        </div>
+                        <div class="col-md-1">
+                            <button id="btnSearch" type="button" class="btn btn-primary btn-md" style="min-width:100px">
+                                <span class="fa fa-search"></span>
+                                <span>@Common.Search</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="clsHRLine" style="font-size:0.02pt;height:1px;"></div>
+                <div id="divLedgerReportGrid" style="margin:0px;padding:0px;padding-top:10px">
+                    @await Html.PartialAsync("~/Areas/Finance/Views/Reports/LedgerReportGrid.cshtml")
+                </div>
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<div id="divViewVoucher" style="z-index:99999;overflow-y:hidden;overflow-x:hidden;padding:0px">
+    <div>
+        <iframe id="frameTRV" src="../Account/Empty" style="width:100%;height:100%" frameborder="0"></iframe>
+    </div>
+</div>
+<script type="text/javascript">
+    $("#btnSearch").on("click", function () {
+        var withPreviousBalance = 0
+        if ($("#chkWithPreviousBalance").is(":checked")) {
+            withPreviousBalance = 1;
+        }
+        var query = { 'ledgerId': $("#cmbLedger").val(), 'branchId': $("#cmbBranch").val(), 'divisionId': $("#cmbDivsion").val(), 'fromDate': $("#txtFromDate").val(), 'toDate': $("#txtToDate").val(), 'withPreviousBalance': withPreviousBalance, 'employeeId': 0, 'vehicleId': 0};
+        var url = "/Finance/Reports/LedgerReport";
+        $.common.ajax("post", url, query, function (result) {
+            if (result == "1") {
+                MVCGrid.reloadGrid("LedgerReportGrid");
+                $("#divLedgerReportGrid").show();
+            }
+            else {
+                $("#divLedgerReportGrid").hide();
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Error has occured, please try again later.");
+            }
+        }, true);
+    });
+
+    $("#btnExportToPdf").on("click", function () {
+        var withPreviousBalance = 0
+        if ($("#chkWithPreviousBalance").is(":checked")) {
+            withPreviousBalance = 1;
+        }
+        var query = { 'ledgerId': $("#cmbLedger").val(), 'branchId': $("#cmbBranch").val(), 'divisionId': $("#cmbDivsion").val(), 'fromDate': $("#txtFromDate").val(), 'toDate': $("#txtToDate").val(), 'withPreviousBalance': withPreviousBalance, 'employeeId': 0, 'vehicleId': 0 };
+        var url = "/Finance/Reports/ExportLedgerReportToPDF";
+
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                //$('<form></form>').attr('action', uri).appendTo('body').submit().remove();
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+
+    $("#btnExportToExcel").on("click", function () {
+        var withPreviousBalance = 0
+        if ($("#chkWithPreviousBalance").is(":checked")) {
+            withPreviousBalance = 1;
+        }
+        var query = { 'ledgerId': $("#cmbLedger").val(), 'branchId': $("#cmbBranch").val(), 'divisionId': $("#cmbDivsion").val(), 'fromDate': $("#txtFromDate").val(), 'toDate': $("#txtToDate").val(), 'withPreviousBalance': withPreviousBalance, 'employeeId': 0, 'vehicleId': 0 };
+        var url = "/Finance/Reports/ExportLedgerReportToExcel";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var queryResult = $.parseJSON(result);
+                if (queryResult.ErrorNo == 0) {
+                    var uri = document.location.href.toLowerCase();
+                    uri = uri.substring(0, uri.indexOf("home"));
+                    uri += "UserFiles/" + queryResult.OtherData;
+                    $('<form></form>').attr('action', uri).appendTo('body').submit().remove();
+                    $(".bgLoading").hide();
+                    setTimeout(function () { $(".bgLoading").hide(); }, 100);
+                }
+                else {
+                    $.common.alert("@JavaScriptMessages.AlertMessage", "Error while exporting data");
+                }
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+
+    $("#cmbLedger").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.AllLedgers))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+   
+    $("#cmbLedger").val("@ViewBag.LedgerId").trigger("change");
+
+    $("#cmbBranch").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Branches))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+
+    $("#cmbDivsion").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Divisions))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+
+    $("#cmbEmployees").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Employees))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+
+    $("#cmbVehicles").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Vehicles))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+
+    function getDate(element) {
+        var date;
+        try {
+            date = $.datepicker.parseDate("dd/mm/yy", element.val());
+        } catch (error) {
+            date = null;
+        }
+
+        return date;
+    }
+
+    function hidLoading() {
+        $(".bgLoading").hide();
+    }
+
+   $("#txtFromDate").datepicker("option", "minDate", "@finStartdate");
+    $("#txtToDate").datepicker("option", "minDate", "@finStartdate");
+    $("#txtFromDate").datepicker("option", "maxDate", "@finEndDate");
+    $("#txtToDate").datepicker("option", "maxDate", "@finEndDate");
+       if (new Date() > new Date(getmmddyyyyDate("@finEndDate")))
+    {
+        $("#txtToDate").datepicker("option", "maxDate", "@finEndDate");
+    }
+
+    if ($("#hidPermission").val().split('')[1] == "0") {
+        $("#btnExport").hide();
+    }
+
+    $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
+        checkboxClass: 'icheckbox_minimal-red',
+        increaseArea: '-10%'
+
+    });
+    $("#chkWithPreviousBalance").iCheck("check");
+    function getmmddyyyyDate(dt) {
+        if (dt != 'undefined' && dt != null) {
+            var date = dt;
+            var d = new Date(date.split("/").reverse().join("-"));
+            var dd = d.getDate();
+            var mm = d.getMonth() + 1;
+            var yy = d.getFullYear();
+            var newdate = mm + "/" + dd + "/" + yy;
+            return newdate;
+
+        } else {
+            return dt;
+        }
+    }
+    //$(document).ready(function () {
+    //    $("#btnSearch").trigger("click");
+    //});
+</script>
+@*view trip reservation*@
+<script type="text/javascript">
+    $("#divViewVoucher").dialog({
+    autoOpen: false,
+    resizable: false,
+    closeOnEscape: true,
+    title: "View",
+    width: $(document).width()-350,
+    height: $(document).height() - 150,
+    modal: true,
+    open: function (event, ui) {
+    //hide close button.
+    //$(this).parent().children().children('.ui-dialog-titlebar-close').hide();
+    }
+    });
+
+    $("#frameTRV").height($(document).height() - 153);
+
+    function fnViewVoucher(obj) {
+        var objSend = $(obj);
+        if(objSend.html() == "0000000000")return;
+        var voucherId = $(obj).attr("data-Id");
+        var query = { 'voucherId': voucherId, 'voucherType': 'Journal', 'type': 'invoice' };
+        var url = "/Finance/Voucher/ExportVoucherToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#frameTRV").attr("src", uri + "?r=" + $.common.uniqueNumber());
+                $("#divViewVoucher").dialog("open");
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+</script>

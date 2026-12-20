@@ -1,0 +1,1258 @@
+@model ALNASA.PORTAL.BOL.Portal.tAgents
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    ViewBag.Title = "Agent Registration | ALNASA Partner Portal";
+    Layout = "~/Views/Shared/_LayoutPortal.cshtml";
+
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+}
+
+<style>
+    /* ========================================================
+       ALNASA ULTRA-MODERN LUXURY AVIATION DESIGN SYSTEM
+       Matches flight_rstpms_com_modern_homepage_ui.html
+       ======================================================== */
+    .agent-register-page {
+        --agent-navy: #0f172a;
+        --agent-navy-dark: #090e1a;
+        --agent-amber: #f59e0b;
+        --agent-amber-dark: #d97706;
+        --agent-slate: #64748b;
+        --agent-border: #e2e8f0;
+        --agent-bg: #f8fafc;
+        background: radial-gradient(ellipse at 12% 15%, rgba(245, 158, 11, 0.08), transparent 30%),
+                    radial-gradient(ellipse at 88% 85%, rgba(30, 58, 138, 0.07), transparent 30%),
+                    linear-gradient(180deg, #f8fafc 0%, #edf2f7 100%);
+        padding-bottom: 90px;
+        min-height: calc(100vh - 120px);
+    }
+
+    /* Hero Header */
+    .agent-register-hero {
+        position: relative;
+        display: flex;
+        min-height: 350px;
+        align-items: flex-start;
+        justify-content: center;
+        overflow: hidden;
+        padding: 50px 24px 150px;
+        text-align: center;
+        background: linear-gradient(180deg, rgba(9, 14, 26, 0.82), rgba(15, 23, 42, 0.94)),
+                    url('/Content/portal/img/sliders/CS9.jpg') center 42%/cover;
+    }
+    .agent-register-hero:after {
+        content: "";
+        position: absolute;
+        width: 440px;
+        height: 440px;
+        right: 6%;
+        bottom: -320px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 50%;
+        box-shadow: 0 0 0 34px rgba(255, 255, 255, 0.035), 0 0 0 72px rgba(255, 255, 255, 0.02);
+    }
+    .agent-register-hero__copy {
+        position: relative;
+        z-index: 1;
+        max-width: 820px;
+    }
+    .agent-register-hero__eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 99px;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(12px);
+        color: #fbbf24;
+        font-family: Inter, sans-serif;
+        font-size: 12px;
+        font-weight: 650;
+        letter-spacing: 0.04em;
+    }
+    .pulse-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #34d399;
+        box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+        animation: pulseAnimation 2s infinite;
+    }
+    @@keyframes pulseAnimation {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+    .agent-register-hero h1 {
+        margin: 18px 0 10px;
+        color: #ffffff;
+        font-family: "Plus Jakarta Sans", Inter, sans-serif;
+        font-size: clamp(34px, 4.5vw, 50px);
+        font-weight: 800;
+        line-height: 1.15;
+        letter-spacing: -0.035em;
+    }
+    .agent-register-hero p {
+        max-width: 660px;
+        margin: 0 auto;
+        color: #cbd5e1;
+        font-family: Inter, sans-serif;
+        font-size: 15px;
+        line-height: 1.7;
+    }
+
+    /* Main Registration Card: Glassmorphic Frame */
+    #divRegisterationForm {
+        width: min(1140px, calc(100% - 36px));
+        margin: -110px auto 0;
+        position: relative;
+        z-index: 2;
+    }
+    .agent-register-card {
+        padding: 42px 48px;
+        border: 1px solid rgba(255, 255, 255, 0.85);
+        border-radius: 28px;
+        background: rgba(255, 255, 255, 0.98);
+        box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.18), 0 0 1px 1px rgba(15, 23, 42, 0.04);
+        backdrop-filter: blur(16px);
+    }
+    .agent-register-card__heading {
+        margin: 0 0 6px;
+        color: var(--agent-navy);
+        font-family: "Plus Jakarta Sans", Inter, sans-serif;
+        font-size: 27px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+    }
+    .agent-register-card__intro {
+        margin: 0 0 28px;
+        color: var(--agent-slate);
+        font-size: 14.5px;
+        line-height: 1.6;
+    }
+
+    /* 3-Column Responsive Grid */
+    .agent-register-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: 20px;
+        row-gap: 18px;
+    }
+    .agent-col-span-1 { grid-column: span 1; }
+    .agent-col-span-2 { grid-column: span 2; }
+    .agent-col-span-3, .agent-col-span-full { grid-column: 1 / -1; }
+
+    /* Section Headers */
+    .agent-section-divider {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 14px;
+        margin-bottom: 2px;
+        padding-bottom: 8px;
+        border-bottom: 1.5px solid #f1f5f9;
+    }
+    .agent-section-divider:first-of-type { margin-top: 0; }
+    .agent-section-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        color: #0f172a;
+        font-family: "Plus Jakarta Sans", Inter, sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+    }
+    .agent-section-badge i {
+        color: var(--agent-amber);
+        font-size: 13px;
+    }
+
+    /* ========================================================
+       HOMEPAGE-STYLE INPUT CARD ("Container inside Container")
+       ======================================================== */
+    .agent-field-card {
+        background: #f8fafc;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 10px 14px 10px 14px;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-height: 74px;
+    }
+    .agent-field-card:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+    }
+    .agent-field-card:focus-within {
+        background: #ffffff;
+        border-color: #0f172a;
+        box-shadow: 0 0 0 3.5px rgba(245, 158, 11, 0.2);
+    }
+    .agent-field-card label,
+    .agent-field-card .agent-card-label {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        float: none !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 0 3px !important;
+        color: #64748b !important;
+        font-family: Inter, sans-serif !important;
+        font-size: 11px !important;
+        font-weight: 750 !important;
+        letter-spacing: 0.05em !important;
+        text-transform: uppercase !important;
+        text-align: left !important;
+    }
+    .agent-field-card label .fa-asterisk {
+        font-size: 9px;
+        margin-left: 4px;
+    }
+    .agent-field-card label .text-danger { color: #ef4444 !important; }
+    .agent-field-card label .text-white { display: none !important; }
+
+    .agent-card-body {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+    }
+    .agent-card-icon {
+        font-size: 14px;
+        color: #1e3a8a;
+        opacity: 0.75;
+        flex-shrink: 0;
+    }
+    .agent-field-card .form-control {
+        width: 100% !important;
+        height: 28px !important;
+        min-height: 28px !important;
+        padding: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        color: #0f172a !important;
+        font-family: "Plus Jakarta Sans", Inter, sans-serif !important;
+        font-size: 14.5px !important;
+        font-weight: 700 !important;
+        box-shadow: none !important;
+        outline: none !important;
+    }
+    .agent-field-card .form-control::placeholder {
+        color: #94a3b8;
+        font-weight: 450;
+        font-family: Inter, sans-serif;
+        font-size: 13.5px;
+    }
+    .agent-field-card textarea.form-control {
+        height: 32px !important;
+        min-height: 32px !important;
+        max-height: 100px !important;
+        resize: vertical !important;
+        line-height: 1.4 !important;
+    }
+
+    /* Select2 integration in Card */
+    .agent-field-card .select2-container { width: 100% !important; }
+    .agent-field-card .select2-container--default .select2-selection--single {
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        height: 28px !important;
+    }
+    .agent-field-card .select2-container--default .select2-selection--single .select2-selection__rendered {
+        padding: 0 !important;
+        line-height: 28px !important;
+        font-family: "Plus Jakarta Sans", Inter, sans-serif !important;
+        font-size: 14.5px !important;
+        font-weight: 700 !important;
+        color: #0f172a !important;
+    }
+    .agent-field-card .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 28px !important;
+        right: 0 !important;
+    }
+    .select2-dropdown {
+        border: 1.5px solid #e2e8f0 !important;
+        border-radius: 12px !important;
+        box-shadow: 0 15px 35px -5px rgba(15, 23, 42, 0.15) !important;
+        overflow: hidden !important;
+    }
+
+    /* Password Eye Toggle inside Card */
+    .agent-password-btn {
+        width: 30px;
+        height: 30px;
+        display: grid;
+        place-items: center;
+        border: none;
+        background: transparent;
+        color: #708397;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: color .18s, background-color .18s;
+        flex-shrink: 0;
+    }
+    .agent-password-btn:hover {
+        color: #b45309;
+        background-color: #fff7e6;
+        outline: none;
+    }
+
+    /* Validation Messages */
+    .agent-val-msg, .field-validation-error, .errorIcon-Style {
+        display: block;
+        margin-top: 4px;
+        color: #ef4444 !important;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    /* Attachments Section */
+    .agent-attachments-wrapper {
+        padding: 22px 24px;
+        border: 1.5px dashed #cbd5e1;
+        border-radius: 18px;
+        background: #fbfcfe;
+    }
+    .agent-attachments-wrapper:hover { border-color: #f59e0b; }
+    .agent-attachments-wrapper table {
+        border-radius: 12px;
+        overflow: hidden;
+        background: #ffffff;
+    }
+    .agent-attachments-wrapper th {
+        background: #f1f5f9;
+        color: #475569;
+        font-family: Inter, sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        border-bottom: 1.5px solid #e2e8f0;
+    }
+
+    /* Actions Bar */
+    .agent-register-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+        padding-top: 24px;
+        margin-top: 6px;
+        border-top: 1.5px solid #edf2f7;
+    }
+    .agent-btn-submit {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-width: 190px;
+        height: 50px;
+        padding: 0 28px;
+        border: none;
+        border-radius: 14px;
+        background: linear-gradient(to right, #f59e0b, #f59e0b 45%, #ea580c);
+        color: #090e1a;
+        font-family: "Plus Jakarta Sans", Inter, sans-serif;
+        font-size: 15.5px;
+        font-weight: 800;
+        box-shadow: 0 10px 24px -3px rgba(245, 158, 11, 0.35);
+        cursor: pointer;
+        transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+    }
+    .agent-btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 30px -3px rgba(245, 158, 11, 0.48);
+        filter: brightness(1.04);
+    }
+    .agent-btn-reset {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-width: 120px;
+        height: 50px;
+        padding: 0 20px;
+        border: 1px solid #dce5ee;
+        border-radius: 14px;
+        background: #f1f5f9;
+        color: #334a62;
+        font-family: "Plus Jakarta Sans", Inter, sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background .18s ease, color .18s ease;
+    }
+    .agent-btn-reset:hover {
+        background: #e2e8f0;
+        color: #0f172a;
+    }
+    .agent-register-actions__login {
+        margin-left: auto;
+        color: var(--agent-slate);
+        font-size: 14px;
+        text-decoration: none;
+    }
+    .agent-register-actions__login strong {
+        color: #b45309;
+        font-weight: 750;
+    }
+    .agent-register-actions__login:hover strong {
+        text-decoration: underline;
+    }
+
+    /* Result State Cards */
+    .agent-register-result {
+        width: min(840px, calc(100% - 36px));
+        margin: -80px auto 40px;
+        position: relative;
+        z-index: 2;
+        padding: 50px 36px;
+        border: 1px solid #e2e8f0;
+        border-radius: 28px;
+        background: #ffffff;
+        box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.15);
+        text-align: center;
+    }
+    .agent-result-card { max-width: 580px; margin: 0 auto; }
+    .agent-result-icon {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 20px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 32px;
+    }
+    .agent-result-card.success .agent-result-icon { background: #ecfdf5; color: #10b981; }
+    .agent-result-card.error .agent-result-icon { background: #fef2f2; color: #ef4444; }
+    .agent-result-card h3 {
+        color: #0f172a;
+        font-family: "Plus Jakarta Sans", Inter, sans-serif;
+        font-size: 26px;
+        font-weight: 800;
+        margin: 0 0 10px;
+    }
+    .agent-result-card p {
+        color: #64748b;
+        font-size: 15px;
+        line-height: 1.6;
+        margin: 0 0 24px;
+    }
+
+    /* ========================================================
+       POPULAR FLIGHT ROUTES (TRENDING CORRIDORS) SECTION
+       Matches media_1795106607439_89b64ef5.png
+       ======================================================== */
+    .trending-corridors-section {
+        width: min(1140px, calc(100% - 36px));
+        margin: 55px auto 20px;
+        position: relative;
+        z-index: 2;
+    }
+    .trending-corridors-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .trending-corridors-eyebrow {
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #d97706;
+        display: block;
+    }
+    .trending-corridors-title {
+        font-family: "Plus Jakarta Sans", Inter, sans-serif;
+        font-size: 27px;
+        font-weight: 800;
+        color: #0f172a;
+        letter-spacing: -0.03em;
+        margin: 4px 0 6px;
+    }
+    .trending-corridors-subtitle {
+        font-size: 14px;
+        color: #64748b;
+        margin: 0;
+    }
+    .trending-corridors-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 12px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        color: #475569;
+        font-size: 12.5px;
+        font-weight: 650;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .trending-corridors-badge i { color: #f59e0b; }
+
+    .trending-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+    }
+    .route-card {
+        background: #ffffff;
+        border: 1px solid rgba(226, 232, 240, 0.9);
+        border-radius: 20px;
+        padding: 22px;
+        box-shadow: 0 4px 18px -2px rgba(15, 23, 42, 0.06);
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        position: relative;
+    }
+    .route-card:hover {
+        transform: translateY(-4px);
+        border-color: #f59e0b;
+        box-shadow: 0 16px 30px -6px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(245, 158, 11, 0.2);
+    }
+    .route-card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+    }
+    .route-airline-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 8px;
+        background: rgba(30, 58, 138, 0.08);
+        color: #1e3a8a;
+        font-size: 11.5px;
+        font-weight: 700;
+    }
+    .route-type-pill {
+        padding: 3px 11px;
+        border-radius: 99px;
+        font-size: 11.5px;
+        font-weight: 700;
+    }
+    .route-type-pill.nonstop { background: #ecfdf5; color: #047857; }
+    .route-type-pill.direct { background: #ecfdf5; color: #047857; }
+    .route-type-pill.stop1 { background: #fffbeb; color: #b45309; }
+
+    .route-card-middle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 12px 0 16px;
+    }
+    .route-city-name {
+        font-family: "Plus Jakarta Sans", Inter, sans-serif;
+        font-size: 18px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.2;
+    }
+    .route-city-code {
+        font-size: 12px;
+        font-weight: 600;
+        color: #94a3b8;
+        margin-top: 2px;
+    }
+    .route-flight-path {
+        flex: 1;
+        padding: 0 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    .route-path-line {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        color: #cbd5e1;
+        transition: color 0.2s ease;
+    }
+    .route-card:hover .route-path-line { color: #f59e0b; }
+    .route-line-bar {
+        flex: 1;
+        height: 1px;
+        background: currentColor;
+    }
+    .route-duration {
+        font-size: 11px;
+        color: #94a3b8;
+        font-weight: 550;
+        margin-top: 4px;
+    }
+
+    .route-card-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 14px;
+        border-top: 1px solid #f1f5f9;
+    }
+    .route-fare-sub {
+        font-size: 11px;
+        color: #94a3b8;
+        display: block;
+    }
+    .route-fare-val {
+        font-family: "Plus Jakarta Sans", Inter, sans-serif;
+        font-size: 21px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1.2;
+    }
+    .route-btn-select {
+        padding: 8px 15px;
+        border-radius: 11px;
+        background: #f1f5f9;
+        color: #0f172a;
+        font-family: "Plus Jakarta Sans", Inter, sans-serif;
+        font-size: 12px;
+        font-weight: 750;
+        transition: background 0.18s ease, color 0.18s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .route-card:hover .route-btn-select {
+        background: #f59e0b;
+        color: #0f172a;
+    }
+
+    /* Responsive Breakpoints */
+    @@media (max-width: 992px) {
+        .agent-register-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            column-gap: 16px;
+            row-gap: 16px;
+        }
+        .agent-col-span-2 { grid-column: span 2; }
+        .agent-register-card { padding: 34px 28px; }
+        .trending-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @@media (max-width: 640px) {
+        .agent-register-hero { min-height: 300px; padding: 36px 18px 120px; }
+        .agent-register-hero h1 { font-size: 28px; }
+        #divRegisterationForm { width: calc(100% - 24px); margin-top: -95px; }
+        .agent-register-card { padding: 24px 18px; border-radius: 20px; }
+        .agent-register-grid { grid-template-columns: 1fr; row-gap: 14px; }
+        .agent-col-span-1, .agent-col-span-2, .agent-col-span-3 { grid-column: 1 / -1; }
+        .agent-register-actions { flex-direction: column; align-items: stretch; }
+        .agent-btn-submit, .agent-btn-reset { width: 100%; }
+        .agent-register-actions__login { margin-left: 0; text-align: center; }
+        .trending-corridors-section { width: calc(100% - 24px); margin-top: 40px; }
+        .trending-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<main class="agent-register-page">
+<!-- HERO HEADER -->
+<section class="agent-register-hero">
+    <div class="agent-register-hero__copy">
+        <span class="agent-register-hero__eyebrow">
+            <span class="pulse-dot"></span>
+            <span>ALNASA B2B Partner Network & Flight Desk</span>
+        </span>
+        <h1>Grow your travel business with us.</h1>
+        <p>Register your agency to access our comprehensive travel services, competitive flight inventory, zero-markup B2B fares, and dedicated partner support.</p>
+    </div>
+</section>
+
+<!-- MAIN REGISTRATION FORM -->
+<div id="divRegisterationForm">
+    @using (Ajax.BeginForm("Save", "Agent", options, htmlAttributes: new { @autocomplete = "off", @class = "agent-register-form" }))
+    {
+        <input autocomplete="false" name="hidden" type="text" style="display:none;">
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(model => model.AgentId)
+        @Html.HiddenFor(model => model.JSONAttachments)
+
+        <div class="agent-register-card">
+            <h2 class="agent-register-card__heading">Create your partner account</h2>
+            <p class="agent-register-card__intro">Share your agency and contact details. Our team will review your registration within 24 hours.</p>
+
+            <div class="agent-register-grid">
+                <!-- SECTION 1: AGENCY PROFILE (3 Inputs in Row 1) -->
+                <div class="agent-section-divider">
+                    <span class="agent-section-badge"><i class="fa fa-building-o"></i> Agency Profile</span>
+                </div>
+
+                <!-- 1. Agent Name -->
+                <div class="agent-field-card agent-col-span-1">
+                    @Html.RawLabelFor(model => model.AgentName, htmlAttributes: new { @class = "agent-card-label" })
+                    <div class="agent-card-body">
+                        <i class="fa fa-building-o agent-card-icon"></i>
+                        @Html.EditorFor(model => model.AgentName, new { htmlAttributes = new { @class = "form-control", placeholder = "Enter agency / business name" } })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.AgentName, "", new { @class = "agent-val-msg" })
+                </div>
+
+                <!-- 2. License No -->
+                <div class="agent-field-card agent-col-span-1">
+                    @Html.RawLabelFor(model => model.LicenseNo, htmlAttributes: new { @class = "agent-card-label" })
+                    <div class="agent-card-body">
+                        <i class="fa fa-id-card-o agent-card-icon"></i>
+                        @Html.EditorFor(model => model.LicenseNo, new { htmlAttributes = new { @class = "form-control", placeholder = "Enter agency license no" } })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.LicenseNo, "", new { @class = "agent-val-msg" })
+                </div>
+
+                <!-- 3. Nature of Business -->
+                <div class="agent-field-card agent-col-span-1">
+                    @Html.RawLabelFor(model => model.NatureOfBusiness, htmlAttributes: new { @class = "agent-card-label" })
+                    <div class="agent-card-body">
+                        <i class="fa fa-briefcase agent-card-icon"></i>
+                        @Html.EditorFor(model => model.NatureOfBusiness, new { htmlAttributes = new { @class = "form-control", placeholder = "e.g. Travel Agency, Tour Operator" } })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.NatureOfBusiness, "", new { @class = "agent-val-msg" })
+                </div>
+
+                <!-- SECTION 2: AUTHORIZED CONTACT PERSON (6 Inputs = 2 Rows of 3) -->
+                <div class="agent-section-divider">
+                    <span class="agent-section-badge"><i class="fa fa-user-circle-o"></i> Authorized Contact Person</span>
+                </div>
+
+                <!-- 4. Owner First Name -->
+                <div class="agent-field-card agent-col-span-1">
+                    @Html.RawLabelFor(model => model.OwnerFirstName, htmlAttributes: new { @class = "agent-card-label" })
+                    <div class="agent-card-body">
+                        <i class="fa fa-user-o agent-card-icon"></i>
+                        @Html.EditorFor(model => model.OwnerFirstName, new { htmlAttributes = new { @class = "form-control", placeholder = "Owner / Manager first name" } })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.OwnerFirstName, "", new { @class = "agent-val-msg" })
+                </div>
+
+                <!-- 5. Owner Last Name -->
+                <div class="agent-field-card agent-col-span-1">
+                    @Html.RawLabelFor(model => model.OwnerLastName, htmlAttributes: new { @class = "agent-card-label" })
+                    <div class="agent-card-body">
+                        <i class="fa fa-user-o agent-card-icon"></i>
+                        @Html.EditorFor(model => model.OwnerLastName, new { htmlAttributes = new { @class = "form-control", placeholder = "Owner / Manager last name" } })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.OwnerLastName, "", new { @class = "agent-val-msg" })
+                </div>
+
+                <!-- 6. Mobile No -->
+                <div class="agent-field-card agent-col-span-1">
+                    @Html.RawLabelFor(model => model.MobileNo, htmlAttributes: new { @class = "agent-card-label" })
+                    <div class="agent-card-body">
+                        <i class="fa fa-phone agent-card-icon"></i>
+                        @Html.EditorFor(model => model.MobileNo, new { htmlAttributes = new { @class = "form-control", placeholder = "Primary mobile / phone number" } })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.MobileNo, "", new { @class = "agent-val-msg" })
+                </div>
+
+                <!-- 7. Designation -->
+                <div class="agent-field-card agent-col-span-1">
+                    @Html.RawLabelFor(model => model.Designation, htmlAttributes: new { @class = "agent-card-label" })
+                    <div class="agent-card-body">
+                        <i class="fa fa-id-badge agent-card-icon"></i>
+                        @Html.EditorFor(model => model.Designation, new { htmlAttributes = new { @class = "form-control", placeholder = "e.g. Managing Director, Partner" } })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.Designation, "", new { @class = "agent-val-msg" })
+                </div>
+
+                <!-- 8. IATA No -->
+                <div class="agent-field-card agent-col-span-1">
+                    @Html.RawLabelFor(model => model.IATANo, htmlAttributes: new { @class = "agent-card-label" })
+                    <div class="agent-card-body">
+                        <i class="fa fa-plane agent-card-icon"></i>
+                        @Html.EditorFor(model => model.IATANo, new { htmlAttributes = new { @class = "form-control", placeholder = "IATA accreditation no (if any)" } })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.IATANo, "", new { @class = "agent-val-msg" })
+                </div>
+
+                <!-- 9. Reservation Email -->
+                <div class="agent-field-card agent-col-span-1">
+                    @Html.RawLabelFor(model => model.ReservationEmail, htmlAttributes: new { @class = "agent-card-label" })
+                    <div class="agent-card-body">
+                        <i class="fa fa-envelope-o agent-card-icon"></i>
+                        @Html.EditorFor(model => model.ReservationEmail, new { htmlAttributes = new { @class = "form-control", placeholder = "Official booking / reservation email" } })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.ReservationEmail, "", new { @class = "agent-val-msg" })
+                </div>
+
+                <!-- SECTION 3: OFFICE LOCATION & TAX DETAILS (3 Rows of 3 Units) -->
+                <div class="agent-section-divider">
+                    <span class="agent-section-badge"><i class="fa fa-map-marker"></i> Office Location & Tax Compliance</span>
+                </div>
+
+                <!-- 10. Address (Takes 2 Columns) -->
+                <div class="agent-field-card agent-col-span-2">
+                    @Html.RawLabelFor(model => model.Address, htmlAttributes: new { @class = "agent-card-label" })
+                    <div class="agent-card-body">
+                        <i class="fa fa-map-marker agent-card-icon"></i>
+                        @Html.EditorFor(model => model.Address, new { htmlAttributes = new { @class = "form-control", placeholder = "Registered office street address, building, suite / office number", rows = "1" } })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.Address, "", new { @class = "agent-val-msg" })
+                </div>
+
+                <!-- 11. Zip Code (Takes 1 Column) -->
+                <div class="agent-field-card agent-col-span-1">
+                    @Html.RawLabelFor(model => model.ZipCode, htmlAttributes: new { @class = "agent-card-label" })
+                    <div class="agent-card-body">
+                        <i class="fa fa-compass agent-card-icon"></i>
+                        @Html.EditorFor(model => model.ZipCode, new { htmlAttributes = new { @class = "form-control", placeholder = "Postal / Zip code" } })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.ZipCode, "", new { @class = "agent-val-msg" })
+                </div>
+
+                <!-- 12. Country Id (1 col) -->
+                <div class="agent-field-card agent-col-span-1">
+                    @Html.RawLabelFor(model => model.CountryId, htmlAttributes: new { @class = "agent-card-label" })
+                    <div class="agent-card-body">
+                        <i class="fa fa-globe agent-card-icon"></i>
+                        @Html.EditorFor(model => model.CountryId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Countries } })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.CountryId, "", new { @class = "agent-val-msg" })
+                </div>
+
+                <!-- 13. State Id (1 col) -->
+                <div class="agent-field-card agent-col-span-1">
+                    @Html.RawLabelFor(model => model.StateId, htmlAttributes: new { @class = "agent-card-label" })
+                    <div class="agent-card-body">
+                        <i class="fa fa-map-o agent-card-icon"></i>
+                        @Html.EditorFor(model => model.StateId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.States } })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.StateId, "", new { @class = "agent-val-msg" })
+                </div>
+
+                <!-- 14. City (1 col) -->
+                <div class="agent-field-card agent-col-span-1">
+                    @Html.RawLabelFor(model => model.City, htmlAttributes: new { @class = "agent-card-label" })
+                    <div class="agent-card-body">
+                        <i class="fa fa-building agent-card-icon"></i>
+                        @Html.EditorFor(model => model.City, new { htmlAttributes = new { @class = "form-control", placeholder = "City / District" } })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.City, "", new { @class = "agent-val-msg" })
+                </div>
+
+                <!-- 15. PAN Number (1 col) -->
+                <div class="agent-field-card agent-col-span-1">
+                    @Html.RawLabelFor(model => model.PanNumber, htmlAttributes: new { @class = "agent-card-label" })
+                    <div class="agent-card-body">
+                        <i class="fa fa-file-text-o agent-card-icon"></i>
+                        @Html.EditorFor(model => model.PanNumber, new { htmlAttributes = new { @class = "form-control", placeholder = "PAN / Tax registration number" } })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.PanNumber, "", new { @class = "agent-val-msg" })
+                </div>
+
+                <!-- 16. Name As Per PAN (1 col) -->
+                <div class="agent-field-card agent-col-span-1">
+                    @Html.RawLabelFor(model => model.NameAsPerPan, htmlAttributes: new { @class = "agent-card-label" })
+                    <div class="agent-card-body">
+                        <i class="fa fa-address-card-o agent-card-icon"></i>
+                        @Html.EditorFor(model => model.NameAsPerPan, new { htmlAttributes = new { @class = "form-control", placeholder = "Exact name as registered on PAN card" } })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.NameAsPerPan, "", new { @class = "agent-val-msg" })
+                </div>
+
+                <!-- 17. MBV (1 col) -->
+                <div class="agent-field-card agent-col-span-1">
+                    @Html.RawLabelFor(model => model.MBV, htmlAttributes: new { @class = "agent-card-label" })
+                    <div class="agent-card-body">
+                        <i class="fa fa-line-chart agent-card-icon"></i>
+                        @Html.EditorFor(model => model.MBV, new { htmlAttributes = new { @class = "form-control", placeholder = "Estimated monthly volume" } })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.MBV, "", new { @class = "agent-val-msg" })
+                </div>
+
+                <!-- SECTION 4: PORTAL LOGIN CREDENTIALS (3 Inputs in Row 7) -->
+                @if (Model.AgentId <= 0)
+                {
+                    <div class="agent-section-divider">
+                        <span class="agent-section-badge"><i class="fa fa-lock"></i> Portal Login Credentials</span>
+                    </div>
+
+                    <!-- 18. Username -->
+                    <div class="agent-field-card agent-col-span-1">
+                        @Html.RawLabelFor(model => model.AgentUserName, htmlAttributes: new { @class = "agent-card-label" })
+                        <div class="agent-card-body">
+                            <i class="fa fa-user-circle-o agent-card-icon"></i>
+                            @Html.EditorFor(model => model.AgentUserName, new { htmlAttributes = new { @class = "form-control", placeholder = "Choose portal username" } })
+                        </div>
+                        @Html.ValidationMessageFor(model => model.AgentUserName, "", new { @class = "agent-val-msg" })
+                    </div>
+
+                    <!-- 19. Password -->
+                    <div class="agent-field-card agent-col-span-1">
+                        @Html.RawLabelFor(model => model.AgentPassword, htmlAttributes: new { @class = "agent-card-label" })
+                        <div class="agent-card-body">
+                            <i class="fa fa-lock agent-card-icon"></i>
+                            @Html.EditorFor(model => model.AgentPassword, new { htmlAttributes = new { @class = "form-control", type = "password", autocomplete = "new-password", placeholder = "Create secure password" } })
+                            <button type="button" class="agent-password-btn" data-toggle="AgentPassword" aria-label="Toggle password visibility">
+                                <i class="fa fa-eye"></i>
+                            </button>
+                        </div>
+                        @Html.ValidationMessageFor(model => model.AgentPassword, "", new { @class = "agent-val-msg" })
+                    </div>
+
+                    <!-- 20. Confirm Password -->
+                    <div class="agent-field-card agent-col-span-1">
+                        @Html.RawLabelFor(model => model.ConfirmPassword, htmlAttributes: new { @class = "agent-card-label" })
+                        <div class="agent-card-body">
+                            <i class="fa fa-check-circle-o agent-card-icon"></i>
+                            @Html.EditorFor(model => model.ConfirmPassword, new { htmlAttributes = new { @class = "form-control", type = "password", autocomplete = "new-password", placeholder = "Re-enter password" } })
+                            <button type="button" class="agent-password-btn" data-toggle="ConfirmPassword" aria-label="Toggle password visibility">
+                                <i class="fa fa-eye"></i>
+                            </button>
+                        </div>
+                        @Html.ValidationMessageFor(model => model.ConfirmPassword, "", new { @class = "agent-val-msg" })
+                    </div>
+                }
+
+                <!-- SECTION 5: SUPPORTING DOCUMENTS (Full Width) -->
+                <div class="agent-section-divider">
+                    <span class="agent-section-badge"><i class="fa fa-paperclip"></i> @Labels.Attachments</span>
+                </div>
+                <div class="agent-col-span-full">
+                    <div class="agent-attachments-wrapper">
+                        @await Html.PartialAsync("~/Views/Attachments/Attachments.cshtml")
+                    </div>
+                </div>
+
+                <!-- SECTION 6: ACTIONS (Full Width) -->
+                <div class="agent-register-actions agent-col-span-full">
+                    <button id="btnsubmit" type="submit" class="agent-btn-submit">
+                        <i class="fa fa-check-circle"></i>
+                        <span>Save & Submit Registration</span>
+                    </button>
+                    <button id="btnReset" type="reset" class="agent-btn-reset">
+                        <i class="fa fa-refresh"></i>
+                        <span>Reset Form</span>
+                    </button>
+                    <a href="/Agent/Login" class="agent-register-actions__login">
+                        Already registered? <strong>Sign in to partner portal</strong> <i class="fa fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+
+    <script type="text/javascript">
+    // Password visibility toggle
+    $(document).on("click", ".agent-password-btn", function (e) {
+        e.preventDefault();
+        var targetId = $(this).data("toggle");
+        var $input = $("#" + targetId);
+        if ($input.length) {
+            var isPassword = $input.attr("type") === "password";
+            $input.attr("type", isPassword ? "text" : "password");
+            $(this).find("i").toggleClass("fa-eye fa-eye-slash");
+            $input.focus();
+        }
+    });
+
+    // Dynamic State Loading based on selected Country
+    var stateChanging = false;
+    $("#CountryId").on("change", function () {
+        var query = { 'countryId': $(this).val() };
+        var url = "/Company/GetStates";
+        $.common.ajax("post", url, query, function (result) {
+            var lstCities = $.parseJSON(result);
+            stateChanging = true;
+            $("#StateId").select2('destroy').empty().select2({
+                data: lstCities,
+                placeholder: "@Common.Select",
+                width: "100%"
+            });
+            $("#StateId").val("@Model.StateId").trigger("change");
+            stateChanging = false;
+        }, false);
+    });
+
+    // Form submission callbacks
+    function OnSuccessSave(data) {
+        var queryResult = $.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            $("#divRegisterationSuccess").show();
+            $("#divRegisterationForm").hide();
+        }
+        else {
+            $("#divRegisterationFail").show();
+            $("#divRegisterationForm").hide();
+        }
+    }
+
+    $("#btnsubmit").on("click", function () {
+        $("#JSONAttachments").val(JSON.stringify(attachments));
+    });
+    </script>
+</div>
+
+<!-- ========================================================
+     POPULAR FLIGHT ROUTES FROM INDIA (TRENDING CORRIDORS)
+     ======================================================== -->
+<section class="trending-corridors-section">
+    <div class="trending-corridors-header">
+        <div>
+            <span class="trending-corridors-eyebrow">Trending Corridors</span>
+            <h2 class="trending-corridors-title">Popular Flight Routes from India</h2>
+            <p class="trending-corridors-subtitle">Top B2B corridors with live supplier inventory and instant PNR issuance.</p>
+        </div>
+        <div class="trending-corridors-badge">
+            <i class="fa fa-bolt"></i>
+            <span>Live Fares • Updated Hourly</span>
+        </div>
+    </div>
+
+    <!-- 6-Card Grid -->
+    <div class="trending-grid">
+        <!-- Route 1: DEL -> JED -->
+        <div class="route-card">
+            <div class="route-card-top">
+                <span class="route-airline-pill"><i class="fa fa-plane"></i> Saudia • IndiGo</span>
+                <span class="route-type-pill nonstop">Non-Stop</span>
+            </div>
+            <div class="route-card-middle">
+                <div>
+                    <div class="route-city-name">New Delhi</div>
+                    <div class="route-city-code">DEL</div>
+                </div>
+                <div class="route-flight-path">
+                    <div class="route-path-line">
+                        <span class="route-line-bar"></span>
+                        <i class="fa fa-plane"></i>
+                        <span class="route-line-bar"></span>
+                    </div>
+                    <span class="route-duration">5h 30m</span>
+                </div>
+                <div style="text-align:right">
+                    <div class="route-city-name">Jeddah</div>
+                    <div class="route-city-code">JED</div>
+                </div>
+            </div>
+            <div class="route-card-bottom">
+                <div>
+                    <span class="route-fare-sub">Starting Fare</span>
+                    <span class="route-fare-val">₹18,499</span>
+                </div>
+                <span class="route-btn-select">Select Route <i class="fa fa-external-link"></i></span>
+            </div>
+        </div>
+
+        <!-- Route 2: BOM -> DXB -->
+        <div class="route-card">
+            <div class="route-card-top">
+                <span class="route-airline-pill"><i class="fa fa-plane"></i> Emirates • Air India</span>
+                <span class="route-type-pill nonstop">Non-Stop</span>
+            </div>
+            <div class="route-card-middle">
+                <div>
+                    <div class="route-city-name">Mumbai</div>
+                    <div class="route-city-code">BOM</div>
+                </div>
+                <div class="route-flight-path">
+                    <div class="route-path-line">
+                        <span class="route-line-bar"></span>
+                        <i class="fa fa-plane"></i>
+                        <span class="route-line-bar"></span>
+                    </div>
+                    <span class="route-duration">3h 15m</span>
+                </div>
+                <div style="text-align:right">
+                    <div class="route-city-name">Dubai</div>
+                    <div class="route-city-code">DXB</div>
+                </div>
+            </div>
+            <div class="route-card-bottom">
+                <div>
+                    <span class="route-fare-sub">Starting Fare</span>
+                    <span class="route-fare-val">₹11,200</span>
+                </div>
+                <span class="route-btn-select">Select Route <i class="fa fa-external-link"></i></span>
+            </div>
+        </div>
+
+        <!-- Route 3: LKO -> RUH -->
+        <div class="route-card">
+            <div class="route-card-top">
+                <span class="route-airline-pill"><i class="fa fa-plane"></i> Flynas • Saudia</span>
+                <span class="route-type-pill direct">Direct</span>
+            </div>
+            <div class="route-card-middle">
+                <div>
+                    <div class="route-city-name">Lucknow</div>
+                    <div class="route-city-code">LKO</div>
+                </div>
+                <div class="route-flight-path">
+                    <div class="route-path-line">
+                        <span class="route-line-bar"></span>
+                        <i class="fa fa-plane"></i>
+                        <span class="route-line-bar"></span>
+                    </div>
+                    <span class="route-duration">4h 45m</span>
+                </div>
+                <div style="text-align:right">
+                    <div class="route-city-name">Riyadh</div>
+                    <div class="route-city-code">RUH</div>
+                </div>
+            </div>
+            <div class="route-card-bottom">
+                <div>
+                    <span class="route-fare-sub">Starting Fare</span>
+                    <span class="route-fare-val">₹16,800</span>
+                </div>
+                <span class="route-btn-select">Select Route <i class="fa fa-external-link"></i></span>
+            </div>
+        </div>
+
+        <!-- Route 4: HYD -> MED -->
+        <div class="route-card">
+            <div class="route-card-top">
+                <span class="route-airline-pill"><i class="fa fa-plane"></i> Saudia • Gulf Air</span>
+                <span class="route-type-pill stop1">1 Stop</span>
+            </div>
+            <div class="route-card-middle">
+                <div>
+                    <div class="route-city-name">Hyderabad</div>
+                    <div class="route-city-code">HYD</div>
+                </div>
+                <div class="route-flight-path">
+                    <div class="route-path-line">
+                        <span class="route-line-bar"></span>
+                        <i class="fa fa-plane"></i>
+                        <span class="route-line-bar"></span>
+                    </div>
+                    <span class="route-duration">6h 50m</span>
+                </div>
+                <div style="text-align:right">
+                    <div class="route-city-name">Madinah</div>
+                    <div class="route-city-code">MED</div>
+                </div>
+            </div>
+            <div class="route-card-bottom">
+                <div>
+                    <span class="route-fare-sub">Starting Fare</span>
+                    <span class="route-fare-val">₹21,450</span>
+                </div>
+                <span class="route-btn-select">Select Route <i class="fa fa-external-link"></i></span>
+            </div>
+        </div>
+
+        <!-- Route 5: BLR -> DOH -->
+        <div class="route-card">
+            <div class="route-card-top">
+                <span class="route-airline-pill"><i class="fa fa-plane"></i> Qatar Airways • IndiGo</span>
+                <span class="route-type-pill nonstop">Non-Stop</span>
+            </div>
+            <div class="route-card-middle">
+                <div>
+                    <div class="route-city-name">Bengaluru</div>
+                    <div class="route-city-code">BLR</div>
+                </div>
+                <div class="route-flight-path">
+                    <div class="route-path-line">
+                        <span class="route-line-bar"></span>
+                        <i class="fa fa-plane"></i>
+                        <span class="route-line-bar"></span>
+                    </div>
+                    <span class="route-duration">4h 25m</span>
+                </div>
+                <div style="text-align:right">
+                    <div class="route-city-name">Doha</div>
+                    <div class="route-city-code">DOH</div>
+                </div>
+            </div>
+            <div class="route-card-bottom">
+                <div>
+                    <span class="route-fare-sub">Starting Fare</span>
+                    <span class="route-fare-val">₹13,900</span>
+                </div>
+                <span class="route-btn-select">Select Route <i class="fa fa-external-link"></i></span>
+            </div>
+        </div>
+
+        <!-- Route 6: AMD -> SHJ -->
+        <div class="route-card">
+            <div class="route-card-top">
+                <span class="route-airline-pill"><i class="fa fa-plane"></i> Air Arabia • IndiGo</span>
+                <span class="route-type-pill nonstop">Non-Stop</span>
+            </div>
+            <div class="route-card-middle">
+                <div>
+                    <div class="route-city-name">Ahmedabad</div>
+                    <div class="route-city-code">AMD</div>
+                </div>
+                <div class="route-flight-path">
+                    <div class="route-path-line">
+                        <span class="route-line-bar"></span>
+                        <i class="fa fa-plane"></i>
+                        <span class="route-line-bar"></span>
+                    </div>
+                    <span class="route-duration">3h 05m</span>
+                </div>
+                <div style="text-align:right">
+                    <div class="route-city-name">Sharjah</div>
+                    <div class="route-city-code">SHJ</div>
+                </div>
+            </div>
+            <div class="route-card-bottom">
+                <div>
+                    <span class="route-fare-sub">Starting Fare</span>
+                    <span class="route-fare-val">₹10,750</span>
+                </div>
+                <span class="route-btn-select">Select Route <i class="fa fa-external-link"></i></span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SUCCESS RESULT STATE -->
+<div style="display:none" class="agent-register-result" id="divRegisterationSuccess">
+    <div class="agent-result-card success">
+        <div class="agent-result-icon"><i class="fa fa-check"></i></div>
+        <h3>Registration Submitted Successfully!</h3>
+        <p>Thank you for partnering with ALNASA. Your account application has been received and our onboarding team is reviewing your agency details.</p>
+        <div>
+            <a href="/Agent/Login" class="agent-btn-submit" style="text-decoration:none;">
+                <span>Proceed to Login</span> <i class="fa fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- FAILURE RESULT STATE -->
+<div style="display:none" class="agent-register-result" id="divRegisterationFail">
+    <div class="agent-result-card error">
+        <div class="agent-result-icon"><i class="fa fa-exclamation-triangle"></i></div>
+        <h3>Registration Submission Failed</h3>
+        <p>We could not complete your registration at this time. Please verify all required details and try again.</p>
+        <div>
+            <button type="button" class="agent-btn-reset" onclick="$('#divRegisterationFail').hide(); $('#divRegisterationForm').show();">
+                <i class="fa fa-arrow-left"></i> <span>Review Details & Try Again</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+</main>
+<div>
+    <a href="javascript:" id="return-to-top"><i class="fa fa-arrow-up"></i></a>
+</div>

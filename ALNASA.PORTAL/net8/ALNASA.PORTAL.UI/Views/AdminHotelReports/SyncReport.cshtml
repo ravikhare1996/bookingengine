@@ -1,0 +1,67 @@
+@{
+    Layout = null;
+    var apiBase = (System.Configuration.ConfigurationManager.AppSettings["HotelApiBaseUrl"] ?? "/api/").TrimEnd('/') + "/";
+}
+<link rel="stylesheet" href="@Url.Content("~/Content/app/css/hotelReports.css")" />
+<section class="hr-report" data-report="sync" data-api="@apiBase" aria-label="Hotel master sync report">
+    <header class="hr-heading"><div><div class="hr-eyebrow">SEARCH / HOTEL OPERATIONS</div><h1>Hotel master sync</h1><p>Keep hotel details and images ready for your next search.</p></div><span class="hr-pill">City-level overview</span></header>
+    <div class="hr-message" data-ui="message" role="status" aria-live="polite" hidden></div>
+    <div class="hr-stats" data-ui="stats"></div>
+    <div class="hr-panel">
+        <div class="hr-panel-title"><div><h2>Report scope</h2><p>Load the cities you want to monitor. All totals refer to these cities.</p></div><span data-ui="updated" class="hr-muted">Not refreshed yet</span></div>
+        <div class="hr-filters">
+            <div class="hr-ac-wrap">
+                <label>Search city (Autocomplete with scroll)
+                    <div class="hr-input-wrap">
+                        <input data-ui="citySearch" placeholder="Type city name or ID (e.g. Delhi, Mumbai...)" autocomplete="off" />
+                        <button type="button" class="hr-clear-btn" data-ui="citySearchClear" title="Clear and show all cities" hidden>&times;</button>
+                    </div>
+                </label>
+                <div class="hr-ac-dropdown" data-ui="cityDropdown" hidden></div>
+            </div>
+            <label class="hr-wide">Filter by City IDs (Optional)<input data-ui="cityIds" value="" placeholder="Leave blank for all cities, or e.g. 144306,418069" /><small>Leave empty to show all master cities, or comma-separated IDs.</small></label>
+            <label>Show<select data-ui="filter"><option value="all">All cities</option><option value="pending">Details pending</option><option value="images">Images missing</option><option value="complete">Fully synced</option></select></label>
+            <button type="button" class="hr-btn" data-ui="refresh">Refresh report</button>
+            <button type="button" class="hr-btn hr-secondary" data-ui="showAllBtn">Show all cities</button>
+            <button type="button" class="hr-btn hr-secondary" data-ui="export">Export CSV</button>
+        </div>
+    </div>
+    <div class="hr-panel">
+        <div class="hr-panel-title"><div><h2>Sync workspace</h2><p>Select cities below, then choose what to sync.</p></div><span class="hr-pill" data-ui="selected">0 cities selected</span></div>
+        <div class="hr-toolbar">
+            <label>Details per batch<select data-ui="batch"><option>10</option><option selected>25</option><option>50</option></select></label>
+            <label>Batch limit per city<select data-ui="limit"><option>5</option><option selected>10</option><option>25</option><option>100</option></select></label>
+            <button type="button" class="hr-btn hr-secondary" data-ui="master">Sync hotel list</button>
+            <button type="button" class="hr-btn" data-ui="details">Sync one batch</button>
+            <button type="button" class="hr-btn" data-ui="all">Process pending details</button>
+            <button type="button" class="hr-btn hr-danger" data-ui="stop" disabled>Stop after current batch</button>
+        </div>
+        <p class="hr-help">Pending details run in sequence up to your batch limit. Keep this report open. Stopping or leaving the report prevents the next batch; an active request can still finish. Counts refresh after each batch.</p>
+        <div class="hr-run" data-ui="run" role="status">Ready to sync. Select at least one city.</div>
+        <div class="hr-table-wrap"><table class="hr-table"><thead><tr><th><input type="checkbox" data-ui="selectAll" aria-label="Select all visible cities" /></th><th>City / destination</th><th>Hotel master</th><th>Details coverage</th><th>Details pending</th><th>Image coverage</th><th>Images missing</th><th>Last master update</th><th>Actions</th></tr></thead><tbody data-ui="rows"><tr><td colspan="9" class="hr-empty">Loading city report...</td></tr></tbody></table></div>
+        <div class="hr-table-footer">
+            <span data-ui="rowCount">No cities loaded</span>
+            <div class="hr-pagination" data-ui="pagination" hidden>
+                <button type="button" class="hr-btn hr-secondary" data-ui="prevPage">&larr; Previous</button>
+                <span data-ui="pageInfo" class="hr-page-info">Page 1 of 1</span>
+                <button type="button" class="hr-btn hr-secondary" data-ui="nextPage">Next &rarr;</button>
+                <div class="hr-page-size">
+                    <span>Per page:</span>
+                    <select data-ui="pageSize">
+                        <option value="50" selected>50</option>
+                        <option value="100">100</option>
+                        <option value="250">250</option>
+                        <option value="all">All</option>
+                    </select>
+                </div>
+            </div>
+            <span>Times shown in your local timezone</span>
+        </div>
+    </div>
+    <div class="hr-bottom-grid">
+        <div class="hr-panel"><div class="hr-panel-title"><div><h2>Sync a specific hotel</h2><p>Refresh details for a known hotel, including returned images.</p></div></div><div class="hr-toolbar"><label class="hr-wide">Hotel code<input data-ui="hotelCode" placeholder="Enter numeric supplier hotel code" inputmode="numeric" /></label><button type="button" class="hr-btn hr-secondary" data-ui="single">Sync hotel details</button></div><p class="hr-help">Use this to retry a known hotel. Image availability depends on the supplier response.</p></div>
+        <div class="hr-panel"><div class="hr-panel-title"><div><h2>Image recovery &amp; background jobs</h2><p>Additional controls awaiting backend support.</p></div></div><div class="hr-toolbar"><button type="button" class="hr-btn hr-secondary" disabled>Retry missing images</button><button type="button" class="hr-btn hr-secondary" disabled>Run in background</button></div><p class="hr-help">Missing images are tracked separately. A completed details sync does not guarantee images. Automatic image retries and resumable background jobs are not available yet.</p></div>
+    </div>
+    <div class="hr-panel"><div class="hr-panel-title"><div><h2>Activity log</h2><p>Requests and observed progress for this visit.</p></div></div><ol class="hr-log" data-ui="log"><li>No sync requests started.</li></ol></div>
+</section>
+<script src="@Url.Content("~/Content/app/js/hotelReports.js")"></script>

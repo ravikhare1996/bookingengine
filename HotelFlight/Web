@@ -1,0 +1,29 @@
+Api\Models\Hotel\HotelBookRequestDTO.cs
+namespace WebApi.Models.Hotel
+{
+    public class HotelBookRequestDTO
+    {
+        // --- Existing Fields ---
+        public string BookingCode { get; set; }
+        public string GuestNationality { get; set; }
+        public decimal NetAmount { get; set; }
+        public List<HotelRoomDetailDTO> HotelRoomsDetails { get; set; }
+        public List<HotelPassengerDTO> HotelPassenger { get; set; }
+
+        // --- NEW FIELDS FROM FRONTEND ---
+        public string SpecialRequests { get; set; }
+        public string Remarks { get; set; }
+        public string CouponCode { get; set; }
+        public decimal DiscountAmount { get; set; }
+        public TransportDetailDTO ArrivalTransport { get; set; }
+        public TransportDetailDTO DepartureTransport { get; set; }
+    }
+
+    public class TransportDetailDTO
+    {
+        public int TransportType { get; set; }      // 0 = Flight, 1 = Surface
+        public string TransportInfoId { get; set; }  // Flight No or Transport details
+        public string Date { get; set; }             // YYYY-MM-DD
+        public string Time { get; set; }             // ISO string (YYYY-MM-DDTHH:mm:ss)
+    }
+}

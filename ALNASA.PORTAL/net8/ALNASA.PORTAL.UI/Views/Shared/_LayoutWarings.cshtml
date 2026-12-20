@@ -1,0 +1,202 @@
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Resources;
+
+@{
+    Layout = null;
+    string lang = "en";
+    //if (Session["lang"] != null) { lang = Session["lang"].ToString(); }
+    string dir = "ltr";
+    if (lang == "ar") { dir = "rtl"; }
+    Culture = UICulture = lang;
+    string UserName = ViewBag.UserFullName;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width-100, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0,">
+    <title>ALNASA ERP</title>
+    <link rel="shortcut icon" href="~/Content/app/img/logo.ico">
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans&display=swap" rel="stylesheet">
+    <link href="~/Content/app/css/bootstrap.css" rel="stylesheet" />
+    <link href="~/Content/app/css/jquery.ui.min.css" rel="stylesheet" />
+    <link href="~/Content/app/css/font-awesome.css" rel="stylesheet" />
+    <link href="~/Content/app/css/flag-icon.min.css" rel="stylesheet" />
+    <link href="~/Content/app/css/layout.css?1=1" rel="stylesheet" />
+    <link href="~/Content/app/css/navigationbar.css" rel="stylesheet" />
+    <link href="~/Content/app/css/menu.css" rel="stylesheet" />
+    <link href="~/Content/app/css/breadcrumbs.css" rel="stylesheet" />
+    <link href="~/Content/app/css/buttonIconBar.css" rel="stylesheet" />
+    <link href="~/Content/app/css/navtabs.css" rel="stylesheet" />
+    <link href="~/Content/app/css/tableStyle.css" rel="stylesheet" />
+    <link href="~/Content/app/css/skins/skin-default.css" rel="stylesheet" id="lnkThemes" />
+    @*<link href="~/Content/app/css/navtabsNew.css" rel="stylesheet" />*@
+    @*control css*@
+    <link href="~/Content/app/css/select2.min.css" rel="stylesheet" />
+    <link href="~/Content/app/css/icheck.min.css" rel="stylesheet" />
+    <style>
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            padding-left: 8PX;
+        }
+    </style>
+</head>
+<body dir="@dir">
+    <div id="divBodyContainer" style="display:none;min-width:800px">
+        <!-- Header bar -->
+        <div class="navbar navbar-inverse navbar-fixed-top" style="min-width:800px">
+            <div class="navbar-header-container">
+                <div class="app-title" style="padding-top:12px">
+                    @*<img src="~/Content/app/img/logo.png" height="30" />*@
+                    Company Logo/Name
+                </div>
+            </div>
+            <div class="navbar-header-RigthNav">
+                <ul>
+                    <li>
+                        <div class="navbar-navItem navbar-navItemText">
+                            <div style="font-size:13px;">Welcome, @UserName</div>
+                        </div>
+                    </li>
+                    <li class="dropdown">
+                        <button type="button" class="navbar-navItem dropdown-toggle" data-toggle="dropdown">
+                            <span class="fa fa-language"></span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-right" style="min-width:97px">
+                            <li>
+                                <i class="flag-icon flag-icon-sa"></i>
+                                <div>AR</div>
+                            </li>
+                            <li>
+                                <i class="flag-icon flag-icon-us"></i>
+                                <div>EN</div>
+                            </li>
+                        </ul>
+                    </li>
+                    <li>
+                        <button type="button" class="navbar-navItem" id="btnSignOut">
+                            @*<div style="font-size:13px">m.user</div>*@
+                            <span class="fa fa-power-off"></span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main Content area -->
+        <div class="PageContainer" style="min-width:800px">
+            <input type="checkbox" id="chkMenuToggle1">
+            <input type="checkbox" id="chkMenuToggleForOver">
+
+            <!-- Left side column. contains the logo and sidebar -->
+            <input type="checkbox" id="chkMenuToggle2">
+            <div class="partialContainerL">
+                <div class="pageHeader">
+                    <div class="breadcrumbs">
+                        @*<a class="active" href="#" style="font-size:20px"><span class="fa fa-home"></span></a>*@
+                        <a class="active" href="#"><span class="fa fa-hand-o-down">&nbsp;&nbsp;</span><span id="divPageTitle">@ViewBag.PageTitle</span></a>
+                        @*<a class="active" href="#">Divisions</a>*@
+                    </div>
+                    <div class="pull-right" style="padding-top:7px;padding-right:10px;font-weight:bolder">
+
+                    </div>
+                </div>
+                <div class="partialViewContainer">
+                    <div class="partialViewMainContainer" id="divPartialContainer" style="min-width:800px;display:block;overflow:auto;padding-bottom:4px">
+                        @RenderBody()
+                    </div>
+                </div>
+                @await Html.PartialAsync("_footer")
+            </div>
+        </div>
+    </div>
+    <div id="divPopUp_AuditLog" style="z-index:99999;overflow-y:hidden;overflow-x:hidden;padding:0px">
+        <div id="divPopUp_AuditLog_Container" style="overflow-y:auto;overflow-x:auto;font-size:12px;padding-top:15px">
+
+        </div>
+    </div>
+    <!--loading div -->
+    <div class="bgLoading" id="bgLoading1" style="display:inline">
+    </div>
+    <div class="bgLoading bgLoadingSub" id="bgLoading2" style="display:inline">
+        <img src="~/Content/app/img/loadingIcon.gif" style="filter: alpha(opacity=200);opacity: 2.10;" width="100px" />
+    </div>
+    <div class="bgShadowPopUp">
+
+    </div>
+    <div class="bgShadowPopUpAlert">
+
+    </div>
+    <!--confirm box -->
+    <div id="confirm-box">
+        <div id="confirm-text">&nbsp;&nbsp;&nbsp;Confirm Message</div>
+        <div id="confirm-message">
+
+        </div>
+        <div id="confirm-btn">
+            <input type="button" id="confirm-btn-ok" value="Ok" style="width:80px" class="btn btn-primary" />
+            <input type="button" id="confirm-btn-cancel" value="cancel" style="width:80px" class="btn btn-primary" />
+        </div>
+    </div>
+    <!--alert div -->
+    <div id="alert-box" style="">
+        <div id="alert-text">&nbsp;&nbsp;&nbsp;Alert Message</div>
+        <div id="alert-message">
+
+        </div>
+        <div id="alert-btn">
+            <input type="button" id="alert-btn-ok" value="Ok" style="width:80px" class="btn btn-primary" />
+        </div>
+    </div>
+    <!--scroll top button -->
+    <div class="scrolltop-button">
+        <button href="#"><i class="fa fa-chevron-up"></i></button>
+    </div>
+    @*js library*@
+    <!-- jQuery 2.2.3 -->
+    <script src="~/content/app/js/jquery-2.2.3.min.js"></script>
+    <!-- jQuery UI -->
+    <script src="~/content/app/js/jquery-ui.min.js"></script>
+    <!-- Bootstrap 3.3.6 -->
+    <script src="~/content/app/js/bootstrap.min.js"></script>
+    <!-- code for single tab -->
+    <script src="~/Content/app/js/jquery.cookie.min.js"></script>
+    <script src="~/Content/app/js/singletab.min.js"></script>
+    <!-- Select2 (custom drop down list) -->
+    <script src="~/content/app/js/select2.full.min.js"></script>
+    <!-- check box  -->
+    <script src="~/content/app/js/icheck.min.js"></script>
+    <!-- FastClick -->
+    <script src="~/content/plugins/fastclick/fastclick.js"></script>
+    <!-- Layout Management -->
+    <script src="~/content/app/js/layout.js"></script>
+    <!-- Tooltip-->
+    <script src="~/content/App/JS/tooltip.min.js" type="text/javascript"></script>
+    <!-- All Common functions -->
+    <script src="~/Content/app/js/common.js"></script>
+    <!-- MVC Ajax Calls-->
+    <script src="~/Content/app/js/jquery.unobtrusive-ajax.min.js"></script>
+    <!-- Form Validations-->
+    <script src="~/Content/app/js/jquery.validate.min.js"></script>
+    <script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>
+    <!-- Timepicker-->
+    <script src="~/Content/app/js/jquery-ui-timepicker-addon.min.js"></script>
+    <!-- MVC Grid-->
+    <script src="~/MVCGridHandler.axd/script.js"></script>
+    <!-- charts js-->
+    <script src="~/Content/app/js/Chart.bundle.min.js"></script>
+    <script src="~/Content/app/js/utils.js"></script>
+    <script src="~/Content/app/js/UQCal.min.js"></script>
+    <script src="~/Content/app/js/hijricalendar.js"></script>
+    <script src="~/Content/app/js/timepicker.js"></script>
+    <script src="~/Content/app/js/common.js"></script>
+    <script type="text/javascript">
+        setTimeout(function () {
+            $(".tab-pane").css("height", ($(window).height() - 46 - 31 - 40 + 8 - 20) - parseFloat($(".nav-tabs").outerHeight()) - 30);
+        }, 500);
+
+        setTimeout(function () {
+            $(".tab-pane").css("height", ($(window).height() - 46 - 31 - 40 + 8 - 20) - parseFloat($(".nav-tabs").outerHeight()) - 30);
+        }, 1000);
+    </script>
+</body>
+</html>

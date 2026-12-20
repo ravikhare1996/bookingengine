@@ -1,0 +1,172 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common;
+@using Microsoft.AspNetCore.Mvc.Rendering;
+@using ALNASA.PORTAL.BOL.Resources
+@{
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessTab";
+    options.LoadingElementDuration = 10;
+    options.UpdateTargetId = "divAddTermsAndCondition";
+    options.InsertionMode = InsertionMode.Replace;
+
+    char[] permissions = Convert.ToString(ViewBag.Permissions).ToCharArray();
+}
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs bar_tabs">
+            <li class="active"><a href="#divTermsAndConditionList" data-toggle="tab">@Common.ManageTermsAndCondition</a></li>
+            <li id="liAddTab">
+                <a href="#divAddTermsAndCondition" data-toggle="tab">@Common.AddTermsAndCondition</a>
+                @Ajax.ActionLink("New TermsAndCondition", "Add", "TermsAndCondition", options, htmlAttributes: new { id = "newTermsAndCondition", style = "display:none" })
+            </li>
+
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divTermsAndConditionList">
+                <table cellpadding="0" cellspacing="5" width="100%">
+                    <tr>
+                        <td style="width:8%;text-align:@Common.Right">
+                            <label class="control-label" for="txtToDate">@Labels_Admin.For :&nbsp;&nbsp;</label>
+                        </td>
+                        <td style="width:22%;">
+                            <select class="form-control" id="cmbFors" name="cmbFors"></select>
+                        </td>
+                        <td style="width:70%"></td>
+                    </tr>
+                    <tr><td colspan="6" style="height:10px;font-size:0.01pt"></td></tr>
+                </table>
+                @await Html.PartialAsync("~/Views/TermsAndCondition/List.cshtml")
+            </div>
+            <div class="tab-pane" id="divAddTermsAndCondition">
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<script type="text/javascript">
+    $("#cmbFors").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Fors))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+    $("#cmbFors").val("@ViewBag.ForId").trigger("change");
+    $("#cmbFors").on("change",function(){
+        MVCGrid.setAdditionalQueryOptions('TermsAndConditionGrid', {
+            "search": $('[type="Search"][data-mvcgrid-name="TermsAndConditionGrid"]').val(),
+            "_forId": $("#cmbFors").val(),
+        });
+    });
+
+    $('#divAddTermsAndCondition').tab('show');
+    function OnSuccessEdit(data) {
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").show();
+        }
+        currentTabIndex = 1;
+        $.common.selectTab("divAddTermsAndCondition");
+    }
+
+    var currentTabIndex = 0;
+    $('.nav-tabs a[href="#divTermsAndConditionList"]').on("click", function (e) {
+        currentTabIndex = 0;
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    $('.nav-tabs a[href="#divAddTermsAndCondition"]').on("click", function () {
+        if ($(this).parent().index() == 1 && currentTabIndex != 1) {
+            $('#newTermsAndCondition').trigger('click');
+        }
+        currentTabIndex = $(this).parent().index();
+    });
+
+    function OnSuccessTab()
+    {
+    }
+
+    if ($("#hidPermission").val().split('')[1] == "0") {
+        $("#liAddTab").hide();
+    }
+
+    function OnCompleteGridLoading(result) {
+        $(".bgLoading").hide();
+
+        //if ($("#hidPermission").val().split('')[2] == "0") {
+        //    $('td:nth-child(5),th:nth-child(5)').hide();
+        //}
+        //if ($("#hidPermission").val().split('')[3] == "0") {
+        //    $('td:nth-child(6),th:nth-child(6)').hide();
+        //}
+        $('input[type="checkbox"].chkActive').iCheck({
+            checkboxClass: 'icheckbox_minimal-red'
+        }).on("ifChecked", function () {
+            var dataId = 0;
+            dataId = $(this).attr("dataId");
+            updateActiveStatus(dataId, true);
+
+        }).on("ifUnchecked", function () {
+            var dataId = 0;
+            dataId = $(this).attr("dataId");
+            updateActiveStatus(dataId, false);
+        });
+
+    }
+    setTimeout(function () { OnCompleteGridLoading(null) }, 500);
+    function updateActiveStatus(dataId, checked) {
+
+        var url = "/TermsAndCondition/ChangeStatus";
+        var query = { id: dataId, status: checked };
+        $.common.ajax("post", url, query, function (result) {
+        }, true);
+    }
+
+    $("#btnExportToPdf").on("click", function () {
+        ExportTermsAndConditionsToPDF();
+    });
+
+    function ExportTermsAndConditionsToPDF() {
+        query = {  };
+        var url = "/TermsAndCondition/ExportTermsAndConditionsToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    $("#btnExportToExcel").on("click", function () {
+        var query = {};
+        var url = "/TermsAndCondition/ExportTermsAndConditionsToEXCEL";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+</script>

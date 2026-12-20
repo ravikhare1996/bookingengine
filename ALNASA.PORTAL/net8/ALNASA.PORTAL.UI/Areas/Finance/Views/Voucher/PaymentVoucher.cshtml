@@ -1,0 +1,321 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBeginTab";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessTab";
+    options.LoadingElementDuration = 10;
+    options.UpdateTargetId = "divAddVoucher";
+    options.InsertionMode = InsertionMode.Replace;
+
+
+    string finStartdate = "";
+    string finEndDate = "";
+    try
+    {
+        finStartdate = Session["FinStartDate"].ToString();
+        finEndDate = Session["FinEndDate"].ToString();
+    }
+    catch { }
+}
+@*<script src="~/MVCGridHandler.axd/script.js"></script>*@
+<style type="text/css">
+    .partial {
+    color:red;  
+    }
+
+    .completed {
+    color:green;  
+    }
+
+    .select2-dropdown {
+        z-index: 99999;
+    }
+</style>
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs">
+            <li class="active"><a href="#divPaymentVouchers" data-toggle="tab">@Common_Finance.PaymentVouchers</a></li>
+            <li id="liAddTab1" class="hide">
+                <a href="#divAddVoucher" isSingle="true" data-toggle="tab">@Common_Finance.AddPaymentVoucherSingle</a>
+                @Ajax.ActionLink("New Voucher", "AddPaymentVoucher/1", "Voucher", options, htmlAttributes: new { id = "newPaymentVoucher", style = "display:none" })
+            </li>
+            <li id="liAddTab2">
+                <a href="#divAddVoucher" isSingle="false" data-toggle="tab">@Common_Finance.AddPaymentVoucherMulti</a>
+            </li>
+            <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                <button id="btnExportToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-excel-o"> </span>
+                </button>
+                <button id="btnExportToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-pdf-o"> </span>
+                </button>
+            </div>
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divPaymentVouchers">
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        
+                        <table cellpadding="0" cellspacing="0" style="" class="col-md-12">
+                            <tr>
+                                <td style="width:10%;text-align:@Common.Right;">@Labels_Finance.Date :</td>
+                                <td style="width:24%;padding-left:10px;padding-right:10px">
+                                   @await Html.PartialAsync("~/Views/Shared/EditorTemplates/DateRangeWM.cshtml")
+                                </td>
+                                @*<td style="width:5%;text-align:@Common.Right;">@Labels_Finance.Type :</td>
+                                <td style="width:10%;padding-left:10px;padding-right:10px">
+                                    <select class="form-control" id="cmbType" name="cmbType"></select>
+                                </td>*@
+                                <td style="width:20%;padding-left:15px;padding-right:15px">
+                                    <button id="btnSearch" type="button" class="btn btn-primary btnMinWidth">
+                                        <span class="fa fa-search"> </span>
+                                        <span>@Common.Search</span>
+                                    </button>
+                                    @*<button id="btnExport" type="button" class="btn btn-primary btnMinWidth">
+                                        <span class="fa fa-file-pdf-o"> </span>
+                                        <span>&nbsp;PDF</span>
+                                    </button>*@
+                                    <a id="aDownloadHref" target="_blank" style="display:none">Download Here</a>
+                                </td>
+                                <td style="width:5%"></td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="form-group">
+                        <div class="clsHRLine" style="font-size:0.02pt;height:1px;border-bottom:2px solid #3e8fb8;margin:15px;margin-top:0px;margin-bottom:5px;"></div>
+                    </div>
+                </div>
+                @await Html.PartialAsync("~/Areas/Finance/Views/Voucher/VoucherList.cshtml")
+            </div>
+            <div class="tab-pane" id="divAddVoucher"  style="margin-bottom:-14px">
+
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <div style="display:none"><a id="aDownloadHref" target="_blank" style="display:none">Download Here</a></div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<script type="text/javascript">
+    $('#divAddVoucher').tab('show');
+    var currentTabIndex = 0;
+    $('.nav-tabs a[href="#divPaymentVouchers"]').on("click", function (e) {
+        currentTabIndex = 0;
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab1").hide();
+            $("#liAddTab2").hide();
+        }
+    });
+    $('.nav-tabs a[href="#divAddVoucher"]').on("click", function (e) {
+        if ($(this).parent().index() == 1 && currentTabIndex != 1) {
+            $('#newPaymentVoucher').attr("href", "/Finance/Voucher/AddPaymentVoucher/0");
+            $('#newPaymentVoucher').trigger('click');
+        }
+        else if ($(this).parent().index() == 2 && currentTabIndex != 2) {
+            $('#newPaymentVoucher').attr("href", "/Finance/Voucher/AddPaymentVoucher/1");
+            $('#newPaymentVoucher').trigger('click');
+        }
+        else if ($(this).parent().index() == 3 && currentTabIndex != 3) {
+            $('#newPaymentVoucher').attr("href", "/Finance/Voucher/AddPaymentVoucher/0");
+            $('#newPaymentVoucher').trigger('click');
+        }
+        currentTabIndex = $(this).parent().index();
+
+    });
+
+    function OnSuccessEdit(data) {
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab1").hide();
+            $("#liAddTab2").hide();
+            if($("#IsSigleEntryVoucher").val() == "0"){
+                $("#liAddTab3").show();
+            }
+            else {
+                $("#liAddTab2").show();
+            }
+        }
+        currentTabIndex = 1;
+        if ($("#IsSigleEntryVoucher").val() == "0") {
+            $('.nav-tabs a[isSingle="true"]').tab('show');
+            currentTabIndex = 3;
+        }
+        else {
+            $('.nav-tabs a[isSingle="false"]').tab('show');
+            currentTabIndex = 2;
+        }
+    }
+
+    function OnSuccessTab()
+    {
+
+    }
+
+    if ($("#hidPermission").val().split('')[1] == "0") {
+        $("#liAddTab1").hide();
+        $("#liAddTab2").hide();
+    }
+
+    function OnBeginTab()
+    {
+        OnBegin();
+        $("#divAddTab").remove();
+        $("#divAddVoucher").html("");
+    }
+
+    function ExportVoucherToPDF(voucherId) {
+        var query = { 'voucherId': voucherId, 'voucherType': 'Payment' };
+        var url = "/Finance/Voucher/ExportVoucherToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                //$('<form></form>').attr('action', uri).appendTo('body').submit().remove();
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+    
+    function OnCompleteGridVoucher() {
+        $(".bgLoading").hide();
+        if ($("#hidPermission").val().split('')[4] == "0") {
+            $('td:nth-child(5),th:nth-child(5)').hide();
+        }
+        if ($("#hidPermission").val().split('')[5] == "0") {
+            $('td:nth-child(4),th:nth-child(4)').hide();
+        }
+        $(".btnVoucherPDF").unbind("click", ExportVoucherToPDF);
+        $(".btnVoucherPDF").bind("click", ExportVoucherToPDF);
+    }
+
+    OnCompleteGridVoucher();
+</script>
+@*search*@
+<script type="text/javascript">
+    var lstTypes = [];
+    lstTypes.push({ id: "-1", text: "@Labels_Finance.All" })
+    lstTypes.push({ id: "0", text: "Umrah" })
+    lstTypes.push({ id: "1", text: "Normal" })
+    $("#cmbType").select2({
+        data: lstTypes,
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+    $("#cmbType").val("-1").trigger("change");
+
+    $('input[type="search"][data-mvcgrid-name="VoucherGrid"]').removeAttr("data-mvcgrid-apply-additional");
+    $('input[type="search"][data-mvcgrid-name="VoucherGrid"]').on("keyup", function () {
+        var searchVal = $('input[type="search"][data-mvcgrid-name="VoucherGrid"]').val();
+        MVCGrid.setAdditionalQueryOptions('VoucherGrid',
+       {
+           search: $('input[type="search"]').val(),
+           type: $("#cmbType").val(),
+           fromDate: $("#txtFromDate").val(),
+           toDate: $("#txtToDate").val()
+       });
+    });
+
+    $("#btnSearch").on("click", function () {
+        var isValid = true;
+        if ($.trim($("#txtFromDate").val()) == "") {
+            $("#txtFromDate").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+        if ($.trim($("#txtToDate").val()) == "") {
+            $("#txtToDate").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+        if (!isValid) return false;
+
+        MVCGrid.setAdditionalQueryOptions('VoucherGrid',
+        {
+            search: $('input[type="search"]').val(),
+            xtype: -1,
+            fromDate: $("#txtFromDate").val(),
+            toDate: $("#txtToDate").val()
+        });
+    });
+    $("#txtFromDate").datepicker("option", "minDate", "@finStartdate");
+    $("#txtToDate").datepicker("option", "minDate", "@finStartdate");
+    $("#txtFromDate").datepicker("option", "maxDate", "@finEndDate");
+    $("#txtToDate").datepicker("option", "maxDate", "@finEndDate");
+       if (new Date() > new Date(getmmddyyyyDate("@finEndDate")))
+    {
+        $("#txtToDate").datepicker("option", "maxDate", "@finEndDate");
+    }
+    function getmmddyyyyDate(dt) {
+        if (dt != 'undefined' && dt != null) {
+            var date = dt;
+            var d = new Date(date.split("/").reverse().join("-"));
+            var dd = d.getDate();
+            var mm = d.getMonth() + 1;
+            var yy = d.getFullYear();
+            var newdate = mm + "/" + dd + "/" + yy;
+            return newdate;
+
+        } else {
+            return dt;
+        }
+    }
+
+    $("#btnExportToPdf").on("click", function () {
+        ExportPaymentVoucherToPDF();
+    });
+
+    function ExportPaymentVoucherToPDF() {
+        query = {
+            "fromDate": $("#txtFromDate").val(),
+            "toDate": $("#txtToDate").val()
+        };
+        var url = "/Voucher/ExportPaymentVoucherToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    $("#btnExportToExcel").on("click", function () {
+        var  query = {
+            "fromDate": $("#txtFromDate").val(),
+            "toDate": $("#txtToDate").val()
+        };
+        var url = "/Voucher/ExportPaymentVouchersToEXCEL";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+</script>

@@ -1,0 +1,64 @@
+@using ALNASA.PORTAL.UI.Resources;
+@model ALNASA.PORTAL.Common.MVCGridToolbarModel
+@{
+    string gridName = Model.MVCGridName;
+}
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="form-inline">
+            @if (Model.PageSize) {
+            <div class="form-group" style="padding-left:10px;padding-right:10px">
+                <div style="float:@Common.Left;padding-top:5px;padding-right:3px;padding-left:3px">
+                    <label>
+                        @Common.PageSize
+                    </label>
+                </div>
+                <div style="float:@Common.Left">
+                    <select id="select_@(gridName)" style="width:100px" class="form-control" data-mvcgrid-type="pageSize" data-mvcgrid-name="@(gridName)">
+                        <option value="10">10</option>
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+            </div>
+            }
+        </div>
+    </div>
+    <div class="col-md-9" >
+        <div class="form-inline pull-right" style="padding-left:10px;padding-right:10px;margin-bottom:0px">
+            <div class="btn-group" >
+                @if (Model.ColumnVisibility)
+                {
+                    <div class="btn-group hide">
+                        <button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                            <span class="glyphicon glyphicon-list" aria-hidden="true"></span> @Common.Fields
+                        </button>
+                        <ul class="dropdown-menu" role="menu" data-mvcgrid-type="columnVisibilityList" data-mvcgrid-name="@(gridName)"></ul>
+                    </div>
+                }
+                @if (Model.Export)
+                {
+                    <button class="btn btn-default" data-mvcgrid-type="export" data-mvcgrid-name="@(gridName)">
+                        <span class="glyphicon glyphicon-download-alt" aria-hidden="true"></span> Export
+                    </button>
+                }
+            </div>
+
+            @if (Model.GlobalSearch) {
+                <span>&nbsp;</span>
+                <div class="form-group">
+                    <label>@Common.Search: <input type="search" placeholder="Search" class="form-control"
+                        data-mvcgrid-type="additionalQueryOption" data-mvcgrid-option="search" data-mvcgrid-name="@(gridName)"
+                        data-mvcgrid-apply-additional="keyup"></label>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    $("#select_@(gridName)").select2({
+        minimumResultsForSearch: Infinity
+    })
+</script>

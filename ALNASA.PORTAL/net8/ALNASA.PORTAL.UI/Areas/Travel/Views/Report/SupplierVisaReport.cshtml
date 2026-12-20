@@ -1,0 +1,232 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common;
+@using Microsoft.AspNetCore.Mvc.Rendering;
+@using ALNASA.PORTAL.BOL.Resources
+@{
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessTab";
+    options.LoadingElementDuration = 10;
+    options.UpdateTargetId = "divAddRoomBlock";
+    options.InsertionMode = InsertionMode.Replace;
+
+    string day = DateTime.Now.Day.ToString();
+    if (DateTime.Now.Day < 10) { day = "0" + day; }
+    string month = DateTime.Now.Month.ToString();
+    if (DateTime.Now.Month < 10) { month = "0" + month; }
+    string toDate = day + "/" + month + "/" + DateTime.Now.Year;
+    string fromDate = day + "/" + month + "/"+ DateTime.Now.Year;
+
+}
+@*<script src="~/MVCGridHandler.axd/script.js"></script>*@
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs bar_tabs">
+            <li class="active"><a href="#divRoomBlockList" data-toggle="tab">@Common_Travel.SupplierVisaReport</a></li>
+            <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                <button id="btnExportToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-excel-o"> </span>
+                </button>
+                <button id="btnExportToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-pdf-o"> </span>
+                </button>
+            </div>
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divRoomBlockList">
+                <table cellpadding="0" cellspacing="5" width="100%">
+                    <tr>
+                        <td style="width:8%;text-align:@Common.Right">
+                            <label class="control-label" for="txtFromDate">@Labels_Umrah.FromDate :&nbsp;&nbsp;</label>
+                        </td>
+                        <td style="width:12%;">
+                            <div class="input-group date">
+                                <input class="form-control" id="txtFromDate" readonly="readonly" type="text" value="@fromDate" style="z-index:99" />
+                                <div class="input-group-addon" id="icon-txtDate1" style="cursor:pointer">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="width:8%;text-align:@Common.Right">
+                            <label class="control-label" for="txtToDate">@Labels_Umrah.ToDate :&nbsp;&nbsp;</label>
+                        </td>
+                        <td style="width:12%;">
+                            <div class="input-group date">
+                                <input class="form-control" id="txtToDate" readonly="readonly" type="text" value="@fromDate" style="z-index:99" />
+                                <div class="input-group-addon" id="icon-txtDate2" style="cursor:pointer">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="width:8%;text-align:@Common.Right">
+                            <label class="control-label" for="txtToDate">@Labels_Umrah.Supplier :&nbsp;&nbsp;</label>
+                        </td>
+                        <td style="width:22%;">
+                            <select class="form-control" id="cmbSuppliers" name="cmbSuppliers"></select>
+                        </td>
+                        <td style="width:30%"></td>
+                    </tr>
+                    <tr><td colspan="6" style="height:10px;font-size:0.01pt"></td></tr>
+                </table>
+                <div class="clsHRLine" style="font-size:0.02pt;height:1px;margin-bottom:10px"></div>
+                <div style="overflow-x:auto;overflow-y:auto" id="divSupplierVisaGrid">
+                    @await Html.PartialAsync("~/Areas/Travel/Views/Report/SupplierVisaList.cshtml")
+                </div>
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<script type="text/javascript">
+    setTimeout(function () {
+        //$("#divRoomBlockList").height($("#divRoomBlockList").height() + 100);
+        $("#divSupplierVisaGrid").css("min-height", "575px");
+    }, 50);
+    $("#cmbSuppliers").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Suppliers))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+    $("#cmbSuppliers").val("0").trigger("change");
+
+    $("#txtFromDate").datepicker({
+        changeMonth: true,
+        changeYear: true,
+        dateFormat: "dd/mm/yy",
+    }).on("change", function () {
+        $("#txtToDate").datepicker("option", "minDate", $(this).val());
+        $("#txtFromDate").css("background-color", "#fff");
+    });
+
+    $("#txtToDate").datepicker({
+        changeMonth: true,
+        changeYear: true,
+        dateFormat: "dd/mm/yy",
+    }).on("change", function () {
+        $("#txtFromDate").datepicker("option", "maxDate", $(this).val());
+        $("#txtToDate").css("background-color", "#fff");
+    });
+
+    $("#txtFromDate").css("background-color", "#fff");
+    $("#txtToDate").css("background-color", "#fff");
+
+    $("#icon-txtDate1").on("click", function () {
+        $("#txtFromDate").datepicker("show");
+    });
+
+    $("#icon-txtDate2").on("click", function () {
+        $("#txtToDate").datepicker("show");
+    });
+
+
+    var loadNewSearchBox = true;
+    function OnCompleteGridLoading() {
+         $(".bgLoading").hide();
+
+        if (loadNewSearchBox) {
+
+            var parent = $('input[type="search"][data-mvcgrid-name="SupplierVisaReportGrid"]').parent();
+            //            parent.html("");
+            parent.html('<button id="btnSearch" type="button" class="btn btn-primary btn-md"  style="min-width:100px"><span class="fa fa-search"></span><span>&nbsp;@Common.Search</span></button>');
+            //$('input[type="search"][data-mvcgrid-name="HotelReservationGrid"]').after('test');
+            //$('input[type="search"][data-mvcgrid-name="HotelReservationGrid"]').hide();
+            loadNewSearchBox = false;
+
+            $("#btnSearch").on("click", function () {
+                fnSearchReservations();
+            });
+        }
+        $("#MVCGridTableHolder_SupplierVisaReportGrid").width("2500px");
+        //$(".dropdown-menu").css("left", function () {
+        //    return $(this).parent().position().left;
+        //});
+    }
+    OnCompleteGridLoading(null);
+
+    function fnSearchReservations() {
+        MVCGrid.setAdditionalQueryOptions('SupplierVisaReportGrid', {
+            "search": "",
+            "_supplierId": $("#cmbSuppliers").val(),
+            "_fromDate": $("#txtFromDate").val(),
+            "_toDate": $("#txtToDate").val(),
+        });
+    }
+
+    function ExportMaintenanceBlockToPDF() {
+        var query = {
+            "fromDate": $("#txtFromDate").val(),
+            "toDate": $("#txtToDate").val()
+        };
+        var url = "/Hotel/Report/ExportMaintenanceBlockToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    $("#btnExportToPdf").on("click", function () {
+        ExportSupplierVisaToPDF();
+    });
+
+    function ExportSupplierVisaToPDF() {
+        var query = {
+            "_supplierId": $("#cmbSuppliers").val(),
+            "_fromDate": $("#txtFromDate").val(),
+            "_toDate": $("#txtToDate").val(),
+        };
+        var url = "/Travel/Report/ExportSupplierVisaToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+
+    $("#btnExportToExcel").on("click", function () {
+        var query = {
+            "_supplierId": $("#cmbSuppliers").val(),
+            "_fromDate": $("#txtFromDate").val(),
+            "_toDate": $("#txtToDate").val(),
+        };
+        var url = "/Travel/Report/ExportSupplierVisaToEXCEL";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+</script>

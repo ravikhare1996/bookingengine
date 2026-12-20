@@ -1,0 +1,1677 @@
+@model ALNASA.PORTAL.BOL.Finance.tVoucherMasters
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common
+@using ALNASA.PORTAL.BOL;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    string bankLedgers = ViewBag.BankLedgers;
+    string cashLedgers = ViewBag.CashLedgers;
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+    string IsClosed = "";
+    string finStartdate = "";
+    string finEndDate = "";
+    try
+    {
+        finStartdate = Session["FinStartDate"].ToString();
+        finEndDate = Session["FinEndDate"].ToString();
+        IsClosed = Session["IsClosed"].ToString().ToLower();
+    }
+    catch { }
+}
+@using (Ajax.BeginForm("SaveReceiptVoucher", "Voucher", options, htmlAttributes: new { id = "formPV" }))
+{
+    @Html.AntiForgeryToken()
+    @*<script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>*@
+    <link href="~/Content/app/css/jquery.treegrid.css" rel="stylesheet" />
+    <script src="~/Content/app/js/treeGrid.js"></script>
+    <style type="text/css">
+        .trHover {
+            background-color: #f2ea7f;
+        }
+
+        .trSelected {
+            background-color: #b2eea7;
+            font-weight: bold;
+        }
+    </style>
+    <div class="form-horizontal" id="divAddTab">
+        @Html.HiddenFor(model => model.VoucherID)
+        @Html.HiddenFor(model => model.voucherDetailId)
+        @Html.HiddenFor(model => model.voucherDetailIdTo)
+        @Html.HiddenFor(model => model.IsSigleEntryVoucher)
+        @Html.HiddenFor(model => model.FromToLedgerDetails)
+        @Html.HiddenFor(model => model.JSONPaymentDetails)
+        @Html.HiddenFor(model => model.LedgerId)
+        @Html.HiddenFor(model => model.VOMPayedReceivedBy)
+        <div class="form-group">
+            <label class="control-label  col-md-2" style="font-size:18px;">@Labels_Finance.ReceivedBy : </label>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.VOMManualVoucherNo, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.VOMManualVoucherNo, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            @Html.RawLabelFor(model => model.VOMVoucherDate, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-2">
+                @Html.EditorFor(model => model.VOMVoucherDate, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-1"></div>
+        </div>
+
+        @*@if (Model.IsSigleEntryVoucher == 1)
+        {
+            <div class="form-group">
+                @Html.RawLabelFor(model => model.VOMPayedReceivedBy, htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-7">
+                    @Html.EditorFor(model => model.VOMPayedReceivedBy, new { htmlAttributes = new { @class = "form-control" } })
+                </div>
+            </div>
+        }
+        else
+        {
+            @Html.HiddenFor(model => model.VOMPayedReceivedBy)
+        }*@
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.VOMPayRepType, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.VOMPayRepType, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.PaymentType } })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.LedgerIdReceived, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-7">
+                @Html.EditorFor(model => model.LedgerIdFrom, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.CashLedgers } })
+            </div>
+        </div>
+
+        @if (Model.IsSigleEntryVoucher == 1)
+        {
+            <div class="form-group">
+                @Html.RawLabelFor(model => model.BranchId, htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-3">
+                    @Html.EditorFor(model => model.BranchId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Branches } })
+                </div>
+                @Html.RawLabelFor(model => model.DivisionId, htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-2">
+                    @Html.EditorFor(model => model.DivisionId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Divisions } })
+                </div>
+            </div>
+
+            @*<div class="form-group">
+                @Html.RawLabelFor(model => model.EmployeeId, htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-3">
+                    @Html.EditorFor(model => model.EmployeeId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Employees } })
+                </div>
+                @Html.RawLabelFor(model => model.VehicleId, htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-2">
+                    @Html.EditorFor(model => model.VehicleId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Vehicles } })
+                </div>
+            </div>*@
+        }
+        else
+        {
+            @Html.HiddenFor(model => model.BranchId)
+            @Html.HiddenFor(model => model.DivisionId)
+            @Html.HiddenFor(model => model.EmployeeId)
+            @Html.HiddenFor(model => model.VehicleId)
+        }
+
+        <div class="form-group" id="trBank" style="display:none">
+            @Html.RawLabelFor(model => model.VOMBankType, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.VOMBankType, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.BankType } })
+            </div>
+            @Html.RawLabelFor(model => model.VOMBankTransferDate, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-2">
+                @Html.EditorFor(model => model.VOMBankTransferDate, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+        </div>
+
+        <div class="form-group" id="trCheque1" style="display:none">
+            @Html.RawLabelFor(model => model.VOMChequeNo, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.VOMChequeNo, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            @Html.RawLabelFor(model => model.VOMChequePayeeName, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-2">
+                @Html.EditorFor(model => model.VOMChequePayeeName, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+        </div>
+
+        <div class="form-group" id="trCheque2" style="display:none">
+            @Html.RawLabelFor(model => model.VOMPlaceOfIssue, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-3">
+                @Html.EditorFor(model => model.VOMPlaceOfIssue, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.VOMPlaceOfIssue, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        @if (Model.IsSigleEntryVoucher == 1)
+        {
+            <div class="form-group">
+                @Html.RawLabelFor(model => model.VOMDescription, htmlAttributes: new { @class = "control-label col-md-2" })
+                <div class="col-md-7">
+                    @Html.EditorFor(model => model.VOMDescription, new { htmlAttributes = new { @class = "form-control" } })
+                </div>
+            </div>
+        }
+        else
+        {
+            @Html.HiddenFor(model => model.VOMDescription)
+        }
+
+        <div class="form-group">
+            <label class="control-label  col-md-2" style="font-size:18px;">@Labels_Finance.ReceivedFrom :</label>
+        </div>
+
+        @if (Model.IsSigleEntryVoucher == 0)
+        {
+            <div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.LedgerIdTo, htmlAttributes: new { @class = "control-label col-md-2" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.LedgerIdTo, new { htmlAttributes = new { @class = "form-control", disabled = "disabled", dataList = ViewBag.AllLedgers } })
+                    </div>
+                </div>
+
+                <div class="form-group" style="display:none">
+                    @Html.RawLabelFor(model => model.BranchIdTo, htmlAttributes: new { @class = "control-label col-md-2" })
+                    <div class="col-md-3">
+                        @Html.EditorFor(model => model.BranchIdTo, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Branches } })
+                    </div>
+                    @Html.RawLabelFor(model => model.DivisionIdTo, htmlAttributes: new { @class = "control-label col-md-2" })
+                    <div class="col-md-2">
+                        @Html.EditorFor(model => model.DivisionIdTo, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Divisions } })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.Amount, htmlAttributes: new { @class = "control-label col-md-2" })
+                    <div class="col-md-3">
+                        @Html.EditorFor(model => model.Amount, new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+                    <div class="col-md-3">
+                        <button id="btnReservationsR" type="button" class="btn btn-primary">
+                            <span>Reservations</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.VOMDescriptionTo, htmlAttributes: new { @class = "control-label col-md-2" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.VOMDescriptionTo, new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+                </div>
+            </div>
+        }
+        @if (Model.IsSigleEntryVoucher == 1)
+        {
+            <table class="table tree-1 table-bordered table-striped table-condensed" style="margin-bottom:15px">
+                <thead>
+                    <tr>
+                        <th style="width:30%">@Labels_Finance.ReceivedFrom</th>
+                        <th style="width:20%">@Labels_Finance.BranchName</th>
+                        <th style="width:20%">@Labels_Finance.CostCenter</th>
+                        <th style="width:14%">@Labels_Finance.Amount</th>
+                        <th style="width:6%;text-align:center">@Labels_Finance.VAT?</th>
+                        <th style="width:5%;text-align:center;display:none"><span class="glyphicon glyphicon-paperclip"></span></th>
+                        <th style="width:5%"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr id="trTemplate" style="border-top:2px solid #3e8fb8">
+                        <td>
+                            <select class="form-control" id="cmbLedger" name="cmbLedger" disabled="disabled"></select>
+                        </td>
+                        <td>
+                            <select class="form-control" id="cmbBranch" name="cmbType"></select>
+                        </td>
+                        <td>
+                            <select class="form-control" id="cmbDivision" name="cmbType"></select>
+                        </td>
+                        <td>
+                            <input class="form-control" id="txtAmount" style="text-align:right" maxlength="12" type="text" value="" />
+                        </td>
+                        <td align="center" style="padding-top:10px">
+                            <input type="checkbox" id="chkVatable" class="minimal">
+                        </td>
+                        <td align="center" style="display:none">
+                            <button id="btnOtherDimensions" type="button" class="btn btn-primary btn-sm">
+                                <span class="glyphicon glyphicon-paperclip"></span>
+                            </button>
+                        </td>
+                        <td align="right">
+                            <button id="btnAdd" type="button" class="btn btn-primary btn-sm">
+                                <span class="glyphicon glyphicon-plus"></span>
+                                <span>@Common.Add</span>
+                            </button>
+                        </td>
+                    </tr>
+                    <tr id="trTemplateDesc">
+                        <td colspan="7">
+                            <label class="control-label col-md-1">@Labels.Description : </label>
+                            <div class="col-md-11">
+                                <input class="form-control" id="txtDescription" maxlength="200" type="text" value="" />
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="clsHRLine" id="trTotal" style="border-top:2px solid #3e8fb8;border-bottom:2px solid #3e8fb8">
+                        <td colspan="3" style="text-align:@Common.Right;border-right:2px solid #3e8fb8">
+                            <b>@Labels_Finance.Total : </b>
+                        </td>
+                        <td style="text-align:right;border-right:2px solid #3e8fb8">
+                            <b id="lblTotalAmount">0.00</b>
+                        </td>
+                        <td id="tddummy"></td>
+                        <td id="tddummy"></td>
+                        @*<td id="tddummy"></td>*@
+                    </tr>
+                </tbody>
+            </table>
+        }
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-9">
+                <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                    <span class="glyphicon glyphicon-floppy-disk"> </span>
+                    <span>@Common.Save</span>
+                </button>
+                @if (Model.VoucherID > 0 && !Model.Posted)
+                {
+                <button id="btnPost" type="submit" class="btn btn-primary btnMinWidth hide">
+                    <span class="glyphicon glyphicon-floppy-disk"> </span>
+                    <span>@Labels_Finance.Post</span>
+                </button>
+                <button id="btnDelete" type="submit" class="btn btn-primary btnMinWidth">
+                    <span class="glyphicon glyphicon-floppy-disk"> </span>
+                    <span>@Common.Delete</span>
+                </button>
+                <button id="btnExport" type="button" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-file-pdf-o"></span>
+                    <span>&nbsp;PDF</span>
+                </button>
+                <a id="aDownloadHref" target="_blank" style="display:none">Download Here</a>
+                }
+                <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-refresh"></span>
+                    <span>@Common.Reset</span>
+                </button>
+                <button id="btnBack" type="button" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-arrow-@Common.Left"></span>
+                    <span>@Common.Back</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div id="divOtherDimensions" style="z-index:99999;background-color:#fff">
+        <div id="divContentOD" style="padding:5px;background-color:#fff;font-size:12px">
+            @*<div class="col-md-12" style="padding:0px;margin:0px;height:250px;background-color:#fff">
+                <div class="form-horizontal" style="font-size:12px; display:inline-block">
+                    <div class="form-group">
+                        <label class="control-label col-md-4" style="text-align:@Common.Left;padding-@Common.Left:20px">@Labels.EmployeeName : </label>
+                        <div class="col-md-7">
+                            <select class="form-control" id="cmbEmployeeOD" name="cmbEmployeeOD"></select>
+                        </div>
+                        <div class="col-md-1">
+                            &nbsp;
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="control-label col-md-4" style="text-align:@Common.Left;padding-@Common.Left:20px">@Labels.Vehicle : </label>
+                        <div class="col-md-7">
+                            <select class="form-control" id="cmbVehicleOD" name="cmbVehicleOD"></select>
+                        </div>
+                        <div class="col-md-1">
+                            &nbsp;
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="height:105px">
+                        &nbsp;
+                    </div>
+
+                    <div class="form-group" style="border-top:1px solid #3a87b0;text-align:right;padding-top:10px;padding-right:5px;">
+                        <button id="btnSaveOD" class="btn btn-primary btnMinWidth">
+                            <span class="glyphicon glyphicon-floppy-disk"> </span>
+                            <span>@Common.Save</span>
+                        </button>
+                        <button id="btnCancelOD" class="btn btn-primary btnMinWidth">
+                            <span class="glyphicon glyphicon-remove"> </span>
+                            <span>@Common.Cancel</span>
+                        </button>
+                    </div>
+                </div>
+            </div>*@
+        </div>
+    </div>
+    if (Model.IsSigleEntryVoucher == 0)
+    {
+        <div id="divInvoiceKnockingReceipt" style="z-index:99999;display:none">
+            <div id="divContentR" style="padding:10px">
+                <div class="form-horizontal" style="font-size:12px;">
+                    <div class="form-group">
+                        <label class="control-label col-md-2" style="text-align:@Common.Right;padding-@Common.Left:20px">Voucher Amount : </label>
+                        <label class="control-label col-md-2" id="txtVoucherAmountIKR" style="text-align:@Common.Left"></label>
+                        <label class="control-label col-md-2" style="text-align:@Common.Right;padding-@Common.Left:20px">Reservation total : </label>
+                        <label class="control-label col-md-2" id="txtReservationTotalIKR" style="text-align:@Common.Left"></label>
+                        <label class="control-label col-md-2" style="text-align:@Common.Right;padding-@Common.Left:20px">Balance : </label>
+                        <label class="control-label col-md-2" id="txtBalanceIKR" style="text-align:@Common.Left"></label>
+                    </div>
+                    <div class="form-group">
+                        <label class="control-label col-md-5" style="text-align:@Common.Left;padding-@Common.Left:20px">Unpaid Reservations </label>
+                        <label class="control-label col-md-2" style="text-align:@Common.Left;padding-@Common.Left:20px"></label>
+                        <label class="control-label col-md-5" style="text-align:@Common.Left;padding-@Common.Left:20px">Selected Reservations </label>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-md-6" style="overflow-y:auto;border:1px solid #ccc;padding:0px;min-height:200px" id="divUnPaidTableReceipt">
+                            <table class="table tree-1 table-bordered table-condensed">
+                                <thead>
+                                    <tr>
+                                        @*<th style="width:15%">@Labels_Finance.RequestNo</th>
+                                        <th style="width:15%">@Labels_Finance.RequestDate</th>
+                                        <th style="width:46%">@Labels_Finance.Description</th>
+                                        <th style="width:8%">@Labels_Finance.Total</th>
+                                        <th style="width:8%;">@Labels_Finance.Paid</th>
+                                        <th style="width:8%;">@Labels_Finance.Balance</th>*@
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr id="trTemplateUnPaidIKR" style="display:none">
+                                        <td></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="col-md-1" style="vertical-align:middle;text-align:center;min-height:200px" id="divIKCenterReceipt">
+                            <button id="btnRightIKR" type="button" class="btn btn-primary btnMinWidth">
+                                <span style="font-size:20px" class="glyphicon glyphicon-arrow-right"></span>
+                            </button>
+                            <br />
+                            <br />
+                            <button id="btnLeftIKR" type="button" class="btn btn-primary btnMinWidth">
+                                <span style="font-size:20px" class="glyphicon glyphicon-arrow-left"> </span>
+                            </button>
+                        </div>
+                        <div class="col-md-5" style="overflow-y:auto;border:1px solid #ccc;padding:0px;min-height:200px" id="divSelectedTableReceipt">
+                            <table class="table tree-1 table-bordered table-condensed">
+                                <thead>
+                                    <tr>
+                                        @*<th style="width:15%">@Labels_Finance.RequestNo</th>
+                                        <th style="width:15%">@Labels_Finance.RequestDate</th>
+                                        <th style="width:46%">@Labels.Description</th>
+                                        <th style="width:8%">@Labels_Finance.Amount</th>*@
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr id="trTemplateSelectedIKR" style="display:none">
+                                        <td></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div style="border-top:1px solid #3a87b0;padding-top:10px;text-align:right">
+                <button id="btnOkIKR" type="button" class="btn btn-primary btnMinWidth">
+                    <span class="glyphicon glyphicon-save"> </span>
+                    <span>@Common.Ok</span>
+                </button>
+            </div>
+        </div>
+    }
+    <script type="text/javascript">
+        if ("@Model.BranchId"=="0") $("#BranchId").val("0").trigger("change");
+        if ("@Model.BranchIdTo" == "0") $("#BranchIdTo").val("0").trigger("change");
+        if ("@Model.DivisionId" == "0") $("#DivisionId").val("0").trigger("change");
+        if ("@Model.DivisionIdTo" == "0") $("#DivisionIdTo").val("0").trigger("change");
+    </script>
+    <script type="text/javascript">
+        if ("@Model.Deleted" == "True") {
+            $.common.ViewMode("divAddVoucher");
+            $("#btnsubmit").hide();
+            $("#btnReset").hide();
+            $("#btnDelete").hide();
+            $("#btnPost").hide();
+            $("#btnExport").hide();
+            $("#trTemplateDesc").hide();
+            $("#trTemplate").hide();
+            setTimeout(function () {
+                $(".btnDelete").attr("disabled", "disabled");
+            }, 500);
+        }
+
+        if ("@ViewBag.Copy" == "True") {
+            $("#btnsubmit").show();
+        }
+
+
+        var editMode = true;
+        $("#btnPost").on("click", function () {
+            $('form').attr("action", "/Voucher/Post/@Model.VoucherID");
+            $('form').attr("data-ajax-success", "OnSuccessPost");
+        });
+
+        $("#btnBack").on("click", function () {
+            currentTabIndex = 0;
+            $.common.selectTab("divReceiptVouchers");
+            if ($("#hidPermission").val().split('')[1] == "0") {
+                $("#liAddTab1").hide();
+                $("#liAddTab2").hide();
+            }
+        });
+
+        $("#btnExport").on("click", function () {
+            var query = { 'voucherId': "@Model.VoucherID",'voucherType':'Receipt' };
+            var url = "/Voucher/ExportVoucherToPDF";
+            $.common.ajax("post", url, query, function (result) {
+                var queryResult = $.parseJSON(result);
+                if (queryResult.ErrorNo == 0) {
+                    var uri = document.location.href.toLowerCase();
+                    uri = uri.substring(0, uri.indexOf("home"));
+                    uri += "UserFiles/" + queryResult.OtherData;
+                    //$('<form></form>').attr('action', uri).appendTo('body').submit().remove();
+                    $("#aDownloadHref").attr("href", uri);
+                    $("#aDownloadHref")[0].click();
+                    $(".bgLoading").hide();
+                }
+                else {
+                    $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+                }
+            }, true);
+        });
+
+        function OnSuccessPost(data) {
+            var queryResult = $.parseJSON(data);
+            if (queryResult.ErrorNo == 0) {
+                MVCGrid.reloadGrid("VoucherGrid");
+                $.common.selectTab("divReceiptVouchers");
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+            }
+            else {
+                $('form').attr("action", "/Voucher/SaveReceiptVoucher");
+                $('form').attr("data-ajax-success", "OnSuccessSave");
+                $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            }
+        }
+
+        if ("@ViewBag.IsVoucherNoMandatory" == "False") {
+            $('[for="VOMManualVoucherNo"]').find("span").addClass("text-white");
+        }
+        else {
+            $('[for="VOMManualVoucherNo"]').find("span").removeClass("text-white");
+            $('[for="VOMManualVoucherNo"]').find("span").addClass("text-danger");
+        }
+
+        function OnSuccessSave(data) {
+            var queryResult = $.parseJSON(data);
+            if (queryResult.ErrorNo == 0) {
+                currentTabIndex = 0;
+                MVCGrid.reloadGrid("VoucherGrid");
+                $.common.selectTab("divReceiptVouchers");
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+            }
+            else {
+                $("#LedgerIdTo").prop("disabled", true).select2({ placeholder: "@Common.Select" });
+                $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+                //$.common.confirm("Comfirm Message", queryResult.ErrorDesc,null,null,"yes","no");
+            }
+        }
+        var toLedgerOptions = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.AllLedgers)));
+
+        $("#VOMPayRepType").on("change", function () {
+            if ($(this).val() == "@Convert.ToInt16(paymentType.Cash)") {
+                $("#trBank").hide();
+                $("#trCheque1").hide();
+                $("#trCheque2").hide();
+
+                $("#LedgerIdFrom").select2('destroy').empty().select2({
+                    data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(cashLedgers))),
+                    placeholder: "@Common.Select",
+                    width: "100%"
+                });
+                $("#LedgerIdFrom").val("-1").trigger("change");
+            }
+            else {
+                $("#trBank").show();
+                $("#trCheque1").hide();
+                $("#trCheque2").hide();
+
+                $("#LedgerIdFrom").select2('destroy').empty().select2({
+                    data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(bankLedgers))),
+                    placeholder: "@Common.Select",
+                    width: "100%"
+                });
+                $("#LedgerIdFrom").val("-1").trigger("change");
+            }
+        });
+
+        $("#VOMBankType").on("change", function () {
+            if ($(this).val() == "@Convert.ToInt16(bankType.BankTransfer)") {
+                $("#trCheque1").hide();
+                $("#trCheque2").hide();
+            }
+            else {
+                $("#VOMChequeNo").val("");
+                $("#trCheque1").show();
+                $("#trCheque2").show();
+            }
+        });
+
+        $("#LedgerIdFrom").on("change", function () {
+            var ledgerId = $(this).val();
+            $("#LedgerId").val(ledgerId);
+            if ($("#IsSigleEntryVoucher").val() == "0")
+            {
+                $("#LedgerIdTo").removeAttr("disabled");
+                var dataArr = $.parseJSON(JSON.stringify(toLedgerOptions));
+                $.each(dataArr, function (index, data) {
+                    if (data.id == ledgerId) {
+                        data.disabled = "disabled";
+                        $("#LedgerIdTo").select2('destroy').empty().select2({
+                            data: dataArr,
+                            placeholder: "@Common.Select",
+                            width: "100%"
+                        })
+                        $("#LedgerIdTo").val("-1").trigger("change");
+                        return false;
+                    }
+                });
+            }
+            else {
+                $("#cmbLedger").removeAttr("disabled");
+                var dataArr = $.parseJSON(JSON.stringify(toLedgerOptions));
+                $.each(dataArr, function (index, data) {
+                    if (data.id == ledgerId) {
+                        data.disabled = "disabled";
+                        $("#cmbLedger").select2('destroy').empty().select2({
+                            data: dataArr,
+                            placeholder: "@Common.Select",
+                            width: "100%"
+                        })
+                        $("#cmbLedger").val("-1").trigger("change");
+                        return false;
+                    }
+                });
+            }
+        });
+
+        $("#formPV").submit(function (e) {
+            if (!validatePVForm()) {
+                e.preventDefault();
+                return false;
+            }
+            else {
+                if ($("#IsSigleEntryVoucher").val() == "1") {
+                    $("#FromToLedgerDetails").val(JSON.stringify(toLedgers));
+                }
+                else {
+                    $("#LedgerIdTo").removeAttr("disabled");
+                    $("#JSONPaymentDetails").val(JSON.stringify(selectedAgentsData));
+                    $("#FromToLedgerDetails").val("");
+                }
+            }
+        });
+
+        function validatePVForm()
+        {
+            var isValid = true;
+            if ($.trim($("#VOMManualVoucherNo").val()) == "" && "@ViewBag.IsVoucherNoMandatory" == "True")
+            {
+                $("#VOMManualVoucherNo").css("backgroundColor", "#eddddd");
+                isValid = false;
+            }
+            if ($.trim($("#VOMPayedReceivedBy").val()) == "") {
+                $("#VOMPayedReceivedBy").css("backgroundColor", "#eddddd");
+                isValid = false;
+            }
+            if ($.trim($("#LedgerIdFrom").val()) == "") {
+                $("#LedgerIdFrom").next().find('.select2-selection').css({
+                    backgroundColor: "#eddddd"
+                });
+                isValid = false;
+            }
+            if ($.trim($("#BranchId").val()) == "") {
+                $("#BranchId").next().find('.select2-selection').css({
+                    backgroundColor: "#eddddd"
+                });
+                isValid = false;
+            }
+            if ($.trim($("#DivisionId").val()) == "") {
+                $("#DivisionId").next().find('.select2-selection').css({
+                    backgroundColor: "#eddddd"
+                });
+                isValid = false;
+            }
+            if ($("#VOMBankType").val() == "@Convert.ToInt16(bankType.BankTransfer)") {
+                //$("#VOMChequeNo").val("CHEQUENO-AVOID");
+            }
+            else {
+                if ($.trim($("#VOMChequeNo").val()) == "") {
+                    $("#VOMChequeNo").css("backgroundColor", "#eddddd");
+                    isValid = false;
+                }
+            }
+            //if single entry voucher
+            if ($("#IsSigleEntryVoucher").val() == "0") {
+                if ($.trim($("#LedgerIdTo").val()) == "") {
+                    $("#LedgerIdTo").next().find('.select2-selection').css({
+                        backgroundColor: "#eddddd"
+                    });
+                    isValid = false;
+                }
+                if ($.trim($("#BranchIdTo").val()) == "") {
+                    $("#BranchIdTo").next().find('.select2-selection').css({
+                        backgroundColor: "#eddddd"
+                    });
+                    isValid = false;
+                }
+                if ($.trim($("#DivisionIdTo").val()) == "") {
+                    $("#DivisionIdTo").next().find('.select2-selection').css({
+                        backgroundColor: "#eddddd"
+                    });
+                    isValid = false;
+                }
+                if ($.trim($("#Amount").val()) == "" || parseFloat($.trim($("#Amount").val().replace(/,/g, ""))) == 0) {
+                    $("#Amount").css("backgroundColor", "#eddddd");
+                    isValid = false;
+                }
+            }
+            else {
+                if (toLedgers.length == 0)
+                {
+                    isValid = false;
+                    $("#btnAdd").trigger("click");
+
+                }
+            }
+            return isValid;
+        }
+
+        $("#VOMManualVoucherNo").on("keyup", function () {
+            if ($.trim($(this).val()) == "" && "@ViewBag.IsVoucherNoMandatory" == "True") {
+                $(this).css("backgroundColor", "#eddddd");
+            }
+            else {
+                $(this).css("backgroundColor", "#ffffff");
+            }
+        });
+
+        $("#VOMPayedReceivedBy").on("keyup", function () {
+            if ($.trim($(this).val()) == "") {
+                $(this).css("backgroundColor", "#eddddd");
+            }
+            else {
+                $(this).css("backgroundColor", "#ffffff");
+            }
+        });
+
+        $("#LedgerIdFrom, #BranchId, #DivisionId,#LedgerIdTo, #BranchIdTo, #DivisionIdTo").on("change", function () {
+            $(this).next().find('.select2-selection').css({
+                backgroundColor: "#ffffff"
+            });
+        });
+
+        $("#Amount, #txtAmount").on("keyup", function () {
+            if ($.trim($(this).val()) == "" || parseFloat($.trim($(this).val())) ==0) {
+                $(this).css("backgroundColor", "#eddddd");
+            }
+            else {
+                $(this).css("backgroundColor", "#ffffff");
+            }
+        });
+        $("label[for='VOMPayedReceivedBy']").html("@Labels_Finance.ReceiverName" + ' : <span class="fa fa-asterisk text-danger"></span>')
+        $("label[for='LedgerId']").html("@Labels_Finance.ReceivedBy" + ' : <span class="fa fa-asterisk text-danger"></span>')
+        $("label[for='VOMPayRepType']").html("@Labels_Finance.ReceiptType" + ' : <span class="fa fa-asterisk text-danger"></span>')
+
+        $("#btnDelete").on("click", function () {
+            $('form').attr("action", "/Voucher/Delete/@Model.VoucherID");
+            $('form').attr("data-ajax-success", "OnSuccessDelete");
+        });
+
+        function OnSuccessDelete(data) {
+            var queryResult = $.parseJSON(data);
+            if (queryResult.ErrorNo == 0) {
+                MVCGrid.reloadGrid("VoucherGrid");
+                $.common.selectTab("divReceiptVouchers");
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataDeleted");
+            }
+            else {
+                $('form').attr("action", "/Voucher/Save");
+                $('form').attr("data-ajax-success", "OnSuccessSave");
+                $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            }
+        }
+
+
+        if ($("#hidPermission").val().split('')[3] == "0") {
+            $("#btnDelete").hide();
+        }
+
+        if ("@Model.VoucherID" != "0") {
+            if ($("#hidPermission").val().split('')[2] == "0") {
+                $("#btnsubmit").hide();
+                $("#btnReset").hide();
+                $.common.ViewMode("divAddVoucher");
+            }
+        }
+
+        if ($("#hidPermission").val().split('')[5] == "0") {
+            $("#btnExport").hide();
+        }
+    </script>
+
+    //other dimensions
+    <script type="text/javascript">
+        var lstEmployees = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Employees)));
+        var lstVehicles = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Vehicles)));
+        var addEmployeeId = 0;
+        var addVehicleId = 0;
+        var voucherDetailId_OD = 0;
+        $("#divOtherDimensions").dialog({
+            autoOpen: false,
+            closeOnEscape: true,
+            resizable: false,
+            title: "Other Dimensions",
+            maxWidth: 700,
+            maxHeight: 600,
+            minWidth: 500,
+            minHeight: 50,
+            modal: true,
+            //modal: true,
+            open: function (event, ui) {
+                $(".bgShadowPopUp").show();
+            },
+            close: function (event, ui) {
+                voucherDetailId_OD = 0;
+                $("#cmbEmployeeOD").val("0").trigger("change");
+                $("#cmbVehicleOD").val("0").trigger("change");
+                $(".bgShadowPopUp").hide();
+            }
+        });
+
+        $("#cmbEmployeeOD").select2({
+            data: lstEmployees,
+            placeholder: "@Common.Select",
+            width: "100%",
+            dropdownParent: $("#divOtherDimensions"),
+        })
+        $("#cmbEmployeeOD").val("0").trigger("change");
+
+        $("#cmbVehicleOD").select2({
+            data: lstVehicles,
+            placeholder: "@Common.Select",
+            width: "100%",
+            dropdownParent: $("#divOtherDimensions"),
+        })
+        $("#cmbVehicleOD").val("0").trigger("change");
+
+        function fnOtherDimensions() {
+            voucherDetailId_OD = $(this).attr("dataId");
+            var voucherData = null;
+            $.each(toLedgers, function (index, data) {
+                if (data.voucherDetailId == voucherDetailId_OD) {
+                    voucherData = data;
+                    return false;
+                }
+            });
+            $("#cmbEmployeeOD").val(voucherData.EmployeeId).trigger("change");
+            $("#cmbVehicleOD").val(voucherData.VehicleId).trigger("change");
+            $("#divOtherDimensions").dialog("open");
+        }
+
+        $("#btnOtherDimensions").unbind().on("click", function () {
+            $("#cmbEmployeeOD").val(addEmployeeId).trigger("change");
+            $("#cmbVehicleOD").val(addVehicleId).trigger("change");
+            voucherDetailId_OD = 0;
+            $("#divOtherDimensions").dialog("open");
+        });
+
+        $("#btnSaveOD").unbind().on("click", function () {
+            if (voucherDetailId_OD == 0) {
+                addEmployeeId = $("#cmbEmployeeOD").val();
+                addVehicleId = $("#cmbVehicleOD").val();
+            }
+            else {
+                $.each(toLedgers, function (index, data) {
+                    if (data.voucherDetailId == voucherDetailId_OD) {
+                        data.EmployeeId = $("#cmbEmployeeOD").val();
+                        data.VehicleId = $("#cmbVehicleOD").val();
+                        var strSelection = "btn-primary";
+                        if (data.EmployeeId != 0 || data.VehicleId != 0) strSelection = "btn-c";
+                        $(".btnOtherDimensions").each(function () {
+                            if ($(this).attr("dataId") == data.voucherDetailId) {
+                                $(this).removeClass("btn-primary");
+                                $(this).removeClass("btn-removeClass");
+                                $(this).addClass(strSelection);
+                            }
+                        });
+                        return false;
+                    }
+                });
+            }
+            voucherDetailId_OD = 0;
+            $("#cmbEmployeeOD").val("0").trigger("change");
+            $("#cmbVehicleOD").val("0").trigger("change");
+            $("#divOtherDimensions").dialog("close");
+        });
+
+        $("#btnCancelOD").unbind().on("click", function () {
+            if (voucherDetailId_OD==0) {
+                addEmployeeId = $("#cmbEmployeeOD").val();
+                addVehicleId = $("#cmbVehicleOD").val();
+            }
+            else {
+            }
+            voucherDetailId_OD = 0;
+                    $("#cmbEmployeeOD").val("0").trigger("change");
+                    $("#cmbVehicleOD").val("0").trigger("change");
+                    $("#divOtherDimensions").dialog("close");
+        });
+
+    </script>
+
+    if (Model.IsSigleEntryVoucher == 1)
+    {
+        <!-- to ledger details grid scripts -->
+        <script type="text/javascript">
+            var toLedgers = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.FromToLedgerDetails)));
+
+            $("#cmbLedger").select2({
+                data: toLedgerOptions,
+                placeholder: "@Common.Select",
+                width: "100%"
+            })
+            $("#cmbLedger").val("-1").trigger("change");
+            $("#cmbBranch").select2({
+                data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Branches))),
+                placeholder: "@Common.Select",
+                minimumResultsForSearch: Infinity,
+                width: "100%"
+            })
+            $("#cmbBranch").val("0").trigger("change");
+
+            $("#cmbDivision").select2({
+                data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Divisions))),
+                placeholder: "@Common.Select",
+                width: "100%"
+            })
+            $("#cmbDivision").val("0").trigger("change");
+
+            $("#txtAmount").on('keypress', function (e) {
+                $(this).val($.common.formatWithCommas($(this).val()));
+                return $.common.inputDecimals($(this), e);
+            });
+
+            $("#txtAmount").on('keyup', function (e) {
+                $(this).val($.common.formatWithCommas($(this).val()));
+            });
+
+            $("#txtAmount").on('blur', function (e) {
+                if ($(this).val() == ".") $(this).val("0");
+            });
+
+            $("#txtAmount").on('paste', function (e) {
+                e.preventDefault();
+            });
+
+            $("#txtAmount").on('focus', function (e) {
+                $(this).select();
+            });
+
+            $("#btnAdd").on("click", function (e) {
+                var isValid = true;
+                if ($("#cmbLedger").val() == null) {
+                    $("#cmbLedger").next().find('.select2-selection').css({
+                        backgroundColor: "#eddddd"
+                    });
+                    isValid=false;
+                }
+                //if ($("#cmbBranch").val() == null) {
+                //    $("#cmbBranch").next().find('.select2-selection').css({
+                //        backgroundColor: "#eddddd"
+                //    });
+                //    isValid = false;
+                //}
+                //if ($("#cmbDivision").val() == null) {
+                //    $("#cmbDivision").next().find('.select2-selection').css({
+                //        backgroundColor: "#eddddd"
+                //    });
+                //    isValid = false;
+                //}
+                if ($("#txtAmount").val() == "") {
+                    $("#txtAmount").css("backgroundColor", "#eddddd");
+                    isValid = false;
+                }
+                var amount = $("#txtAmount").val();
+                amount = parseFloat(amount.replace(/,/g, ""));
+                if ($("#chkVatable").is(":checked")) {
+                    amount = parseFloat((amount / (parseFloat("@ViewBag.VatPercent") + 100)) * 100).toFixed(2);
+                }
+                if (!isValid) return;
+                var newToLedger = { voucherDetailId: $.common.uniqueNumber(), ledgerId: $("#cmbLedger").val(), branchId: $("#cmbBranch").val(), divisionId: $("#cmbDivision").val(), amount: parseFloat(amount).toFixed(2), description: $("#txtDescription").val(), EmployeeId: addEmployeeId, VehicleId: addVehicleId };
+                toLedgers.push(newToLedger);
+                addNodetoTree(newToLedger);
+                $("#cmbDivision").val("0").trigger("change");
+                fnAddVatableRow();
+                calculateTotal();
+                $("#cmbLedger").val("-1").trigger("change");
+                $("#cmbBranch").val("0").trigger("change");
+                $("#cmbDivision").val("0").trigger("change");
+                $("#txtAmount").val("");
+                $("#txtDescription").val("");
+                $("#chkVatable").iCheck("uncheck");
+                if (toLedgers.length == 1)
+                {
+                    $("#LedgerIdFrom").prop("disabled", true).select2({ placeholder: "@Common.Select" });
+                    $("#VOMPayRepType").prop("disabled", true).select2();
+                }
+            });
+
+            function calculateTotal()
+            {
+                var total = 0;
+                $.each(toLedgers, function (index, data) {
+                    total += parseFloat(data.amount);
+                });
+                $("#lblTotalAmount").html($.common.formatWithCommas(parseFloat(total).toFixed(2)));
+            }
+
+            $("#cmbLedger, #cmbBranch, #cmbDivision").on("change", function () {
+                $(this).next().find('.select2-selection').css({
+                    backgroundColor: "#ffffff"
+                });
+            });
+
+            function getSelectedText(cmbName) {
+                var selectedValue = $("#" + cmbName + "").val();
+                if (selectedValue == "0") return "";
+                var selectedText = "";
+                var dataArr = $("#" + cmbName + "").select2('data')
+                $.each(dataArr, function (index, data) {
+                    if (data.id == selectedValue) {
+                        selectedText = data.text;
+                        return false;
+                    }
+                });
+                return selectedText;
+            }
+
+            function addNodetoTree(toLedger) {
+                var sNodeTemplate = "";
+                var index = toLedgers.length - 1;
+                //main row
+                sNodeTemplate = '<tr rowId="' + toLedger.voucherDetailId + '" ondblclick="editVoucherRow(' + toLedger.voucherDetailId + ')" class="treegrid-' + toLedger.voucherDetailId + ' treegrid-expanded"><td><span class="treegrid-expander glyphicon glyphicon-minus"></span>' + getSelectedText("cmbLedger") + '</td><td>' + getSelectedText("cmbBranch") + '</td><td>' + getSelectedText("cmbDivision") + '</td><td align="right">' + $.common.ConvertToCurrency(toLedger.amount) + '</td>'
+                var strSelection = "btn-primary";
+                if (toLedger.EmployeeId != 0 || toLedger.VehicleId != 0) strSelection = "btn-success";
+                sNodeTemplate += '<td align="center">-</td>';
+                sNodeTemplate += '<td align="center" style="display:none"><button dataId="' + toLedger.voucherDetailId + '" type="button" class="btn ' + strSelection + ' btn-xs btnOtherDimensions"> <span class="glyphicon glyphicon-paperclip"></span></button></td>';
+                sNodeTemplate += '<td align="right"><button dataId="' + toLedger.voucherDetailId + '" type="button" class="btn btn-primary btn-xs btnDelete"> <span class="glyphicon glyphicon-trash"></span> <span>@Common.Delete</span> </button></td></tr>';
+                $("#trTemplate").before(sNodeTemplate);
+                //description row
+                sNodeTemplate = '<tr rowId="d' + toLedger.voucherDetailId + '" class="treegrid-d' + toLedger.ledgerId + ' treegrid-parent-'  + toLedger.voucherDetailId + ' treegrid-expanded" style="background-color:#cbd2d6"><td colspan="7">Description : ' + toLedger.description + '</td></tr>';
+                $("#trTemplate").before(sNodeTemplate);
+                $('.tree-1').treegrid({
+                    'initialState': 'collapsed',
+                    expanderExpandedClass: 'glyphicon glyphicon-minus',
+                    expanderCollapsedClass: 'glyphicon glyphicon-plus'
+                });
+
+                $(".btnOtherDimensions").unbind("click", fnOtherDimensions);
+                $(".btnOtherDimensions").bind("click", fnOtherDimensions);
+
+                $(".btnDelete").unbind("click", DeleteToLedger);
+                $(".btnDelete").bind("click", DeleteToLedger);
+
+                $("table.tree-1 tr").on("click", function () {
+                    onRowClick($(this).attr("rowId"));
+                });
+            }
+
+            function DeleteToLedger() {
+                var voucherDetailId = $(this).attr("dataId");
+                var rowIndex = 0;
+                $.each(toLedgers, function (index, data) {
+                    if (data.voucherDetailId == voucherDetailId) {
+                        rowIndex = index;
+                        toLedgers.splice(index, 1);
+                        return false;
+                    }
+                });
+                $(".treegrid-" + voucherDetailId).remove();
+                $(".treegrid-parent-" + voucherDetailId).remove();
+                if (toLedgers.length == 0) {
+                    $("#LedgerIdFrom").prop("disabled", false).select2({ placeholder: "@Common.Select" });
+                    $("#VOMPayRepType").prop("disabled", false).select2();
+                }
+                calculateTotal();
+            }
+
+            $("#btnReset").on("click", function () {
+                $.each(toLedgers, function (index, data) {
+                    $(".treegrid-" + data.voucherDetailId).remove();
+                    $(".treegrid-parent-" + data.voucherDetailId).remove();
+                    toLedgers.splice(index, 1);
+                });
+                $("#LedgerIdFrom").prop("disabled", false).select2({ placeholder: "@Common.Select" });
+                $("#VOMPayRepType").prop("disabled", false).select2();
+            });
+            //alert($("label[for='VOMPayedReceivedBy']").html())
+        </script>
+        //Editing script
+        <script type="text/javascript">
+        $.common.editRow = 0;
+        var editMode = true;
+        function editVoucherRow(voucherDetailId)
+        {
+            if ($.common.editRow != 0) return;
+            if (!editMode) return;
+            $.common.editRow = voucherDetailId;
+            $('tr[rowId="' + voucherDetailId + '"]').find("td").each(function (index) {
+                if (index == 0)
+                {
+                    //$(this).html($(this).find("span")[0].outerHTML + '<div><select class="form-control" id="cmbLedgerE" name="cmbLedgerE"></select></div>');
+                }
+                else if (index == 1) {
+                    $(this).html('<select class="form-control" id="cmbBranchE" name="cmbBranchE"></select>');
+                }
+                else if (index == 2) {
+                    $(this).html('<select class="form-control" id="cmbDivisionE" name="cmbDivisionE"></select>');
+                }
+                else if (index == 3) {
+                    $(this).html('<input class="form-control" id="txtAmountE" style="text-align:right" maxlength="12" type="text" value="" />');
+                }
+            });
+            $('tr[rowId="' + voucherDetailId + '"]').next().find("td").each(function (index) {
+                if (index == 0) {
+                    $(this).html('<label class="control-label col-md-1">@Labels.Description : </label><div class="col-md-11"><input class="form-control" id="txtDescriptionE" maxlength="200" type="text" value="" /></div>')
+                }
+            });
+            initEditControls();
+            setEditControls(voucherDetailId);
+        }
+
+        function initEditControls()
+        {
+            @*$("#cmbLedgerE").select2({
+                data: toLedgerOptions,
+                placeholder: "@Common.Select",
+                width: "100%"
+            })
+            $("#cmbLedgerE").val("-1").trigger("change");*@
+
+            $("#cmbBranchE").select2({
+                data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Branches))),
+                placeholder: "@Common.Select",
+                minimumResultsForSearch: Infinity,
+                width: "100%"
+            })
+            $("#cmbBranchE").val("-1").trigger("change");
+
+            $("#cmbDivisionE").select2({
+                data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Divisions))),
+                placeholder: "@Common.Select",
+                width: "100%"
+            })
+            $("#cmbDivisionE").val("-1").trigger("change");
+
+            $("#cmbAccountSideE").select2({
+                data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.AccountTypes))),
+                placeholder: "@Common.Select",
+                minimumResultsForSearch: Infinity,
+                width: "100%"
+            });
+
+            $("#txtAmountE").on('keypress', function (e) {
+                if ($.common.getKeyNum(e) == 27) {
+                    var previousVal = 0;
+                    $.each(toLedgers, function (index, data) {
+                        previousVal = data.amount;
+                    });
+                    $(this).val(previousVal);
+                    return;
+                }
+                $(this).val($.common.formatWithCommas($(this).val()));
+                return $.common.inputDecimals($(this), e);
+            });
+
+            $("#txtAmountE").on('keyup', function (e) {
+                $(this).val($.common.formatWithCommas($(this).val()));
+            });
+
+            $("#txtAmountE").on('blur', function (e) {
+                if ($(this).val() == ".") $(this).val("0");
+            });
+
+            $("#txtAmount").on('paste', function (e) {
+                e.preventDefault();
+            });
+
+            $("#txtAmountE").on('focus', function (e) {
+                $(this).select();
+            });
+        }
+
+        function setEditControls(voucherDetailId)
+        {
+            $.each(toLedgers, function (index, data) {
+                if (data.voucherDetailId == voucherDetailId) {
+                    //$("#cmbLedgerE").val(data.ledgerId).trigger("change");
+                    $("#cmbBranchE").val(data.branchId).trigger("change");
+                    $("#cmbDivisionE").val(data.divisionId).trigger("change");
+                    $("#txtAmountE").val($.common.formatWithCommas(data.amount));
+                    $("#cmbAccountSideE").val(data.accountSide).trigger("change");
+                    $("#txtDescriptionE").val(data.description);
+                    return false;
+                }
+            });
+        }
+
+        $("table.tree-1 tr").on("click", function (e) {
+            onRowClick($(this).attr("rowId"));
+        });
+
+        function onRowClick(currentRow) {
+            if ($.common.editRow != 0) {
+                if ($.common.editRow != currentRow && currentRow != "d" + $.common.editRow) {
+                    $.each(toLedgers, function (index, data) {
+                        if (data.voucherDetailId == $.common.editRow) {
+                            data.branchId = $("#cmbBranchE").val();
+                            data.divisionId = $("#cmbDivisionE").val();
+                            data.amount = $("#txtAmountE").val();
+                            data.accountSide = $("#cmbAccountSideE").val();
+                            data.description = $("#txtDescriptionE").val();
+                            $('tr[rowId="' + $.common.editRow + '"]').find("td").each(function (index) {
+                                if (index == 0) {
+                                    //$(this).html('<select class="form-control" id="cmbLedgerE" name="cmbLedgerE"></select>');
+                                }
+                                else if (index == 1) {
+                                    $(this).html(getSelectedText("cmbBranchE"));
+                                }
+                                else if (index == 2) {
+                                    $(this).html(getSelectedText("cmbDivisionE"));
+                                }
+                                else if (index == 3) {
+                                    $(this).html($.common.ConvertToCurrency($("#txtAmountE").val().replace(/,/g,"")));
+                                }
+                            });
+                            $('tr[rowId="' + $.common.editRow + '"]').next().find("td").each(function (index) {
+                                if (index == 0) {
+                                    $(this).html('Description : ' + data.description);
+                                }
+                            });
+                            $.common.editRow = 0;
+                            return false;
+                        }
+                    });
+                    calculateTotal();
+                }
+            }
+        }
+        </script>
+    }
+
+    if (Model.VoucherID > 0 || ViewBag.Copy == true)
+    {
+        <script type="text/javascript">
+            var posted = true;
+            $("#LedgerIdTo").removeAttr("disabled");
+            if ("@Model.Posted" == "False") posted = false;
+            var postingType = "@ViewBag.PostingType";
+            if (posted == true && postingType == 2) editMode = false;
+            if (parseFloat($("#VoucherID").val()) > 0 || "@ViewBag.Copy"=="True") {
+                if ($("#IsSigleEntryVoucher").val() == "0") {
+                    $("#LedgerIdTo").removeAttr("disabled");
+                    if (!editMode) {
+                        $("#BranchIdTo").prop("disabled", true).select2({ width: "100%" });
+                        $("#DivisionIdTo").prop("disabled", true).select2({ width: "100%" });
+                    }
+                }
+                else {
+                    $.each(toLedgers, function (index, data) {
+                        $("#cmbLedger").val(data.ledgerId).trigger("change");
+                        $("#cmbBranch").val(data.branchId).trigger("change");
+                        $("#cmbDivision").val(data.divisionId).trigger("change");
+                        var toLedger = data;
+                        var sNodeTemplate = "";
+                        //main row
+                        sNodeTemplate = '<tr rowId="' + toLedger.voucherDetailId + '" ondblclick="editVoucherRow(' + toLedger.voucherDetailId + ')" class="treegrid-' + toLedger.voucherDetailId + ' treegrid-expanded"><td><span class="treegrid-expander glyphicon glyphicon-minus"></span>' + getSelectedText("cmbLedger") + '</td><td>' + getSelectedText("cmbBranch") + '</td><td>' + getSelectedText("cmbDivision") + '</td><td align="right">' + $.common.ConvertToCurrency(toLedger.amount) + '</td>'
+                        var strSelection = "btn-primary";
+                        if (toLedger.EmployeeId != 0 || toLedger.VehicleId != 0) strSelection = "btn-success";
+                        sNodeTemplate += '<td align="center">-</td>';
+                        sNodeTemplate += '<td align="center" style="display:none"><button dataId="' + toLedger.voucherDetailId + '" type="button" class="btn ' + strSelection + ' btn-xs btnOtherDimensions"> <span class="glyphicon glyphicon-paperclip"></span></button></td>';
+                        sNodeTemplate += '<td align="right"><button dataId="' + toLedger.voucherDetailId + '" type="button" class="btn btn-primary btn-xs btnDelete"> <span class="glyphicon glyphicon-trash"></span> <span>@Common.Delete</span> </button></td></tr>';
+                        $("#trTemplate").before(sNodeTemplate);
+                        //description row
+                        sNodeTemplate = '<tr rowId="d' + toLedger.voucherDetailId + '" class="treegrid-d' + toLedger.ledgerId + ' treegrid-parent-' + toLedger.voucherDetailId + ' treegrid-expanded" style="background-color:#cbd2d6"><td colspan="7">Description : ' + toLedger.description + '</td></tr>';
+                        $("#trTemplate").before(sNodeTemplate);
+
+                        $("table.tree-1 tr").on("click", function () {
+                            onRowClick($(this).attr("rowId"));
+                        });
+                        //addNodetoTree(data);
+                    });
+                    calculateTotal();
+                    $("#cmbLedger").val("-1").trigger("change");
+                    $("#cmbBranch").val("0").trigger("change");
+                    $("#cmbDivision").val("0").trigger("change");
+
+                    $(".btnOtherDimensions").unbind("click", fnOtherDimensions);
+                    $(".btnOtherDimensions").bind("click", fnOtherDimensions);
+
+                    $(".btnDelete").unbind("click", DeleteToLedger);
+                    $(".btnDelete").bind("click", DeleteToLedger);
+
+                    $('.tree-1').treegrid({
+                        'initialState': 'collapsed',
+                        expanderExpandedClass: 'glyphicon glyphicon-minus',
+                        expanderCollapsedClass: 'glyphicon glyphicon-plus'
+                    });
+
+                    if (!editMode) {
+                        $("#trTemplate").remove();
+                        $("#trTemplateDesc").remove();
+                        $("#trTotal").css("backgroundColor", "#cbd2d6");
+                        $('.tree-1 th:nth-child(5),.tree-1 td:nth-child(5)').remove();
+                        $("#tddummy").remove();
+                        $(".btnDelete").remove();
+                    }
+                }
+                if (!editMode) {
+                    $("#btnsubmit").remove();
+                    $("#btnReset").remove();
+                    $("#btnPost").remove();
+                    $(".form-horizontal").find("input").attr("disabled", "disabled");
+                    $(".form-horizontal").find("textarea").attr("disabled", "disabled");
+                    $("#VOMPayRepType").prop("disabled", true).select2({ width: "100%" });
+                    $("#LedgerIdFrom").prop("disabled", true).select2({ width: "100%" });
+                    $("#BranchId").prop("disabled", true).select2({ width: "100%" });
+                    $("#DivisionId").prop("disabled", true).select2({ width: "100%" });
+                    $("#VOMBankType").prop("disabled", true).select2({ width: "100%" });
+                }
+
+            }
+        </script>
+    }
+    else
+    {
+        <script type="text/javascript">
+            $("#BranchId").val("0").trigger("change");
+            $("#BranchIdTo").val("0").trigger("change");
+            $("#DivisionId").val("0").trigger("change");
+            $("#DivisionIdTo").val("0").trigger("change");
+        </script>
+    }
+
+    <script type="text/javascript">
+        $("#LedgerIdFrom").trigger("change");
+    </script>
+
+    if (Model.IsSigleEntryVoucher == 0)
+    {
+        <script type="text/javascript">
+            $("#LedgerIdTo").val("@Model.LedgerIdTo").trigger("change");
+            var unpaidAgentsData = [];
+            var selectedAgentsData = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.JSONPaymentDetails)));
+            $("#VOMPayedReceivedBy").val("umrah");
+            $("#divSelectedTableReceipt").height($(document).height() - 100 - 205);
+            $("#divUnPaidTableReceipt").height($(document).height() - 100 - 205);
+            $("#divIKCenterReceipt").css("padding-top", ((($(document).height() - 100 - 205) / 2) - 100) + "px");
+            $("#divInvoiceKnockingReceipt").dialog({
+                autoOpen: false,
+                closeOnEscape: true,
+                resizable: false,
+                title: "Invoice Knocking",
+                width: $(document).width() - 100,
+                height: $(document).height() - 100,
+                //modal: true,
+                open: function (event, ui) {
+                    //hide close button.
+                    //$(this).parent().children().children('.ui-dialog-titlebar-close').hide();
+                    //$("#txtTripDate").attr("disabled", "disabled");
+                    $(".bgShadowPopUp").show();
+                    setTimeout(function () {
+
+                    }, 250);
+                },
+                close: function (event, ui) {
+                    $(".bgShadowPopUp").hide();
+                }
+            });
+
+            $("#btnReservationsR").unbind().on("click", function () {
+                if ($("#LedgerIdTo").val() == null || $("#Amount").val() == "" || $("#Amount").val() == "0") {
+                    $("#btnsubmit").trigger("click");
+                    return false;
+                }
+                $("#txtVoucherAmountIKR").html($.common.formatWithCommas(parseFloat($("#Amount").val().replace(/,/g, "")).toFixed(2)));
+
+                var amount = 0;
+                $(".rowst").remove();
+                $.each(selectedAgentsData, function (index, data) {
+                    amount += data.Amount;
+                    var strTemplate = "<tr class='rowst' dataId1='" + data.TripRequestId + "' type='" + data.Type + "'>";
+                    strTemplate += "<td>" + data.RequestNo + "</td>";
+                    strTemplate += "<td>" + data.RequestDate + "</td>";
+                    strTemplate += "<td>" + data.Description + "</td>";
+                    strTemplate += "<td style='text-align:right'>" + parseFloat(data.Amount).toFixed(2) + "</td>";
+                    strTemplate += "</tr>";
+                    $("#trTemplateSelectedIKR").before(strTemplate);
+                });
+                initRightTable();
+                $("#txtReservationTotalIKR").html($.common.formatWithCommas(parseFloat(amount).toFixed(2)));
+                $("#txtBalanceIKR").html($.common.formatWithCommas((parseFloat($("#Amount").val().replace(/,/g, "")) - parseFloat(amount)).toFixed(2)));
+
+                if (unpaidAgentsData.length == 0 && selectedAgentsData.length == 0) {
+                    var query = { 'agentId': $("#LedgerIdTo").val() };
+                    var url = "/Itinerary/UnpaidAgentsData";
+                    $.common.ajax("post", url, query, function (result) {
+                        unpaidAgentsData = $.parseJSON(result);
+                        $(".rowup").remove();
+                        $.each(unpaidAgentsData, function (index, data) {
+                            var strTemplate = "<tr class='rowup' dataId='" + data.TripRequestId + "' type='" + data.Type + "'>";
+                            strTemplate += "<td>" + data.RequestNo + "</td>";
+                            strTemplate += "<td>" + data.RequestDate + "</td>";
+                            strTemplate += "<td>" + data.Description + "</td>";
+                            strTemplate += "<td style='text-align:right'>" + $.common.formatWithCommas(parseFloat(data.Total).toFixed(2)) + "</td>";
+                            strTemplate += "<td  style='text-align:right'>" + $.common.formatWithCommas(parseFloat(data.Paid).toFixed(2)) + "</td>";
+                            strTemplate += "<td  style='text-align:right'>" + $.common.formatWithCommas(parseFloat(data.Total - data.Paid).toFixed(2)) + "</td>";
+                            strTemplate += "</tr>";
+                            $("#trTemplateUnPaidIKR").before(strTemplate);
+                        });
+                        initLeftTable();
+                        $(".bgLoading").hide();
+                        $("#divInvoiceKnockingReceipt").dialog("open");
+                    }, true);
+
+                    @*query = { 'voucherId': "@Model.VoucherID" };
+                    url = "/Itinerary/SelectedAgentsData";
+                    $.common.ajax("post", url, query, function (result) {
+                        selectedAgentsData = $.parseJSON(result);
+                        var amount = 0;
+                        $(".rowst").remove();
+                        $.each(selectedAgentsData, function (index, data) {
+                            amount += data.Amount;
+                            var strTemplate = "<tr class='rowst' dataId1='" + data.TripRequestId + "' type='" + data.Type + "'>";
+                            strTemplate += "<td>" + data.RequestNo + "</td>";
+                            strTemplate += "<td>" + data.RequestDate + "</td>";
+                            strTemplate += "<td>" + data.Description + "</td>";
+                            strTemplate += "<td style='text-align:right'>" + parseFloat(data.Amount).toFixed(2) + "</td>";
+                            strTemplate += "</tr>";
+                            $("#trTemplateSelectedIKR").before(strTemplate);
+                        });
+                        initRightTable();
+                        $("#txtReservationTotalIKR").html(parseFloat(amount).toFixed(2));
+                        $("#txtBalanceIKR").html((parseFloat($("#Amount").val()) - parseFloat(amount)).toFixed(2));
+                    }, true);*@
+                }
+                else {
+                    var amount = 0;
+                    $.each(selectedAgentsData, function (index, data) {
+                        amount += data.Amount;
+                    });
+                    $("#txtReservationTotalIKR").html($.common.formatWithCommas(parseFloat(amount).toFixed(2)));
+                    $("#txtBalanceIKR").html($.common.formatWithCommas((parseFloat($("#Amount").val().replace(/,/g, "")) - parseFloat(amount)).toFixed(2)));
+                    $("#divInvoiceKnockingReceipt").dialog("open");
+                }
+            });
+
+            $("#btnOkIKR").unbind().on("click", function () {
+                $("#divInvoiceKnockingReceipt").dialog("close");
+            });
+
+            $("#btnRightIKR").unbind().on("click", function () {
+                $(".trSelected").each(function () {
+                    var dataId = $(this).attr("dataId");
+                    var type = $(this).attr("type");
+                    var selectedAmount = 0;
+                    var voucherAmount = parseFloat($("#Amount").val().replace(/,/g, ""));
+                    $.each(selectedAgentsData, function (index, data) {
+                        selectedAmount += data.Amount;
+                    });
+                    $.each(unpaidAgentsData, function (index, data) {
+                        if (data.TripRequestId == dataId) {
+                            if (selectedAmount < voucherAmount) {
+                                var amount = 0;
+                                if ((selectedAmount + (data.Total - data.Paid)) < voucherAmount)
+                                    amount = (data.Total - data.Paid);
+                                else
+                                    amount = (voucherAmount - selectedAmount);
+
+                                var alreadyExists = false;
+                                var selectedData = null;
+                                $.each(selectedAgentsData, function (index, seldata) {
+                                    if (seldata.TripRequestId == dataId) {
+                                        alreadyExists = true;
+                                        selectedData = seldata;
+                                        return false;
+                                    }
+                                });
+
+                                if (!alreadyExists) {
+                                    selectedAgentsData.push({ 'TripRequestId': data.TripRequestId, 'RequestNo': data.RequestNo, 'RequestDate': data.RequestDate, 'Description': data.Description, 'Amount': amount, 'Total': data.Total });
+
+                                    var strTemplate = "<tr class='rowst' dataId1='" + data.TripRequestId + "' type='" + data.Type + "'>";
+                                    strTemplate += "<td>" + data.RequestNo + "</td>";
+                                    strTemplate += "<td>" + data.RequestDate + "</td>";
+                                    strTemplate += "<td>" + data.Description + "</td>";
+                                    strTemplate += "<td style='text-align:right'>" + $.common.formatWithCommas(parseFloat(amount).toFixed(2)) + "</td>";
+                                    strTemplate += "</tr>";
+                                    $("#trTemplateSelectedIKR").before(strTemplate);
+                                    initRightTable();
+                                }
+                                else {
+                                    selectedData.Amount = parseFloat(selectedData.Amount) + amount;
+                                    $("[dataId1='" + data.TripRequestId + "'][type='" + data.Type + "']").find("td").each(function (index) {
+                                        if (index == 3) {
+                                            $(this).html($.common.formatWithCommas(parseFloat(selectedData.Amount).toFixed(2)));
+                                        }
+                                    });
+                                }
+
+                                if ((data.Total - data.Paid) == amount) {
+                                    data.Paid = parseFloat(data.Paid) + amount;
+                                    $("[dataId='" + data.TripRequestId + "'][type='" + data.Type + "']").remove();
+                                }
+                                else {
+                                    data.Paid = parseFloat(data.Paid) + amount;
+                                    $("[dataId='" + data.TripRequestId + "'][type='" + data.Type + "']").find("td").each(function (index) {
+                                        if (index == 4) {
+                                            $(this).html($.common.formatWithCommas(parseFloat(data.Paid).toFixed(2)));
+                                        }
+                                        else if (index == 5) {
+                                            $(this).html($.common.formatWithCommas(parseFloat(data.Total - data.Paid).toFixed(2)));
+                                        }
+                                    });
+                                }
+                            }
+                        }
+                    });
+                    $(".rowup").removeClass("trSelected");
+                });
+                calcTotalAndBalance();
+            });
+
+            function initLeftTable() {
+                $(".rowup").css("cursor", "pointer");
+                $(".rowup").unbind().on("mouseover", function () {
+                    if (!$(this).hasClass("trSelected")) {
+                        $(this).addClass("trHover");
+                    }
+                });
+
+                $(".rowup").unbind().on("mouseout", function () {
+                    $(this).removeClass("trHover");
+                });
+
+                $(".rowup").unbind().on("click", function () {
+                    $(".rowup").removeClass("trHover");
+                    if ($(this).hasClass("trSelected"))
+                        $(this).removeClass("trSelected");
+                    else
+                        $(this).addClass("trSelected");
+                });
+            }
+
+            function initRightTable() {
+                $(".rowst").css("cursor", "pointer");
+                $(".rowst").unbind().on("mouseover", function () {
+                    if (!$(this).hasClass("trSelected")) {
+                        $(this).addClass("trHover");
+                    }
+                });
+
+                $(".rowst").unbind().on("mouseout", function () {
+                    $(this).removeClass("trHover");
+                });
+
+                $(".rowst").unbind().on("click", function () {
+                    $(".rowst").removeClass("trHover");
+                    if ($(this).hasClass("trSelected"))
+                        $(this).removeClass("trSelected");
+                    else
+                        $(this).addClass("trSelected");
+                });
+            }
+
+            function calcTotalAndBalance() {
+                var total = 0;
+                $.each(selectedAgentsData, function (index, data) {
+                    total += data.Amount;
+                });
+
+                var balance = parseFloat($("#Amount").val().replace(/,/g, "")) - total;
+
+                $("#txtReservationTotalIKR").html($.common.formatWithCommas(parseFloat(total).toFixed(2)));
+                $("#txtBalanceIKR").html($.common.formatWithCommas(parseFloat(balance).toFixed(2)));
+            }
+
+            $("#btnLeftIKR").unbind().on("click", function () {
+                $(".trSelected").each(function () {
+                    var dataId = $(this).attr("dataId1");
+                    var type = $(this).attr("type");
+                    var selectedData = null;
+                    var selectedIndex = 0;
+                    $.each(selectedAgentsData, function (index, data) {
+                        if (data.TripRequestId == dataId) {
+                            selectedData = data;
+                            selectedIndex = index;
+                            return false;
+                        }
+                    });
+
+
+                    var unpaidData = null;
+                    $.each(unpaidAgentsData, function (index, data) {
+                        if (data.TripRequestId == dataId) {
+                            unpaidData = data;
+                            return false;
+                        }
+                    });
+
+                    if (unpaidData == null) {
+                        unpaidAgentsData.push({ 'TripRequestId': selectedData.TripRequestId, 'RequestNo': selectedData.RequestNo, 'RequestDate': selectedData.RequestDate, 'Description': selectedData.Description, 'Total': selectedData.Total, 'Paid': (selectedData.Total - selectedData.Amount) });
+                        var strTemplate = "<tr class='rowup' dataId='" + selectedData.TripRequestId + "' type='" + selectedData.Type + "'>";
+                        strTemplate += "<td>" + selectedData.RequestNo + "</td>";
+                        strTemplate += "<td>" + selectedData.RequestDate + "</td>";
+                        strTemplate += "<td>" + selectedData.Description + "</td>";
+                        strTemplate += "<td style='text-align:right'>" + $.common.formatWithCommas(parseFloat(selectedData.Total).toFixed(2)) + "</td>";
+                        strTemplate += "<td  style='text-align:right'>" + $.common.formatWithCommas(parseFloat(selectedData.Total - selectedData.Amount).toFixed(2)) + "</td>";
+                        strTemplate += "<td  style='text-align:right'>" + $.common.formatWithCommas(parseFloat(selectedData.Amount).toFixed(2)) + "</td>";
+                        strTemplate += "</tr>";
+                        $("#trTemplateUnPaidIKR").before(strTemplate);
+                        initLeftTable();
+                    }
+                    else {
+                        unpaidData.Paid = parseFloat(unpaidData.Paid) - selectedData.Amount;
+                        if (unpaidData.Total == selectedData.Amount) {
+                            var strTemplate = "<tr class='rowup' dataId='" + unpaidData.TripRequestId + "' type='" + unpaidData.Type + "'>";
+                            strTemplate += "<td>" + unpaidData.RequestNo + "</td>";
+                            strTemplate += "<td>" + unpaidData.RequestDate + "</td>";
+                            strTemplate += "<td>" + unpaidData.Description + "</td>";
+                            strTemplate += "<td style='text-align:right'>" + $.common.formatWithCommas(parseFloat(unpaidData.Total).toFixed(2)) + "</td>";
+                            strTemplate += "<td  style='text-align:right'>" + $.common.formatWithCommas(parseFloat(unpaidData.Paid).toFixed(2)) + "</td>";
+                            strTemplate += "<td  style='text-align:right'>" + $.common.formatWithCommas(parseFloat(unpaidData.Total - unpaidData.Paid).toFixed(2)) + "</td>";
+                            strTemplate += "</tr>";
+                            $("#trTemplateUnPaidIKR").before(strTemplate);
+                            initLeftTable();
+                        }
+                        else {
+                            $("[dataId='" + selectedData.TripRequestId + "'][type='" + selectedData.Type + "']").find("td").each(function (index) {
+                                if (index == 4) {
+                                    $(this).html($.common.formatWithCommas(parseFloat(unpaidData.Paid).toFixed(2)));
+                                }
+                                else if (index == 5) {
+                                    $(this).html($.common.formatWithCommas(parseFloat(unpaidData.Total - unpaidData.Paid).toFixed(2)));
+                                }
+                            });
+                        }
+                    }
+
+                    selectedAgentsData.splice(selectedIndex, 1);
+                    $("[dataId1='" + selectedData.TripRequestId + "'][type='" + selectedData.Type + "']").remove();
+                });
+                calcTotalAndBalance();
+            });
+
+            $("#VOMDescriptionTo").unbind().on("keyup", function () {
+                $("#VOMDescription").val($("#VOMDescriptionTo").val());
+            });
+        </script>
+    }
+
+    //vatable
+    <script type="text/javascript">
+        $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
+            checkboxClass: 'icheckbox_minimal-red',
+            increaseArea: '-10%'
+        });
+
+        $("#chkVatable").on("ifChecked", function () {
+            if ("@ViewBag.VatLedgerId" == "0") {
+                setTimeout(function () {
+                    $("#chkVatable").iCheck("uncheck");
+                }, 50);
+                $.common.alert("@JavaScriptMessages.AlertMessage", "This option is not available, please fill the vat accounts in company settings to enable");
+            }
+        });
+
+        function fnAddVatableRow()
+        {
+            if ($("#chkVatable").is(":checked")) {
+                var accountSide = "dr";
+                var amount = $("#txtAmount").val();
+                amount = parseFloat(amount.replace(/,/g, ""))
+                amount = parseFloat(amount - ((amount / (parseFloat("@ViewBag.VatPercent") + 100)) * 100)).toFixed(2);
+                $("#cmbLedger").val("@ViewBag.VatLedgerId");
+                if (amount > 0) {
+                    var vatRow = { voucherDetailId: $.common.uniqueNumber(), ledgerId: "@ViewBag.VatLedgerId", branchId: $("#cmbBranch").val(), divisionId: $("#cmbDivision").val(), amount: parseFloat(amount.replace(/,/g, "")).toFixed(2), description: "VAT:" + $("#txtDescription").val(), EmployeeId: addEmployeeId, VehicleId: addVehicleId };
+                    toLedgers.push(vatRow);
+                    addNodetoTree(vatRow);
+                }
+            }
+        }
+        @*if (new Date() > new Date(getmmddyyyyDate("@finEndDate"))) {
+            $("#btnsubmit").hide();
+        }*@
+     if ("@IsClosed" == "true") {
+            $("#btnsubmit").hide();
+            $("#btnDelete").hide();
+        }
+    </script>
+}
+
+

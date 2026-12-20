@@ -1,0 +1,101 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.BOL.Resources;
+@using ALNASA.PORTAL.Common;
+@{
+    string day = DateTime.Now.Day.ToString();
+    if (DateTime.Now.Day < 10) { day = "0" + day; }
+    string month = DateTime.Now.Month.ToString();
+    if (DateTime.Now.Month < 10) { month = "0" + month; }
+    string today = day + "/" + month + "/" + DateTime.Now.Year;
+
+    ViewDataDictionary dateCntrl_txtFromDate = new ViewDataDictionary(ViewData);
+    dateCntrl_txtFromDate.Add("CntrlName", "txtFromDate");
+    dateCntrl_txtFromDate.Add("CntrlValue", today);
+}
+@*<script src="~/MVCGridHandler.axd/script.js"></script>*@
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs">
+            <li class="active"><a href="#divWeeklySales" data-toggle="tab">@Common_Finance.VATReport</a></li>
+            <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                <button id="btnExportToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-excel-o"> </span>
+                </button>
+                <button id="btnExportToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-pdf-o"> </span>
+                </button>
+            </div>
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divWeeklySales">
+                @await Html.PartialAsync("~/Areas/Finance/Views/Reports/VATGrid.cshtml")
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<script type="text/javascript">
+    $("#btnSearch").on("click", function () {
+        MVCGrid.setAdditionalQueryOptions('VATGrid', { 'fromDate': $("#txtFromDate").val() });
+
+    });
+
+    function OnCompleteGridVAT()
+    {
+        setTimeout('$(".bgLoading").hide();', 10);
+        var rowCount = $("#MVCGridTable_VATGrid tr").length - 1;
+        console.log($('#MVCGridTable_VATGrid tr:nth-child(' + rowCount + ') td:nth-child(4)').text());
+        if ($('#MVCGridTable_VATGrid tr:nth-child(' + rowCount + ') td:nth-child(4)').text().toLowerCase() == "total") {
+            $("#MVCGridTable_VATGrid tr:nth-child(" + rowCount + ")").css("font-weight", "bold");
+        }
+    }
+
+    setTimeout(function () {
+        $(".row").eq(0).remove();
+        OnCompleteGridVAT();
+    }, 100);
+
+    $("#btnExportToPdf").on("click", function () {
+        ExportVAtReportsToPDF();
+    });
+
+    function ExportVAtReportsToPDF() {
+        query = {  };
+        var url = "/Finance/Reports/ExportVAtReportsToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    $("#btnExportToExcel").on("click", function () {
+        var query = {};
+        var url = "/Finance/Reports/ExportVatReportToEXCEL";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+</script>

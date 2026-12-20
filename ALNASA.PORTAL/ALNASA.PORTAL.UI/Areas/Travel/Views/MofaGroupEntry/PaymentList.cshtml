@@ -1,0 +1,46 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common;
+@using Microsoft.AspNetCore.Mvc.Rendering;
+@using ALNASA.PORTAL.BOL.Resources
+@using System.Data;
+@{
+    DataTable oDt = ViewBag.PaymentData;
+}
+
+    <table class="table tree-1 table-bordered table-condensed" cellpadding="0" cellspacing="0" style="width:100%">
+        <thead>
+            <tr>
+                <th style="width:10%;text-align:center">SLNO</th>
+                <th style="width:10%;text-align:center">Type</th>
+                <th style="width:15%;text-align:center">Method</th>
+                <th style="width:15%;text-align:center">Date</th>
+                <th style="width:35%;text-align:center">Comments</th>
+                <th style="width:15%;text-align:center">Amount</th>
+            </tr>
+        </thead>
+
+        @foreach (DataRow oDr in oDt.Rows)
+        {
+            string refund = "";
+            if (Convert.ToDecimal(oDr["Amount"]) < 0)
+            {
+                refund = "background-color:#f7caca";
+            }
+            <tr>
+                <td style="text-align:center;@refund">@oDr["SLNO"].ToString()</td>
+                <td style="text-align:center;@refund">@oDr["Type"].ToString()</td>
+                <td style="text-align:center;@refund">@oDr["Method"].ToString()</td>
+                <td style="text-align:center;@refund">@oDr["PaymentDate"].ToString()</td>
+                <td style="text-align:left;@refund">@oDr["Comments"].ToString()</td>
+                <td style="text-align:right;@refund">@oDr["Amount"].ToString()</td>
+            </tr>
+        }
+        <tr>
+            <td colspan="5">@Labels_Hotel.Balance</td>
+            <td style="text-align:right;font-weight:bold">@ViewBag.Balance</td>
+        </tr>
+    </table>
+
+
+
+

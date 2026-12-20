@@ -1,0 +1,348 @@
+@model ALNASA.PORTAL.BOL.Admin.tCompanys
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    var Model = ViewData.Model;
+
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBeginCompany";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+}
+@*<script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>*@
+@using (Ajax.BeginForm("Save", "Company", options))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.CompanyID)
+    @Html.HiddenFor(model => model.ChartLastLevelLength)
+    @Html.HiddenFor(model => model.NoOfChartLevelsFinal)
+    
+    <div class="form-horizontal">
+        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.CMPCompanyName, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.CMPCompanyName, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.CMPCompanyName, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.CompanyNameAr, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.CompanyNameAr, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.CompanyNameAr, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+        
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.CMPShortName, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.CMPShortName, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.CMPShortName, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.Address1, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.Address1, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.Address1, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.Address2, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.Address2, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.Address2, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.Website, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.Website, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.Website, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.CMPEmail, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.CMPEmail, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.CMPEmail, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.CMPContactPerson, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.CMPContactPerson, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.CMPContactPerson, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.CMPPhone, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.CMPPhone, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.CMPPhone, "", new { @class = "text-danger" })
+            </div>
+        </div>
+
+        <div class="form-group prFinance">
+            @Html.RawLabelFor(model => model.CMPAccountingMonth, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.CMPAccountingMonth, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Months } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.CMPAccountingMonth, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group prFinance">
+            <div class="col-md-offset-2 col-md-5">
+                <button id="btnChartingLevel" class="btn btn-warning btn-sm btnMinWidth">
+                    <span class="flaticon-list"> </span>
+                    <span>@Labels.AccountingChartsLevel</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.AdminUserName, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.AdminUserName, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.AdminUserName, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-5">
+                <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                    <span class="glyphicon glyphicon-floppy-disk"> </span>
+                    <span>@Common.Save</span>
+                </button>
+                @if (Model.CompanyID > 0)
+                {
+                    <button id="btnDelete" type="submit" class="btn btn-primary btnMinWidth">
+                        <span class="glyphicon glyphicon-trash"> </span>
+                        <span>@Common.Delete</span>
+                    </button>
+                }
+                <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-refresh"></span>
+                    <span>@Common.Reset</span>
+                </button>
+                <button id="btnBack" type="button" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-arrow-@Common.Left"></span>
+                    <span>@Common.Back</span>
+                </button>
+            </div>
+        </div>
+        <div id="divChartingLevel" style="z-index:99999">
+            <div id="divMessage" style="padding:10px;">
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        @Html.LabelFor(model => model.NoOfChartLevels, htmlAttributes: new { @class = "control-label col-md-4" })
+                        <div class="col-md-3">
+                            @Html.EditorFor(model => model.NoOfChartLevels, new { htmlAttributes = new { @class = "form-control", maxlength = "1" } })
+                        </div>
+                    </div>
+                    <div class="form-group" id="divLevelDetails">
+                        <label class="control-label col-xs-1" style="width:80px;margin:5px" for="CompanyId">Level 1 : </label>
+                        <input class="form-control col-xs-1" style="width:40px;margin:5px" id="txtLevel1" maxlength="1" type="text" value="1" />
+                        <label class="control-label col-xs-1" style="width:80px;margin:5px" for="CompanyId">Level 2 : </label>
+                        <input class="form-control col-xs-1" style="width:40px;margin:5px" id="txtLevel1" maxlength="1" type="text" value="2" />
+                        <label class="control-label col-xs-1" style="width:80px;margin:5px" for="CompanyId">Level 3 : </label>
+                        <input class="form-control col-xs-1" style="width:40px;margin:5px" id="txtLevel1" maxlength="1" type="text" value="2" />
+                        <label class="control-label col-xs-1" style="width:80px;margin:5px" for="CompanyId">Level 4 : </label>
+                        <input class="form-control col-xs-1" style="width:40px;margin:5px" id="txtLevel1" maxlength="1" type="text" value="2" />
+                        <label class="control-label col-xs-1" style="width:80px;margin:5px" for="CompanyId">Level 5 : </label>
+                        <input class="form-control col-xs-1" style="width:40px;margin:5px" id="txtLevel1" maxlength="1" type="text" value="3" />
+                    </div>
+                    <div class="form-group">
+                        <label class="control-label col-xs-1" style="width:40px;margin:5px" for="CompanyId">eg : </label>
+                        <label class="control-label col-xs-1" style="margin:5px" for="CompanyId" id="lblEgAccountNo">1010101001</label>
+                    </div>
+                </div>
+            </div>
+            <div style="border-top:1px solid #3a87b0;padding-top:10px;text-align:right">
+                <button id="btnOkChart" type="button" class="btn btn-primary btnMinWidth">
+                    <span class="glyphicon glyphicon-ok"> </span>
+                    <span>@Common.Ok</span>
+                </button>
+            </div>
+        </div>
+    </div>
+}
+<script type="text/javascript">
+    function OnBeginCompany()
+    {
+        $(".bgLoading").show();
+    }
+    function OnSuccessSave(data) {
+        var queryResult=$.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            MVCGrid.reloadGrid("CompanyGrid");
+            $.common.selectTab("divCompanyList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+        }
+        else {
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            //$.common.confirm("Comfirm Message", queryResult.ErrorDesc,null,null,"yes","no");
+        }
+    }
+
+    function OnSuccessDelete(data) {
+        var queryResult = $.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            MVCGrid.reloadGrid("CompanyGrid");
+            $.common.selectTab("divCompanyList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataDeleted");
+        }
+        else {
+            $('form').attr("action", "/Company/Save");
+            $('form').attr("data-ajax-success", "OnSuccessSave");
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+        }
+    }
+
+    $("#btnDelete").on("click", function () {
+        $('form').attr("action", "/Company/Delete/@Model.CompanyID");
+        $('form').attr("data-ajax-success", "OnSuccessDelete");
+    });
+
+    $("#btnBack").on("click", function () {
+        $.common.selectTab("divCompanyList");
+    });
+
+    if ($("#NoOfChartLevels").val() != "") {
+        buildLevels(parseFloat($("#NoOfChartLevels").val()));
+    }
+
+    $("#divChartingLevel").dialog({
+        autoOpen: false,
+        closeOnEscape: true,
+        resizable: false,
+        title: "Account Charts Level",
+        width: "450px",
+        modal: true,
+        open: function (event, ui) {
+            //hide close button.
+            $(this).parent().children().children('.ui-dialog-titlebar-close').hide();
+        }
+    });
+
+    $("#btnChartingLevel").on("click", function (e) {
+        e.preventDefault();
+
+        $("#divChartingLevel").dialog("open");
+    });
+
+    $("#btnOkChart").on("click", function () {
+        $("#NoOfChartLevels").attr("value", "5");
+        $("#divChartingLevel").css("display", "none");
+        $("#divChartingLevel").dialog("close");
+    });
+
+    $("#NoOfChartLevels").on("keyup", function () {
+        if ($(this).val() != "") {
+            var noOfLevels = parseFloat($(this).val());
+            if (noOfLevels < 3) {
+                $(this).val("3");
+                noOfLevels = 3;
+            }
+            buildLevels(noOfLevels);
+        }
+    });
+
+    $("#NoOfChartLevels").on("blur", function () {
+        if ($(this).val() == "") {
+            $(this).val("3");
+            var noOfLevels = 3;
+            buildLevels(noOfLevels);
+        }
+    });
+
+
+    function buildLevels(noOfLevels) {
+        var strLevelBuilder = "";
+        for (var i = 1; i <= noOfLevels; i++) {
+            strLevelBuilder += '<label class="control-label col-xs-1" style="width:80px;margin:5px">Level ' + i + ': </label>';
+            if (i == 1) {
+                strLevelBuilder += '<input class="form-control col-xs-1" style="width:40px;margin:5px" id="txtLevel' + i + '" maxlength="1" type="text" value="1" disabled="disabled"/>';
+            }
+            else if (i == (noOfLevels-1)) {
+                strLevelBuilder += '<input class="form-control col-xs-1" style="width:40px;margin:5px" id="txtLevel' + i + '" maxlength="1" type="text" value="3" disabled="disabled" />';
+            }
+            else if (i == noOfLevels) {
+                strLevelBuilder += '<input class="form-control col-xs-1" style="width:40px;margin:5px" id="txtLevel' + i + '" maxlength="1" type="text" value="3" />';
+            }
+            else {
+                strLevelBuilder += '<input class="form-control col-xs-1" style="width:40px;margin:5px" id="txtLevel' + i + '" maxlength="1" type="text" value="2" disabled="disabled" />';
+            }
+        }
+        $("#divLevelDetails").html(strLevelBuilder);
+        $("#txtLevel" + noOfLevels).on("keyup", function () {
+            if ($(this).val() != "") buildAccountNumber();
+        });
+        $("#txtLevel" + noOfLevels).on("blur", function () {
+            if ($(this).val() == "") $(this).val("3");
+            buildAccountNumber();
+            $("#ChartLastLevelLength").val(parseFloat($(this).val()));
+        });
+        buildAccountNumber();
+    }
+
+    function buildAccountNumber() {
+        var noOfLevels = 3;
+        if ($("#NoOfChartLevels").val() != "") {
+            noOfLevels = parseFloat($("#NoOfChartLevels").val());
+        }
+        var accountNumber = "";
+        for (var i = 1; i <= noOfLevels; i++) {
+            if (i == 1) {
+                accountNumber += "1";
+            }
+            else if (i == (noOfLevels-1)) {
+                accountNumber += "001";
+            }
+            else if (i == noOfLevels) {
+                var lastLevelLength = parseFloat($("#txtLevel"+i).val());
+                var temp="0000000000";
+                accountNumber += temp.substring(0, (lastLevelLength - 1)) + "1";
+            }
+            else {
+                accountNumber += "01";
+            }
+        }
+        $("#lblEgAccountNo").html(accountNumber);
+    }
+
+    $("#btnsubmit").on("click", function () {
+        $("#NoOfChartLevelsFinal").val($("#NoOfChartLevels").val());
+    });
+
+
+    $("#VATorGST").on("change", function () {
+        if($(this).val()=="GST")
+            $("#divStates").show();
+        else
+            $("#divStates").hide();
+    });
+
+    $("#VATorGST").trigger("change");
+</script>

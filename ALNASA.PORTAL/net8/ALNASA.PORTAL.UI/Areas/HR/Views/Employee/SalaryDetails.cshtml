@@ -1,0 +1,330 @@
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.BOL.Resources;
+@using ALNASA.PORTAL.UI.Resources;
+@{
+}
+
+<div>
+    <div class="CustomAccordionHeader" container="divSearch">
+        @Labels_HR.SalaryStructure
+        @*<div style="float:@Common.Right;"><span class="glyphicon glyphicon-chevron-down"></span></div>*@
+    </div>
+    <div class="CustomAccordionContent" id="divEmployeeSubContainer" style="overflow-x:hidden;overflow-y:auto;background-color:white;padding:10px">
+        <table class="table tree-cycle table-bordered table-condensed col-md-12 tblAddEdit5" style="margin:0px;padding-left:0px;padding-bottom:10px;margin-bottom:10px">
+            <thead>
+                <tr>
+                    <th style="width:60%">@Labels_HR.SalaryType</th>
+                    <th style="width:30%">&nbsp;@Labels_HR.Amount</th>
+                    <th style="width:10%">&nbsp;</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr id="trTemplateBenefit">
+                    <td>
+                        <select class="form-control" id="cmbSalaryType" name="cmbSalaryType"></select>
+                    </td>
+                    <td>
+                        <input class="form-control" id="txtAmount" maxlength="10" type="text" value="" style="text-align:right" />
+                    </td>
+                    <td align="right">
+                        <button id="btnAddSalary" type="button" class="btn btn-primary btn-sm">
+                            <span class="glyphicon glyphicon-plus"></span>
+                            <span>@Common.Add</span>
+                        </button>
+                    </td>
+                </tr>
+                <tr id="txtAppendSalaryDetail" style="display:none">
+                    <td></td>
+                </tr>
+                <tr>
+                    <td style="text-align:right;font-weight:bold">Total&nbsp;:&nbsp;</td>
+                    <td style="text-align:right;font-weight:bold" id="tdTotal">0.00</td>
+                    <td></td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <button id="btnSaveESD" type="button" class="btn btn-primary btnMinWidth">
+            <span class="glyphicon glyphicon-save"> </span>
+            <span>@Common.Save</span>
+        </button>
+        
+    </div>
+</div>
+
+<script type="text/javascript">
+    var minHeight = $(window).height() - 324;
+    $("#divEmployeeSubContainer").css("min-height", minHeight + "px")
+</script>
+
+<script type="text/javascript">
+    var lstSalaryTypes = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.SalaryTypes)));
+    var lstSalaryDetails = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.JSONSalaryDetails)));
+    var employeeId = "0";
+    var editMode = true;
+    $.common.editRow = 0;
+    $("#cmbSalaryType").select2({
+        data: lstSalaryTypes,
+        placeholder: "@Common.Select",
+        width: "100%"
+    })
+    $("#cmbSalaryType").val("0").trigger("change");
+
+    $("#cmbSalaryType").on("change", function () {
+        $(this).next().find('.select2-selection').css({
+            backgroundColor: "#ffffff"
+        });
+    });
+
+    $("#txtAmount").on('keypress', function (e) {
+        return $.common.inputDecimals($(this), e);
+    });
+
+    $("#txtAmount").on('blur', function (e) {
+        if ($(this).val() == ".") $(this).val("0");
+        $("#txtAmount").css("background-color", "#fff");
+    });
+
+    $("#txtAmount").on('paste', function (e) {
+        e.preventDefault();
+    });
+
+    $("#txtAmount").on('focus', function (e) {
+        $(this).select();
+    });
+
+    $("#btnAddSalary").on("click", function () {
+        var isValid = true;
+        if ($("#cmbSalaryType").val() == null) {
+            $("#cmbSalaryType").next().find('.select2-selection').css({
+                backgroundColor: "#eddddd"
+            });
+            isValid = false;
+        }
+
+        if ($("#txtAmount").val() == "" || $("#txtAmount").val() == "") {
+            $("#txtAmount").css("background-color", "#eddddd");
+            isValid = false;
+        }
+
+
+        if (!isValid) return;
+        //adding
+
+        var newitem = {
+            ESDID: $.common.uniqueNumber(), SalaryTypeId: $("#cmbSalaryType").val(),
+            SalaryType: getSelectedText("cmbSalaryType"), Amount: parseFloat($("#txtAmount").val()).toFixed(2)
+        };
+        lstSalaryDetails.push(newitem);
+        addItemToTable_Salary(newitem);
+        $("#cmbSalaryType").val("-1").trigger("change");
+        $("#txtAmount").val("0");
+    });
+
+    function addItemToTable_Salary(newitem) {
+        var sNodeTemplate = "";
+        //main row
+        sNodeTemplate = '<tr rowId="' + newitem.ESDID + '" class="ttrows"><td>' + newitem.SalaryType + '</td>'
+        sNodeTemplate += '<td style="text-align:right">' + newitem.Amount + '</td>';
+        sNodeTemplate += '<td align="right"><button dataId="' + newitem.ESDID + '" type="button" class="btn btn-primary btn-xs btnSave" style="display:none"> <span class="glyphicon glyphicon-floppy-disk"></span> <span></span> </button><button dataId="' + newitem.ESDID + '" type="button" class="btn btn-primary btn-xs btnEdit" > <span class="glyphicon glyphicon-edit"></span> <span></span> </button>&nbsp;&nbsp;<button dataId="' + newitem.ESDID + '" type="button" class="btn btn-primary btn-xs btnDelete"> <span class="glyphicon glyphicon-trash"></span> <span></span> </button></td></tr>';
+        $("#txtAppendSalaryDetail").before(sNodeTemplate);
+        $(".btnEdit").unbind("click", EditRowItem_Salary);
+        $(".btnEdit").bind("click", EditRowItem_Salary);
+
+        $(".btnSave").unbind("click", SaveRowItem_Salary);
+        $(".btnSave").bind("click", SaveRowItem_Salary);
+
+        $(".btnDelete").unbind("click", DeleteRowItem_Salary);
+        $(".btnDelete").bind("click", DeleteRowItem_Salary);
+
+        fnCalculateSalaryTotal();
+    }
+
+    function EditRowItem_Salary() {
+        if ($.common.editRow != 0) return;
+        if (!editMode) return;
+        $.common.editRow = parseFloat($(this).attr("dataId"));
+        var currRow = $('[rowId="' + $.common.editRow + '"]');
+        //cmbSalaryType  txtAmount txtEffectiveDate txtEndDate cmbFrequency
+        currRow.find("td").each(function (index) {
+            if (index == 0) {
+                $(this).html('<select class="form-control" id="cmbSalaryTypeE" name="cmbSalaryTypeE"></select>');
+            }
+            else if (index == 1) {
+                $(this).html('<input class="form-control" id="txtAmountE" maxlength="200" type="text" value="" style="text-align:right"/>');
+            }
+        });
+
+        var currItem;
+        $.each(lstSalaryDetails, function (index, data) {
+            if (data.ESDID == $.common.editRow) {
+                currItem = data
+                return false;
+            }
+        });
+        InitialiseEditControlls_Salary();
+        //cmbSalaryType  txtAmount txtEffectiveDate txtEndDate cmbFrequency
+        $("#cmbSalaryTypeE").val(currItem.SalaryTypeId).trigger("change");
+        $("#txtAmountE").val(currItem.Amount);
+
+        $('button[dataId="' + $.common.editRow + '"][class$="btnEdit"]').hide();
+        $('button[dataId="' + $.common.editRow + '"][class$="btnSave"]').show();
+    }
+
+    function InitialiseEditControlls_Salary() {
+        $("#cmbSalaryTypeE").select2({
+            data: lstSalaryTypes,
+            placeholder: "@Common.Select",
+            width: "100%"
+        });
+        $("#cmbSalaryTypeE").val("-1").trigger("change");
+
+        $("#cmbSalaryTypeE").on("change", function () {
+            $(this).next().find('.select2-selection').css({
+                backgroundColor: "#ffffff"
+            });
+        });
+
+        $("#txtAmountE").on('keypress', function (e) {
+            return $.common.inputDecimals($(this), e);
+        });
+
+        $("#txtAmountE").on('blur', function (e) {
+            if ($(this).val() == ".") $(this).val("0");
+            $("#txtAmount").css("background-color", "#fff");
+        });
+
+        $("#txtAmountE").on('paste', function (e) {
+            e.preventDefault();
+        });
+
+        $("#txtAmountE").on('focus', function (e) {
+            $(this).select();
+        });
+    }
+
+    function SaveRowItem_Salary() {
+        var isValid = true;
+        if ($("#cmbSalaryTypeE").val() == null) {
+            $("#cmbSalaryTypeE").next().find('.select2-selection').css({
+                backgroundColor: "#eddddd"
+            });
+            isValid = false;
+        }
+        if (!isValid) return;
+
+        $.each(lstSalaryDetails, function (index, data) {
+            if (data.ESDID == $.common.editRow) {
+                data.SalaryTypeId = $("#cmbSalaryTypeE").val();
+                data.SalaryType = getSelectedText("cmbSalaryTypeE");
+                data.Amount = $("#txtAmountE").val();
+                return false;
+            }
+        });
+
+        var currRow = $('[rowId="' + $.common.editRow + '"]');
+        currRow.find("td").each(function (index) {
+            if (index == 0) {
+                $(this).html(getSelectedText("cmbSalaryTypeE"));
+            }
+            else if (index == 1) {
+                $(this).html(parseFloat($("#txtAmountE").val()).toFixed(2));
+            }
+        });
+
+        $('button[dataId="' + $.common.editRow + '"][class$="btnEdit"]').show();
+        $('button[dataId="' + $.common.editRow + '"][class$="btnSave"]').hide();
+        $.common.editRow = 0;
+        editMode = true;
+        fnCalculateSalaryTotal();
+    }
+
+    function DeleteRowItem_Salary() {
+        var ESDID = $(this).attr("dataId");
+        var rowIndex = 0;
+        $.each(lstSalaryDetails, function (index, data) {
+            if (data.ESDID == ESDID) {
+                data.Deleted = true;
+                return false;
+            }
+        });
+        $('[rowId="' + ESDID + '"]').remove();
+        fnCalculateSalaryTotal();
+    }
+
+    if (lstSalaryDetails.length>0) {
+        buildSalaryDetails();
+    }
+
+    function buildSalaryDetails() {
+        $.each(lstSalaryDetails, function (index, data) {
+            var newitem = data;
+            var sNodeTemplate = "";
+            //main row
+            sNodeTemplate = '<tr rowId="' + newitem.ESDID + '" class="ttrows"><td>' + newitem.SalaryType + '</td>'
+            sNodeTemplate += '<td style="text-align:right">' +parseFloat(newitem.Amount).toFixed(2) + '</td>';
+            sNodeTemplate += '<td align="right"><button dataId="' + newitem.ESDID + '" type="button" class="btn btn-primary btn-xs btnSave" style="display:none"> <span class="glyphicon glyphicon-floppy-disk"></span> <span></span> </button><button dataId="' + newitem.ESDID + '" type="button" class="btn btn-primary btn-xs btnEdit" > <span class="glyphicon glyphicon-edit"></span> <span></span> </button>&nbsp;&nbsp;<button dataId="' + newitem.ESDID + '" type="button" class="btn btn-primary btn-xs btnDelete"> <span class="glyphicon glyphicon-trash"></span> <span></span> </button></td></tr>';
+            $("#txtAppendSalaryDetail").before(sNodeTemplate);
+        });
+        $(".btnEdit").unbind("click", EditRowItem_Salary);
+        $(".btnEdit").bind("click", EditRowItem_Salary);
+
+        $(".btnSave").unbind("click", SaveRowItem_Salary);
+        $(".btnSave").bind("click", SaveRowItem_Salary);
+
+        $(".btnDelete").unbind("click", DeleteRowItem_Salary);
+        $(".btnDelete").bind("click", DeleteRowItem_Salary);
+
+        fnCalculateSalaryTotal();
+    }
+
+
+    function fnCalculateSalaryTotal() {
+        var total = 0;
+
+        $.each(lstSalaryDetails, function (index, data) {
+            total += parseFloat(data.Amount);
+        });
+
+        $("#tdTotal").html(parseFloat(total).toFixed(2));
+    }
+
+    function getSelectedText(cmbName) {
+        var selectedValue = $("#" + cmbName + "").val();
+        if (selectedValue == "0") return "";
+        var selectedText = "";
+        var dataArr = $("#" + cmbName + "").select2('data')
+
+        $.each(dataArr, function (index, data) {
+            if (data.id == selectedValue) {
+                selectedText = data.text;
+                return false;
+            }
+        });
+        return selectedText;
+    }
+
+    $("#btnSaveESD").on("click", function () {
+        if ($.common.editRow) {
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.SaveEditRowFirst");
+            return false;
+        }
+        if (lstSalaryDetails.length <= 0) {
+            $.common.alert("@JavaScriptMessages.AlertMessage", "Please add atleast one item to save");
+            return;
+        }
+
+        if (lstSalaryDetails.length <= 0) return;
+        var query = { 'employeeSalaryDetails': lstSalaryDetails, 'employeeId': "@ViewBag.EmployeeId" };
+        var url = "/HR/Employee/SaveSalaryDetails";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            }
+        }, false);
+    });
+</script>

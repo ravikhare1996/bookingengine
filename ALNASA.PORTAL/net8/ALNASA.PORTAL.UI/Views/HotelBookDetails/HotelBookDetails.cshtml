@@ -1,0 +1,1331 @@
+﻿
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Admin;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+}
+@*@using (Ajax.BeginForm("Save", "HotelDetailsView", options))
+    {*@
+<title>Hotel Booking - Ginger Bangalore Whitefield</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f5f7fa;
+        color: #333;
+        line-height: 1.6;
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+        display: grid;
+        grid-template-columns: 1fr 350px;
+        gap: 30px;
+    }
+
+    .main-content {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+    }
+
+    .hotel-header {
+        padding: 25px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .hotel-name {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 8px;
+    }
+
+    .hotel-stars {
+        color: #fbbf24;
+        margin-left: 10px;
+        font-size: 1.1rem;
+    }
+
+    .hotel-address {
+        color: #6b7280;
+        font-size: 0.9rem;
+        margin-bottom: 15px;
+    }
+
+    .change-hotel {
+        color: #3b82f6;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .booking-summary {
+        display: grid;
+        grid-template-columns: 200px 1fr;
+        gap: 25px;
+        padding: 25px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .hotel-image {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .booking-info {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+
+    .info-item h4 {
+        font-size: 0.85rem;
+        color: #6b7280;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .info-item .value {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1f2937;
+    }
+
+    .info-item .sub-value {
+        font-size: 0.85rem;
+        color: #6b7280;
+        margin-top: 2px;
+    }
+
+    .room-details {
+        padding: 25px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .room-type {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+        .room-type h3 {
+            font-size: 1.1rem;
+            color: #1f2937;
+        }
+
+    .change-room {
+        color: #3b82f6;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+
+    .room-inclusions h4,
+    .cancellation-policy h4 {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin-bottom: 8px;
+    }
+
+    .room-inclusions ul {
+        list-style: none;
+        padding-left: 0;
+    }
+
+    .room-inclusions li {
+        color: #6b7280;
+        font-size: 0.85rem;
+        margin-bottom: 5px;
+        padding-left: 15px;
+        position: relative;
+    }
+
+        .room-inclusions li:before {
+            content: "-";
+            position: absolute;
+            left: 0;
+        }
+
+    .cancellation-policy {
+        margin-top: 15px;
+    }
+
+        .cancellation-policy p {
+            color: #dc2626;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+    .guest-details {
+        padding: 25px;
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 25px;
+    }
+
+        .section-header .icon {
+            width: 20px;
+            height: 20px;
+            background: #3b82f6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .section-header h3 {
+            font-size: 1.1rem;
+            color: #1f2937;
+        }
+
+    .guest-form {
+        display: grid;
+        gap: 20px;
+    }
+
+    .room-guest {
+        background: #f8fafc;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+    }
+
+    .room-label {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .room-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        color: #6b7280;
+    }
+
+    .guest-row {
+        display: grid;
+        grid-template-columns: 120px 1fr 1fr;
+        gap: 15px;
+        align-items: end;
+        margin-bottom: 15px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+        .form-group label {
+            font-size: 0.85rem;
+            color: #374151;
+            margin-bottom: 5px;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .form-group select,
+        .form-group input {
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: white;
+            transition: border-color 0.2s;
+        }
+
+            .form-group select:focus,
+            .form-group input:focus {
+                outline: none;
+                border-color: #3b82f6;
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            }
+
+    .contact-details {
+        margin-top: 25px;
+        padding-top: 25px;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .contact-row {
+        display: grid;
+        grid-template-columns: 1fr 200px 1fr;
+        gap: 15px;
+    }
+
+    .phone-input {
+        display: flex;
+    }
+
+        .phone-input select {
+            border-radius: 6px 0 0 6px;
+            border-right: none;
+            width: 80px;
+        }
+
+        .phone-input input {
+            border-radius: 0 6px 6px 0;
+            flex: 1;
+        }
+
+    .contact-note {
+        color: #6b7280;
+        font-size: 0.8rem;
+        margin-top: 8px;
+    }
+
+    .gst-section {
+        margin-top: 25px;
+        padding-top: 25px;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .gst-toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #6b7280;
+        font-size: 0.9rem;
+        cursor: pointer;
+    }
+
+    .terms-section {
+        margin-top: 25px;
+        padding-top: 25px;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .terms-checkbox {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+        .terms-checkbox input[type="checkbox"] {
+            margin-top: 3px;
+        }
+
+    .terms-text {
+        font-size: 0.85rem;
+        color: #6b7280;
+        line-height: 1.5;
+    }
+
+        .terms-text a {
+            color: #3b82f6;
+            text-decoration: none;
+        }
+
+    .continue-booking-btn {
+        margin-top: 20px;
+        padding: 12px 24px;
+        background-color: #f97316;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+
+        .continue-booking-btn:hover {
+            background-color: #ea580c;
+        }
+
+    .price-sidebar {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        height: fit-content;
+        position: sticky;
+        top: 20px;
+    }
+
+    .price-header {
+        padding: 20px;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .price-header .icon {
+            width: 18px;
+            height: 18px;
+            fill: #6b7280;
+        }
+
+        .price-header h3 {
+            font-size: 1rem;
+            color: #1f2937;
+        }
+
+    .price-details {
+        padding: 20px;
+    }
+
+    .price-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+        .price-row:last-child {
+            margin-bottom: 0;
+        }
+
+    .price-label {
+        font-size: 0.9rem;
+        color: #6b7280;
+    }
+
+    .price-value {
+        font-weight: 600;
+        color: #1f2937;
+    }
+
+    .discount-value {
+        color: #059669;
+    }
+
+    .total-row {
+        border-top: 1px solid #e5e7eb;
+        padding-top: 15px;
+        margin-top: 15px;
+    }
+
+        .total-row .price-label {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .total-row .price-value {
+            font-size: 1.2rem;
+            color: #dc2626;
+        }
+
+    .offers-section {
+        padding: 20px;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .offers-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+
+        .offers-header h3 {
+            font-size: 0.95rem;
+            color: #1f2937;
+        }
+
+    .offers-icon {
+        width: 16px;
+        height: 16px;
+        fill: #f59e0b;
+    }
+
+    .promo-code {
+        background: #f0f9ff;
+        border: 1px solid #bae6fd;
+        border-radius: 6px;
+        padding: 12px;
+        margin-bottom: 12px;
+    }
+
+    .promo-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 5px;
+    }
+
+    .promo-name {
+        font-weight: 600;
+        color: #1f2937;
+        font-size: 0.85rem;
+    }
+
+    .remove-btn {
+        color: #6b7280;
+        text-decoration: none;
+        font-size: 0.8rem;
+    }
+
+    .promo-description {
+        color: #059669;
+        font-size: 0.8rem;
+        margin-bottom: 8px;
+    }
+
+    .offer-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid #f3f4f6;
+    }
+
+        .offer-item:last-child {
+            border-bottom: none;
+        }
+
+    .offer-radio {
+        margin: 0;
+    }
+
+    .offer-details {
+        flex: 1;
+    }
+
+    .offer-name {
+        font-weight: 600;
+        color: #1f2937;
+        font-size: 0.85rem;
+        margin-bottom: 2px;
+    }
+
+    .offer-description {
+        color: #6b7280;
+        font-size: 0.8rem;
+        line-height: 1.4;
+    }
+
+    .view-all-offers {
+        color: #3b82f6;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: block;
+        text-align: center;
+        margin-top: 10px;
+    }
+
+    .loading {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 2px solid #f3f4f6;
+        border-radius: 50%;
+        border-top-color: #3b82f6;
+        animation: spin 1s ease-in-out infinite;
+    }
+
+    @@keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @@media (max-width: 1024px) {
+        .container {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .booking-info {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .guest-row {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .contact-row {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+    }
+</style>
+<div class="container">
+    <div class="main-content">
+        <!-- Hotel Header -->
+        <div class="hotel-header">
+            <div class="hotel-name">
+                <span id="hotelName">Ginger Bangalore Whitefield</span>
+                <span class="hotel-stars">★★★★★</span>
+            </div>
+            <div class="hotel-address" id="hotelAddress">
+                SAP Labs, 128, Epip Phase II, Opp Ktpo & Whitefield, Bengaluru, Karnataka 560003
+            </div>
+            <a href="#" class="change-hotel">[Change Hotel]</a>
+        </div>
+
+        <!-- Booking Summary -->
+        <div class="booking-summary">
+            <img src="https://images.unsplash.com/photo-1596176530223-1e8b6e3b3f4e?w=200&h=150&fit=crop" alt="Hotel" class="hotel-image" id="hotelImage">
+
+            <div class="booking-info">
+                <div class="info-item">
+                    <h4>Check-In</h4>
+                    <div class="value" id="checkinDate">13 Jun 2025</div>
+                    <div class="sub-value" id="checkinTime">09:00 AM</div>
+                </div>
+
+                <div class="info-item">
+                    <h4>Check-Out</h4>
+                    <div class="value" id="checkoutDate">13 Jun 2025</div>
+                    <div class="sub-value" id="checkoutTime">05:00 PM</div>
+                </div>
+
+                <div class="info-item">
+                    <h4>Guest</h4>
+                    <div class="value" id="guestCount">2 Adults</div>
+                    <div class="sub-value" id="roomInfo">1 Room | 1 Night</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Room Details -->
+        <div class="room-details">
+            <div class="room-type">
+                <h3>Room Type: <span id="roomType">Day Use Room between 9AM-5PM, same day check-out (6 hours stay) between 09:00 to 17:00</span></h3>
+                <a href="#" class="change-room">[Change Room]</a>
+            </div>
+
+            <div class="room-inclusions">
+                <h4>Inclusions:</h4>
+                <ul id="inclusions">
+                    <li>Room only</li>
+                    <li>Free Wi-Fi</li>
+                    <li>Complimentary Mineral Water (Daily 1 bottles)</li>
+                    <li>Complimentary stay for children under 5 years without</li>
+                </ul>
+            </div>
+
+            <div class="cancellation-policy">
+                <h4>Cancellation Policy:</h4>
+                <p id="cancellationPolicy">Booking is NON REFUNDABLE</p>
+            </div>
+        </div>
+
+        <!-- Guest Details -->
+        <div class="guest-details">
+            <div class="section-header">
+                <div class="icon">👤</div>
+                <h3>Guest Details</h3>
+            </div>
+
+            <div class="guest-form" id="guestForm">
+                <!-- Guest rooms will be populated by JavaScript -->
+            </div>
+
+            <div class="contact-details">
+                <h4 style="margin-bottom: 15px;">Contact Details</h4>
+                <div class="contact-row">
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" placeholder="ENTER EMAIL ADDRESS">
+                    </div>
+                    <div class="form-group">
+                        <label for="mobile">Mobile Number</label>
+                        <div class="phone-input">
+                            <select id="countryCode">
+                                <option value="+91">+91</option>
+                                <option value="+1">+1</option>
+                                <option value="+44">+44</option>
+                            </select>
+                            <input type="tel" id="mobile" placeholder="ENTER MOBILE NUMBER">
+                        </div>
+                    </div>
+                    <div></div>
+                </div>
+                <div class="contact-note">
+                    Your booking details will be sent to this email address and mobile number.
+                </div>
+            </div>
+
+            <div class="gst-section">
+                <div class="gst-toggle">
+                    <span>(*) GST Details (Optional)</span>
+                </div>
+            </div>
+
+            <div class="terms-section">
+                <div class="terms-checkbox">
+                    <input type="checkbox" id="termsAgree">
+                    <div class="terms-text">
+                        I understand and agree to the rules of this fare, the
+                        <a href="#">Terms & Conditions</a> and
+                        <a href="#">Privacy Policy</a> of EaseMyTrip
+                    </div>
+                </div>
+                <button class="continue-booking-btn" id="continueBooking">Continue Booking</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Price Sidebar -->
+    <div class="price-sidebar">
+        <div class="price-header">
+            <svg class="icon" viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1.41 16.09V20h-2.67v-1.93c-1.71-.36-3.16-1.46-3.27-3.4h1.96c.1 1.05.82 1.87 2.65 1.87 1.96 0 2.4-.98 2.4-1.59 0-.83-.44-1.61-2.67-2.14-2.48-.6-4.18-1.62-4.18-3.67 0-1.72 1.39-2.84 3.11-3.21V4h2.67v1.95c1.86.45 2.79 1.86 2.85 3.39H14.3c-.05-1.11-.64-1.87-2.22-1.87-1.5 0-2.4.68-2.4 1.64 0 .84.65 1.39 2.67 1.91s4.18 1.39 4.18 3.91c-.01 1.83-1.38 2.83-3.12 3.16z" />
+            </svg>
+            <h3>Room Price Details</h3>
+        </div>
+
+        <div class="price-details">
+            <div class="price-row">
+                <span class="price-label" id="roomPriceLabel">1 Room X 1 Night</span>
+                <span class="price-value" id="roomPrice">₹ 1,798</span>
+            </div>
+
+            <div class="price-row">
+                <span class="price-label">Total Discount</span>
+                <span class="price-value discount-value" id="totalDiscount">- ₹ 421</span>
+            </div>
+
+            <div class="price-row">
+                <span class="price-label">Price After Discount</span>
+                <span class="price-value" id="discountedPrice">₹ 1,377</span>
+            </div>
+
+            <div class="price-row">
+                <span class="price-label">Taxes & Service Fees</span>
+                <span class="price-value" id="taxes">₹ 188</span>
+            </div>
+
+            <div class="price-row total-row">
+                <span class="price-label">Grand Total</span>
+                <span class="price-value" id="grandTotal">₹ 1,565</span>
+            </div>
+        </div>
+
+        <div class="offers-section">
+            <div class="offers-header">
+                <h3>Offers & Promo Codes</h3>
+                <svg class="offers-icon" viewBox="0 0 24 24">
+                    <path d="M12.79 21L3 11.21v2c0 .45.54.67.85.35l.79-.79.79.79c.31.32.85.1.85-.35zm.82-2.04L21 11.57V9.43l-7.39 7.39c-.39.39-1.02.39-1.41 0l-7.39-7.39 7.39-7.39c.39-.39 1.02-.39 1.41 0L21 9.43l-7.39 7.39z" />
+                </svg>
+            </div>
+
+            <div class="promo-code">
+                <div class="promo-header">
+                    <span class="promo-name">EMTHOTELS</span>
+                    <a href="#" class="remove-btn">Remove</a>
+                </div>
+                <div class="promo-description">
+                    Congratulations! Instant Discount of Rs. 188 has been applied successfully.
+                </div>
+                <div class="offer-item">
+                    <input type="radio" name="offer" class="offer-radio" checked>
+                    <div class="offer-details">
+                        <div class="offer-name">EMTHOTELS</div>
+                        <div class="offer-description">EMTHOTELS - Get Rs. 188 Off on hotel booking</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="offer-item">
+                <input type="radio" name="offer" class="offer-radio">
+                <div class="offer-details">
+                    <div class="offer-name">GRAB20</div>
+                    <div class="offer-description">GRAB20 - Get Up to 20% Instant Off</div>
+                </div>
+            </div>
+
+            <div class="offer-item">
+                <input type="radio" name="offer" class="offer-radio">
+                <div class="offer-details">
+                    <div class="offer-name">UPIAY</div>
+                    <div class="offer-description">UPIAY - Get up to Rs.1500 OFF on Hotel Booking</div>
+                </div>
+            </div>
+
+            <div class="offer-item">
+                <input type="radio" name="offer" class="offer-radio">
+                <div class="offer-details">
+                    <div class="offer-name">EMTBODBC</div>
+                    <div class="offer-description">Use this coupon and get Rs.381 OFF for payments made via Bank of Baroda EasyMyTrip Debit Card.</div>
+                </div>
+            </div>
+
+            <a href="#" class="view-all-offers">View All Offers</a>
+        </div>
+    </div>
+</div>
+
+<script>
+        // URL Parameter parsing
+        function parseUrlParameters() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const params = {};
+
+            for (const [key, value] of urlParams.entries()) {
+                params[key] = decodeURIComponent(value);
+            }
+
+            // Parse the 'guests' parameter to extract rooms and adults
+            if (params.guests) {
+                const guestParts = params.guests.split(' ');
+                for (let i = 0; i < guestParts.length; i++) {
+                    if (guestParts[i].toLowerCase() === 'rooms') {
+                        params.rooms = parseInt(guestParts[i - 1]) || 1; // Number of rooms
+                    } else if (guestParts[i].toLowerCase() === 'adults') {
+                        params.adults = parseInt(guestParts[i - 1]) || 1; // Number of adults
+                    }
+                }
+            }
+
+            return params;
+        }
+
+        // API Configuration
+        const API_CONFIG = {
+            BASE_URL: 'https://api.easemytrip.com',
+            ENDPOINTS: {
+                HOTEL_DETAILS: '/hotel/details',
+                ROOM_DETAILS: '/hotel/rooms',
+                PRICING: '/hotel/pricing',
+                OFFERS: '/hotel/offers'
+            }
+        };
+
+        // API Functions
+        async function fetchHotelDetails(hotelId) {
+            try {
+                let saved = {};
+                try { saved = JSON.parse(localStorage.getItem('selectedHotel') || '{}'); } catch(_) {}
+                if (saved.name) {
+                    return saved;
+                }
+                return {
+                    name: "Ginger Bangalore Whitefield",
+                    address: "SAP Labs, 128, Epip Phase II, Opp Ktpo & Whitefield, Bengaluru, Karnataka 560003",
+                    stars: 5,
+                    image: "https://images.unsplash.com/photo-1596176530223-1e8b6e3b3f4e?w=400&h=300&fit=crop",
+                    checkinTime: "09:00 AM",
+                    checkoutTime: "05:00 PM"
+                };
+            } catch (error) {
+                console.error('Error fetching hotel details:', error);
+                return null;
+            }
+        }
+
+        async function fetchRoomDetails(hotelId, roomType) {
+            try {
+                let savedRoom = {};
+                try { savedRoom = JSON.parse(localStorage.getItem('selectedRoom') || '{}'); } catch(_) {}
+                if (savedRoom.roomName) {
+                    return {
+                        roomType: savedRoom.roomName,
+                        inclusions: savedRoom.inclusions || ["Room only", "Free Wi-Fi"],
+                        cancellationPolicy: savedRoom.cancellationPolicy || "Booking is NON REFUNDABLE",
+                        amenities: savedRoom.amenities || ["Free Wi-Fi"]
+                    };
+                }
+                return {
+                    roomType: roomType || "Standard Room",
+                    inclusions: ["Room only", "Free Wi-Fi"],
+                    cancellationPolicy: "Booking is NON REFUNDABLE",
+                    amenities: ["Free Wi-Fi"]
+                };
+            } catch (error) {
+                console.error('Error fetching room details:', error);
+                return null;
+            }
+        }
+
+        async function fetchPricingDetails(bookingParams) {
+            try {
+                console.log('Fetching pricing details for:', bookingParams);
+
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        resolve({
+                            basePrice: 1798,
+                            discount: 421,
+                            taxes: 188,
+                            totalDiscount: 421,
+                            grandTotal: 1565,
+                            currency: "INR"
+                        });
+                    }, 600);
+                });
+            } catch (error) {
+                console.error('Error fetching pricing details:', error);
+                return null;
+            }
+        }
+
+        async function fetchOffers(hotelId) {
+            try {
+                console.log('Fetching offers for:', hotelId);
+
+                return new Promise(resolve => {
+                    setTimeout(() => {
+                        resolve({
+                            appliedOffer: {
+                                code: "EMTHOTELS",
+                                discount: 188,
+                                description: "Get Rs. 188 Off on hotel booking"
+                            },
+                            availableOffers: [
+                                {
+                                    code: "GRAB20",
+                                    discount: "20%",
+                                    description: "Get Up to 20% Instant Off"
+                                },
+                                {
+                                    code: "UPIAY",
+                                    discount: 1500,
+                                    description: "Get up to Rs.1500 OFF on Hotel Booking"
+                                },
+                                {
+                                    code: "EMTBODBC",
+                                    discount: 381,
+                                    description: "Use this coupon and get Rs.381 OFF for payments made via Bank of Baroda EasyMyTrip Debit Card."
+                                }
+                            ]
+                        });
+                    }, 500);
+                });
+            } catch (error) {
+                console.error('Error fetching offers:', error);
+                return null;
+            }
+        }
+
+        // Utility Functions
+        function formatDate(dateString) {
+            if (!dateString) return 'Not specified';
+
+            // Handle ISO format (YYYY-MM-DD)
+            if (dateString.includes('-')) {
+                const parts = dateString.split('-');
+                if (parts.length === 3) {
+                    const date = new Date(parts[0], parts[1] - 1, parts[2]);
+                    return date.toLocaleDateString('en-GB', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric'
+                    });
+                }
+            }
+
+            // Handle MM/DD/YYYY format
+            const parts = dateString.split('/');
+            if (parts.length === 3) {
+                const date = new Date(parts[2], parts[0] - 1, parts[1]);
+                return date.toLocaleDateString('en-GB', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            }
+
+            return dateString;
+        }
+
+        function calculateNights(checkin, checkout) {
+            if (!checkin || !checkout) return 1;
+
+            let checkinDate, checkoutDate;
+
+            // Handle ISO format (YYYY-MM-DD)
+            if (checkin.includes('-') && checkout.includes('-')) {
+                const checkinParts = checkin.split('-');
+                const checkoutParts = checkout.split('-');
+                checkinDate = new Date(checkinParts[0], checkinParts[1] - 1, checkinParts[2]);
+                checkoutDate = new Date(checkoutParts[0], checkoutParts[1] - 1, checkoutParts[2]);
+            } else {
+                // Handle MM/DD/YYYY format
+                const checkinParts = checkin.split('/');
+                const checkoutParts = checkout.split('/');
+                checkinDate = new Date(checkinParts[2], checkinParts[0] - 1, checkinParts[1]);
+                checkoutDate = new Date(checkoutParts[2], checkoutParts[0] - 1, checkoutParts[1]);
+            }
+
+            const diffTime = checkoutDate - checkinDate;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            return diffDays > 0 ? diffDays : 1;
+        }
+
+        // Populate guest form dynamically based on number of rooms and adults
+        function populateGuestForm(roomCount, totalAdults) {
+            const guestForm = document.getElementById('guestForm');
+            guestForm.innerHTML = '';
+
+            // Calculate adults per room
+            const adultsPerRoom = Math.ceil(totalAdults / roomCount);
+
+            for (let i = 1; i <= roomCount; i++) {
+                const roomDiv = document.createElement('div');
+                roomDiv.className = 'room-guest';
+
+                // Determine the number of adults for this room
+                const adultsInThisRoom = (i === roomCount)
+                    ? totalAdults - (roomCount - 1) * adultsPerRoom
+                    : adultsPerRoom;
+
+                roomDiv.innerHTML = `
+                    <div class="room-label">
+                        <div class="room-circle">Room ${i}</div>
+                    </div>
+                    ${Array(adultsInThisRoom).fill().map((_, index) => `
+                        <div class="guest-row">
+                            <div class="form-group">
+                                <label>Title</label>
+                                <select name="title_${i}_${index + 1}">
+                                    <option value="Mr" selected>Mr</option>
+                                    <option value="Mrs">Mrs</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>First Name</label>
+                                <input type="text" name="firstName_${i}_${index + 1}" placeholder="ENTER FIRST NAME">
+                            </div>
+                            <div class="form-group">
+                                <label>Second Name</label>
+                                <input type="text" name="secondName_${i}_${index + 1}" placeholder="ENTER SECOND NAME">
+                            </div>
+                        </div>
+                    `).join('')}
+                `;
+                guestForm.appendChild(roomDiv);
+            }
+        }
+
+        // Update UI with fetched data
+        async function updateUI(params) {
+            try {
+                document.querySelectorAll('.loading').forEach(el => el.style.display = 'inline-block');
+
+                const hotelDetails = await fetchHotelDetails(params.hotelId);
+                if (hotelDetails) {
+                    const hotelNameEl = document.getElementById('hotelName');
+                    const hotelAddressEl = document.getElementById('hotelAddress');
+                    const hotelImageEl = document.getElementById('hotelImage');
+                    const checkinTimeEl = document.getElementById('checkinTime');
+                    const checkoutTimeEl = document.getElementById('checkoutTime');
+                    const hotelStarsEl = document.getElementById('hotelStars');
+
+                    if (hotelNameEl) hotelNameEl.textContent = params.hotelName || hotelDetails.name;
+                    if (hotelAddressEl) hotelAddressEl.textContent = hotelDetails.address;
+                    if (hotelImageEl) hotelImageEl.src = hotelDetails.image;
+                    if (checkinTimeEl) checkinTimeEl.textContent = hotelDetails.checkinTime;
+                    if (checkoutTimeEl) checkoutTimeEl.textContent = hotelDetails.checkoutTime;
+                    if (hotelStarsEl) hotelStarsEl.textContent = '★'.repeat(hotelDetails.stars);
+                }
+
+                const checkinDateEl = document.getElementById('checkinDate');
+                const checkoutDateEl = document.getElementById('checkoutDate');
+                const guestCountEl = document.getElementById('guestCount');
+                const roomInfoEl = document.getElementById('roomInfo');
+
+                if (checkinDateEl) {
+                    checkinDateEl.textContent = formatDate(params.checkin);
+                } else {
+                    console.error('Element with ID "checkinDate" not found in the DOM');
+                }
+
+                if (checkoutDateEl) {
+                    checkoutDateEl.textContent = formatDate(params.checkout);
+                } else {
+                    console.error('Element with ID "checkoutDate" not found in the DOM');
+                }
+
+                if (guestCountEl) guestCountEl.textContent = `${params.adults} Adults`;
+                if (roomInfoEl) {
+                    const nights = calculateNights(params.checkin, params.checkout);
+                    roomInfoEl.textContent = `${params.rooms} Room${params.rooms > 1 ? 's' : ''} | ${nights} Night${nights > 1 ? 's' : ''}`;
+                }
+
+                const roomDetails = await fetchRoomDetails(params.hotelId, params.roomType);
+                if (roomDetails) {
+                    const roomTypeEl = document.getElementById('roomType');
+                    const inclusionsEl = document.getElementById('inclusions');
+                    const cancellationPolicyEl = document.getElementById('cancellationPolicy');
+
+                    if (roomTypeEl) roomTypeEl.textContent = params.roomType || roomDetails.roomType;
+                    if (inclusionsEl) inclusionsEl.innerHTML = roomDetails.inclusions.map(item => `<li>${item}</li>`).join('');
+                    if (cancellationPolicyEl) cancellationPolicyEl.textContent = roomDetails.cancellationPolicy;
+                }
+
+                const pricingDetails = await fetchPricingDetails(params);
+                if (pricingDetails) {
+                    const roomPriceLabelEl = document.getElementById('roomPriceLabel');
+                    const roomPriceEl = document.getElementById('roomPrice');
+                    const totalDiscountEl = document.getElementById('totalDiscount');
+                    const discountedPriceEl = document.getElementById('discountedPrice');
+                    const taxesEl = document.getElementById('taxes');
+                    const grandTotalEl = document.getElementById('grandTotal');
+
+                    if (roomPriceLabelEl) {
+                        const nights = calculateNights(params.checkin, params.checkout);
+                        roomPriceLabelEl.textContent = `${params.rooms} Room${params.rooms > 1 ? 's' : ''} X ${nights} Night${nights > 1 ? 's' : ''}`;
+                    }
+                    if (roomPriceEl) roomPriceEl.textContent = params.price ? `₹ ${parseInt(params.price).toLocaleString('en-IN')}` : `₹ ${pricingDetails.basePrice.toLocaleString('en-IN')}`;
+                    if (totalDiscountEl) totalDiscountEl.textContent = `- ₹ ${pricingDetails.totalDiscount.toLocaleString('en-IN')}`;
+                    if (discountedPriceEl) discountedPriceEl.textContent = `₹ ${(parseInt(params.price || pricingDetails.basePrice) - pricingDetails.totalDiscount).toLocaleString('en-IN')}`;
+                    if (taxesEl) taxesEl.textContent = `₹ ${pricingDetails.taxes.toLocaleString('en-IN')}`;
+                    if (grandTotalEl) grandTotalEl.textContent = `₹ ${(parseInt(params.price || pricingDetails.basePrice) - pricingDetails.totalDiscount + pricingDetails.taxes).toLocaleString('en-IN')}`;
+                }
+
+                const offers = await fetchOffers(params.hotelId);
+                if (offers) {
+                    const offersSection = document.querySelector('.offers-section');
+                    const appliedOffer = offers.appliedOffer;
+                    if (appliedOffer) {
+                        const promoNameEl = document.querySelector('.promo-name');
+                        const promoDescriptionEl = document.querySelector('.promo-description');
+                        if (promoNameEl) promoNameEl.textContent = appliedOffer.code;
+                        if (promoDescriptionEl) promoDescriptionEl.textContent = `Congratulations! Instant Discount of Rs. ${appliedOffer.discount} has been applied successfully.`;
+                    }
+                    const offerItems = document.querySelectorAll('.offer-item');
+                    offerItems.forEach((item, index) => {
+                        if (index > 0) {
+                            const offer = offers.availableOffers[index - 1];
+                            const offerNameEl = item.querySelector('.offer-name');
+                            const offerDescriptionEl = item.querySelector('.offer-description');
+                            if (offerNameEl) offerNameEl.textContent = offer.code;
+                            if (offerDescriptionEl) offerDescriptionEl.textContent = `${offer.code} - ${offer.description}`;
+                        }
+                    });
+                }
+
+                // Populate guest form with the correct number of rooms and adults
+                populateGuestForm(parseInt(params.rooms), parseInt(params.adults));
+
+                document.querySelectorAll('.loading').forEach(el => el.style.display = 'none');
+            } catch (error) {
+                console.error('Error updating UI:', error);
+                alert('Failed to load booking details. Please try again.');
+            }
+        }
+
+        // Form validation
+        function validateForm() {
+            const email = document.getElementById('email').value;
+            const mobile = document.getElementById('mobile').value;
+            const termsAgree = document.getElementById('termsAgree').checked;
+
+            const emailRegex = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
+            const mobileRegex = /^\d{10}$/;
+
+            let isValid = true;
+            let errorMessage = '';
+
+            if (!emailRegex.test(email)) {
+                errorMessage += 'Please enter a valid email address.\n';
+                isValid = false;
+            }
+
+            if (!mobileRegex.test(mobile)) {
+                errorMessage += 'Please enter a valid 10-digit mobile number.\n';
+                isValid = false;
+            }
+
+            if (!termsAgree) {
+                errorMessage += 'Please agree to the terms and conditions.\n';
+                isValid = false;
+            }
+
+            const guestInputs = document.querySelectorAll('.guest-row input');
+            guestInputs.forEach(input => {
+                if (!input.value.trim()) {
+                    errorMessage += `Please fill in all guest details (${input.placeholder}).\n`;
+                    isValid = false;
+                }
+            });
+
+            if (!isValid) {
+                alert(errorMessage);
+            }
+
+            return isValid;
+        }
+
+        // Handle offer selection
+        function handleOfferSelection() {
+            const offerRadios = document.querySelectorAll('.offer-radio');
+            offerRadios.forEach(radio => {
+                radio.addEventListener('change', async () => {
+                    if (radio.checked) {
+                        const offerName = radio.nextElementSibling.querySelector('.offer-name').textContent;
+                        const params = parseUrlParameters();
+                        const offers = await fetchOffers(params.hotelId);
+                        const selectedOffer = offers.availableOffers.find(offer => offer.code === offerName) || offers.appliedOffer;
+
+                        const promoNameEl = document.querySelector('.promo-name');
+                        const promoDescriptionEl = document.querySelector('.promo-description');
+                        if (promoNameEl) promoNameEl.textContent = selectedOffer.code;
+                        if (promoDescriptionEl) promoDescriptionEl.textContent = `Congratulations! Instant Discount of Rs. ${selectedOffer.discount} has been applied successfully.`;
+
+                        const pricingDetails = await fetchPricingDetails(params);
+                        pricingDetails.totalDiscount = selectedOffer.discount;
+                        pricingDetails.grandTotal = parseInt(params.price || pricingDetails.basePrice) - pricingDetails.totalDiscount + pricingDetails.taxes;
+
+                        const totalDiscountEl = document.getElementById('totalDiscount');
+                        const discountedPriceEl = document.getElementById('discountedPrice');
+                        const grandTotalEl = document.getElementById('grandTotal');
+
+                        if (totalDiscountEl) totalDiscountEl.textContent = `- ₹ ${pricingDetails.totalDiscount.toLocaleString('en-IN')}`;
+                        if (discountedPriceEl) discountedPriceEl.textContent = `₹ ${(parseInt(params.price || pricingDetails.basePrice) - pricingDetails.totalDiscount).toLocaleString('en-IN')}`;
+                        if (grandTotalEl) grandTotalEl.textContent = `₹ ${pricingDetails.grandTotal.toLocaleString('en-IN')}`;
+                    }
+                });
+            });
+        }
+
+        // Handle form submission
+        function handleFormSubmission() {
+            const continueBookingBtn = document.getElementById('continueBooking');
+            continueBookingBtn.addEventListener('click', async () => {
+                if (validateForm()) {
+                    const formData = new FormData();
+                    formData.append('email', document.getElementById('email').value);
+                    formData.append('mobile', document.getElementById('countryCode').value + document.getElementById('mobile').value);
+
+                    const guestInputs = document.querySelectorAll('.guest-row input, .guest-row select');
+                    guestInputs.forEach(input => {
+                        formData.append(input.name, input.value);
+                    });
+
+                    try {
+                        console.log('Submitting booking:', Object.fromEntries(formData));
+                        alert('Booking submitted successfully!');
+                    } catch (error) {
+                        console.error('Booking submission failed:', error);
+                        alert('Booking submission failed. Please try again.');
+                    }
+                }
+            });
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', async () => {
+            const params = parseUrlParameters();
+
+            let savedSearch = {};
+            try { savedSearch = JSON.parse(localStorage.getItem('searchParams') || '{}'); } catch(_) {}
+            let savedHotel = {};
+            try { savedHotel = JSON.parse(localStorage.getItem('selectedHotel') || '{}'); } catch(_) {}
+            let savedRoom = {};
+            try { savedRoom = JSON.parse(localStorage.getItem('selectedRoom') || '{}'); } catch(_) {}
+
+            const defaultParams = {
+                hotelId: params.hotelCode || savedHotel.hotelCode || 'GINGER_BANGALORE_001',
+                hotelName: savedHotel.name || '',
+                checkin: params.checkIn || savedSearch.checkIn || '06/13/2025',
+                checkout: params.checkOut || savedSearch.checkOut || '06/14/2025',
+                adults: params.adults || (savedSearch.rooms && savedSearch.rooms.reduce((a, b) => a + (b.adults || 0), 0)) || '2',
+                rooms: params.rooms || savedSearch.noOfRooms || '1',
+                roomType: params.roomType || savedRoom.roomName || 'Standard Room',
+                price: params.price || savedRoom.roomPrice || 1798
+            };
+
+            const bookingParams = { ...defaultParams, ...params };
+
+            await updateUI(bookingParams);
+
+            handleOfferSelection();
+
+            handleFormSubmission();
+
+            document.querySelector('.change-hotel').addEventListener('click', (e) => {
+                e.preventDefault();
+                alert('Redirect to hotel selection page');
+            });
+
+            document.querySelector('.change-room').addEventListener('click', (e) => {
+                e.preventDefault();
+                alert('Redirect to room selection page');
+            });
+
+            document.querySelector('.remove-btn').addEventListener('click', async (e) => {
+                e.preventDefault();
+                const params = parseUrlParameters();
+                const pricingDetails = await fetchPricingDetails(params);
+                pricingDetails.totalDiscount = 0;
+                pricingDetails.grandTotal = parseInt(params.price || pricingDetails.basePrice) + pricingDetails.taxes;
+
+                const promoNameEl = document.querySelector('.promo-name');
+                const promoDescriptionEl = document.querySelector('.promo-description');
+                const totalDiscountEl = document.getElementById('totalDiscount');
+                const discountedPriceEl = document.getElementById('discountedPrice');
+                const grandTotalEl = document.getElementById('grandTotal');
+
+                if (promoNameEl) promoNameEl.textContent = 'No Promo Applied';
+                if (promoDescriptionEl) promoDescriptionEl.textContent = 'No discount applied.';
+                if (totalDiscountEl) totalDiscountEl.textContent = `- ₹ 0`;
+                if (discountedPriceEl) discountedPriceEl.textContent = `₹ ${parseInt(params.price || pricingDetails.basePrice).toLocaleString('en-IN')}`;
+                if (grandTotalEl) grandTotalEl.textContent = `₹ ${pricingDetails.grandTotal.toLocaleString('en-IN')}`;
+
+                document.querySelectorAll('.offer-radio').forEach(radio => radio.checked = false);
+            });
+
+            document.querySelector('.gst-toggle').addEventListener('click', () => {
+                const gstSection = document.querySelector('.gst-section');
+                if (!gstSection.querySelector('.gst-form')) {
+                    const gstForm = document.createElement('div');
+                    gstForm.className = 'gst-form';
+                    gstForm.innerHTML = `
+                        <div class="contact-row">
+                            <div class="form-group">
+                                <label for="gstNumber">GST Number</label>
+                                <input type="text" id="gstNumber" placeholder="Enter GST Number">
+                            </div>
+                            <div class="form-group">
+                                <label for="companyName">Company Name</label>
+                                <input type="text" id="companyName" placeholder="Enter Company Name">
+                            </div>
+                            <div class="form-group">
+                                <label for="companyAddress">Company Address</label>
+                                <input type="text" id="companyAddress" placeholder="Enter Company Address">
+                            </div>
+                        </div>
+                    `;
+                    gstSection.appendChild(gstForm);
+                } else {
+                    gstSection.querySelector('.gst-form').remove();
+                }
+            });
+        });
+</script>

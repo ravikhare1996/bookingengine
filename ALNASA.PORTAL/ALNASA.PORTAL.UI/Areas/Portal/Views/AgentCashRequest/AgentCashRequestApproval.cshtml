@@ -1,0 +1,385 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common
+@using Microsoft.AspNetCore.Mvc.Rendering;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessTab";
+    options.LoadingElementDuration = 10;
+    options.UpdateTargetId = "divAddAgentCashRequest";
+    options.InsertionMode = InsertionMode.Replace;
+
+    char[] permissions = Convert.ToString(ViewBag.Permissions).ToCharArray();
+}
+@*<script src="~/MVCGridHandler.axd/script.js"></script>*@
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs bar_tabs">
+            <li class="active"><a href="#divAgentCashRequestList" data-toggle="tab">@Common_Portal.ManageAgentCashRequest</a></li>
+            @if (permissions.Length >= 6 && permissions[5] == '1')
+            {
+                <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                    <button id="btnExportToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-excel-o"> </span>
+                    </button>
+                    <button id="btnExportToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                        <span class="fa fa-file-pdf-o"> </span>
+                    </button>
+                </div>
+            }
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divAgentCashRequestList">
+                <table cellpadding="0" cellspacing="5" width="100%">
+                    <tr>
+                        <td style="width:12%;font-weight:bold">From Date</td>
+                        <td style="width:12%;font-weight:bold">To Date</td>
+                        <td style="width:20%;font-weight:bold">Agent</td>
+                        <td style="width:15%;font-weight:bold">Status</td>
+                        <td style="width:20%;font-weight:bold"></td>
+                    </tr>
+                    <tr>
+                        <td style="padding-right:4px">
+                            <div class="input-group date">
+                                <input class="form-control" id="txtFromDate" readonly="readonly" type="text" value="@ViewBag.Date1" style="z-index:99" />
+                                <div class="input-group-addon" id="icon-txtDate1" style="cursor:pointer">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding-right:4px">
+                            <div class="input-group date">
+                                <input class="form-control" id="txtToDate" readonly="readonly" type="text" value="@ViewBag.Date2" style="z-index:99" />
+                                <div class="input-group-addon" id="icon-txtDate2" style="cursor:pointer">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding-right:4px">
+                            <select class="form-control" id="cmbAgents" name="cmbAgents"></select>
+                        </td>
+                        <td style="padding-right:4px">
+                            <select class="form-control" id="cmbStatus" name="cmbStatus"></select>
+                        </td>
+                        <td style="padding-right:4px"></td>
+                    </tr>
+                    <tr><td colspan="6" style="height:10px;font-size:0.01pt"></td></tr>
+                </table>
+                <div class="clsHRLine" style="font-size:0.02pt;height:1px;margin-bottom:10px"></div>
+                @await Html.PartialAsync("~/Areas/Portal/Views/AgentCashRequest/ApprovalList.cshtml")
+            </div>
+            <div class="tab-pane" id="divAddAgentCashRequest">
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <div id="divPopUp_ViewCashRequest" style="z-index:99999;overflow-y:hidden;overflow-x:hidden;padding:0px">
+            <table cellpadding="0" cellspacing="0" style="width:100%;border:0px">
+                <tr>
+                    <td style="width:25%;font-size:0.01pt;height:2px;"></td>
+                    <td style="width:55%;font-size:0.01pt;height:2px;"></td>
+                    <td style="width:20%;font-size:0.01pt;height:2px;"></td>
+                </tr>
+                <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+                <tr>
+                    <td style="padding-left:5px;font-weight:bold;text-align:right;">@Labels_Portal.Date &nbsp;:&nbsp;&nbsp;</td>
+                    <td><input class="form-control" id="txtDate" maxlength="100" type="text" value="" readonly /></td>
+                </tr>
+                <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+                <tr>
+                    <td style="padding-left:5px;font-weight:bold;text-align:right">@Labels_Portal.Agent &nbsp;:&nbsp;&nbsp;</td>
+                    <td><input class="form-control" id="txtAgent" maxlength="100" type="text" value="" readonly /></td>
+                </tr>
+                <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+                <tr>
+                    <td style="padding-left:5px;font-weight:bold;text-align:right">@Labels_Portal.RequestType &nbsp;:&nbsp;&nbsp;</td>
+                    <td><input class="form-control" id="txtRequestType" maxlength="100" type="text" value="" readonly /></td>
+                </tr>
+                <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+                <tr>
+                    <td style="padding-left:5px;font-weight:bold;text-align:right">@Labels_Portal.Bank &nbsp;:&nbsp;&nbsp;</td>
+                    <td><input class="form-control" id="txtBank" maxlength="100" type="text" value="" readonly /></td>
+                </tr>
+                <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+                <tr>
+                    <td style="padding-left:5px;font-weight:bold;text-align:right">@Labels_Portal.Branch &nbsp;:&nbsp;&nbsp;</td>
+                    <td><input class="form-control" id="txtBranch" maxlength="100" type="text" value="" readonly /></td>
+                </tr>
+                <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+                <tr>
+                    <td style="padding-left:5px;font-weight:bold;text-align:right">@Labels_Portal.TransactionNo &nbsp;:&nbsp;&nbsp;</td>
+                    <td><input class="form-control" id="txtTransactionNo" maxlength="100" type="text" value="" readonly /></td>
+                </tr>
+                <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+                <tr>
+                    <td style="padding-left:5px;font-weight:bold;text-align:right">@Labels_Portal.TransactionDate &nbsp;:&nbsp;&nbsp;</td>
+                    <td><input class="form-control" id="txtTransactionDate" maxlength="100" type="text" value="" readonly /></td>
+                </tr>
+                <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+                <tr>
+                    <td style="padding-left:5px;font-weight:bold;text-align:right">@Labels_Portal.CreditTowards &nbsp;:&nbsp;&nbsp;</td>
+                    <td><input class="form-control" id="txtCreditTowards" maxlength="100" type="text" value="" readonly /></td>
+                </tr>
+                <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+                <tr>
+                    <td style="padding-left:5px;font-weight:bold;text-align:right">@Labels_Portal.CreditAmount &nbsp;:&nbsp;&nbsp;</td>
+                    <td><input class="form-control" id="txtCreditAmount" maxlength="100" type="text" value="" readonly /></td>
+                </tr>
+                <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+                <tr>
+                    <td style="padding-left:5px;font-weight:bold;text-align:right">@Labels_Portal.Remarks&nbsp;:&nbsp;&nbsp;</td>
+                    <td><input class="form-control" id="txtDescription" maxlength="100" type="text" value="" readonly /></td>
+                </tr>
+                <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+                <tr>
+                    <td style="padding-left:5px;font-weight:bold;text-align:right">Rejection Remarks&nbsp;:&nbsp;&nbsp;</td>
+                    <td><textarea class="form-control" id="txtRejectionRemarks" rows="4" cols="50" maxlength="500"></textarea></td>
+                </tr>
+                <tr><td style="font-size:0.1pt;height:10px"></td></tr>
+                <tr>
+                    <td></td>
+                    <td>
+                        <button id="btnAcceptCRA" type="submit" class="btn btn-primary btnMinWidth">
+                            <span class="glyphicon glyphicon-ok"> </span>
+                            <span>@Common.Approve</span>
+                        </button>
+                        <button id="btnRejectRA" type="reset" class="btn btn-primary btnMinWidth">
+                            <span class="glyphicon glyphicon-remove"></span>
+                            <span>@Common.Reject</span>
+                        </button>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<script type="text/javascript">
+    $("#cmbAgents").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Agents))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+    $("#cmbAgents").val("0").trigger("change");
+
+    $("#cmbStatus").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Statuses))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+    $("#cmbStatus").val("0").trigger("change");
+
+
+    $("#txtFromDate").datepicker({
+        changeMonth: true,
+        changeYear: true,
+        dateFormat: "dd/mm/yy",
+        //beforeShow: fnAddhijridate,
+        //onChangeMonthYear: fnAddhijridate,
+        //beforeShowDay: function (date) { var title = "" + fnGetwriteIslamicDate(0, date, "day"); return [true, "", title]; },
+        //onSelect: function () { fnUpdateAltTextBox($("#txtFromDate"), $("#txtFromDate").val()) },
+    }).on("change", function () {
+        $("#txtToDate").datepicker("option", "minDate", $(this).val());
+        $("#txtFromDate").css("background-color", "#fff");
+    });
+
+    $("#txtToDate").datepicker({
+        changeMonth: true,
+        changeYear: true,
+        dateFormat: "dd/mm/yy",
+        //beforeShow: fnAddhijridate,
+        //onChangeMonthYear: fnAddhijridate,
+        //beforeShowDay: function (date) { var title = "" + fnGetwriteIslamicDate(0, date, "day"); return [true, "", title]; },
+    }).on("change", function () {
+        $("#txtFromDate").datepicker("option", "maxDate", $(this).val());
+        $("#txtToDate").css("background-color", "#fff");
+    });
+
+    $("#txtFromDate").css("background-color", "#fff");
+    $("#txtToDate").css("background-color", "#fff");
+
+    $("#icon-txtDate1").on("click", function () {
+        $("#txtFromDate").datepicker("show");
+    });
+
+    $("#icon-txtDate2").on("click", function () {
+        $("#txtToDate").datepicker("show");
+    });
+
+    $('#divAddAgentCashRequest').tab('show');
+
+    $("#divPopUp_ViewCashRequest").dialog({
+        autoOpen: false,
+        resizable: false,
+        closeOnEscape: true,
+        title: "View Credit Request",
+        width: 600,
+        height: 625,
+        modal: true,
+        open: function (event, ui) {
+            $("#divPopUp_AuditLog_Container").height($(this).parent().height());
+            //hide close button.
+            //$(this).parent().children().children('.ui-dialog-titlebar-close').hide();
+        },
+        close: function () {
+            $("#divPopUp_AuditLog_Container").html("");
+        }
+    });
+
+    $("#btnAcceptCRA").on("click", function () {
+        var query = { "crid": $.common.CRID, "statusId": 2, "RejectionRemarks": "" };
+        var url = "/Portal/Agent/UpdateCashStatus";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                MVCGrid.reloadGrid("AgentCashRequestApprovalGrid");
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Approved Successfully");
+                $("#divPopUp_ViewCashRequest").dialog("close");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Error while getting Approving request");
+            }
+        }, true);
+    });
+
+    $("#btnRejectRA").on("click", function () {
+        var isValid = true;
+
+        if ($("#txtRejectionRemarks").val() == "") {
+            $("#txtRejectionRemarks").css("backgroundColor", "#eddddd");
+            isValid = false;
+        }
+        if (!isValid) return;
+        var query = { "crid": $.common.CRID, "statusId": 3, "RejectionRemarks": $("#txtRejectionRemarks").val() };
+        var url = "/Portal/Agent/UpdateCashStatus";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                MVCGrid.reloadGrid("AgentCashRequestApprovalGrid");
+                $("#divPopUp_ViewCashRequest").dialog("close");
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Rejected Successfully");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Error while getting Rejecting request");
+            }
+        }, true);
+    });
+
+    $("#txtRejectionRemarks").on("change",function(){
+        $("#txtRejectionRemarks").css("backgroundColor", "#ffffff");
+    });
+    //txtDate txtAgent txtCreditTowards txtCreditAmount txtDescription
+    function fnApproveRejectRequest(crid)
+    {
+        $.common.CRID = crid;
+        var query = { "crid": crid };
+        var url = "/Portal/Agent/GetCashRequest";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var data = queryResult.OtherData;
+                $("#txtDate").val(data.CreatedDate);
+                $("#txtAgent").val(data.AgentName);
+                $("#txtRequestType").val(data.RequestTypeText);
+                $("#txtBank").val(data.BankName);
+                $("#txtBranch").val(data.Branch);
+                $("#txtTransactionNo").val(data.TransactionNo);
+                $("#txtTransactionDate").val(data.TransactionDate);
+                $("#txtCreditTowards").val(data.CreditTowardsText);
+                $("#txtCreditAmount").val(parseFloat(data.Amount).toFixed(2));
+                $("#txtDescription").val(data.Remarks);
+                $("#txtRejectionRemarks").val(data.RejectionRemarks);
+                if (data.Status.toLowerCase() == "pending") {
+                    $("#btnAcceptCRA").removeAttr("disabled");
+                    $("#btnRejectRA").removeAttr("disabled");
+                }
+                else {
+                    $("#btnAcceptCRA").attr("disabled", "disabled");
+                    $("#btnRejectRA").attr("disabled", "disabled");
+                }
+                //txtTransactionDate txtTransactionNo txtBranch txtBank txtRequestType
+                $("#divPopUp_ViewCashRequest").dialog("open");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Error while getting credit datas");
+            }
+        }, true);
+
+    }
+    var loadNewSearchBox = true;
+    function OnCompleteGridLoading(result) {
+        $(".bgLoading").hide();
+        if (loadNewSearchBox) {
+
+            var parent = $('input[type="search"][data-mvcgrid-name="AgentCashRequestApprovalGrid"]').parent();
+            //            parent.html("");
+            parent.html('<button id="btnSearch" type="button" class="btn btn-primary btn-md"  style="min-width:100px"><span class="fa fa-search"></span><span>&nbsp;@Common.Search</span></button>');
+            //$('input[type="search"][data-mvcgrid-name="HotelReservationGrid"]').after('test');
+            //$('input[type="search"][data-mvcgrid-name="HotelReservationGrid"]').hide();
+            loadNewSearchBox = false;
+
+            $("#btnSearch").on("click", function () {
+                fnSearchCashLedgers();
+            });
+        }
+    }
+    setTimeout(function () { OnCompleteGridLoading(null) }, 500);
+    
+    function fnSearchCashLedgers() {
+        MVCGrid.setAdditionalQueryOptions('AgentCashRequestApprovalGrid', {
+            "search": "",
+            "_agentId": $("#cmbAgents").val(),
+            "_statusId": $("#cmbStatus").val(),
+            "_fromDate": $("#txtFromDate").val(),
+            "_toDate": $("#txtToDate").val(),
+        });
+    }
+
+    $("#btnExportToPdf").on("click", function () {
+        ExportAgentCashRequestToPDF();
+    });
+
+    function ExportAgentCashRequestToPDF() {
+        var query = {  };
+        var url = "/Portal/Agent/ExportAgentCashRequestToPDF_Approval";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    $("#btnExportToExcel").on("click", function () {
+        var query = {};
+        var url = "/Portal/Agent/ExportAgentCashRequestToEXCEL_Approval";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+
+</script>

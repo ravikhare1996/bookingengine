@@ -1,0 +1,205 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.BOL.Resources
+@{
+    string finStartdate = "";
+    string finEndDate = "";
+    try
+    {
+        finStartdate = Session["FinStartDate"].ToString();
+        finEndDate = Session["FinEndDate"].ToString();
+    }
+    catch { }
+}
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs">
+            <li class="active"><a href="#divReports" data-toggle="tab">@Common_Finance.LedgerBalanceReport</a></li>
+            <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                <button id="btnExportToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-excel-o"> </span>
+                </button>
+                <button id="btnExportToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-pdf-o"> </span>
+                </button>
+            </div>
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divReports">
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        <label class="control-label col-md-2" for="txtGroupName">@Labels_Finance.Group : </label>
+                        <div class="col-md-4">
+                            <select class="form-control" id="cmbChart" name="cmbLedger"></select>
+                        </div>
+                        <label class="control-label col-md-1" for="cmbBranch">@Labels_Finance.Branch : </label>
+                        <div class="col-md-2">
+                            <select class="form-control" id="cmbBranch" name="cmbBranch"></select>
+                        </div>
+                        <div class="col-md-1">
+                            <button id="btnSearch" type="button" class="btn btn-primary btn-md"  style="width:100px">
+                                <span class="fa fa-search"></span>
+                                <span>@Common.Search</span>
+                            </button>
+                            <a id="aDownloadHref" target="_blank" style="display:none">Download Here</a>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="control-label col-md-2" for="txtGroupName">@Labels_Finance.Date&nbsp;: </label>
+                        <div class="col-md-4">
+                            @await Html.PartialAsync("~/Views/Shared/EditorTemplates/DateRangeWM.cshtml")
+                        </div>
+                        <label class="control-label col-md-1" for="cmbBranch">@Labels_Finance.CostCenter : </label>
+                        <div class="col-md-2">
+                            <select class="form-control" id="cmbDivsion" name="cmbBranch"></select>
+                        </div>
+                        <div class="col-md-2">
+                            @*<button id="btnExport" type="button" class="btn btn-primary btn-md" style="width:100px">
+                                <span class="fa fa-file-pdf-o"></span>
+                                <span>&nbsp;PDF</span>
+                            </button>
+                            @*<button class="btn btn-primary btn-md" id="btnExportToExcelLB">
+                                <span class="fa fa-file-excel-o" aria-hidden="true"></span>&nbsp;&nbsp;Export
+                            </button>*@
+                            
+                        </div>
+                    </div>
+                </div>
+                <div class="clsHRLine" style="font-size:0.02pt;height:1px;"></div>
+                <div id="divLedgerBalanceReportGrid" style="display:none;margin:0px;padding:0px;padding-top:10px">
+                    @await Html.PartialAsync("~/Areas/Finance/Views/Reports/LedgerBalanceReportGrid.cshtml")
+                </div>
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<script type="text/javascript">
+    $("#btnSearch").on("click", function () {
+        var query = { 'chartId': $("#cmbChart").val(), 'branchId': $("#cmbBranch").val(), 'divisionId': $("#cmbDivsion").val(), 'fromDate': $("#txtFromDate").val(), 'toDate': $("#txtToDate").val() };
+        var url = "/Finance/Reports/LedgerBalanceReport";
+        $.common.ajax("post", url, query, function (result) {
+            if (result == "1") {
+                MVCGrid.reloadGrid("LedgerBalanceReportGrid");
+                $("#divLedgerBalanceReportGrid").show();
+            }
+            else {
+                $("#divLedgerBalanceReportGrid").hide();
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Error has occured, please try again later.");
+            }
+        }, true);
+    });
+
+    $("#btnExportToPdf").on("click", function () {
+        var query = { 'chartId': $("#cmbChart").val(), 'branchId': $("#cmbBranch").val(), 'divisionId': $("#cmbDivsion").val(), 'fromDate': $("#txtFromDate").val(), 'toDate': $("#txtToDate").val() };
+        var url = "/Finance/Reports/ExportLedgerBalanceReportToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                //$('<form></form>').attr('action', uri).appendTo('body').submit().remove();
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+
+    $("#cmbChart").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Charts))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+
+    $("#cmbBranch").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Branches))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+
+    $("#cmbDivsion").select2({
+        data: $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.Divisions))),
+        placeholder: "@Common.Select",
+        width: "100%"
+    });
+
+    $("#txtFromDate").datepicker("option", "minDate", "@finStartdate");
+    $("#txtToDate").datepicker("option", "minDate", "@finStartdate");
+    $("#txtFromDate").datepicker("option", "maxDate", "@finEndDate");
+    $("#txtToDate").datepicker("option", "maxDate", "@finEndDate");
+    if (new Date() > new Date(getmmddyyyyDate("@finEndDate"))) {
+        $("#txtToDate").datepicker("option", "maxDate", "@finEndDate");
+    }
+
+
+    $("#icon-txtFromDate").on("click", function () {
+        $("#txtFromDate").datepicker("show");
+    });
+
+    $("#icon-txtToDate").on("click", function () {
+        $("#txtToDate").datepicker("show");
+    });
+
+    function getDate(element) {
+        var date;
+        try {
+            date = $.datepicker.parseDate("dd/mm/yy", element.val());
+        } catch (error) {
+            date = null;
+        }
+
+        return date;
+    }
+
+    function hidLoading() {
+        $(".bgLoading").hide();
+    }
+
+    $("#txtFromDate").val("@finStartdate");
+
+    if ($("#hidPermission").val().split('')[1] == "0") {
+        $("#btnExport").hide();
+    }
+
+    $("#btnExportToExcel").on("click", function () {
+        var query = { 'chartId': $("#cmbChart").val(), 'branchId': $("#cmbBranch").val(), 'divisionId': $("#cmbDivsion").val(), 'fromDate': $("#txtFromDate").val(), 'toDate': $("#txtToDate").val() };
+        var url = "/Finance/Reports/ExportLedgerBalanceReportToExcel";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $('<form></form>').attr('action', uri).appendTo('body').submit().remove();
+                $(".bgLoading").hide();
+                setTimeout(function () { $(".bgLoading").hide(); }, 100);
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "Error while exporting data");
+            }
+        }, true);
+    });
+    function getmmddyyyyDate(dt) {
+        if (dt != 'undefined' && dt != null) {
+            var date = dt;
+            var d = new Date(date.split("/").reverse().join("-"));
+            var dd = d.getDate();
+            var mm = d.getMonth() + 1;
+            var yy = d.getFullYear();
+            var newdate = mm + "/" + dd + "/" + yy;
+            return newdate;
+
+        } else {
+            return dt;
+        }
+    }
+
+</script>

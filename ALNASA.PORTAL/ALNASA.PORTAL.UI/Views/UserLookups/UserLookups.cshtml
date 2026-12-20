@@ -1,0 +1,294 @@
+@using System.Data;
+@using ALNASA.PORTAL.BOL;
+@using ALNASA.PORTAL.BOL.Resources;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.Common;
+@{
+
+}
+<style type="text/css">
+    #tblDocumentTypeInfo td {
+        font-weight:bold;
+        padding:3px;
+    }
+    .select2-dropdown {
+        z-index: 99999;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 20pt;
+        
+    }
+    .select2-container--default .select2-selection--single .select2-selection__placeholder
+    {
+        color:#000;
+        padding-left:0px;
+        /*font-weight:bold;*/
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered 
+    {
+        color: #000;
+        /*font-weight: bold;*/
+        padding-left:10PX;
+        font-size:11px;
+    }
+    .select2-container .select2-selection--single {
+        height: 28px;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height:19px;
+    }
+</style>
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="col-md-12" >
+    <div class="divAddBtn" style="width:350px">
+        <div style="float:left;width:200px">
+            <select class="form-control" id="cmbParentLookUpGrid" name="cmbParentLookUpGrid"></select>
+        </div>
+        @if (ViewBag.Permissions.ToString().ToCharArray()[1] == '1')
+        {
+            <div class="DividerDiv">|</div>
+            <div style="float:left;width:100px">
+                <button type='button' class='btn btn-primary btn-xs' onclick='fnAddNewUserLookUp()' style="font-size:12px;font-weight:bold;padding:3px 10px" title='Add New Lookup'><i class=\"glyphicon glyphicon-edit\"></i><span>Add New Lookup</span></button>
+            </div>
+        }
+    </div>
+    @await Html.PartialAsync("~/Views/UserLookUps/UserLookUpsGrid.cshtml")
+</div>
+<div id="divAddNewUserLookUpPopUp" style="z-index:99996;overflow-y:hidden;overflow-x:hidden;padding:0px">
+    <div style="padding:10px;">
+        <div class="form-horizontal" style="font-size:12px;">
+            <div class="form-group">
+                <label class="control-label col-sm-3" style="text-align:@Common.Right;padding-@Common.Left:20px">Lookup Name <span class="fa fa-asterisk text-danger"></span>: </label>
+                <div class="col-md-6">
+                    <select class="form-control" id="cmbParentLookUp" name="cmbParentLookUp"></select>
+                </div>
+                <div class="col-md-3">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-sm-3" style="text-align:@Common.Right;padding-@Common.Left:20px">Lookup Name <span class="fa fa-asterisk text-danger"></span>: </label>
+                <div class="col-md-6">
+                    <input class="form-control" id="txtLookUpNameDT" maxlength="50" type="text" value="" />
+                </div>
+                <div class="col-md-3">
+                    <span id="errLookUpNameDT" class="fa fa-close text-danger errorIcon-Style" data-showTooltip="yes" data-placement="left" title="@Common.PleaseEnterValue"></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="control-label col-sm-3" style="text-align:@Common.Right;padding-@Common.Left:20px">Sequence No <span class="fa fa-asterisk text-danger"></span>: </label>
+                <div class="col-md-6">
+                    <input class="form-control" id="txtSequenceNoDT" maxlength="2" type="text" value="" />
+                </div>
+                <div class="col-md-3">
+                    <span id="errSequenceNoDT" class="fa fa-close text-danger errorIcon-Style" data-showTooltip="yes" data-placement="left" title="@Common.PleaseEnterValue"></span>
+                </div>
+            </div>
+            <div class="form-group" style="height:55px">&nbsp;</div>
+        </div>
+    </div>
+    <div style="border-top:2pt solid #009aa6;padding-top:10px;text-align:right">
+        <button id="btnSaveDT" type="button" class="btn btn-primary btnMinWidth">
+            <span class="glyphicon glyphicon-save"> </span>
+            <span>@Common.Save</span>
+        </button>
+        <button id="btnCancelDT" type="button" class="btn btn-primary btnMinWidth">
+            <span class="glyphicon glyphicon-remove"> </span>
+            <span>@Common.Cancel</span>
+        </button>
+    </div>
+</div>
+<script type="text/javascript">
+    var lstParentLookUps = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.ParentLookUps)));
+    var userLookUpId = 0;
+    var UserLookUpObj = {
+        ID: 0, DisplayNameEn: null, SequenceNo: 0,ParentId:0
+    }
+
+    $(".divAddBtn").css("margin-left", ($("#divPartialContainer").width() / 2) - ($(".divAddBtn").width() / 2));
+    $('[data-showTooltip="yes"]').tooltip();
+    $(".errorIcon-Style").hide();
+
+    $("#cmbParentLookUpGrid").select2({
+        data: lstParentLookUps,
+        placeholder: "Select Lookup",
+        width: "100%"
+    });
+    $("#cmbParentLookUpGrid").val("1").trigger("change");
+
+    $("#cmbParentLookUpGrid").on("change", function () {
+        MVCGrid.setAdditionalQueryOptions('UserLookUpsGrid', {
+            search: $.common.GetSearchValue("UserLookUpsGrid"),
+            "parentId": $("#cmbParentLookUpGrid").val()
+        });
+    });
+
+    $("#cmbParentLookUp").select2({
+        data: lstParentLookUps,
+        placeholder: "Select Lookup",
+        width: "100%"
+    });
+    $("#cmbParentLookUp").val("1").trigger("change");
+
+    $(window).resize(function () {
+        setTimeout(function () {
+            $(".divAddBtn").css("margin-left", ($("#divPartialContainer").width() / 2) - ($(".divAddBtn").width() / 2));
+        }, 500);
+    });
+
+    $("#divAddNewUserLookUpPopUp").dialog({
+        autoOpen: false,
+        resizable: false,
+        closeOnEscape: true,
+        title: "Add New Site Type",
+        width: 680,
+        height: 310,
+        modal: true,
+        open: function (event, ui) {
+            $(".errorIcon-Style").hide();
+            $(".bgShadowPopUp").show();
+        },
+        close: function (event, ui) {
+            $(".bgShadowPopUp").hide();
+        }
+    });
+
+    $("#txtSequenceNoDT").on('keypress', function (e) {
+        return $.common.inputNumbers(e);
+    });
+
+    $("#txtSequenceNoDT").on('blur', function (e) {
+        if ($(this).val() == ".") $(this).val("0");
+    });
+
+    $("#txtSequenceNoDT").on('paste', function (e) {
+        e.preventDefault();
+    });
+
+    $("#txtSequenceNoDT").on('focus', function (e) {
+        $(this).select();
+    });
+
+    function fnAddNewUserLookUp()
+    {
+        fnResetUserLookUpForm();
+        $('#divAddNewUserLookUpPopUp').dialog({ title: "Add New Lookup" });
+        $("#divAddNewUserLookUpPopUp").dialog("open");
+        userLookUpId = 0;
+    }
+
+    $("#btnSaveDT").on("click", function () {
+        fnSaveUserLookUp();
+    });
+
+    $("#btnCancelDT").on("click", function () {
+        $("#divAddNewUserLookUpPopUp").dialog("close");
+    });
+
+    function fnEditUserLookUp(id) {
+        userLookUpId = id;
+        var query = { "id": userLookUpId };
+        var url = "/UserLookUps/GetUserLookUpById";
+        $.common.ajax("post", url, query, function (data) {
+            var queryResult = $.parseJSON(data);
+            if (queryResult.ErrorNo == 0) {
+                var userLookUpData = $.parseJSON(queryResult.OtherData);
+                fnBuildUserLookUpFormForEdit(userLookUpData);
+                $('#divAddNewUserLookUpPopUp').dialog({ title: "Edit Lookup" });
+                $("#divAddNewUserLookUpPopUp").dialog("open");
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            }
+        }, true);
+    }
+
+    function fnDeleteUserLookUp(id) {
+        $.common.confirm("@JavaScriptMessages.ConfirmMessage", "Are you sure, you want to delete", function () {
+            var query = { 'id': id };
+            var url = "/UserLookUps/DeleteUserLookUp";
+            $.common.ajax("post", url, query, function (result) {
+                var queryResult = $.parseJSON(result);
+                if (queryResult.ErrorNo == 0) {
+                    MVCGrid.setAdditionalQueryOptions('UserLookUpsGrid', { search: $.common.GetSearchValue("UserLookUpsGrid"), "parentId": $("#cmbParentLookUpGrid").val() });
+                    $.common.alert("@JavaScriptMessages.AlertMessage", "Data Deleted Successfully");
+                } else {
+                    $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+                }
+            }, true);
+        }, null, "yes", "no");
+    }
+
+    function fnSaveUserLookUp() {
+        if (fnIsValidFormDT() == false) return false;
+        fnBuildUserLookUpJsonObjectForSave();
+        UserLookUpObj.ID = userLookUpId;
+        var query = UserLookUpObj;
+        var url = "/UserLookUps/SaveUserLookUp";
+        $.common.ajax("post", url, query, function (data) {
+            var queryResult = $.parseJSON(data);
+            if (queryResult.ErrorNo == 0) {
+                $("#divAddNewUserLookUpPopUp").dialog("close");
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+                //MVCGrid.setAdditionalQueryOptions('UserLookUpsGrid', { search: "", "parentId": $("#cmbParentLookUpGrid").val() });
+                $("#cmbParentLookUpGrid").val($("#cmbParentLookUp").val()).trigger("change");
+                fnResetUserLookUpForm();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            }
+        }, true);
+    }
+
+    function fnIsValidFormDT() {
+        var isValid = true;
+        $(".errorIcon-Style").hide();
+        if ($("#txtLookUpNameDT").val() == "") {
+            $("#errLookUpNameDT").show();
+            isValid = false;
+        }
+        if ($("#txtSequenceNoDT").val() == "") {
+            $("#errSequenceNoDT").show();
+            isValid = false;
+        }
+        return isValid;
+    }
+
+    $("#txtLookUpNameDT").on('keyup', function (e) {
+        if($(this).val()=="")
+            $("#errLookUpNameDT").show();
+        else
+            $("#errLookUpNameDT").hide();
+    });
+
+    $("#txtSequenceNoDT").on('keyup', function (e) {
+        if ($(this).val() == "")
+            $("#errSequenceNoDT").show();
+        else
+            $("#errSequenceNoDT").hide();
+    });
+
+
+    function fnResetUserLookUpForm() {
+        userLookUpId = 0;
+        $("#cmbParentLookUp").val($("#cmbParentLookUpGrid").val()).trigger("change");
+        $("#txtLookUpNameDT").val("");
+        $("#txtSequenceNoDT").val("");
+        $("#cmbParentLookUp").prop("disabled", "");
+    }
+
+    function fnBuildUserLookUpFormForEdit(UserLookUpData) {
+        $("#cmbParentLookUp").prop("disabled", "disabled");
+        $("#cmbParentLookUp").val(UserLookUpData.ParentId);
+        $("#txtLookUpNameDT").val(UserLookUpData.DisplayNameEn);
+        $("#txtSequenceNoDT").val(UserLookUpData.SequenceNo);
+    }
+
+    function fnBuildUserLookUpJsonObjectForSave() {
+        
+        UserLookUpObj.ParentId = $("#cmbParentLookUp").val();
+        UserLookUpObj.DisplayNameEn = $("#txtLookUpNameDT").val() + "";
+        UserLookUpObj.SequenceNo = $("#txtSequenceNoDT").val() + "";
+    }
+</script>
+

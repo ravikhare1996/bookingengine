@@ -1,0 +1,440 @@
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Admin;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+}
+@using (Ajax.BeginForm("Save", "FlightDetails", options))
+{
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+    <script>
+    window.API_BASE_URL = '@System.Configuration.ConfigurationManager.AppSettings["ApiBaseUrl"]';
+    </script>
+    <style>
+      .container {
+        display: flex;
+        justify-content: space-between;
+      }
+      .modal-content {
+        border-radius: 10px;
+      }
+      .tab-content {
+        padding: 15px;
+        width: -webkit-fill-available;
+      }
+      .fare-breakup {
+        background: #f1f1f1;
+        padding: 10px;
+        border-radius: 5px;
+      }
+      .btn-close {
+        position: absolute;
+        right: 15px;
+        top: 15px;
+      }
+      .flight-name {
+        display: flex;
+        flex-direction: column; /* Stack items vertically */
+        align-items: center; /* Center align */
+        text-align: center; /* Ensure text stays centered */
+      }
+
+      .flight-name img {
+        width: 60px;
+        height: 30px;
+      }
+
+      .flight-name h6 {
+        margin: 5px 0 0; /* Small margin above the text */
+        font-size: 14px; /* Slightly smaller font */
+        font-weight: 700; /* Light font weight */
+        color: #666; /* Light gray text */
+      }
+      .flight-details {
+        display: flex;
+        justify-content: space-arround;
+        align-items: center;
+        text-align: center;
+        width: 100%;
+        font-family: Arial, sans-serif;
+      }
+      .flight-details {
+        background-color: #f0f0f0;
+        border: 1px solid transparent;
+      }
+
+      .flight-details:hover {
+        border-color: #034ea8; /* Brand blue border on hover */
+      }
+      .time-location {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+
+      .time {
+        font-size: 18px;
+        font-weight: bold;
+      }
+
+      .location {
+        font-size: 14px;
+        font-weight: bold;
+        color: #212529;
+      }
+
+      .availability {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .seats-left {
+        color: red;
+        font-weight: bold;
+        font-size: 14px;
+      }
+
+      .duration {
+        font-size: 12px;
+        color: #666;
+      }
+
+      .non-stop {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+        color: #666;
+      }
+
+      .baggage {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+        color: #666;
+      }
+      .fare-breakup {
+        width: 280px;
+        background: #f8f9fa;
+        border: 1px solid #ddd;
+        padding: 15px;
+        border-radius: 5px;
+        font-family: Arial, sans-serif;
+      }
+
+      .fare-title {
+        font-size: 16px;
+        font-weight: bold;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #ccc;
+        padding-bottom: 5px;
+      }
+
+      .fare-item {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        color: #555;
+        padding: 3px 0;
+      }
+
+      .grand-total {
+        display: flex;
+        justify-content: space-between;
+        background: #e9ecef;
+        padding: 8px;
+        font-size: 16px;
+        font-weight: bold;
+        margin-top: 10px;
+        border-radius: 3px;
+      }
+      .baggage-table-container {
+        max-height: 200px; /* Adjust height as needed */
+        overflow-y: auto;
+        border: 2px solid #034ea8; /* Brand blue border */
+      }
+
+      .baggage-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .baggage-table th {
+        background-color: #034ea8; /* Brand blue */
+        color: white;
+        text-align: left;
+        padding: 8px;
+      }
+
+      .baggage-table td {
+        padding: 8px;
+        border: 1px solid #ddd;
+      }
+
+      .baggage-table tbody tr:nth-child(odd) {
+        background-color: #f5f5f5; /* Light gray */
+      }
+
+      .baggage-table tbody tr:nth-child(even) {
+        background-color: #fff; /* White */
+      }
+      .fare-rules-container {
+        padding: 15px;
+        border: 2px solid #034ea8; /* Brand blue border */
+        background-color: #f9f9f9; /* Light background for readability */
+        border-radius: 8px;
+      }
+
+      .fare-rules-container p {
+        font-size: 16px;
+        line-height: 1.6;
+        color: #333; /* Dark text for better contrast */
+      }
+
+      .fare-rules-container strong {
+        color: #034ea8; /* Brand blue for emphasis */
+      }
+
+      .fare-rules-container p:first-child {
+        font-weight: bold;
+        font-size: 18px;
+        margin-bottom: 10px;
+      }
+      @*@media (max-width: 767px) {
+        .container {
+          flex-direction: column;
+          align-items: center;
+        }*@
+
+        .flight-details {
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+        }
+
+        .fare-breakup {
+          width: 100%;
+          max-width: 300px;
+        }
+
+        .modal-dialog {
+          max-width: 90%;
+        }
+
+        .modal-body {
+          padding: 10px;
+        }
+
+        .tab-content {
+          padding: 10px;
+        }
+
+        .time-location,
+        .availability {
+          width: 100%;
+          text-align: center;
+        }
+
+        .flight-name img {
+          width: 50px;
+          height: 25px;
+        }
+
+        .fare-item {
+          font-size: 12px;
+        }
+
+        .grand-total {
+          font-size: 14px;
+          padding: 5px;
+        }
+      }
+
+      media (max-width: 576px) {
+        .modal-dialog {
+          max-width: 95%;
+        }
+
+        .flight-name h6 {
+          font-size: 12px;
+        }
+
+        .time {
+          font-size: 16px;
+        }
+
+        .location {
+          font-size: 12px;
+        }
+
+        .seats-left {
+          font-size: 12px;
+        }
+      }
+    </style>
+
+    <input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+    <main id="content">
+        <button class="btn btn-primary"
+                data-bs-toggle="modal"
+                data-bs-target="#bookingModal">
+            Open Booking
+        </button>
+
+        <div class="modal fade" id="bookingModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">BOM ⇌ DEL</h5>
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <ul class="nav nav-tabs" id="bookingTabs">
+                            <li class="nav-item">
+                                <a class="nav-link active"
+                                   data-bs-toggle="tab"
+                                   href="#itinerary">Itinerary</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-bs-toggle="tab" href="#fareRules">Fare Rules</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-bs-toggle="tab" href="#baggage">Baggage</a>
+                            </li>
+                        </ul>
+                        <div class="container">
+                            <div class="tab-content">
+                                <div class="tab-pane fade show active" id="itinerary">
+                                    <div class="d-flex justify-content-around align-items-start p-3 rounded mt-2">
+                                        <div class="flight-details w-60"
+                                             style="background-color: #f0f0f0">
+                                            <div class="flight-name">
+                                                <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/SpiceJet_logo.png"
+                                                     width="60"
+                                                     height="30" />
+                                                <h6 class="mb-1">SpiceJet - SG 710</h6>
+                                            </div>
+                                            <div class="time-location">
+                                                <p class="time">06:00</p>
+                                                <p class="location">Mumbai</p>
+                                            </div>
+                                            <div class="availability">
+                                                <p class="seats-left">9 seat(s) left</p>
+                                                <p class="duration">00h 00m</p>
+                                                <p class="non-stop">
+                                                    <img src="your-icon-path.png" alt="Non Stop Icon" />
+                                                    Non Stop
+                                                </p>
+                                            </div>
+                                            <div class="time-location">
+                                                <p class="time">08:20</p>
+                                                <p class="location">Ranchi</p>
+                                                <p class="baggage">
+                                                    <img src="your-baggage-icon.png" alt="Baggage Icon" />
+                                                    15KG
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="fare-breakup w-40 border p-3 rounded">
+                                            <h6 class="fare-title">Total Fare Breakup</h6>
+                                            <div class="fare-item">
+                                                <span>Total Base Fare</span>
+                                                <span>233</span>
+                                            </div>
+                                            <div class="fare-item">
+                                                <span>Taxes & Fees</span>
+                                                <span>33</span>
+                                            </div>
+                                            <div class="fare-item">
+                                                <span>Other Charges</span>
+                                                <span>0</span>
+                                            </div>
+                                            <div class="fare-item">
+                                                <span>Discount</span>
+                                                <span>4</span>
+                                            </div>
+                                            <div class="grand-total">
+                                                <strong>GRAND TOTAL</strong>
+                                                <strong>265</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tab-pane fade" id="fareRules">
+                                    <div class="fare-rules-container">
+                                        <p><strong>The Fare Basis Code is: UJET0</strong></p>
+                                        <p>
+                                            <strong>
+                                                Facilitation Fee of Rs.200 per passenger per
+                                                flight
+                                            </strong>
+                                            - for Tele Check-in done at Reservations.
+                                        </p>
+                                        <p>
+                                            <strong>
+                                                An Additional Sum of Rs.350 per passenger per
+                                                flight
+                                            </strong>
+                                            for flight change / booking cancellation processed via
+                                            Reservations and Airport Ticketing Counters.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="tab-pane fade" id="baggage">
+                                    <div class="baggage-table-container">
+                                        <table class="baggage-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Sector</th>
+                                                    <th>Baggage</th>
+                                                    <th>Cabin Baggage</th>
+                                                    <th>Operated By</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>BOM_IXR</td>
+                                                    <td>15KG</td>
+                                                    <td>7 KG</td>
+                                                    <td>IX</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>IXR_DEL</td>
+                                                    <td>15KG</td>
+                                                    <td>7 KG</td>
+                                                    <td>IX</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    </main>
+}
+

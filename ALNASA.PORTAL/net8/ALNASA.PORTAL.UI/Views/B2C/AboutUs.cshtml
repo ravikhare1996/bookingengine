@@ -1,0 +1,93 @@
+@{
+    ViewBag.Title = "About ALNASA | Travel with care";
+    Layout = "~/Views/Shared/_LayoutPortal.cshtml";
+}
+<style>
+    .about-page { --navy:#102a43; --teal:#087f78; --gold:#e3ad58; --muted:#61758a; color:#263e52; background:#f5f8fa; }
+    .about-hero { position:relative; display:flex; min-height:390px; align-items:center; overflow:hidden; padding:70px max(7vw,24px); background:linear-gradient(105deg,rgba(8,32,52,.86),rgba(8,58,72,.45)),url('/Content/portal/img/banners/abtus.jpg') center 44%/cover; }
+    .about-hero:after { content:""; position:absolute; width:470px;height:470px;right:7%;bottom:-350px;border:1px solid rgba(255,255,255,.3);border-radius:50%;box-shadow:0 0 0 35px rgba(255,255,255,.06),0 0 0 75px rgba(255,255,255,.04); }
+    .about-hero__content { position:relative; z-index:1; width:min(740px,100%); }
+    .about-eyebrow { display:inline-flex; gap:9px; align-items:center; color:#f4c96f; font-size:12px; font-weight:750; letter-spacing:.15em; text-transform:uppercase; }
+    .about-hero h1 { margin:16px 0; color:#fff; font-size:clamp(40px,6vw,68px); font-weight:800; line-height:1.03; letter-spacing:-.045em; }
+    .about-hero p { max-width:630px; margin:0; color:rgba(255,255,255,.84); font-size:18px; line-height:1.75; }
+    .about-section { padding:76px 22px; }
+    .about-container { width:min(1120px,100%); margin:0 auto; }
+    .about-intro { display:grid; grid-template-columns:1.05fr .95fr; align-items:center; gap:54px; }
+    .about-kicker { margin-bottom:11px; color:var(--teal); font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    .about-copy h2,.about-section-heading h2 { margin:0 0 20px; color:var(--navy); font-size:clamp(30px,4vw,42px); font-weight:780; letter-spacing:-.035em; }
+    .about-copy p,.about-section-heading p { color:var(--muted); font-size:16px; line-height:1.85; }
+    .about-image { position:relative; padding:14px; border-radius:24px; background:linear-gradient(135deg,#d9eeeb,#f5e9d1); }
+    .about-image img { display:block; width:100%; max-height:390px; border-radius:16px; object-fit:cover; }
+    .about-image__badge { position:absolute; left:-15px; bottom:32px; padding:17px 21px; border:1px solid rgba(255,255,255,.7); border-radius:14px; background:#fff; color:var(--navy); font-size:14px; font-weight:750; box-shadow:0 12px 32px rgba(16,42,67,.13); }
+    .about-image__badge strong { display:block; color:var(--teal); font-size:24px; }
+    .about-services { padding:72px 22px 80px; background:#fff; }
+    .about-section-heading { max-width:700px; margin:0 auto 34px; text-align:center; }
+    .about-service-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px; }
+    .about-service { min-height:175px; padding:23px 19px; border:1px solid #e5edf0; border-radius:17px; background:linear-gradient(155deg,#fff,#f7fafb); transition:transform .2s,box-shadow .2s; }
+    .about-service:hover { transform:translateY(-4px); box-shadow:0 14px 32px rgba(16,42,67,.1); }
+    .about-service i { display:grid; width:43px;height:43px;place-items:center;border-radius:13px;background:#e6f4f1;color:var(--teal);font-size:19px; }
+    .about-service h3 { margin:17px 0 8px; color:var(--navy); font-size:15px; font-weight:750; }
+    .about-service p { margin:0; color:var(--muted); font-size:13px; line-height:1.6; }
+    .about-values { padding:72px 22px 84px; background:linear-gradient(135deg,#102a43,#174b5a); }
+    .about-values .about-section-heading h2 { color:#fff; }
+    .about-values .about-section-heading p { color:rgba(255,255,255,.73); }
+    .about-mission-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    .about-value-card { padding:32px; border:1px solid rgba(255,255,255,.17); border-radius:20px; background:rgba(255,255,255,.08); color:#fff; }
+    .about-value-card i { color:#f1c56d; font-size:23px; }
+    .about-value-card h3 { margin:15px 0 10px; color:#fff; font-size:23px; font-weight:750; }
+    .about-value-card p { margin:0; color:rgba(255,255,255,.78); font-size:15px; line-height:1.8; }
+    @@media(max-width:900px) { .about-service-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .about-intro { gap:32px; } }
+    @@media(max-width:650px) { .about-page,.about-page * { box-sizing:border-box; } .about-page { width:100vw; max-width:100vw; overflow-x:clip; } .about-hero { min-height:320px; padding:48px 20px; } .about-hero h1 { width:100%; max-width:100%; white-space:normal !important; font-size:clamp(32px,8vw,38px); overflow-wrap:anywhere; } .about-hero p { max-width:100%; white-space:normal !important; font-size:15px; overflow-wrap:anywhere; } .about-section { padding:48px 16px; } .about-container,.about-copy,.about-image { width:100%; min-width:0; max-width:100%; } .about-intro,.about-mission-grid { grid-template-columns:minmax(0,1fr); } .about-copy h2 { max-width:100%; white-space:normal !important; font-size:28px; overflow-wrap:anywhere; } .about-copy p { white-space:normal !important; overflow-wrap:anywhere; } .about-image { margin:10px 0 0; } .about-image__badge { left:8px; } .about-service-grid { grid-template-columns:1fr; } .about-service { min-height:0; } .about-values { padding:50px 16px; } .about-value-card { padding:23px; } }
+</style>
+<main class="about-page">
+    <section class="about-hero">
+        <div class="about-hero__content">
+            <span class="about-eyebrow"><i class="fa fa-compass" aria-hidden="true"></i> The ALNASA story</span>
+            <h1>Travel with care.<br />Arrive with peace of mind.</h1>
+            <p>Thoughtful travel support for the journeys that matter most—from pilgrimage and family travel to flights, stays and everything in between.</p>
+        </div>
+    </section>
+    <section class="about-section">
+        <div class="about-container about-intro">
+            <div class="about-copy">
+                <div class="about-kicker">Who we are</div>
+                <h2>Hospitality shaped around your journey.</h2>
+                <p>Founded in 2018, Araek Group set out to make travel and pilgrimage journeys easier to plan and more reassuring to experience. We bring practical support, local knowledge and thoughtful service together at every step.</p>
+                <p>From visa guidance and flight ticketing to hotel stays, transport and group packages, our team helps travellers and partners coordinate the details with confidence.</p>
+            </div>
+            <div class="about-image">
+                <img src="~/Content/portal/img/banners/about-us.png" alt="ALNASA travel team supporting a traveller" />
+                <div class="about-image__badge"><strong>Since 2018</strong>Here for every step of the journey</div>
+            </div>
+        </div>
+    </section>
+    <section class="about-services">
+        <div class="about-container">
+            <div class="about-section-heading">
+                <div class="about-kicker">What we do</div>
+                <h2>One partner for the details that matter.</h2>
+                <p>Travel essentials, coordinated with care and backed by a team ready to help.</p>
+            </div>
+            <div class="about-service-grid">
+                <article class="about-service"><i class="fa fa-kaaba" aria-hidden="true"></i><h3>Hajj, Umrah &amp; Ziyarat</h3><p>Guided pilgrimage services and thoughtfully planned packages.</p></article>
+                <article class="about-service"><i class="fa fa-id-card" aria-hidden="true"></i><h3>Visa assistance</h3><p>Clear guidance to help prepare the documents for your trip.</p></article>
+                <article class="about-service"><i class="fa fa-plane" aria-hidden="true"></i><h3>Flights &amp; transport</h3><p>Flight bookings and ground transport for a smoother itinerary.</p></article>
+                <article class="about-service"><i class="fa fa-bed" aria-hidden="true"></i><h3>Hotel stays</h3><p>Accommodation support to make each stop feel more comfortable.</p></article>
+                <article class="about-service"><i class="fa fa-users" aria-hidden="true"></i><h3>Group travel</h3><p>Coordination and ground support for groups and families.</p></article>
+            </div>
+        </div>
+    </section>
+    <section class="about-values">
+        <div class="about-container">
+            <div class="about-section-heading">
+                <div class="about-kicker" style="color:#f1c56d">What guides us</div>
+                <h2>Good journeys begin with trust.</h2>
+                <p>Our work is grounded in dependable service, clear communication and meaningful partnerships.</p>
+            </div>
+            <div class="about-mission-grid">
+                <article class="about-value-card"><i class="fa fa-heart" aria-hidden="true"></i><h3>Our mission</h3><p>To make pilgrimage and travel easier to navigate with dependable support, thoughtful planning and a genuine commitment to every traveller.</p></article>
+                <article class="about-value-card"><i class="fa fa-star" aria-hidden="true"></i><h3>Our vision</h3><p>To be a trusted travel partner known for caring service, useful technology and journeys our guests remember with confidence.</p></article>
+            </div>
+        </div>
+    </section>
+</main>

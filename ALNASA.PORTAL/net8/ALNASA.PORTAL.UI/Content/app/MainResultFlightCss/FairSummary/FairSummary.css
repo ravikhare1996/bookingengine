@@ -1,0 +1,324 @@
+﻿
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f5f5;
+    padding: 20px;
+}
+
+.fare-summary {
+    height:max-content;
+/*    max-width: 400px;
+    margin: 0 auto;*/
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+
+.fare-header {
+    background:linear-gradient(to right, #611111, #3e2f2f);
+    color: white;
+    padding: 12px 16px;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.fare-title {
+    font-weight: 600;
+    color: white;
+}
+
+.header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.fare-rule, .details-toggle {
+    color: #007bff;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.fare-content {
+    padding: 16px;
+}
+
+.fare-section {
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+.section-header {
+    background-color: #f8f9fa;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e0e0e0;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+    .section-header:hover {
+        background-color: #f0f0f0;
+    }
+
+.section-title {
+    font-weight: 500;
+    color: #333;
+}
+
+.chevron {
+    transition: transform 0.3s ease;
+}
+
+    .chevron.rotated {
+        transform: rotate(180deg);
+    }
+
+.section-content {
+    display: none;
+    padding: 12px;
+}
+
+    .section-content.active {
+        display: block;
+    }
+
+.passenger-type {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+    .passenger-type:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+
+.passenger-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.passenger-name {
+    font-weight: 500;
+    color: #333;
+}
+
+.fare-columns {
+    display: flex;
+    gap: 40px;
+}
+
+.fare-details {
+    margin-left: 16px;
+    display: none;
+}
+
+    .fare-details.show {
+        display: block;
+    }
+
+.fare-item {
+    margin: 0 10px;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    font-size: 12px;
+    color: #666;
+}
+
+    .fare-item .fare-values {
+        display: flex;
+        gap: 40px;
+    }
+
+.passenger-total {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid #e0e0e0;
+}
+
+    .passenger-total .fare-values {
+        display: flex;
+        gap: 40px;
+    }
+
+.fare-breakdown {
+    margin-top: 16px;
+/*    padding-top: 16px;*/
+    border-top: 1px solid #e0e0e0;
+}
+
+.breakdown-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+    .breakdown-item.total {
+        font-weight: 600;
+        font-size: 16px;
+        color: #007bff;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 2px solid #e0e0e0;
+    }
+
+    .breakdown-item.commission {
+        color: #28a745;
+        font-weight: 500;
+    }
+
+.base-fare-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.additional-charges-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.columns-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #666;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+    .columns-header .column-titles {
+        display: flex;
+        gap: 35px;
+        margin-left: auto;
+    }
+
+.hidden {
+    display: none;
+}
+
+.insurance-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+/* Popup Styles */
+.fare-rule-popup {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+}
+
+.fare-rule-content {
+    background-color: white;
+    margin: 10% auto;
+    padding: 20px;
+    max-width: 500px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    position: relative;
+}
+
+.close-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 20px;
+    cursor: pointer;
+    color: #333;
+}
+
+.fare-rule-details {
+    margin-top: 20px;
+}
+
+    .fare-rule-details h3 {
+        font-size: 16px;
+        margin-bottom: 10px;
+        color: #333;
+    }
+
+    .fare-rule-details ul {
+        list-style-type: none;
+        padding-left: 0;
+    }
+
+        .fare-rule-details ul li {
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #666;
+        }
+
+    .fare-rule-details table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+
+        .fare-rule-details table th,
+        .fare-rule-details table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+
+        .fare-rule-details table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+@media (max-width: 400px) {
+    .fare-summary {
+        max-width: 100%;
+    }
+
+    .fare-columns, .fare-values, .column-titles {
+        gap: 20px;
+        font-size: 12px;
+    }
+
+    .fare-content {
+        padding: 12px;
+    }
+
+    .fare-rule-content {
+        margin: 15% auto;
+        padding: 15px;
+        max-width: 90%;
+    }
+}
+
+

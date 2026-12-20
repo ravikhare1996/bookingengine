@@ -1,0 +1,58 @@
+{
+  "invoiceTitle": "PROFORMA INVOICE",
+  "reservationNo": "RES/123",
+  "bookingDate": "2026-10-03",
+  "hotel": {
+    "name": "Sample Hotel",
+    "address": "123 Example Road, New Delhi",
+    "phone": null,
+    "email": "hotel@example.com",
+    "website": null
+  },
+  "primaryGuest": {
+    "name": "Sample Guest",
+    "phone": null,
+    "email": "guest@example.com",
+    "address": null,
+    "guestNote": null,
+    "companyName": null,
+    "gstin": null
+  },
+  "bookingDetails": {
+    "checkInDate": "2026-10-10",
+    "checkInTime": null,
+    "checkOutDate": "2026-10-12",
+    "checkOutTime": null,
+    "nights": 2,
+    "roomSummary": "Deluxe x 1",
+    "paxSummary": "2 adults"
+  },
+  "roomBreakup": [
+    {
+      "roomType": "Deluxe",
+      "roomName": "Room 1",
+      "roomRate": 4000,
+      "extraAdult": 0,
+      "extraChild": 0,
+      "extraCharges": 0,
+      "discount": 0,
+      "tax": 720,
+      "payments": 4720,
+      "refund": 0,
+      "amountInclTax": 4720
+    }
+  ],
+  "totals": {
+    "totalRoomPriceExclTax": 4000,
+    "totalDiscount": 0,
+    "refund": 0,
+    "totalExtraCharges": 0,
+    "totalTax": 720,
+    "totalAmountInclTax": 4720,
+    "totalPaidAmount": 4720,
+    "payAtHotel": 0
+  },
+  "footerText": "Thank you for your booking.",
+  "cancellationPolicy": "Free cancellation until 2026-10-08. Later cancellation charges apply.",
+  "invoiceNumber": "INV-123"
+}

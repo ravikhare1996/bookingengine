@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <Using Include="Microsoft.Extensions.Logging" />
+    <Compile Include="../HotelSearch.Checks/PreBookChecks.cs" Link="PreBookChecks.cs" />
+    <Compile Include="../../WebApi/Services/HotelPreBookService.cs" Link="HotelPreBookService.cs" />
+    <Compile Include="../../WebApi/Controllers/HotelAPi/HotelPreBookController.cs" Link="HotelPreBookController.cs" />
+    <Compile Include="../../WebApi/Models/HotelAPi/ApiConfig.cs" Link="ApiConfig.cs" />
+    <Compile Include="../../WebApi/Models/HotelAPi/PreBookRequest.cs" Link="PreBookRequest.cs" />
+    <Compile Include="../../WebApi/Models/HotelAPi/PreBookResponse.cs" Link="PreBookResponse.cs" />
+    <Compile Include="../../WebApi/Models/HotelAPi/GetHotelResultResponse.cs" Link="GetHotelResultResponse.cs" />
+    <Compile Include="../../WebApi/Models/HotelSearch/TboRoom.cs" Link="TboRoom.cs" />
+    <Compile Include="../../WebApi/Models/HotelSearch/FlattenedListConverter.cs" Link="FlattenedListConverter.cs" />
+  </ItemGroup>
+</Project>

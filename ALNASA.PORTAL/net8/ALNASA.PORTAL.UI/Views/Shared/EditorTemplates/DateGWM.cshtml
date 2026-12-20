@@ -1,0 +1,33 @@
+@model object
+@using ALNASA.PORTAL.Common;
+@{
+    string fieldName = ViewData["CntrlName"].ToString();
+    string fieldValue = ViewData["CntrlValue"].ToString();
+}
+@*@Html.RenderHtmlAttributes(ViewData["htmlAttributes"])*@
+<div class="input-group date">
+    <input class="form-control" id="@fieldName" readonly="readonly" type="text" value="@fieldValue" />
+    <div class="input-group-addon" id="icon-@fieldName" style="cursor:pointer">
+        <i class="fa fa-calendar"></i>
+    </div>
+</div>
+<script type="text/javascript">
+    $("#@fieldName").datepicker({
+        changeMonth: true,
+        changeYear: true,
+        dateFormat: "dd/mm/yy",
+        
+        //onSelect: function () { fnUpdateAltTextBox($("#txtFromDate"), $("#txtFromDate").val()) },
+    }).on("change", function () {
+
+    });
+
+    $("#@fieldName").css("background-color", "#fff");
+
+    $("#icon-@fieldName").on("click", function () {
+        $("#@fieldName").datepicker("show");
+    });
+
+    setInterval(function () { $("#ui-datepicker-div").css("zIndex", "100"); }, 100);
+</script>
+    

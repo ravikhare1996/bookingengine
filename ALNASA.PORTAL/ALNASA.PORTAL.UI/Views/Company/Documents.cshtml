@@ -1,0 +1,10 @@
+@using ALNASA.PORTAL.Common;
+@await Html.PartialAsync("_MVCGridToolbar", new MVCGridToolbarModel()
+{
+    MVCGridName = "CompanyDocumentGrid",
+    PageSize = true,
+    ColumnVisibility = true,
+    Export = false,
+    GlobalSearch = true
+})
+@Html.MVCGrid("CompanyDocumentGrid", new { CompanyId = ViewBag.CompanyId })

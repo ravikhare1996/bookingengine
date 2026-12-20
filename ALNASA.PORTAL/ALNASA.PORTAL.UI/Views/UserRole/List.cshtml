@@ -1,0 +1,12 @@
+@using ALNASA.PORTAL.Common;
+@await Html.PartialAsync("_MVCGridToolbar", new MVCGridToolbarModel()
+{
+    MVCGridName = "UserRoleGrid",
+    PageSize = true,
+    ColumnVisibility = true,
+    Export = false,
+    GlobalSearch = true
+})
+@Html.MVCGrid("UserRoleGrid", new { CompanyId = ViewBag.CompanyId , Module = ViewBag.Module })
+
+

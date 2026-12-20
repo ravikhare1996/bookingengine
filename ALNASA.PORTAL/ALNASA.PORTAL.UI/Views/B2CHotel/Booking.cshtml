@@ -1,0 +1,600 @@
+@{
+    Layout = "~/Views/Shared/_LayoutPortal.cshtml";
+    ViewBag.Title = "Complete Hotel Booking - ALNASA Luxury Stays";
+    var endUserIp = System.Configuration.ConfigurationManager.AppSettings["HotelEndUserIp"] ?? "";
+    var apiBase = (System.Configuration.ConfigurationManager.AppSettings["HotelApiBaseUrl"] ?? "/api/").TrimEnd('/') + "/";
+    var cacheVer = DateTime.UtcNow.Ticks.ToString();
+}
+
+<link rel="stylesheet" href="@Url.Content("~/Content/app/css/b2c-hotel-luxury.css")?v=@cacheVer" />
+<link rel="stylesheet" href="@Url.Content("~/Content/app/css/hotelExplorer.css")?v=@cacheVer" />
+<link rel="stylesheet" href="@Url.Content("~/Content/app/css/hotelBooking.css")?v=@cacheVer" />
+<link rel="stylesheet" href="@Url.Content("~/Content/app/css/b2c-hotel-booking.css")?v=@cacheVer" />
+
+<!-- Luxury Hotel Header Banner -->
+<div class="b2c-booking-header b2c-booking-banner py-3 text-white" style="background: radial-gradient(circle at 20% 20%, #1e293b 0%, #090e1a 100%); border-bottom: 2px solid rgba(245, 158, 11, 0.45); margin-bottom: 24px;">
+    <div class="container mx-auto px-4" style="max-width:1200px;display:flex;justify-content:space-between;align-items:center;padding:12px 20px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+            <span style="display:inline-flex;align-items:center;gap:8px;background:rgba(245,158,11,0.18);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);padding:6px 14px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:0.5px;text-transform:uppercase;">
+                <i class="fa-solid fa-hotel"></i> Guest Checkout
+            </span>
+            <span style="color:#cbd5e1;font-size:13.5px;font-weight:500;">Secure Room Reservation &amp; Instant Voucher</span>
+        </div>
+        <a href="@Url.Action("Results", "B2CHotel")" id="topBackToSearch" class="bk-top-back">
+            <i class="fa-solid fa-arrow-left"></i> <span>Back to Search</span>
+        </a>
+    </div>
+</div>
+
+<main class="wrap b2c-hotel-booking-page" data-end-user-ip="@endUserIp">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <div class="steps" id="steps" style="margin-bottom:0;font-weight:700;color:#64748b;">1. Search</div>
+    <a href="@Url.Action("Results", "B2CHotel")" class="bk-page-back" id="contentBackToSearch">
+        <i class="fa-solid fa-arrow-left"></i> <span>Back to Search</span>
+    </a>
+</div>
+
+<ol class="bk-progress" aria-label="Booking progress">
+    <li data-stage="searchStep" class="current" aria-current="step"><b>1</b>Search</li>
+    <li data-stage="resultsStep"><b>2</b>Select hotel</li>
+    <li data-stage="prebookStep"><b>3</b>Review price</li>
+    <li data-stage="travellerStep"><b>4</b>Guest details</li>
+    <li data-stage="confirmationStep"><b>5</b>Confirmation</li>
+</ol>
+
+<div id="message" role="alert"></div>
+
+<section id="searchStep" class="panel">
+    <h2>Find a hotel</h2>
+    <div class="grid">
+        <div style="position:relative"><label>City</label><input id="city" autocomplete="off" placeholder="Type Delhi"/><div id="cities" class="suggestions hide"></div></div>
+        <div><label>Check-in</label><input id="checkIn" type="date"/></div>
+        <div><label>Check-out</label><input id="checkOut" type="date"/></div>
+        <div><label>Nationality</label><input id="nationality" value="IN" maxlength="2"/></div>
+    </div>
+    <div class="panel" style="margin-top:16px;">
+        <div id="rooms"></div>
+        <button type="button" class="secondary" id="addRoom">+ Add room</button>
+    </div>
+    <div class="grid">
+        <div><label>Minimum budget</label><input id="minBudget" type="number" min="0"/></div>
+        <div><label>Maximum budget</label><input id="maxBudget" type="number" min="0"/></div>
+        <div><label>Minimum star rating</label><select id="star"><option value="">Any</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+        <div><label>Sort by</label><select id="sort"><option value="Price">Price</option><option value="Rating">Rating</option></select></div>
+    </div>
+    <button id="searchButton" type="button" class="btn-gold-luxury" style="margin-top:12px;">Search hotels</button>
+</section>
+
+<section id="resultsStep" class="hide">
+    <button class="secondary back" type="button"><i class="fa-solid fa-arrow-left"></i> Modify search</button>
+    <h2>Available hotels</h2>
+    <div id="results"></div>
+</section>
+
+<div id="imageModal" class="image-modal hide" role="dialog">
+    <button id="closeImage" class="close-image" type="button">&times;</button>
+    <img id="expandedImage" alt="Hotel image"/>
+</div>
+
+<section id="prebookStep" class="hide">
+    <button class="secondary back" type="button"><i class="fa-solid fa-arrow-left"></i> Back to results</button>
+    <header class="bk-heading">
+        <span class="bk-eyebrow">REVIEW YOUR STAY</span>
+        <h1>A final check before you book</h1>
+        <p>Review your selected hotel and price. We'll check the latest availability before collecting guest details.</p>
+    </header>
+    <div class="bk-review-grid">
+        <div class="panel bk-review-card">
+            <div class="bk-card-head">
+                <h2>Your selected stay</h2>
+                <span class="bk-tag">Price review</span>
+            </div>
+            <div id="prebookSummary" class="bk-review-content"></div>
+            <div id="priceChange" class="hide notice">
+                <strong>Updated booking terms</strong>
+                <p>Review the latest price and cancellation policy before continuing.</p>
+                <div id="policy"></div>
+                <label><input id="acceptChange" type="checkbox" style="width:auto"/> I accept the updated price and cancellation policy.</label>
+            </div>
+            <div class="bk-action-bar">
+                <p>Your booking is confirmed only after the final booking step and supplier confirmation.</p>
+                <button id="prebookButton" type="button" class="btn-gold-luxury">Verify price &amp; continue &rarr;</button>
+            </div>
+        </div>
+        <aside class="panel bk-next">
+            <h3>What happens next?</h3>
+            <ol>
+                <li>Check the latest room price and booking terms.</li>
+                <li>Add the guests staying in each room.</li>
+                <li>Submit your booking and track confirmation.</li>
+            </ol>
+            <p>Keep guest names and any required identification ready.</p>
+        </aside>
+    </div>
+</section>
+
+<section id="travellerStep" class="hide">
+    <button class="secondary back" type="button" style="width:auto;margin-bottom:16px"><i class="fa-solid fa-arrow-left"></i> Back</button>
+    <header class="bk-heading">
+        <span class="bk-eyebrow">COMPLETE YOUR RESERVATION</span>
+        <h1>Who's checking in?</h1>
+        <p>Review your stay below, then add each guest's details exactly as they appear on their identification.</p>
+    </header>
+    <div id="bookingOverview"></div>
+    <div class="panel bk-passenger-panel">
+        <div class="bk-card-head" style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #f1f5f9;padding-bottom:16px;margin-bottom:18px;">
+            <div>
+                <h2 style="font-size:20px;margin:0;color:#0f172a;"><i class="fa-solid fa-users me-2 text-amber-500"></i> Guest details</h2>
+                <p style="margin:4px 0 0;font-size:13px;color:#64748b;">Choose one adult lead guest per room. Their email and mobile number are required.</p>
+            </div>
+            <span class="bk-tag">Room-wise travellers</span>
+        </div>
+        <div id="travellers"></div>
+        <div class="bk-book-action" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;padding:20px 0 0;border-top:1.5px solid #f1f5f9;margin-top:20px;">
+            <p style="margin:0;flex:1;font-size:12.5px;color:#64748b;">Please check guest names, contact details and the cancellation policy before submitting your booking.</p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                <button id="holdButton" class="btn-hold-luxury" type="button">
+                    <i class="fa-solid fa-clock-rotate-left"></i> <span>Hold Booking (Tech House)</span>
+                </button>
+                <button id="bookButton" class="btn-gold-luxury" type="button">
+                    <i class="fa-solid fa-circle-check"></i> <span>Confirm &amp; Generate Voucher</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="confirmationStep" class="hide">
+    <div class="panel status" role="status" aria-live="polite">
+        <h2 id="bookingHeading">Booking submitted &mdash; checking confirmation</h2>
+        <p id="bookingText">Please wait for supplier confirmation. Do not submit another booking.</p>
+        <div class="confirmation-actions">
+            <button id="refreshBooking" type="button" class="btn-gold-luxury">Refresh booking status</button>
+            <button id="viewBookingDetails" class="secondary" type="button">View booking details</button>
+            <button id="voucherButton" class="hide btn-gold-luxury" type="button">Download / print voucher</button>
+        </div>
+    </div>
+    <div id="bookingDetailPanel" class="panel" tabindex="-1" aria-label="Booking details">
+        <h2>Booking details</h2>
+        <div id="bookingDetails"></div>
+    </div>
+</section>
+
+<dialog id="bookingSuccess" class="booking-success" aria-labelledby="successTitle" aria-describedby="successDescription">
+    <div id="successConfetti" class="success-confetti" aria-hidden="true"></div>
+    <div class="success-content">
+        <div class="success-check" aria-hidden="true">&#10003;</div>
+        <span class="bk-eyebrow">RESERVATION CONFIRMED</span>
+        <h2 id="successTitle">Your stay is booked!</h2>
+        <p id="successDescription">Your hotel booking is confirmed. Save your reference below and get ready for your stay.</p>
+        <dl class="success-references">
+            <div><dt>Booking reference</dt><dd id="successReference"></dd></div>
+            <div><dt>Confirmation number</dt><dd id="successConfirmation"></dd></div>
+        </dl>
+        <p class="success-note">You can view your booking details and access your voucher from the confirmation page.</p>
+        <button id="successDone" type="button" class="btn-gold-luxury" autofocus>View my booking</button>
+    </div>
+</dialog>
+
+<!-- Luxury Hotel Loader Overlay (Matching B2C Flight) -->
+<div class="loading-overlay" id="loadingOverlay" role="status" aria-live="polite">
+    <div class="b2b-loader-card">
+        <div class="b2b-loader-orbit" aria-hidden="true"><span><i class="fa-solid fa-hotel"></i></span></div>
+        <strong id="loadingText">Processing your reservation...</strong>
+        <p class="b2b-loader-subtitle" id="loadingSubText">Please wait while we secure your room and verified rates</p>
+        <div class="b2b-loader-track" aria-hidden="true"><span></span></div>
+    </div>
+</div>
+
+</main>
+
+<script src="@Url.Content("~/Content/app/js/hotelExplorer.js")?v=@cacheVer"></script>
+<script src="@Url.Content("~/Content/app/js/hotelRatePresentation.js")?v=@cacheVer"></script>
+<script src="@Url.Content("~/Content/app/js/hotelBookingOverview.js")?v=@cacheVer"></script>
+<script src="@Url.Content("~/Content/app/js/hotelValidation.js")?v=@cacheVer"></script>
+<script src="@Url.Content("~/Content/app/js/hotelBookingContract.js")?v=@cacheVer"></script>
+<script src="@Url.Content("~/Content/app/js/hotelInvoice.js")?v=@cacheVer"></script>
+<script>
+(function(){
+window.__HOTEL_END_USER_IP__ = document.querySelector('main').dataset.endUserIp;
+const api='@Html.Raw(apiBase)', $=id=>document.getElementById(id), state={rooms:[{adults:2,children:0,childrenAges:[]}],selected:null,prebook:null,booking:null,poll:null};
+const money=(n,c)=>`${c||'INR'} ${Number(n||0).toLocaleString('en-IN')}`;
+
+function showLoading(text, subText) {
+    if ($('loadingText')) $('loadingText').textContent = text || 'Processing your reservation...';
+    if ($('loadingSubText')) $('loadingSubText').textContent = subText || 'Please wait a moment';
+    $('loadingOverlay')?.classList.add('show');
+}
+function hideLoading() {
+    $('loadingOverlay')?.classList.remove('show');
+}
+
+function data(x){return x&& (x.data||x.result||x);}; function list(x){x=data(x);return Array.isArray(x)?x:(x.hotels||x.items||x.results||x.data?.hotels||[]);}
+function message(text,bad){$('message').innerHTML=text?`<div class="${bad?'error':'notice'}">${HotelExplorer.escape(text)}</div>`:'';}
+async function request(path,options,pdf=false){
+ if(path==='hotels/prebook'||path==='hotels/book'){const stay=state.search||{checkIn:$('checkIn').value,checkOut:$('checkOut').value};HotelValidation.stayDates(stay.checkIn,stay.checkOut);}
+ if((path==='hotels/book'||path==='hotels/prebook')&&options?.body)state.evidenceRequest=HotelBookingContract.redact(JSON.parse(options.body));
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),120000);
+ try {
+  const response=await fetch(api.replace(/\/$/,'/')+path.replace(/^\//,''),Object.assign({headers:{'Content-Type':'application/json'}},options||{},{signal:controller.signal}));
+  if(pdf)return {ok:response.ok,status:response.status,headers:response.headers,blob:await response.blob()};
+  const body=await response.json().catch(()=>({}));
+  if(path==='hotels/book'||path==='hotels/prebook')state.evidenceResponse=HotelBookingContract.redact(body);
+  if(!response.ok||body.success===false){const error=new Error(HotelBookingContract.errorText(body));error.data=body;error.httpStatus=response.status;throw error;}
+  const result=data(body);if(result&&typeof result==='object')Object.defineProperty(result,'__httpStatus',{value:response.status});return result;
+ } finally {clearTimeout(timer);}
+}
+function extractHotelApiError(error){const data = error?.response?.data ?? error?.data ?? error; if (data?.errors && typeof data.errors === 'object') { const messages = Object.values(data.errors).flatMap(value => Array.isArray(value) ? value : [value]).filter(Boolean); if (messages.length) return messages.join('\n'); } return (data?.detail || data?.message || data?.Message || data?.title || error?.message || 'Unable to complete the hotel booking.');}
+function show(step,title){['searchStep','resultsStep','prebookStep','travellerStep','confirmationStep'].forEach(x=>$(x).classList.toggle('hide',x!==step));$('steps').textContent=title;const stages=['searchStep','resultsStep','prebookStep','travellerStep','confirmationStep'];document.querySelectorAll('.bk-progress [data-stage]').forEach((item,i)=>{item.classList.toggle('current',item.dataset.stage===step);item.classList.toggle('complete',i<stages.indexOf(step));if(item.dataset.stage===step)item.setAttribute('aria-current','step');else item.removeAttribute('aria-current');});message('');window.scrollTo(0,0);}
+function renderRooms(){ $('rooms').innerHTML=state.rooms.map((r,i)=>`<div class="room"><b>Room ${i+1}</b><div class="grid"><div><label>Adults</label><input type="number" min="1" max="8" data-r="${i}" data-k="adults" value="${r.adults}"/></div><div><label>Children</label><input type="number" min="0" max="4" data-r="${i}" data-k="children" value="${r.children}"/></div>${r.children?`<div style="grid-column:span 2"><label>Child ages (comma-separated)</label><input data-r="${i}" data-k="ages" value="${r.childrenAges.join(',')}" placeholder="e.g. 4, 8"/></div>`:''}</div>${state.rooms.length>1?`<button class="danger removeRoom" data-r="${i}">Remove room</button>`:''}</div>`).join(''); }
+function searchPayload(){const city=$('city');if(!city.dataset.id)throw new Error('Select a city from the suggestions.');HotelValidation.nationality($('nationality').value.trim().toUpperCase(),state.destinationCountry);const ci=$('checkIn').value,co=$('checkOut').value;HotelValidation.stayDates(ci,co); const rooms=HotelValidation.occupancy(state.rooms);return {cityId:city.dataset.id,checkIn:ci,checkOut:co,guestNationality:$('nationality').value.trim().toUpperCase(),noOfRooms:rooms.length,rooms:rooms,minBudget:num('minBudget'),maxBudget:num('maxBudget'),minStarRating:num('star'),maxStarRating:null,sortBy:$('sort').value,page:1,pageSize:100};}
+function num(id){const v=$(id).value;return v===''?null:Number(v)}
+function hotelField(h,...keys){for(const k of keys)if(h&&h[k]!=null)return h[k];return ''}
+
+function imageSrc(value){if(!value)return '';if(typeof value==='object')value=value.url||value.imageUrl||value.base64||value.data||'';return String(value).startsWith('data:')||String(value).startsWith('http')?value:'data:image/jpeg;base64,'+value;}
+function hotelImages(h){const raw=h.images||h.hotelImages||h.imageUrls||[hotelField(h,'image','imageUrl','thumbnail')];return (Array.isArray(raw)?raw:[raw]).map(imageSrc).filter(Boolean);}
+function renderResults(response){const hotels=list(response),noResult=response.message||response.data?.message||'No hotels found for these filters.';$('results').innerHTML=hotels.length?hotels.map((h,i)=>{const rooms=h.rooms||h.roomOptions||h.availableRooms||[];const fare=hotelField(h,'minimumPrice','minPrice','sellingPrice','totalFare'),cur=hotelField(h,'currency','Currency')||'INR',images=hotelImages(h),cover=images[0]||'https://placehold.co/360x240?text=Hotel';return `<article class="card hotel"><img class="hotel-image" data-src="${cover}" src="${cover}" alt="Hotel image"/><div style="flex:1"><h3>${hotelField(h,'hotelName','name')}</h3><p>Rating: ${hotelField(h,'rating','starRating','hotelRating')||'-'} &middot; </p>${images.length?`<div class="gallery">${images.map(src=>`<img class="hotel-image" data-src="${src}" src="${src}" alt="View hotel image"/>`).join('')}</div>`:''}<p class="price">From ${money(fare,cur)}</p><p>${rooms.length||hotelField(h,'availableRoomsCount','availableRooms')||0} room(s) available</p>${rooms.map((r,j)=>`<div class="room"><b>${hotelField(r,'roomName','name','roomType')||'Room option'}</b> - ${money(hotelField(r,'sellingPrice','totalFare','price'),hotelField(r,'currency','Currency')||cur)} <button class="choose btn-gold-luxury" data-h="${i}" data-r="${j}">Select room</button></div>`).join('')||'<p class="error">No selectable room returned for this hotel.</p>'}</div></article>`}).join(''):`<div class="panel error">${noResult}</div>`;state.hotels=hotels;show('resultsStep','2. Select a room');}
+function choose(h,r){
+    const hotel=state.hotels[h],room=(hotel.rooms||hotel.roomOptions||hotel.availableRooms||[])[r];
+    const code=hotelField(room,'bookingCode','BookingCode');
+    let price=Number(hotelField(room,'sellingPrice','totalFare','price','SellingPrice','TotalFare'));
+    let currency=hotelField(room,'currency','Currency')||hotelField(hotel,'currency','Currency')||'INR';
+    if(!code||price===''||price==null||!Number.isFinite(Number(price))){message('Selected room is missing BookingCode or SellingPrice from the API response.',true);return;}
+    state.pendingTerms=null;state.forceReview=false;$('acceptChange').checked=false;
+    state.selected={hotel,room,bookingCode:code,expectedSellingPrice:price,expectedCurrency:currency};
+    sessionStorage.setItem('hotelSelection',JSON.stringify(state.selected));
+    $('prebookSummary').innerHTML=`<h3 style="font-size:20px;color:#0f172a;margin:0 0 8px;">${hotelField(hotel,'hotelName','name')}</h3><p style="color:#475569;margin:0 0 12px;">${hotelField(room,'roomName','name','roomType')}</p><p class="price" style="font-size:26px;color:#0f172a;font-weight:800;">${money(price,currency)}</p>`;
+    $('priceChange').classList.add('hide');
+    show('prebookStep','3. Verify final price');
+}
+function guestCount(){return state.rooms.flatMap((r,ri)=>Array.from({length:r.adults+r.children},(_,i)=>({room:ri+1,type:i<r.adults?'Adult':'Child',age:i<r.adults?'':r.childrenAges[i-r.adults]})));}
+
+function renderTravellers(requirements) {
+    const needPassport = HotelValidation.rules(requirements).passport;
+    const guests = guestCount();
+    $('travellers').innerHTML = guests.map((g, i) => {
+        const adult = g.type === 'Adult', lead = adult && (i === 0 || guests[i - 1].room !== g.room);
+        return `<div class="panel guest" data-i="${i}">
+            <h3 style="font-size:16px;color:#0f172a;margin-top:0;"><i class="fa-solid fa-user me-2 text-amber-500"></i> Room ${g.room} - ${g.type} ${adult ? '' : '(age ' + g.age + ')'}</h3>
+            <div class="guest-grid">
+                <div><label>Title *</label><select class="title"><option>Mr</option><option>Ms</option><option>Mrs</option><option>Master</option><option>Miss</option></select></div>
+                <div><label>First name *</label><input class="first" required/></div>
+                <div><label>Middle name</label><input class="middle"/></div>
+                <div><label>Last name *</label><input class="last" required/></div>
+                <div><label>Age *</label><input class="age" type="number" min="${adult ? 18 : 0}" max="${adult ? 120 : 17}" value="${adult ? 30 : g.age}" required ${adult ? '' : 'readonly'}/></div>
+            </div>
+            <label style="display:inline-flex;align-items:center;gap:8px;margin-top:12px;cursor:pointer;"><input type="radio" name="lead-${g.room}" class="lead" style="width:auto" ${lead ? 'checked' : ''} ${adult ? '' : 'disabled'}/> Lead passenger for this room</label>
+            ${adult ? `<div class="grid" style="margin-top:12px;"><div><label>Email (required for lead)</label><input class="email" type="email" maxlength="100"/></div><div><label>Mobile number (required for lead)</label><input class="phone" type="tel" maxlength="20"/></div></div>` : ''}
+            ${needPassport ? `<div class="grid" style="margin-top:12px;"><div><label>Passport number *</label><input class="passportNo" required/></div><div><label>Issue date *</label><input class="passportIssue" type="date" required/></div><div><label>Expiry date *</label><input class="passportExp" type="date" required/></div></div>` : ''}
+        </div>`;
+    }).join('');
+    state.validation = HotelValidation.render(requirements, $('travellers'));
+}
+
+function travellerPayload() {
+    const panels = Array.from($('travellers').querySelectorAll('.guest'));
+    const guests = guestCount();
+    return panels.map((panel, index) => {
+        const guest = guests[index];
+        const val = cls => panel.querySelector('.' + cls)?.value.trim() || '';
+        const item = {
+            roomNo: guest.room,
+            title: val('title') || 'Mr',
+            firstName: val('first'),
+            middleName: val('middle'),
+            lastName: val('last'),
+            phoneno: val('phone'),
+            email: val('email'),
+            paxType: guest.type === 'Adult' ? 1 : 2,
+            leadPassenger: Boolean(panel.querySelector('.lead')?.checked),
+            age: Number(val('age') || (guest.type === 'Adult' ? 30 : guest.age))
+        };
+        const pass = val('passportNo');
+        if (pass) {
+            item.passportNo = pass;
+            item.passportIssueDate = val('passportIssue');
+            item.passportExpDate = val('passportExp');
+        }
+        const pan = val('pan');
+        if (pan) item.pan = pan;
+        HotelValidation.gstFields.forEach(f => {
+            const v = val(f);
+            if (v) item[f.replace(/^GST/, 'gst')] = v;
+        });
+        return item;
+    });
+}
+
+function renderBookingDetails() {
+    const escape = HotelExplorer.escape, booking = state.booking || {}, requested = state.bookingSummary || {};
+    const field = (label, value) => '<div><small>' + escape(label) + '</small><strong>' + escape(value == null || value === '' ? 'Awaiting booking details' : value) + '</strong></div>';
+    const hotel = booking.hotel || {}, ref = hotelField(booking, 'bookingReference', 'bookingRefNo', 'reference');
+    let html = '<div class="booking-detail-grid">' + field('Booking reference', ref) + field('Booking ID', hotelField(booking, 'bookingId', 'id')) + field('Confirmation number', hotelField(booking, 'confirmationNo', 'confirmationNumber')) + field('Trace ID', booking.traceId) + field('Invoice number', booking.invoiceNumber) + field('Hotel', booking.hotelName || hotel.hotelName) + field('Check-in', booking.checkIn || booking.checkInDate) + field('Check-out', booking.checkOut || booking.checkOutDate);
+    const amount = booking.totalFare;
+    html += field('Total Fare (Gross/Published)', amount == null ? null : String(amount) + (booking.currency ? ' ' + booking.currency : ' (currency not returned)')) + field('Address', booking.hotelAddress || booking.address || hotel.address) + field('Voucher status', booking.voucherStatus) + '</div>';
+    const rooms = Array.isArray(booking.rooms) ? booking.rooms : booking.hotelRoomsDetails;
+    if (Array.isArray(rooms) && rooms.length) {
+        html += '<h3 style="margin-top:20px;">Booked rooms &amp; guests</h3>' + rooms.map((room, index) => {
+            const guests = room.hotelPassenger || room.passengers || [];
+            return '<div class="booking-detail-room"><strong>Room ' + (index + 1) + ' - ' + escape(room.roomName || room.name || 'Room name not returned') + '</strong><p>' + escape(room.mealPlan || room.inclusion || 'Meal plan not returned') + '</p>' + (Array.isArray(guests) ? guests.map(p => '<p>' + escape([p.title, p.firstName, p.middleName, p.lastName].filter(Boolean).join(' ') || 'Guest name not returned') + ' - ' + escape(p.paxType === 2 ? 'Child' : p.paxType === 1 ? 'Adult' : p.paxType || 'Guest') + (p.age == null ? '' : ' - Age ' + escape(p.age)) + (p.leadPassenger ? ' - Lead guest' : '') + '</p>').join('') : '') + '</div>';
+        }).join('');
+    }
+    for(const room of (booking.rooms || booking.hotelRoomsDetails || [])){const lines=HotelExplorer.cancellationSchedule(room.cancelPolicies || room.CancelPolicies,booking.currency);if(lines.length)html+='<h3>Cancellation schedule (UTC)</h3><ul>'+lines.map(line=>'<li>'+escape(line)+'</li>').join('')+'</ul>';}
+    if(booking.lastCancellationDate)html+=field('Supplier cancellation deadline',HotelExplorer.utcText(booking.lastCancellationDate));
+    if(booking.lastVoucherDate)html+=field('Voucher deadline',HotelExplorer.utcText(booking.lastVoucherDate));
+    if (booking.cancellationPolicy) html += '<h3 style="margin-top:20px;">Cancellation policy</h3><p>' + escape(booking.cancellationPolicy) + '</p>';
+    if (requested.rooms) {
+        html += '<h3 style="margin-top:20px;">Your submitted stay</h3><p class="booking-detail-note">These are your submitted details. The booking details above reflect the supplier response.</p><div class="booking-detail-grid">' + field('Requested hotel', requested.hotelName) + field('Requested check-in', requested.checkIn) + field('Requested check-out', requested.checkOut) + '</div>';
+        html += requested.rooms.map((room, i) => '<div class="booking-detail-room"><strong>Room ' + (i + 1) + ' - ' + room.adults + ' adult(s), ' + room.children + ' child(ren)</strong>' + requested.guests.filter(g => g.roomNo === i + 1).map(g => '<p>' + escape(g.name) + (g.child ? ' - Child, age ' + g.age : ' - Adult') + (g.lead ? ' - Lead guest' : '') + '</p>').join('') + '</div>').join('');
+    }
+    $('bookingDetails').innerHTML = html;
+}
+
+function showBookingSuccess() {
+ if(state.successShown)return;
+ state.successShown=true;
+ const dialog=$('bookingSuccess');
+ $('successReference').textContent=hotelField(state.booking,'bookingRefNo','bookingReference','bookingId')||'Available in booking details';
+ $('successConfirmation').textContent=hotelField(state.booking,'confirmationNo','confirmationNumber')||'Available in booking details';
+ const close=()=>dialog.close();
+ $('successDone').onclick=close;
+ dialog.onclose=()=>{$('successConfetti').replaceChildren();$('bookingDetailPanel').focus();};
+ dialog.showModal();
+ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const colors=['#ffd166','#ffb938','#f5cf76','#ffe6a3'];
+  for(let i=0;i<48;i++){const piece=document.createElement('i');piece.style.cssText=`--x:${Math.random()*100}%;--delay:${Math.random()*1.4}s;--duration:${2.6+Math.random()*1.2}s;--size:${9+Math.random()*13}px;--drift:${(Math.random()-.5)*130}px;--spin:${(Math.random()-.5)*540}deg;--star-color:${colors[i%colors.length]}`;$('successConfetti').appendChild(piece);}
+  setTimeout(()=>$('successConfetti').replaceChildren(),5500);
+ }
+}
+
+async function checkStatus() {
+ if(state.statusLoading)return;
+ if(state.poll)clearTimeout(state.poll);
+ state.statusLoading=true;$('refreshBooking').disabled=true;
+ showLoading('Checking confirmation status...', 'Contacting hotel supplier for final confirmation update');
+ try {
+  const query=HotelBookingContract.lookup(state.booking,window.__HOTEL_END_USER_IP__,state.leadGuest);
+  const d=await request('hotels/booking-detail',{method:'POST',body:JSON.stringify(query)});
+  const detailError=HotelBookingContract.detailError(d);
+  if(detailError)throw new Error(detailError);
+  state.booking=Object.assign({},state.booking,d);renderBookingDetails();
+  const status=String(HotelBookingContract.get(d,'hotelBookingStatus','HotelBookingStatus','bookingStatus','status')||'Pending');
+  $('voucherButton').classList.add('hide');
+  $('bookingText').textContent='Booking reference: '+(hotelField(state.booking,'bookingRefNo','bookingReference','bookingId')||'Not returned')+' &bull; Status: '+status;
+  if(HotelBookingContract.successful(d,d.__httpStatus)){const held=HotelBookingContract.unvouchered(d);$('bookingHeading').textContent=held?'Booking confirmed (on hold)':'Booking confirmed';$('voucherButton').textContent=held?'Generate voucher':'Download / print voucher';$('voucherButton').classList.remove('hide');if(!held)showBookingSuccess();return;}
+  if(/^(failed|bookfailed|cancelled|canceled|rejected)$/i.test(status)){$('bookingHeading').textContent='Booking '+status;return;}
+  $('bookingHeading').textContent='Confirmation still pending';
+ }catch(error){
+  const confirmed=HotelBookingContract.successful(state.booking);
+  $('bookingHeading').textContent=confirmed?'Booking confirmed':'Booking status fetch failed';
+  $('bookingText').textContent='Booking status could not be fetched. '+(confirmed?'Your booking remains confirmed. ':'')+'Please refresh the status later. Do not submit another booking; keep your booking reference for support.';
+  if(confirmed||error.code==='NO_BOOKING_IDENTIFIER')return;
+ }
+ finally{state.statusLoading=false;$('refreshBooking').disabled=false;hideLoading();}
+ state.statusChecks=(state.statusChecks||0)+1;
+ if(state.statusChecks>=10)return;
+ state.poll=setTimeout(checkStatus,120000);
+}
+
+function toTboPassenger(passenger){const item={paxId:0,title:passenger.title,firstName:passenger.firstName,middleName:passenger.middleName,lastName:passenger.lastName,phoneno:passenger.phoneno,email:passenger.email,paxType:passenger.paxType,leadPassenger:passenger.leadPassenger,age:passenger.age};if(passenger.passportNo){item.passportNo=passenger.passportNo;item.passportIssueDate=`${passenger.passportIssueDate}T00:00:00`;item.passportExpDate=`${passenger.passportExpDate}T00:00:00`;}if(passenger.pan)item.pan=passenger.pan;HotelValidation.gstFields.forEach(f=>{const key=f.replace(/^GST/,'gst');if(passenger[key])item[key]=passenger[key];});return item;}
+
+async function book(isVoucher = true) {
+ const isVoucherMode = typeof isVoucher === 'boolean' ? isVoucher : (isVoucher === 'true' ? true : (isVoucher === 'false' ? false : true));
+ const b = isVoucherMode ? $('bookButton') : $('holdButton');
+ if(state.bookInFlight||state.bookLocked)return;
+ state.bookInFlight=true;
+ if($('bookButton')) $('bookButton').disabled=true;
+ if($('holdButton')) $('holdButton').disabled=true;
+ showLoading(isVoucherMode ? 'Confirming hotel booking...' : 'Holding hotel booking...', isVoucherMode ? 'Securing reservation and generating confirmed voucher' : 'Securing room on hold before cancellation deadline');
+ let dispatched=false,attemptKey='';
+ try {
+  if(!state.prebook||!state.verifiedOffer)throw Error('Complete a fresh PreBook before booking.');
+  const verified=state.verifiedOffer;
+  if(verified.expiresAt&&new Date(verified.expiresAt)<=new Date())throw Error('This offer has expired. Verify the price again.');
+  if(verified.bookingCode!==state.selected.bookingCode)throw Error('Selected offer changed. Verify the price again.');
+  const passengers=travellerPayload(),groups=HotelValidation.roomPassengers(passengers,state.rooms);
+  passengers.forEach(p=>{HotelBookingContract.passport(p,state.validation.passport);if(p.email&&!HotelBookingContract.plainEmail(p.email))throw Error('Enter a plain email address, without markdown or mailto links.');});
+  const fields=HotelValidation.bookingFields(passengers,state.validation,$('travellers'));
+  HotelValidation.nationality($('nationality').value.trim().toUpperCase(),state.destinationCountry||hotelField(state.selected.hotel,'countryCode','CountryCode'));
+  const payload={endUserIp:HotelBookingContract.ipv4(window.__HOTEL_END_USER_IP__),bookingCode:verified.bookingCode,guestNationality:$('nationality').value.trim().toUpperCase(),isVoucherBooking:Boolean(isVoucherMode),netAmount:verified.netAmount,hotelRoomsDetails:groups.map(guests=>({hotelPassenger:guests.map(toTboPassenger)})),isPackageFare:fields.isPackageFare,isCorporate:fields.isCorporate,isPackageDetailsMandatory:fields.isPackageDetailsMandatory===true};
+  if(fields.arrivalTransport)payload.arrivalTransport=fields.arrivalTransport;
+  if(fields.departureTransport)payload.departureTransport=fields.departureTransport;
+  state.leadGuest=passengers.find(g=>g.leadPassenger);
+  attemptKey='hotelBookingAttempt:'+verified.bookingCode;
+  if(sessionStorage.getItem(attemptKey)){state.bookLocked=true;throw Error('This offer already has a booking attempt. Check booking details before making another booking.');}
+  const stay=state.search||{checkIn:$('checkIn').value,checkOut:$('checkOut').value};
+  state.bookingSummary={hotelName:hotelField(state.selected.hotel,'hotelName','name'),checkIn:stay.checkIn,checkOut:stay.checkOut,rooms:state.rooms,guests:passengers.map(g=>({roomNo:g.roomNo,name:[g.title,g.firstName,g.middleName,g.lastName].filter(Boolean).join(' '),child:g.paxType===2,age:g.age,lead:g.leadPassenger}))};
+  state.evidenceRequest=HotelBookingContract.redact(payload);
+  state.booking={};
+  sessionStorage.setItem(attemptKey,JSON.stringify(state.booking));
+  state.bookLocked=true;dispatched=true;
+  const result=await request('hotels/book',{method:'POST',body:JSON.stringify(payload)});
+  if(HotelBookingContract.changed(result)){const error=new Error('Price or cancellation policy changed.');error.httpStatus=409;error.data=result;throw error;}
+  state.booking=result;state.statusChecks=0;
+  const identifiers=HotelBookingContract.identifiers(result);
+  sessionStorage.setItem(attemptKey,JSON.stringify(identifiers));sessionStorage.setItem('hotelBooking',JSON.stringify(identifiers));
+  show('confirmationStep','5. Booking confirmation');renderBookingDetails();
+  if(HotelBookingContract.successful(result,result.__httpStatus)){
+   state.prebook=null;state.verifiedOffer=null;state.pendingTerms=null;
+   const isHeld = !isVoucherMode || HotelBookingContract.unvouchered(result);
+   if(isHeld) {
+       $('bookingHeading').textContent='Booking Confirmed On Hold';
+       $('bookingText').textContent='Your booking is confirmed ON HOLD. Reference: '+(result.bookingRefNo||result.bookingId)+'. You must generate voucher before the voucher deadline.';
+       $('voucherButton').textContent='Generate Voucher Now (Confirm)';
+       $('voucherButton').classList.remove('hide');
+   } else {
+       $('bookingHeading').textContent='Booking confirmed';
+       $('bookingText').textContent='Your booking is confirmed. Reference: '+(result.bookingRefNo||result.bookingId);
+       $('voucherButton').textContent='Download / print voucher';
+       $('voucherButton').classList.remove('hide');
+       showBookingSuccess();
+   }
+   return;
+  }
+  if(HotelBookingContract.unvouchered(result)){$('bookingHeading').textContent='Booking confirmed (on hold)';$('voucherButton').classList.remove('hide');return;}
+  $('bookingHeading').textContent='Booking confirmation pending';
+  checkStatus();
+ }catch(error){
+  if(dispatched&&attemptKey){sessionStorage.setItem(attemptKey,JSON.stringify({bookingRefNo:error.bookingRefNo||'pending'}));}
+  message(extractHotelApiError(error),true);
+  if(error.httpStatus===409)reviewChangedTerms(error.data);
+ }finally{state.bookInFlight=false;if($('bookButton')) $('bookButton').disabled=false;if($('holdButton')) $('holdButton').disabled=false;hideLoading();}
+}
+
+function reviewChangedTerms(response){
+ state.prebook=null;state.verifiedOffer=null;state.forceReview=true;
+ state.pendingTerms='changed';$('acceptChange').checked=false;
+ const amount=HotelBookingContract.get(response,'newNetAmount','NewNetAmount','netAmount','NetAmount');
+ const currency=HotelBookingContract.get(response,'currency','Currency')||state.selected?.expectedCurrency;
+ $('prebookSummary').textContent=typeof amount==='number'?'Updated total: '+money(amount,currency):'The supplier changed the booking terms.';
+ $('policy').textContent=HotelBookingContract.errorText(response);
+ $('priceChange').classList.remove('hide');
+ show('prebookStep','3. Review updated terms');message('Accept the updated terms, then run a fresh price verification before booking.',true);
+}
+
+function setDates() {
+    const localDate = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    $('checkIn').min = localDate(today); $('checkOut').min = localDate(today);
+    $('checkIn').onchange = () => {
+        const date = new Date($('checkIn').value + 'T00:00:00');
+        if (!Number.isFinite(date.getTime())) return;
+        date.setDate(date.getDate() + 1); const minimum = localDate(date);
+        $('checkOut').min = minimum;
+        if (!$('checkOut').value || $('checkOut').value < minimum) $('checkOut').value = minimum;
+    };
+}
+
+function prebookFare(result, fallback){const options=[result?.updatedSellingPrice,result?.sellingPrice,result?.totalFare,result?.price,result?.booking?.sellingPrice,result?.booking?.totalFare,result?.prebook?.sellingPrice,result?.prebook?.totalFare,result?.data?.sellingPrice,result?.data?.totalFare];const value=options.map(Number).find(x=>Number.isFinite(x)&&x>0);return value||fallback;}
+
+async function prebook() {
+    const b = $('prebookButton'); b.disabled = true;
+    const bookBtn = $('bookButton'); if (bookBtn) bookBtn.disabled = true;
+    showLoading('Verifying room rate & policies...', 'Checking live supplier availability and cancellation deadlines');
+    try {
+        if (state.pendingTerms && !$('acceptChange').checked) throw Error('Accept the updated price and cancellation policy before continuing.');
+        const selected = state.selected;
+        if (!selected || !selected.bookingCode) throw Error('No room selected. Please search again.');
+
+        const prebookPayload = { bookingCode: selected.bookingCode };
+        if (selected.expectedSellingPrice != null && selected.expectedCurrency != null) {
+            prebookPayload.expectedSellingPrice = Number(selected.expectedSellingPrice);
+            prebookPayload.expectedCurrency = String(selected.expectedCurrency);
+        }
+
+        let p;
+        try {
+            p = await request('hotels/prebook', { method: 'POST', body: JSON.stringify(prebookPayload) });
+        } catch (err) {
+            const errCode = String(err.code || err.errorCode || err.title || '').toUpperCase();
+            const errDetail = String(err.detail || err.message || err.error || '');
+
+            if (errCode.includes('HOTEL_SUPPLIER_INSUFFICIENT_BALANCE') || /insufficient\s+balance/i.test(errDetail) || /insufficient\s+balance/i.test(errCode)) {
+                throw new Error('Booking temporarily unavailable; please contact support');
+            }
+            throw err;
+        }
+
+        const responseMsg = String(p?.message || p?.detail || p?.error || '');
+        if (responseMsg.includes('HOTEL_SUPPLIER_INSUFFICIENT_BALANCE') || /insufficient\s+balance/i.test(responseMsg)) {
+            throw new Error('Booking temporarily unavailable; please contact support');
+        }
+
+        state.verifiedOffer = HotelBookingContract.snapshot(p, selected.bookingCode, state.rooms.length);
+        state.prebook = p;
+        const changed = p.priceChanged === true || p.cancellationPolicyChanged === true || p.isPriceChanged === true || p.isCancellationPolicyChanged === true || state.forceReview;
+        if (changed) {
+            const verifiedRate = HotelRatePresentation.rateDetails(p, selected);
+            const revised = verifiedRate.totalFare;
+            const currency = p.currency || p.Currency || p.booking?.currency || selected.expectedCurrency;
+            const policy = HotelExplorer.cancellationSchedule(verifiedRate.policies,verifiedRate.currency).join('\n') || 'Cancellation schedule not supplied; review the rate conditions.';
+            const signature = JSON.stringify([revised, state.verifiedOffer.netAmount, currency, policy]);
+            const accepted = state.pendingTerms === signature && $('acceptChange').checked;
+            selected.expectedSellingPrice = revised; selected.expectedCurrency = currency;
+            state.pendingTerms = signature;
+            $('prebookSummary').innerHTML = `<h3>${hotelField(selected.hotel, 'hotelName', 'name')}</h3><p>${hotelField(selected.room, 'roomName', 'name', 'roomType')}</p><p class="price">${money(revised, currency)}</p>`;
+            $('policy').innerHTML = `<p>${HotelExplorer.escape(policy)}</p>`;
+            $('priceChange').classList.remove('hide');
+            show('prebookStep', '3. Price updated &mdash; review terms');
+            if (!accepted) {
+                message('The price or cancellation policy was updated by the supplier. Accept the terms before continuing.', true);
+                return;
+            }
+        }
+        renderTravellers(p);
+        renderHotelBookingOverview(selected, p, state.search || { rooms: state.rooms }, $('bookingOverview'));
+        const holdRate=HotelRatePresentation.rateDetails(p,selected);
+        const holdDates=[holdRate.voucherDeadline,holdRate.cancellationDeadline].map(HotelRatePresentation.utcDate);
+        $('holdButton').disabled=holdDates.some(d=>!d||d.getTime()<=Date.now());
+        $('holdButton').title=$('holdButton').disabled?'Hold requires future supplier voucher and cancellation deadlines.':'';
+        show('travellerStep', '4. Guest details');
+    } catch (e) {
+        message(e.message, true);
+    } finally {
+        b.disabled = false;
+        if (bookBtn) bookBtn.disabled = false;
+        hideLoading();
+    }
+}
+
+async function resumeSelectedOffer() {
+    try {
+        const stored = sessionStorage.getItem('hotelSelection') || localStorage.getItem('hotelSelection');
+        if (!stored) return;
+        const selected = JSON.parse(stored);
+        if (!selected || !selected.bookingCode) return;
+        state.selected = selected;
+        const savedSearch = sessionStorage.getItem('hotelSearchParams') || localStorage.getItem('hotelSearchParams') || localStorage.getItem('searchParams');
+        const saved = savedSearch ? JSON.parse(savedSearch) : null;
+        if (saved && Array.isArray(saved.rooms) && saved.rooms.length) {
+            state.rooms = HotelValidation.occupancy(saved.rooms);
+            state.search = saved;
+            if (saved.checkIn) $('checkIn').value = saved.checkIn;
+            if (saved.checkOut) $('checkOut').value = saved.checkOut;
+        } else {
+            const today = new Date();
+            const tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
+            const nextDay = new Date(today); nextDay.setDate(nextDay.getDate() + 2);
+            const toStr = d => d.toISOString().split('T')[0];
+            $('checkIn').value = toStr(tomorrow);
+            $('checkOut').value = toStr(nextDay);
+        }
+        renderRooms();
+        if (saved && saved.guestNationality) $('nationality').value = saved.guestNationality;
+        $('prebookSummary').innerHTML = `<h3 style="font-size:20px;color:#0f172a;margin:0 0 8px;">${hotelField(selected.hotel, 'hotelName', 'name')}</h3><p style="color:#475569;margin:0 0 12px;">${hotelField(selected.room, 'roomName', 'name', 'roomType')}</p><p class="price" style="font-size:26px;color:#0f172a;font-weight:800;">${money(selected.expectedSellingPrice, selected.expectedCurrency)}</p>`;
+        show('prebookStep', '3. Verify final price');
+        await prebook();
+    } catch (e) {
+        show('searchStep', '1. Search');
+        message(e.message, true);
+    }
+}
+
+$('city').addEventListener('input',()=>{const term=$('city').value.trim();delete $('city').dataset.id;state.destinationCountry=null;clearTimeout(state.cityTimer);if(term.length<2){$('cities').classList.add('hide');return}state.cityTimer=setTimeout(async()=>{try{const r=await request('hotels/searchCityCountry?term='+encodeURIComponent(term)+'&page=1&pageSize=10');const a=list(r);$('cities').innerHTML=a.map((x,i)=>`<button data-i="${i}">${hotelField(x,'cityName','name','text','displayText')} ${hotelField(x,'countryName','country')||''}</button>`).join('');state.cityChoices=a;$('cities').classList.toggle('hide',!a.length)}catch(e){$('cities').classList.add('hide')}},250)});
+$('cities').addEventListener('click',e=>{const i=e.target.dataset.i;if(i==null)return;const x=state.cityChoices[i];state.destinationCountry=hotelField(x,'countryCode','CountryCode');$('city').value=hotelField(x,'cityName','name','text','displayText');$('city').dataset.id=hotelField(x,'cityId','id','value');$('cities').classList.add('hide')});
+$('rooms').addEventListener('input',e=>{const r=state.rooms[e.target.dataset.r],k=e.target.dataset.k;if(!r||!k)return;if(k==='ages')r.childrenAges=e.target.value.split(',').map(x=>x.trim()===''?NaN:Number(x.trim()));else{r[k]=Number(e.target.value);if(k==='children')r.childrenAges=r.childrenAges.slice(0,r.children);}if(k==='children')renderRooms()});$('rooms').addEventListener('click',e=>{if(e.target.classList.contains('removeRoom')){state.rooms.splice(Number(e.target.dataset.r),1);renderRooms()}});$('addRoom').onclick=()=>{state.rooms.push({adults:1,children:0,childrenAges:[]});renderRooms()};
+$('searchButton').onclick=async()=>{const b=$('searchButton');b.disabled=true;showLoading('Searching best hotels...', 'Checking availability and verified rates across suppliers');try{renderResults(await request('hotels/search',{method:'POST',body:JSON.stringify(searchPayload())}))}catch(e){message(e.message,true)}finally{b.disabled=false;hideLoading();}};
+$('results').onclick=e=>{if(e.target.classList.contains('hotel-image')){$('expandedImage').src=e.target.dataset.src;$('imageModal').classList.remove('hide');return;}if(e.target.classList.contains('choose'))choose(Number(e.target.dataset.h),Number(e.target.dataset.r))};
+$('closeImage').onclick=()=>$('imageModal').classList.add('hide');$('imageModal').onclick=e=>{if(e.target===$('imageModal'))$('imageModal').classList.add('hide')};
+document.querySelectorAll('.back').forEach(b=>b.onclick=()=>{if(b.closest('#travellerStep')){if(state.prebook&&!state.forceReview)show('prebookStep','3. Verify final price');else if(state.hotels?.length)show('resultsStep','2. Select a room');else window.location.href='/B2CHotel/Results';}else if(b.closest('#prebookStep')&&state.hotels?.length)show('resultsStep','2. Select a room');else if(b.closest('#prebookStep')&&(state.search||new URLSearchParams(window.location.search).get('continue')==='1'))window.location.href='/B2CHotel/Results';else if(b.closest('#resultsStep'))show('searchStep','1. Search');else window.location.href='/B2CHotel/Results';});
+function onBackToSearch(e){if(state.hotels?.length&&new URLSearchParams(window.location.search).get('continue')!=='1'){if(e)e.preventDefault();show('searchStep','1. Search');}}
+$('topBackToSearch')&&($('topBackToSearch').onclick=onBackToSearch);$('contentBackToSearch')&&($('contentBackToSearch').onclick=onBackToSearch);
+['Request','Response'].forEach(kind=>{const btn=$('download'+kind);if(!btn)return;btn.onclick=()=>{const evidence=state['evidence'+kind];if(!evidence){message('No '+kind.toLowerCase()+' recorded in this visit.',true);return;}const url=URL.createObjectURL(new Blob([JSON.stringify(evidence,null,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='hotel-'+kind.toLowerCase()+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};});
+$('refreshBooking').onclick=()=>{state.statusChecks=0;checkStatus();};
+$('viewBookingDetails').onclick=()=>{$('bookingDetailPanel').focus();$('bookingDetailPanel').scrollIntoView({behavior:'smooth'});};
+$('prebookButton').onclick=prebook;
+$('bookButton')&&($('bookButton').onclick=()=>book(true));
+$('holdButton')&&($('holdButton').onclick=()=>book(false));
+$('voucherButton').onclick=async()=>{
+ const button=$('voucherButton');if(button.disabled)return;
+ if(HotelBookingContract.unvouchered(state.booking)){
+  button.disabled=true;showLoading('Generating supplier voucher...', 'Verifying held booking and supplier deadlines');
+  try{state.booking=await HotelBookingContract.generateVoucher(state.booking,request,window.__HOTEL_END_USER_IP__);sessionStorage.setItem('hotelBooking',JSON.stringify(HotelBookingContract.identifiers(state.booking)));renderBookingDetails();button.textContent='Download / print voucher';$('bookingHeading').textContent='Booking confirmed';showBookingSuccess();}
+  catch(error){message(error.message,true);return;}finally{button.disabled=false;hideLoading();}
+ }
+ showLoading('Preparing hotel document...', 'Fetching verified booking details');
+ await HotelInvoice.download(button,state,request,message,()=>HotelInvoice.bookingForInvoice(state,request,HotelBookingContract,window.__HOTEL_END_USER_IP__));hideLoading();
+};
+setDates();renderRooms();resumeSelectedOffer();
+})();
+</script>

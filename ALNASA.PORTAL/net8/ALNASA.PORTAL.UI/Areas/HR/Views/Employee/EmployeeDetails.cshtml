@@ -1,0 +1,155 @@
+@model ALNASA.PORTAL.BOL.HR.tEmployeeTitleInfo
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.BOL.HR;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    var Model = ViewData.Model;
+    var infoType = ViewBag.InfoType;
+}
+<style type="text/css">
+    .tdRowH {
+        font-size:13px;
+        font-weight:bold;
+        width:auto;
+        text-align:@Common.Left;
+        padding-bottom:3px;
+    }
+    .tdRowT {
+        font-size:13px;
+        font-weight:600;
+        padding-bottom:3px;
+    }
+    .row{
+    margin-left:-15px;
+    }
+</style>
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="col-md-12" style="background-color:#e4e4e6">
+    <div class="row clsempinfo" style="border:2px solid #034ea8;border-radius:5px;background-color:#fff;margin:0px;margin-bottom:8px;padding-top:6px;padding-bottom:6px;">
+        <table cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+                <td style="width:140px">
+                    @if (Model.EmployeeImage == "")
+                    {
+                        <img id="imgEmployeePhoto" src="@Url.Content("~/EmployeePhotos/nophoto.png")" alt="@Model.EmployeeFullName" title="@Model.EmployeeFullName" style="height:134px;cursor:pointer;padding-left:8px;padding-right:8px" onclick="fnPhotoUpload()" />
+                    }
+                    else
+                    {
+                        <img id="imgEmployeePhoto" src="@Url.Content("~/"+Model.EmployeeImage)" alt="@Model.EmployeeFullName" title="@Model.EmployeeFullName" style="height:134px;cursor:pointer;margin-left:8px;margin-right:8px;border-radius:8px" onclick="fnPhotoUpload()" />
+                    }
+                </td>
+                <td style="width:100%">
+                    <div class="dropdown">
+                        <button class="dropdown-toggle" id="dropdownMenu1" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" style="min-width:200px;max-width:400px">
+                            <i class="glyphicon glyphicon-user" aria-hidden="true" style="color:#042955;"></i>&nbsp;&nbsp;<b>@Model.EmployeeFullName</b>&nbsp;&nbsp;
+                            <span class="glyphicon glyphicon-th-list" aria-hidden="true"></span>
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="dropdownMenu1">
+                            <li><a data-ajax="true" data-ajax-begin="OnBegin" href="../HR/Employee/Employee" data-ajax-complete="OnCompleteGrid" data-ajax-failure="OnFailure" data-ajax-method="POST" data-ajax-mode="replace" data-ajax-success="OnSuccessMenu" data-ajax-update="#divPartialContainer"><i class="glyphicon glyphicon-th-list"></i> <span style="font-weight:600;">Employees List</span></a></li>
+                            <li role="separator" class="divider"></li>
+                            <li><a data-ajax="true" data-ajax-begin="OnBegin" href="../Employee/BasicInformation/@Model.EmployeeId" data-ajax-complete="OnCompleteGrid" data-ajax-failure="OnFailure" data-ajax-method="POST" data-ajax-mode="replace" data-ajax-success="OnSuccessMenu" data-ajax-update="#divEmployeeDetails"><i class="glyphicon glyphicon-chevron-right"></i> <span style="font-weight:600;">@Labels_HR.BasicInformaiton</span></a></li>
+                            <li><a data-ajax="true" data-ajax-begin="OnBegin" href="../Employee/AddressInformation/@Model.EmployeeId" data-ajax-complete="OnCompleteGrid" data-ajax-failure="OnFailure" data-ajax-method="POST" data-ajax-mode="replace" data-ajax-success="OnSuccessMenu" data-ajax-update="#divEmployeeDetails"><i class="glyphicon glyphicon-chevron-right"></i> <span style="font-weight:600;">@Labels_HR.AddressInformation</span></a></li>
+                            <li><a data-ajax="true" data-ajax-begin="OnBegin" href="../Employee/EmergencyDetails/@Model.EmployeeId" data-ajax-complete="OnCompleteGrid" data-ajax-failure="OnFailure" data-ajax-method="POST" data-ajax-mode="replace" data-ajax-success="OnSuccessMenu" data-ajax-update="#divEmployeeDetails"><i class="glyphicon glyphicon-chevron-right"></i> <span style="font-weight:600;">@Labels_HR.EmergencyInformation</span></a></li>
+                            <li role="separator" class="divider"></li>
+                            <li><a data-ajax="true" data-ajax-begin="OnBegin" href="../Employee/EmploymentDetails/@Model.EmployeeId" data-ajax-complete="OnCompleteGrid" data-ajax-failure="OnFailure" data-ajax-method="POST" data-ajax-mode="replace" data-ajax-success="OnSuccessMenu" data-ajax-update="#divEmployeeDetails"><i class="glyphicon glyphicon-chevron-right"></i> <span style="font-weight:600;">@Labels_HR.OfficialInformation</span></a></li>
+                            <li><a data-ajax="true" data-ajax-begin="OnBegin" href="../Employee/SalaryDetails/@Model.EmployeeId" data-ajax-complete="OnCompleteGrid" data-ajax-failure="OnFailure" data-ajax-method="POST" data-ajax-mode="replace" data-ajax-success="OnSuccessMenu" data-ajax-update="#divEmployeeDetails"><i class="glyphicon glyphicon-chevron-right"></i> <span style="font-weight:600;">@Labels_HR.SalaryStructure </span></a></li>
+                            <li><a data-ajax="true" data-ajax-begin="OnBegin" href="../Employee/LeaveDetails/@Model.EmployeeId" data-ajax-complete="OnCompleteGrid" data-ajax-failure="OnFailure" data-ajax-method="POST" data-ajax-mode="replace" data-ajax-success="OnSuccessMenu" data-ajax-update="#divEmployeeDetails"><i class="glyphicon glyphicon-chevron-right"></i> <span style="font-weight:600;">@Labels_HR.LeavePolicy </span></a></li>
+                            <li><a data-ajax="true" data-ajax-begin="OnBegin" href="../Employee/BankDetails/@Model.EmployeeId" data-ajax-complete="OnCompleteGrid" data-ajax-failure="OnFailure" data-ajax-method="POST" data-ajax-mode="replace" data-ajax-success="OnSuccessMenu" data-ajax-update="#divEmployeeDetails"><i class="glyphicon glyphicon-chevron-right"></i> <span style="font-weight:600;">@Labels_HR.BankDetails </span></a></li>
+                            <li role="separator" class="divider"></li>
+                            <li><a data-ajax="true" data-ajax-begin="OnBegin" href="../Employee/IqamaDetails/@Model.EmployeeId" data-ajax-complete="OnCompleteGrid" data-ajax-failure="OnFailure" data-ajax-method="POST" data-ajax-mode="replace" data-ajax-success="OnSuccessMenu" data-ajax-update="#divEmployeeDetails"><i class="glyphicon glyphicon-chevron-right"></i> <span style="font-weight:600;"> @Labels_HR.IqamaDetails</span></a></li>
+                            <li><a data-ajax="true" data-ajax-begin="OnBegin" href="../Employee/PassportDetails/@Model.EmployeeId" data-ajax-complete="OnCompleteGrid" data-ajax-failure="OnFailure" data-ajax-method="POST" data-ajax-mode="replace" data-ajax-success="OnSuccessMenu" data-ajax-update="#divEmployeeDetails"><i class="glyphicon glyphicon-chevron-right"></i> <span style="font-weight:600;">@Labels_HR.PassportDetails</span></a></li>
+                            <li><a data-ajax="true" data-ajax-begin="OnBegin" href="../Employee/EmployeeDocuments/@Model.EmployeeId" data-ajax-complete="OnCompleteGrid" data-ajax-failure="OnFailure" data-ajax-method="POST" data-ajax-mode="replace" data-ajax-success="OnSuccessMenu" data-ajax-update="#divEmployeeDetails"><i class="glyphicon glyphicon-chevron-right"></i> <span style="font-weight:600;">@Labels_HR.Documents</span></a></li>
+                        </ul>
+                    </div>
+                    <div style="float:@Common.Right;width:200px;margin-top:-15px;padding-left:15px">
+                        <div class="clearfix">
+                            <div id="divPercentage">
+                            </div>
+                        </div>
+                    </div>
+                    <div style="float:@Common.Left;width:auto">
+                        <table cellpadding="0" cellspacing="0">
+                            <tr>
+                                <td style="font-size:0.3pt;height:4px;">&nbsp;</td>
+                            </tr>
+                            <tr>
+                                <td class="tdRowH"><span class="glyphicon glyphicon-chevron-right" style="color:#042955;"></span>&nbsp;&nbsp;@Labels_HR.EmployeeCode</td>
+                                <td class="tdRowT">&nbsp;:&nbsp; @Model.TitleInfo1</td>
+                            </tr>
+                            <tr>
+                                <td class="tdRowH"><span class="glyphicon glyphicon-chevron-right" style="color:#042955;"></span>&nbsp;&nbsp;Designation</td>
+                                <td class="tdRowT">&nbsp;:&nbsp; @Model.TitleInfo2</td>
+                            </tr>
+                            <tr>
+                                <td class="tdRowH"><span class="glyphicon glyphicon-chevron-right" style="color:#042955;"></span>&nbsp;&nbsp;Department</td>
+                                <td class="tdRowT">&nbsp;:&nbsp; @Model.TitleInfo3</td>
+                            </tr>
+                            <tr>
+                                <td class="tdRowH"><span class="glyphicon glyphicon-chevron-right" style="color:#042955;"></span>&nbsp;&nbsp;ReportingTo</td>
+                                <td class="tdRowT">&nbsp;:&nbsp; @Model.TitleInfo4</td>
+                            </tr>
+                            <tr>
+                                <td class="tdRowH"><span class="glyphicon glyphicon-chevron-right" style="color:#042955;"></span>&nbsp;&nbsp;WorkEmail</td>
+                                <td class="tdRowT">&nbsp;:&nbsp; @Model.TitleInfo5</td>
+                            </tr>
+                        </table>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+    <div id="divEmployeeDetails">
+        @if (infoType == 1)
+        {
+            tEmployees employee = ViewBag.Model;
+            @await Html.PartialAsync("~/Areas/HR/Views/Employee/BasicInformation.cshtml", employee)
+        }
+        else if (infoType == 2)
+        {
+            tEmployeeAddress employeeAddress = ViewBag.Model;
+            @await Html.PartialAsync("~/Areas/HR/Views/Employee/AddressInformation.cshtml", employeeAddress)
+        }
+        else if (infoType == 3)
+        {
+            tEmployeeEmergencyDetails employeeEmergencyDetail = ViewBag.Model;
+            @await Html.PartialAsync("~/Areas/HR/Views/Employee/EmergencyDetails.cshtml", employeeEmergencyDetail)
+        }
+        else if (infoType == 4)
+        {
+            tEmployeeEmploymentDetails employeeEmploymentDetail = ViewBag.Model;
+            @await Html.PartialAsync("~/Areas/HR/Views/Employee/EmploymentDetails.cshtml", employeeEmploymentDetail)
+        }
+        else if (infoType == 5)
+        {
+            @await Html.PartialAsync("~/Areas/HR/Views/Employee/SalaryDetails.cshtml")
+        }
+        else if (infoType == 6)
+        {
+            @await Html.PartialAsync("~/Areas/HR/Views/Employee/LeaveDetails.cshtml")
+        }
+        else if (infoType == 7)
+        {
+            tEmployeeBankDetails employeeBankDetail = ViewBag.Model;
+            @await Html.PartialAsync("~/Areas/HR/Views/Employee/BankDetails.cshtml", employeeBankDetail)
+        }
+        else if (infoType == 8)
+        {
+            tEmployeeIqamaDetails employeeIqamaDetail = ViewBag.Model;
+            @await Html.PartialAsync("~/Areas/HR/Views/Employee/IqamaDetails.cshtml", employeeIqamaDetail)
+        }
+        else if (infoType == 9)
+        {
+            tEmployeePassportDetails employeePassportDetail = ViewBag.Model;
+            @await Html.PartialAsync("~/Areas/HR/Views/Employee/PassportDetails.cshtml", employeePassportDetail)
+        }
+        else if (infoType == 10)
+        {
+            @await Html.PartialAsync("~/Areas/HR/Views/Employee/Documents.cshtml")
+        }
+    </div>
+</div>
+
+<script type="text/javascript">
+    $(".partialViewMainContainer").css("padding", "0px");
+</script>

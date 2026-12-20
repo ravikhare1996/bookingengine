@@ -1,0 +1,15 @@
+{
+    "settings": {
+        "dotnet.preferCSharpExtension": true,
+        "antigravity.enableInlineDiff": false
+
+                 },
+    "folders":  [
+                    {
+                        "path":  "ALNASA.PORTAL"
+                    },
+                    {
+                        "path":  "HotelFlight"
+                    }
+                ]
+}

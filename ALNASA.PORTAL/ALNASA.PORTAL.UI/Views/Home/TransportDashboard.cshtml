@@ -1,0 +1,100 @@
+@using System.Data;
+@using ALNASA.PORTAL.BOL;
+@using ALNASA.PORTAL.BOL.Resources;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.Common;
+@{
+    DataTable oDt = ViewBag.TransportChartData;
+}
+<style type="text/css">
+    .divCircle {
+        border-radius: 40px;
+        height: 50px;
+        background-color: #fab609;
+        width: 50px;
+        padding: 15px 14px;
+        display: inline-block;
+        margin:8px;
+        float:left;
+    }
+    .divBox {
+       float:left;
+       width:24%;
+       border:2px solid #cccccc;
+       border-radius:5px;
+       height:70px;
+       min-width:300px;
+       max-width:300px;
+       margin:20px 0px;
+    }
+</style>
+<div style="display:inline-block;width:100%;">
+    <div class="divBox" style="margin-left:0px;">
+        <div class="divCircle">
+            <span class="glyphicon glyphicon-list-alt" style="font-size:20px;color:white"></span>
+        </div>
+        <div style="float:left">
+            <div style="font-size:16px;font-weight:bold;padding:8px;padding-bottom:2px;">@Labels.TotalVouchers</div>
+            <div style="font-size:20px;font-weight:bold;padding:0px 8px;">@oDt.Rows[0]["TotalVouchers"].ToString()</div>
+        </div>
+    </div>
+
+    <div class="divBox" style="margin-left:8px;">
+        <div class="divCircle">
+            <span class="fa fa-user-plus" style="font-size:20px;color:white"></span>
+        </div>
+        <div style="float:left">
+            <div style="font-size:16px;font-weight:bold;padding:8px;padding-bottom:2px;">@Labels.UmrahCompanys</div>
+            <div style="font-size:20px;font-weight:bold;padding:0px 8px;">@oDt.Rows[0]["ExternalAgents"].ToString()</div>
+        </div>
+    </div>
+
+    <div class="divBox" style="margin-left:8px;">
+        <div class="divCircle">
+            <span class="fa fa-map-o" style="font-size:20px;color:white"></span>
+        </div>
+        <div style="float:left">
+            <div style="font-size:16px;font-weight:bold;padding:8px;padding-bottom:2px;">
+                <a data-ajax="true" data-ajax-begin="OnBeginMenu" data-ajax-complete="OnCompleteGrid" data-ajax-failure="OnFailure" data-ajax-method="POST" data-ajax-mode="replace" data-ajax-success="OnSuccessMenu" data-ajax-update="#divPartialContainer" href="/Umrah/TransportDetail/TransportDetail" onclick="javascript: $('#divPageTitle').html('Transport Details');"><span>@Labels.TodayMovements</span></a>
+            </div>
+            <div style="font-size:20px;font-weight:bold;padding:0px 8px;">@oDt.Rows[0]["TodayMovements"].ToString()</div>
+        </div>
+    </div>
+
+    <div class="divBox" style="margin-left:8px;">
+        <div class="divCircle">
+            <span class="fa fa-map" style="font-size:20px;color:white"></span>
+        </div>
+        <div style="float:left">
+            <div style="font-size:16px;font-weight:bold;padding:8px;padding-bottom:2px;">
+                <a data-ajax="true" data-ajax-begin="OnBeginMenu" data-ajax-complete="OnCompleteGrid" data-ajax-failure="OnFailure" data-ajax-method="POST" data-ajax-mode="replace" data-ajax-success="OnSuccessMenu" data-ajax-update="#divPartialContainer" href="/Umrah/TransportDetail/TransportDetail/1" onclick="javascript: $('#divPageTitle').html('Transport Details');"><span>@Labels.TomorrowMovements</span></a>
+            </div>
+            <div style="font-size:20px;font-weight:bold;padding:0px 8px;">@oDt.Rows[0]["TomorrowMovements"].ToString()</div>
+        </div>
+    </div>
+</div>
+<div style="display:inline-block;width:100%;">
+    <div class="divBox">
+        <div class="divCircle">
+            <span class="fa fa-map" style="font-size:20px;color:white"></span>
+        </div>
+        <div style="float:left">
+            <div style="font-size:16px;font-weight:bold;padding:8px;padding-bottom:2px;">
+                <a data-ajax="true" data-ajax-begin="OnBeginMenu" data-ajax-complete="OnCompleteGrid" data-ajax-failure="OnFailure" data-ajax-method="POST" data-ajax-mode="replace" data-ajax-success="OnSuccessMenu" data-ajax-update="#divPartialContainer" href="/Umrah/UmrahOperation/AgentOperation/1" onclick="javascript: $('#divPageTitle').html('Agent Operation');"><span>Today Transport</span></a>
+            </div>
+            <div style="font-size:20px;font-weight:bold;padding:0px 8px;">@oDt.Rows[0]["TodayTransports"].ToString()</div>
+        </div>
+    </div>
+
+    <div class="divBox" style="margin-left:8px;">
+        <div class="divCircle">
+            <span class="fa fa-map" style="font-size:20px;color:white"></span>
+        </div>
+        <div style="float:left">
+            <div style="font-size:16px;font-weight:bold;padding:8px;padding-bottom:2px;">
+                <a data-ajax="true" data-ajax-begin="OnBeginMenu" data-ajax-complete="OnCompleteGrid" data-ajax-failure="OnFailure" data-ajax-method="POST" data-ajax-mode="replace" data-ajax-success="OnSuccessMenu" data-ajax-update="#divPartialContainer" href="/Umrah/UmrahOperation/AgentOperation/1" onclick="javascript: $('#divPageTitle').html('Agent Operation');"><span>Tomorrow Transport</span></a>
+            </div>
+            <div style="font-size:20px;font-weight:bold;padding:0px 8px;">@oDt.Rows[0]["TomorrowTransports"].ToString()</div>
+        </div>
+    </div>
+</div>

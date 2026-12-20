@@ -1,0 +1,383 @@
+@model ALNASA.PORTAL.BOL.Admin.tUserRoles
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Admin;
+@{ 
+    List<tMenuGroups> menuGroups = ViewBag.MenuGroups;
+    List<tMenus> menus = ViewBag.Menus;
+    List<tMenuPrivileges> menuPrivileges = ViewBag.MenuPrivileges;
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+}
+@*<script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>*@
+<link href="~/Content/app/css/jquery.treegrid.css" rel="stylesheet" />
+<script src="~/Content/app/js/treeGrid.js"></script>
+@using (Ajax.BeginForm("Save", "UserRole", options))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.UserRoleId)
+    @Html.HiddenFor(model => model.Module)
+    @Html.HiddenFor(model => model.overAllPermissions)
+    <div class="form-horizontal">
+        
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.UserRoleName, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-4">
+                @Html.EditorFor(model => model.UserRoleName, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.UserRoleName, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.Description, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-4">
+                @Html.EditorFor(model => model.Description, new { htmlAttributes = new { @class = "form-control" } })
+                @Html.ValidationMessageFor(model => model.Description, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.Dashboard, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-4">
+                @Html.EditorFor(model => model.Dashboard, new { htmlAttributes = new { @class = "form-control" ,dataList=ViewBag.Dashboards } })
+                @Html.ValidationMessageFor(model => model.Dashboard, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-12" style="padding:20px;padding-top:10px">
+                <table class="table tree-1 table-bordered table-condensed col-md-12" style="margin:0px;padding-left:0px;">
+                    <thead>
+                        <tr>
+                            <th style="width:30%">@Common.Name</th>
+                            <th style="width:70%"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (tMenus menu in menus.Where(m => m.MenuGroup == 0))
+                        {
+                            string menuName = menu.MenuNameEn;
+                            if (ViewBag.Language == "ar") { menuName = menu.MenuNameAr ; }
+                            <tr class="treegrid-A0 treegrid-expanded">
+                                <td><span class="treegrid-expander glyphicon glyphicon-minus"></span>@menuName</td>
+                                <td align="left">
+                                    @foreach (tMenuPrivileges privilege in menuPrivileges.Where(m => m.MenuId == menu.MenuId))
+                                    {
+                                        string privilegeName = privilege.PrivilegeEn;
+                                        if (ViewBag.Language == "ar") { privilegeName = privilege.PrivliegeAr; }
+                                        <input type="checkbox" class="chkUserRole minimal" menuGroupId="A0" parentId="@menu.ParentId" dataId="@menu.MenuId" PrivilegeIndex="@privilege.Index"  level="0" /><span class="checkBoxTextStyle" style="padding-right:15px;">@privilegeName</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        @foreach (tMenuGroups app in menuGroups)
+                        {
+                            string menuGroupId = "A" + app.ID;
+                            string menuGroupName = app.MenuGroupNameEn;
+                            if (ViewBag.Language == "ar") { menuGroupName = app.MenuGroupNameAr; }
+
+                            if (app.ParentGroup == 0 && app.HasSubMenu == "no")
+                            {
+                                <tr class="treegrid-@menuGroupId treegrid-expanded">
+                                    <td><span class="treegrid-expander glyphicon glyphicon-minus"></span>@menuGroupName</td>
+                                    <td align="@Common.Left"><input type="checkbox" class="chkUserRole minimal" dataId="@menuGroupId" /></td>
+                                </tr>
+                                foreach (tMenus menu in menus.Where(m => m.MenuGroup == app.ID))
+                                {
+                                    string rowCss = "";
+                                    string rowStyle = "";
+                                    if (menu.ParentId == 0)
+                                    {
+                                        rowCss = "class=\"treegrid-" + menu.MenuId + " treegrid-parent-" + menuGroupId + " treegrid-expanded\"";
+                                        rowStyle = "style=\"background-color:#cee5db\"";
+                                    }
+                                    else if (menu.ParentId > 0)
+                                    {
+                                        rowCss = "class=\"treegrid-" + menu.MenuId + " treegrid-parent-" + menu.ParentId + " treegrid-expanded\"";
+                                        rowStyle = "style=\"background-color:#e0e0e0\"";
+                                    }
+                                    string menuName = menu.MenuNameEn;
+                                    if (ViewBag.Language == "ar") { menuName = menu.MenuNameAr; }
+                                    <tr @Html.Raw(rowCss) @Html.Raw(rowStyle)>
+                                        <td><span class="treegrid-expander glyphicon glyphicon-minus"></span>@menuName</td>
+                                        <td align="@Common.Left">
+                                            @foreach (tMenuPrivileges privilege in menuPrivileges.Where(m => m.MenuId == menu.MenuId))
+                                            {
+                                                string privilegeName = privilege.PrivilegeEn;
+                                                if (ViewBag.Language == "ar") { privilegeName = privilege.PrivliegeAr; }
+                                                <div style="float:@Common.Left">
+                                                    <input type="checkbox" class="chkUserRole minimal" menuGroupId="@menuGroupId" parentId="@menu.ParentId" dataId="@menu.MenuId" PrivilegeIndex="@privilege.Index"  level="1"/>
+                                                    <span class="checkBoxTextStyle" style="padding-@Common.Right:15px;">@privilegeName</span>
+                                                </div>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else if (app.ParentGroup == 0 && app.HasSubMenu == "yes")
+                            {
+                                <tr class="treegrid-@menuGroupId treegrid-expanded">
+                                    <td><span class="treegrid-expander glyphicon glyphicon-minus"></span>@menuGroupName</td>
+                                    <td align="@Common.Left"><input type="checkbox" class="chkUserRole minimal" dataId="@menuGroupId" /></td>
+                                </tr>
+
+                                foreach (tMenuGroups subGroup in menuGroups.Where(q=>q.ParentGroup == app.ID))
+                                {
+                                    menuGroupId = "A" + subGroup.ID;
+                                    menuGroupName = subGroup.MenuGroupNameEn;
+                                    if (ViewBag.Language == "ar") { menuGroupName = subGroup.MenuGroupNameAr; }
+                                    string parentGroup = "A" + subGroup.ParentGroup;
+                                    <tr class="treegrid-@menuGroupId treegrid-parent-@parentGroup treegrid-expanded">
+                                        <td><span class="treegrid-expander glyphicon glyphicon-minus"></span>@menuGroupName</td>
+                                        <td align="@Common.Left"><input type="checkbox" class="chkUserRole minimal" dataId="@menuGroupId" level="2" menuGroupId ="@parentGroup"/></td>
+                                    </tr>
+
+                                    foreach (tMenus menu in menus.Where(m => m.MenuGroup == subGroup.ID))
+                                    {
+                                        string rowCss = "";
+                                        string rowStyle = "";
+                                        if (menu.ParentId == 0)
+                                        {
+                                            rowCss = "class=\"treegrid-" + menu.MenuId + " treegrid-parent-" + menuGroupId + " treegrid-expanded\"";
+                                            rowStyle = "style=\"background-color:#cee5db\"";
+                                        }
+                                        else if (menu.ParentId > 0)
+                                        {
+                                            rowCss = "class=\"treegrid-" + menu.MenuId + " treegrid-parent-" + menu.ParentId + " treegrid-expanded\"";
+                                            rowStyle = "style=\"background-color:#e0e0e0\"";
+                                        }
+                                        string menuName = menu.MenuNameEn;
+                                        if (ViewBag.Language == "ar") { menuName = menu.MenuNameAr; }
+                                        <tr @Html.Raw(rowCss) @Html.Raw(rowStyle)>
+                                            <td><span class="treegrid-expander glyphicon glyphicon-minus"></span>@menuName</td>
+                                            <td align="@Common.Left">
+                                                @foreach (tMenuPrivileges privilege in menuPrivileges.Where(m => m.MenuId == menu.MenuId))
+                                                {
+                                                    string privilegeName = privilege.PrivilegeEn;
+                                                    if (ViewBag.Language == "ar") { privilegeName = privilege.PrivliegeAr; }
+                                                    <div style="float:@Common.Left">
+                                                        <input type="checkbox" class="chkUserRole minimal" menuGroupId="@menuGroupId" parentId="@menu.ParentId" dataId="@menu.MenuId" PrivilegeIndex="@privilege.Index" level="2" parentParentId ="@subGroup.ID" />
+                                                        <span class="checkBoxTextStyle" style="padding-@Common.Right:15px;">@privilegeName</span>
+                                                    </div>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            }
+                        }
+                    </tbody>
+                </table>
+
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-5">
+                <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                    <span class="glyphicon glyphicon-floppy-disk"> </span>
+                    <span>@Common.Save</span>
+                </button>
+                @if (Model.UserRoleId > 0)
+                {
+                    <button id="btnDelete" type="submit" class="btn btn-primary btnMinWidth">
+                        <span class="glyphicon glyphicon-trash"> </span>
+                        <span>@Common.Delete</span>
+                    </button>
+                }
+                <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-refresh"></span>
+                    <span>@Common.Reset</span>
+                </button>
+                <button id="btnBack" type="button" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-arrow-@Common.Left"></span>
+                    <span>@Common.Back</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <script type="text/javascript">
+    function OnSuccessSave(data) {
+        var queryResult = $.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("UserRoleGrid");
+            $.common.selectTab("divUserRoleList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+        }
+        else {
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            //$.common.confirm("Comfirm Message", queryResult.ErrorDesc,null,null,"yes","no");
+        }
+    }
+
+    function OnSuccessDelete(data) {
+        var queryResult = $.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("UserRoleGrid");
+            $.common.selectTab("divUserRoleList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataDeleted");
+        }
+        else {
+            $('form').attr("action", "/UserRole/Save");
+            $('form').attr("data-ajax-success", "OnSuccessSave");
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+        }
+    }
+
+    $("#btnDelete").on("click", function () {
+        $('form').attr("action", "/UserRole/Delete/@Model.UserRoleId");
+        $('form').attr("data-ajax-success", "OnSuccessDelete");
+    });
+
+    $("#btnBack").on("click", function () {
+        currentTabIndex = 0;
+        $.common.selectTab("divUserRoleList");
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    if ($("#hidPermission").val().split('')[3] == "0") {
+        $("#btnDelete").hide();
+    }
+
+    if ("@Model.UserRoleId" != "0") {
+        if ($("#hidPermission").val().split('')[2] == "0") {
+            $("#btnsubmit").hide();
+            $("#btnReset").hide();
+            $.common.ViewMode("divAddUserRole");
+            $('input[type="checkbox"]').attr("disabled","disabled");
+        }
+    }
+    </script>
+    <script type="text/javascript">
+        $("#UserRoleType").on("change", function () {
+            $('#newUserRole').attr("href", "/UserRole/Add/" + $("#UserRoleType").val());
+            $('#newUserRole').trigger('click');
+        });
+
+        $('.tree-1').treegrid({
+            'initialState': 'collapsed',
+            expanderExpandedClass: 'glyphicon glyphicon-minus',
+            expanderCollapsedClass: 'glyphicon glyphicon-plus'
+        });
+
+        $('input[type="checkbox"].minimal').iCheck({
+            checkboxClass: 'icheckbox_minimal-red',
+            increaseArea: '-10%'
+        }).on("ifClicked", function () {
+            var menuGroupId = $(this).attr("menuGroupId");
+            var parentId = $(this).attr("parentId");
+            var dataId = $(this).attr("dataId");
+            var level = $(this).attr("level");
+            if (parentId == 0) {
+                if (!$(this).is(":checked")) {
+                    $('input[dataId="' + menuGroupId + '"]').iCheck('check');
+                    $('input[parentId="' + dataId + '"]').iCheck('check');
+                }
+                else {
+                    $('input[parentId="' + dataId + '"]').iCheck('uncheck');
+                }
+            }
+            else if (dataId.indexOf("A") >= 0) {
+                if (!$(this).is(":checked")) {
+                    $('input[menuGroupId="' + dataId + '"]').iCheck('check');
+                }
+                else {
+                    $('input[menuGroupId="' + dataId + '"]').iCheck('uncheck');
+                }
+            }
+        }).on("ifChecked", function () {
+            var menuGroupId=$(this).attr("menuGroupId");
+            var parentId=$(this).attr("parentId");
+            var dataId = $(this).attr("dataId");
+            var level = $(this).attr("level");
+            console.log("menuGroupId-" + menuGroupId);
+            console.log("level-" + level);
+            if (parentId == 0)
+            {
+                $('input[dataId="' + menuGroupId + '"]').iCheck('check');
+            }
+            else if (parentId > 0)
+            {
+                $('input[dataId="' + parentId + '"]').iCheck('check');
+                $('input[dataId="' + menuGroupId + '"]').iCheck('check');
+            }
+            if (level == 2) {
+                $('input[dataId="' + menuGroupId + '"]').iCheck('check');
+            }
+            //new changes
+            if ($(this).attr("PrivilegeIndex") != undefined) {
+                if ($(this).attr("PrivilegeIndex") != "1") {
+                    $('input[dataId="' + dataId + '"][PrivilegeIndex="1"]').iCheck('check');
+                }
+            }
+            if (level == 2) {
+                parentId = $(this).attr("parentParentId");
+                if (!$(this).is(":checked")) {
+                    $('input[menuGroupId="' + parentId + '"]').iCheck('check');
+                }
+                else {
+                    $('input[menuGroupId="' + parentId + '"]').iCheck('uncheck');
+                }
+            }
+        }).on("ifUnchecked", function () {
+            if ($(this).attr("PrivilegeIndex") != undefined) {
+                if ($(this).attr("PrivilegeIndex") == "1") {
+                    var dataId = $(this).attr("dataId");
+                    $('input[dataId="' + dataId + '"]').each(function () {
+                        $(this).iCheck('uncheck');
+                    });
+                }
+            }
+        });
+        //$('input[dataId="A1"]').iCheck('check');
+        var zeros = "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000";
+        
+        $("#btnsubmit").on("click", function () {
+            var userRoleDetails = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.overAllPermissions)));
+           
+            $.each(userRoleDetails, function (index, data) {
+                var permissions = "";
+                $('input[dataId="' + data.MenuId + '"]').each(function () {
+                    if ($(this).is(":checked")) {
+                        permissions += "1";
+                    }
+                    else {
+                        permissions += "0";
+                    }
+                });
+                data.Permissions = permissions;
+            });
+            $("#overAllPermissions").val(JSON.stringify(userRoleDetails));
+        });
+
+        //for edit mode, 
+        var overAllPermissions = $.parseJSON(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.overAllPermissions)));
+        $.each(overAllPermissions, function (index, data) {
+            if(data.Permissions!="")
+            {
+                var permissionArray= data.Permissions.split('');
+                var counter=0;
+                $('input[dataId="' + data.MenuId + '"]').each(function () {
+                    if (permissionArray[counter] == "1") {
+                        $(this).iCheck("check");
+                    }
+                    counter += 1;
+                });
+            }
+        });
+
+        if ("@Model.UserRoleId" != "0") {
+            $.common.Select2_Readonly("UserRoleType",true);
+        }
+    </script>
+}

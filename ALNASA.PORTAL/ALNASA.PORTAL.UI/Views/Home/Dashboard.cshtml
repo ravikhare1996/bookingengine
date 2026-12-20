@@ -1,0 +1,16 @@
+@using System.Data;
+@using ALNASA.PORTAL.BOL;
+@using ALNASA.PORTAL.BOL.Resources;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.Common;
+@{
+}
+
+@if (ViewBag.Module == "Company")
+{
+    @await Html.PartialAsync("~/Views/Home/CompanyDashBoard.cshtml")
+}
+else
+{
+    @await Html.PartialAsync("~/Views/Home/AgentDashBoard.cshtml")
+}

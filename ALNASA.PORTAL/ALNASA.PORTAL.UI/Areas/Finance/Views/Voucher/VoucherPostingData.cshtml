@@ -1,0 +1,12 @@
+@using ALNASA.PORTAL.Common;
+@using MVCGrid.Web;
+@*<script src="~/MVCGridHandler.axd/script.js"></script>*@
+@await Html.PartialAsync("_MVCGridToolbar", new MVCGridToolbarModel()
+{
+    MVCGridName = "VoucherPostingGrid",
+    PageSize = true,
+    ColumnVisibility = false,
+    Export = false,
+    GlobalSearch = true
+})
+@Html.MVCGrid("VoucherPostingGrid", new { VoucherType = ViewBag.VoucherType, CompanyId = ViewBag.CompanyId, FinYearId = ViewBag.FinYearId, FromDate= ViewBag.FromDate ,ToDate = ViewBag.ToDate })

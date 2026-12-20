@@ -1,0 +1,183 @@
+/* General body styling */
+body {
+  background-color: #f8f9fa;
+  font-family: Arial, sans-serif;
+  padding: 20px;
+}
+
+/* Form Container */
+.form-container {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  width: 100%;
+  max-width: 1000px;
+  margin: auto;
+}
+.section2 {
+  width: fit-content;
+}
+
+/* Total Section */
+.total-section {
+  background: #f1f1f1;
+  padding: 15px;
+  border-radius: 8px;
+}
+
+/* Main container layout */
+.main-container {
+  background: #fff;
+  padding: 40px;
+  margin: auto;
+  border-radius: 5px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  display: flex;
+  /* flex-wrap: wrap; Allows items to stack on smaller screens */
+  justify-content: space-between;
+  gap: 20px;
+}
+
+/* Headings */
+h2 {
+  color: #007bff;
+}
+
+/* Section Header */
+.section-header {
+  background: #ddd;
+  padding: 10px;
+  font-weight: bold;
+}
+
+/* Form Styling */
+.form-group {
+  margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+}
+
+label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+/* Input fields */
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+/* Button */
+.btn {
+  background: #651a14;
+  color: white;
+  padding: 12px;
+  border: none;
+  width: 100%;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.btn:hover {
+  background: #550f0a;
+}
+
+/* Table Containers */
+.container,
+.container-left {
+  width: 100%;
+  max-width: 500px;
+  background: white;
+  padding: 20px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  border-radius: 5px;
+  margin: 20px auto;
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+tr {
+  border-bottom: 1px solid #ddd;
+}
+
+td {
+  padding: 8px;
+  border-bottom: 1px solid #ddd;
+}
+
+/* Special Styling */
+.total {
+  font-weight: bold;
+}
+
+.special-services {
+  color: brown;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.net-payable {
+  color: #007bff;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+/* 📱 Responsive Design for Tablets */
+@media (max-width: 768px) {
+  .main-container {
+    flex-direction: column; /* Stacks sections on top of each other */
+    padding: 20px;
+  }
+
+  .container,
+  .container-left {
+    width: 90%;
+    margin: 10px auto;
+  }
+
+  .btn {
+    font-size: 14px;
+    padding: 10px;
+  }
+}
+
+/* 📱 Responsive Design for Mobile Devices */
+@media (max-width: 480px) {
+  body {
+    padding: 10px;
+  }
+
+  .form-container,
+  .container,
+  .container-left {
+    width: 100%;
+    padding: 15px;
+  }
+
+  h2 {
+    font-size: 18px;
+  }
+
+  .btn {
+    font-size: 14px;
+    padding: 10px;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 14px;
+    padding: 8px;
+  }
+}

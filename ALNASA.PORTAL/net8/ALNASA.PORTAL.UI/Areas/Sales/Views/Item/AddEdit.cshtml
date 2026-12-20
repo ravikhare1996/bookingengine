@@ -1,0 +1,307 @@
+@model ALNASA.PORTAL.BOL.Sales.tItems
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+}
+@*<script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>*@
+@using (Ajax.BeginForm("Save", "Item", options))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.ItemId)
+    @Html.HiddenFor(model => model.UploadedImage)
+    <div class="col-md-12">
+        <div class="col-md-8">
+            <div class="form-horizontal" style="padding-top:15px">
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.InventoryTypeId, htmlAttributes: new { @class = "control-label col-md-3" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.InventoryTypeId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.InventoryTypes } })
+                    </div>
+                    <div class="col-md-2">
+                        @Html.ValidationMessageFor(model => model.InventoryTypeId, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.ItemCategoryId, htmlAttributes: new { @class = "control-label col-md-3" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.ItemCategoryId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.ItemCategorys } })
+                    </div>
+                    <div class="col-md-2">
+                        @Html.ValidationMessageFor(model => model.ItemCategoryId, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.ItemTypeId, htmlAttributes: new { @class = "control-label col-md-3" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.ItemTypeId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.ItemTypes } })
+                    </div>
+                    <div class="col-md-2">
+                        @Html.ValidationMessageFor(model => model.ItemTypeId, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.ItemCode, htmlAttributes: new { @class = "control-label col-md-3" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.ItemCode, new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+                    <div class="col-md-2">
+                        @Html.ValidationMessageFor(model => model.ItemCode, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.ItemNameEn, htmlAttributes: new { @class = "control-label col-md-3" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.ItemNameEn, new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+                    <div class="col-md-2">
+                        @Html.ValidationMessageFor(model => model.ItemNameEn, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.ItemNameAR, htmlAttributes: new { @class = "control-label col-md-3" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.ItemNameAR, new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+                    <div class="col-md-2">
+                        @Html.ValidationMessageFor(model => model.ItemNameAR, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.UnitId, htmlAttributes: new { @class = "control-label col-md-3" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.UnitId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Units } })
+                    </div>
+                    <div class="col-md-2">
+                        @Html.ValidationMessageFor(model => model.UnitId, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.HSNSACNo, htmlAttributes: new { @class = "control-label col-md-3" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.HSNSACNo, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Units } })
+                    </div>
+                    <div class="col-md-2">
+                        @Html.ValidationMessageFor(model => model.HSNSACNo, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.Description, htmlAttributes: new { @class = "control-label col-md-3" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.Description, new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+                    <div class="col-md-2">
+                        @Html.ValidationMessageFor(model => model.Description, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.Price, htmlAttributes: new { @class = "control-label col-md-3" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.Price, new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+                    <div class="col-md-2">
+                        @Html.ValidationMessageFor(model => model.Price, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.Discount, htmlAttributes: new { @class = "control-label col-md-3" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.Discount, new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+                    <div class="col-md-2">
+                        @Html.ValidationMessageFor(model => model.Discount, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="col-md-offset-3 col-md-7">
+                        <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                            <span class="glyphicon glyphicon-floppy-disk"> </span>
+                            <span>@Common.Save</span>
+                        </button>
+                        @if (Model.ItemId > 0)
+                {
+                            <button id="btnDelete" type="submit" class="btn btn-primary btnMinWidth">
+                                <span class="glyphicon glyphicon-trash"> </span>
+                                <span>@Common.Delete</span>
+                            </button>
+                        }
+                        <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                            <span class="fa fa-refresh"></span>
+                            <span>@Common.Reset</span>
+                        </button>
+                        <button id="btnBack" type="button" class="btn btn-primary btnMinWidth">
+                            <span class="fa fa-arrow-@Common.Left"></span>
+                            <span>@Common.Back</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4" style="padding-top:50px">
+            <div style="width:350px">
+                <div style="position:relative">
+                    <div style="display:block;position:absolute;text-align:center;z-index:99;padding:10px;">
+                        <button type="button" class="btn btn-primary btnImageUpload" id="btnImageUploadST" data-showTooltip="yes" data-placement="right" title="Upload&nbsp;Image">
+                            <span class="glyphicon glyphicon-upload" style="font-size:17px"></span>
+                        </button>
+                        <input class="form-control" id="txtImgUploadST" type="file" value="" style="display:none" />
+                    </div>
+                </div>
+                <img id="imgOutletPhotoST" src="~/Content/app/img/notAvailable.jpg" width="100%" width="350px" style="z-index:98;border-radius:5px;border:2px solid #034ea8;min-width:350px;min-height:200px" />
+            </div>
+        </div>
+    </div>
+    
+}
+<script type="text/javascript">
+    function OnSuccessSave(data) {
+        var queryResult=$.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("ItemGrid");
+            $.common.selectTab("divItemList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+        }
+        else {
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            //$.common.confirm("Comfirm Message", queryResult.ErrorDesc,null,null,"yes","no");
+        }
+    }
+
+    function OnSuccessDelete(data) {
+        var queryResult = $.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("ItemGrid");
+            $.common.selectTab("divItemList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataDeleted");
+        }
+        else {
+            $('form').attr("action", "/Item/Save");
+            $('form').attr("data-ajax-success", "OnSuccessSave");
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+        }
+    }
+
+    $("#btnDelete").on("click", function () {
+        $('form').attr("action", "/Item/Delete/@Model.ItemId");
+        $('form').attr("data-ajax-success", "OnSuccessDelete");
+    });
+
+    $("#btnBack").on("click", function () {
+        currentTabIndex = 0;
+        $.common.selectTab("divItemList");
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    if ($("#hidPermission").val().split('')[3] == "0") {
+        $("#btnDelete").hide();
+    }
+
+    if ("@Model.ItemId" != "0") {
+        if ($("#hidPermission").val().split('')[2] == "0") {
+            $("#btnsubmit").hide();
+            $("#btnReset").hide();
+            $.common.ViewMode("divAddItem");
+        }
+    }
+
+    $("#btnImageUploadST").on("click", function () {
+        $("#txtImgUploadST").click();
+    });
+</script>
+@*image upload*@
+<script type="text/javascript">
+    var uploadedImageST = null;
+    $('#txtImgUploadST').on('change', function (e) {
+        var files = e.target.files;
+        uploadedImageST = null;
+        if (e.target.files == null || e.target.files == undefined) {
+            $.common.alert("@JavaScriptMessages.AlertMessage", "This browser doesn't support HTML5 file uploads!");
+            return;
+        }
+        if (!fnValidFileExt($(this).val())) {
+            $("#txtImgUploadST").val(null);
+            $.common.alert("@JavaScriptMessages.AlertMessage", "Only *.png, *.jpg & *.jpeg files are allowed.");
+            return a;
+        }
+        if ($(this).val() == "") return;
+
+        var myID = 3; //uncomment this to make sure the ajax URL works
+        if (files.length > 0) {
+            if (window.FormData !== undefined) {
+                var data = new FormData();
+                for (var x = 0; x < files.length; x++) {
+                    data.append("file" + x, files[x]);
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url: '/Account/UploadFile?id=' + myID,
+                    contentType: false,
+                    processData: false,
+                    data: data,
+                    beforeSend: function () {
+                        $(".bgLoading").show();
+                    },
+                    success: function (result) {
+                        var queryResult = $.parseJSON(result);
+                        if (queryResult.ErrorNo == 0) {
+                            $("#UploadedImage").val(queryResult.OtherData);
+                            $("#imgOutletPhotoST").attr("src", "/UserFiles/" + queryResult.OtherData + "?" + $.common.uniqueNumber() + "=" + $.common.uniqueNumber());
+                        }
+                        else {
+                            $.common.alert("@JavaScriptMessages.AlertMessage", "Error while uploading file, please try again.");
+                        }
+                        $("#txtImgUploadST").css("backgroundColor", "#fff");
+                    },
+                    error: function (xhr, status, p3, p4) {
+                        $("#UploadedImage").val("");
+                        var err = "Error " + " " + status + " " + p3 + " " + p4;
+                        if (xhr.responseText && xhr.responseText[0] == "{")
+                            err = JSON.parse(xhr.responseText).Message;
+                        console.log(err);
+                    },
+                    complete: function () {
+                        $(".bgLoading").hide();
+                    }
+                });
+            } else {
+                alert("This browser doesn't support HTML5 file uploads!");
+            }
+        }
+    });
+
+    function fnValidFileExt(vfilePath) {
+        var vFileName = vfilePath.split('\\').pop();
+        var vFileExt = vFileName.split('.').pop();
+        if (vFileExt.toUpperCase() == "PNG" || vFileExt.toUpperCase() == "JPG" || vFileExt.toUpperCase() == "JPEG") {
+            return true;
+        }
+        return false;
+    }
+
+    if ("@Model.ItemImage" != 'null' && "@Model.ItemImage" != "") {
+        $("#imgOutletPhotoST").attr("src", "@Model.ItemImage");
+    }
+</script>

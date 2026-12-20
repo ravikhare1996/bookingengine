@@ -1,0 +1,592 @@
+@{
+    var bookings = new[] {
+        new[] { "Flight bookings · Cash", "fa-plane", "flight-cash" },
+        new[] { "Flight bookings · Credit", "fa-plane", "flight-credit" },
+        new[] { "Hotel bookings · Cash", "fa-building", "hotel-cash" },
+        new[] { "Hotel bookings · Credit", "fa-building", "hotel-credit" }
+    };
+    var operations = new[] {
+        new[] { "Hotel bookings cancelled", "fa-calendar-times-o", "op-cancelled" },
+        new[] { "Hotel booking time limits", "fa-clock-o", "op-hotel-time" },
+        new[] { "Air PNR time limits", "fa-clock-o", "op-air-time" },
+        new[] { "Flight hold PNR queues", "fa-plane", "op-flight-hold" },
+        new[] { "Hotel hold booking queues", "fa-building", "op-hotel-hold" },
+        new[] { "Flight change requests", "fa-exchange", "op-flight-change" },
+        new[] { "Hotel change requests", "fa-exchange", "op-hotel-change" },
+        new[] { "Total credit received", "fa-credit-card", "op-credit" },
+        new[] { "Payment gateway transactions", "fa-credit-card", "op-gateway" }
+    };
+}
+
+<style>
+    /* ========================================================
+       ALNASA B2B COLORFUL FROSTED GLASS & 3D TILT ENGINE
+       ======================================================== */
+    .b2b-dashboard {
+        min-width: 0;
+        max-width: 1600px;
+        margin: auto;
+        padding: 20px 24px 40px;
+        position: relative;
+    }
+
+    /* Ambient Aurora Canvas underneath cards */
+    .b2b-shell .partialViewContainer,
+    .b2b-shell .PageContainer,
+    .b2b-shell #divBodyContainer,
+    .b2b-shell .partialContainer {
+        background-color: #f1f5f9 !important;
+        background-image: 
+            radial-gradient(circle at 8% 12%, rgba(245, 158, 11, 0.22) 0%, transparent 40%),
+            radial-gradient(circle at 92% 20%, rgba(59, 130, 246, 0.24) 0%, transparent 45%),
+            radial-gradient(circle at 50% 55%, rgba(99, 102, 241, 0.18) 0%, transparent 50%),
+            radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.18) 0%, transparent 42%) !important;
+        background-attachment: fixed !important;
+    }
+
+    .b2b-metrics, .b2b-money-grid {
+        perspective: 1200px !important;
+    }
+
+    /* Base Glassmorphism Card Style */
+    .b2b-metric, .b2b-money {
+        position: relative !important;
+        isolation: isolate !important;
+        overflow: hidden !important;
+        border-radius: 20px !important;
+        transform-style: preserve-3d !important;
+        will-change: transform, box-shadow !important;
+        cursor: pointer !important;
+        -webkit-backdrop-filter: blur(20px) saturate(190%) contrast(102%) !important;
+        backdrop-filter: blur(20px) saturate(190%) contrast(102%) !important;
+        box-shadow: 
+            0 10px 30px -4px rgba(15, 23, 42, 0.08),
+            0 2px 8px -2px rgba(15, 23, 42, 0.04),
+            inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.95),
+            inset 0 -1.5px 1px 0 rgba(0, 0, 0, 0.03) !important;
+        transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1), 
+                    box-shadow 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+                    border-color 0.3s ease !important;
+    }
+
+    /* 3D Parallax Inside Cards */
+    .b2b-metric > *, .b2b-money > * {
+        position: relative;
+        z-index: 1;
+        transform-style: preserve-3d;
+    }
+    .b2b-metric-top, .b2b-money h3 {
+        display: flex !important;
+        align-items: center !important;
+        gap: 12px !important;
+        transform: translateZ(16px);
+        margin-bottom: 16px !important;
+    }
+    .b2b-metric-top h3, .b2b-money h3 {
+        color: #1e293b !important;
+        font-size: 13px !important;
+        font-weight: 700 !important;
+        margin: 0 !important;
+        letter-spacing: -0.01em;
+    }
+    .b2b-metric-icon, .b2b-money h3 i {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 40px !important;
+        height: 40px !important;
+        border-radius: 12px !important;
+        font-size: 16px !important;
+        flex-shrink: 0 !important;
+        transform: translateZ(28px) !important;
+        transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12) !important;
+    }
+    .b2b-metric:hover .b2b-metric-icon, .b2b-money:hover h3 i {
+        transform: translateZ(38px) scale(1.14) rotate(-6deg) !important;
+    }
+
+    /* Bold Numbers & Clean Subtitles */
+    .b2b-metric-values, .b2b-money strong {
+        transform: translateZ(24px);
+    }
+    .b2b-metric-values strong, .b2b-money strong {
+        display: block;
+        color: #0f172a !important;
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
+        font-size: 32px !important;
+        font-weight: 800 !important;
+        letter-spacing: -0.03em !important;
+        line-height: 1 !important;
+    }
+    .b2b-metric-values small, .b2b-money small {
+        display: block;
+        color: #475569 !important;
+        font-size: 11.5px !important;
+        font-weight: 600 !important;
+        margin-top: 6px !important;
+    }
+
+    /* High-Contrast Frosted Today Badge */
+    .b2b-metric-today {
+        transform: translateZ(22px);
+        background: rgba(255, 255, 255, 0.90) !important;
+        border: 1px solid rgba(255, 255, 255, 1) !important;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08), inset 0 1px 1px #fff !important;
+        border-radius: 12px !important;
+        padding: 6px 12px !important;
+        text-align: right;
+    }
+    .b2b-metric-today strong {
+        display: block;
+        color: #0f172a !important;
+        font-size: 18px !important;
+        font-weight: 800 !important;
+        line-height: 1.1;
+    }
+    .b2b-metric-today small {
+        display: block;
+        color: #64748b !important;
+        font-size: 10px !important;
+        font-weight: 700 !important;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-top: 2px;
+    }
+
+    /* Top Edge Specular Shine */
+    .b2b-metric::after, .b2b-money::after {
+        content: "" !important;
+        position: absolute !important;
+        top: 0 !important;
+        left: 15% !important;
+        right: 15% !important;
+        height: 1.5px !important;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent) !important;
+        pointer-events: none !important;
+        opacity: 0.85 !important;
+    }
+
+    /* Interactive Glare Reflection (Tracks Cursor) */
+    .b2b-metric::before, .b2b-money::before {
+        content: "" !important;
+        position: absolute !important;
+        inset: 0 !important;
+        z-index: 0 !important;
+        pointer-events: none !important;
+        border-radius: inherit !important;
+        background: radial-gradient(circle 240px at var(--glare-x, 50%) var(--glare-y, 50%), rgba(255, 255, 255, 0.65), transparent 70%) !important;
+        opacity: 0 !important;
+        transition: opacity 0.25s ease !important;
+        mix-blend-mode: overlay !important;
+    }
+    .b2b-metric.is-hovering::before, .b2b-money.is-hovering::before {
+        opacity: 1 !important;
+    }
+
+    /* ========================================================
+       VIBRANT COLOR GRADIENTS PER CARD CATEGORY
+       ======================================================== */
+    /* 1. Flight bookings Cash - Amber Gold */
+    .b2b-metric.flight-cash,
+    .b2b-metrics > .b2b-metric:nth-child(1) {
+        background: linear-gradient(135deg, rgba(254, 243, 199, 0.90) 0%, rgba(253, 230, 138, 0.65) 50%, rgba(254, 215, 170, 0.48) 100%) !important;
+        border: 1.5px solid rgba(245, 158, 11, 0.40) !important;
+    }
+    .b2b-metric.flight-cash .b2b-metric-icon,
+    .b2b-metrics > .b2b-metric:nth-child(1) .b2b-metric-icon {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+        color: #ffffff !important;
+    }
+    .b2b-metric.flight-cash:hover,
+    .b2b-metrics > .b2b-metric:nth-child(1):hover {
+        border-color: rgba(245, 158, 11, 0.75) !important;
+        box-shadow: 0 22px 50px -8px rgba(245, 158, 11, 0.32), 0 0 26px rgba(245, 158, 11, 0.22), inset 0 1.5px 1px #fff !important;
+    }
+
+    /* 2. Flight bookings Credit - Sunset Tangerine */
+    .b2b-metric.flight-credit,
+    .b2b-metrics > .b2b-metric:nth-child(2) {
+        background: linear-gradient(135deg, rgba(255, 237, 213, 0.90) 0%, rgba(254, 215, 170, 0.65) 50%, rgba(253, 186, 116, 0.48) 100%) !important;
+        border: 1.5px solid rgba(249, 115, 22, 0.40) !important;
+    }
+    .b2b-metric.flight-credit .b2b-metric-icon,
+    .b2b-metrics > .b2b-metric:nth-child(2) .b2b-metric-icon {
+        background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%) !important;
+        color: #ffffff !important;
+    }
+    .b2b-metric.flight-credit:hover,
+    .b2b-metrics > .b2b-metric:nth-child(2):hover {
+        border-color: rgba(249, 115, 22, 0.75) !important;
+        box-shadow: 0 22px 50px -8px rgba(249, 115, 22, 0.32), 0 0 26px rgba(249, 115, 22, 0.22), inset 0 1.5px 1px #fff !important;
+    }
+
+    /* 3. Hotel bookings Cash - Ocean Azure */
+    .b2b-metric.hotel-cash,
+    .b2b-metrics > .b2b-metric:nth-child(3) {
+        background: linear-gradient(135deg, rgba(224, 242, 254, 0.90) 0%, rgba(186, 230, 253, 0.65) 50%, rgba(125, 211, 252, 0.48) 100%) !important;
+        border: 1.5px solid rgba(14, 165, 233, 0.40) !important;
+    }
+    .b2b-metric.hotel-cash .b2b-metric-icon,
+    .b2b-metrics > .b2b-metric:nth-child(3) .b2b-metric-icon {
+        background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important;
+        color: #ffffff !important;
+    }
+    .b2b-metric.hotel-cash:hover,
+    .b2b-metrics > .b2b-metric:nth-child(3):hover {
+        border-color: rgba(14, 165, 233, 0.75) !important;
+        box-shadow: 0 22px 50px -8px rgba(14, 165, 233, 0.32), 0 0 26px rgba(14, 165, 233, 0.22), inset 0 1.5px 1px #fff !important;
+    }
+
+    /* 4. Hotel bookings Credit - Royal Indigo */
+    .b2b-metric.hotel-credit,
+    .b2b-metrics > .b2b-metric:nth-child(4) {
+        background: linear-gradient(135deg, rgba(238, 242, 255, 0.90) 0%, rgba(224, 231, 255, 0.65) 50%, rgba(199, 210, 254, 0.48) 100%) !important;
+        border: 1.5px solid rgba(99, 102, 241, 0.40) !important;
+    }
+    .b2b-metric.hotel-credit .b2b-metric-icon,
+    .b2b-metrics > .b2b-metric:nth-child(4) .b2b-metric-icon {
+        background: linear-gradient(135deg, #818cf8 0%, #4f46e5 100%) !important;
+        color: #ffffff !important;
+    }
+    .b2b-metric.hotel-credit:hover,
+    .b2b-metrics > .b2b-metric:nth-child(4):hover {
+        border-color: rgba(99, 102, 241, 0.75) !important;
+        box-shadow: 0 22px 50px -8px rgba(99, 102, 241, 0.32), 0 0 26px rgba(99, 102, 241, 0.22), inset 0 1.5px 1px #fff !important;
+    }
+
+    /* FINANCIAL CARDS */
+    /* Net payable - Gold Amber */
+    .b2b-money.finance-payable,
+    .b2b-money-grid > .b2b-money:nth-child(1) {
+        background: linear-gradient(135deg, rgba(254, 243, 199, 0.94) 0%, rgba(253, 230, 138, 0.70) 50%, rgba(251, 191, 36, 0.45) 100%) !important;
+        border: 2px solid rgba(245, 158, 11, 0.55) !important;
+    }
+    .b2b-money.finance-payable h3 i,
+    .b2b-money-grid > .b2b-money:nth-child(1) h3 i {
+        background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%) !important;
+        color: #ffffff !important;
+    }
+    .b2b-money.finance-payable:hover,
+    .b2b-money-grid > .b2b-money:nth-child(1):hover {
+        border-color: rgba(245, 158, 11, 0.85) !important;
+        box-shadow: 0 24px 54px -8px rgba(245, 158, 11, 0.35), 0 0 28px rgba(245, 158, 11, 0.25), inset 0 1.5px 1px #fff !important;
+    }
+
+    /* Ticket refund - Emerald Mint */
+    .b2b-money.finance-ticket,
+    .b2b-money-grid > .b2b-money:nth-child(2) {
+        background: linear-gradient(135deg, rgba(236, 253, 245, 0.92) 0%, rgba(209, 250, 229, 0.65) 50%, rgba(167, 243, 208, 0.45) 100%) !important;
+        border: 1.5px solid rgba(16, 185, 129, 0.40) !important;
+    }
+    .b2b-money.finance-ticket h3 i,
+    .b2b-money-grid > .b2b-money:nth-child(2) h3 i {
+        background: linear-gradient(135deg, #34d399 0%, #059669 100%) !important;
+        color: #ffffff !important;
+    }
+    .b2b-money.finance-ticket:hover,
+    .b2b-money-grid > .b2b-money:nth-child(2):hover {
+        border-color: rgba(16, 185, 129, 0.75) !important;
+        box-shadow: 0 22px 50px -8px rgba(16, 185, 129, 0.30), 0 0 26px rgba(16, 185, 129, 0.22), inset 0 1.5px 1px #fff !important;
+    }
+
+    /* Hotel refund - Teal Cyan */
+    .b2b-money.finance-hotel,
+    .b2b-money-grid > .b2b-money:nth-child(3) {
+        background: linear-gradient(135deg, rgba(240, 253, 250, 0.92) 0%, rgba(204, 251, 241, 0.65) 50%, rgba(153, 246, 228, 0.45) 100%) !important;
+        border: 1.5px solid rgba(20, 184, 166, 0.40) !important;
+    }
+    .b2b-money.finance-hotel h3 i,
+    .b2b-money-grid > .b2b-money:nth-child(3) h3 i {
+        background: linear-gradient(135deg, #2dd4bf 0%, #0d9488 100%) !important;
+        color: #ffffff !important;
+    }
+    .b2b-money.finance-hotel:hover,
+    .b2b-money-grid > .b2b-money:nth-child(3):hover {
+        border-color: rgba(20, 184, 166, 0.75) !important;
+        box-shadow: 0 22px 50px -8px rgba(20, 184, 166, 0.30), 0 0 26px rgba(20, 184, 166, 0.22), inset 0 1.5px 1px #fff !important;
+    }
+
+    /* OPERATIONS CARDS */
+    /* Cancelled - Rose */
+    .b2b-metric.op-cancelled,
+    .b2b-operations > .b2b-metric:nth-child(1) {
+        background: linear-gradient(135deg, rgba(255, 241, 242, 0.92) 0%, rgba(255, 228, 230, 0.65) 50%, rgba(254, 205, 211, 0.45) 100%) !important;
+        border: 1.5px solid rgba(244, 63, 94, 0.40) !important;
+    }
+    .b2b-metric.op-cancelled .b2b-metric-icon,
+    .b2b-operations > .b2b-metric:nth-child(1) .b2b-metric-icon {
+        background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%) !important;
+        color: #ffffff !important;
+    }
+
+    /* Hotel booking time limits - Sky */
+    .b2b-metric.op-hotel-time,
+    .b2b-operations > .b2b-metric:nth-child(2) {
+        background: linear-gradient(135deg, rgba(240, 249, 255, 0.92) 0%, rgba(224, 242, 254, 0.65) 50%, rgba(186, 230, 253, 0.45) 100%) !important;
+        border: 1.5px solid rgba(56, 189, 248, 0.40) !important;
+    }
+    .b2b-metric.op-hotel-time .b2b-metric-icon,
+    .b2b-operations > .b2b-metric:nth-child(2) .b2b-metric-icon {
+        background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important;
+        color: #ffffff !important;
+    }
+
+    /* Air PNR time limits - Amber */
+    .b2b-metric.op-air-time,
+    .b2b-operations > .b2b-metric:nth-child(3) {
+        background: linear-gradient(135deg, rgba(254, 243, 199, 0.92) 0%, rgba(253, 230, 138, 0.65) 50%, rgba(252, 211, 77, 0.45) 100%) !important;
+        border: 1.5px solid rgba(245, 158, 11, 0.40) !important;
+    }
+    .b2b-metric.op-air-time .b2b-metric-icon,
+    .b2b-operations > .b2b-metric:nth-child(3) .b2b-metric-icon {
+        background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%) !important;
+        color: #ffffff !important;
+    }
+
+    /* Flight hold PNR - Tangerine */
+    .b2b-metric.op-flight-hold,
+    .b2b-operations > .b2b-metric:nth-child(4) {
+        background: linear-gradient(135deg, rgba(255, 237, 213, 0.92) 0%, rgba(254, 215, 170, 0.65) 50%, rgba(253, 186, 116, 0.45) 100%) !important;
+        border: 1.5px solid rgba(249, 115, 22, 0.40) !important;
+    }
+    .b2b-metric.op-flight-hold .b2b-metric-icon,
+    .b2b-operations > .b2b-metric:nth-child(4) .b2b-metric-icon {
+        background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%) !important;
+        color: #ffffff !important;
+    }
+
+    /* Hotel hold booking - Azure */
+    .b2b-metric.op-hotel-hold,
+    .b2b-operations > .b2b-metric:nth-child(5) {
+        background: linear-gradient(135deg, rgba(239, 246, 255, 0.92) 0%, rgba(219, 234, 254, 0.65) 50%, rgba(191, 219, 254, 0.45) 100%) !important;
+        border: 1.5px solid rgba(59, 130, 246, 0.40) !important;
+    }
+    .b2b-metric.op-hotel-hold .b2b-metric-icon,
+    .b2b-operations > .b2b-metric:nth-child(5) .b2b-metric-icon {
+        background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%) !important;
+        color: #ffffff !important;
+    }
+
+    /* Flight change requests - Violet */
+    .b2b-metric.op-flight-change,
+    .b2b-operations > .b2b-metric:nth-child(6) {
+        background: linear-gradient(135deg, rgba(245, 243, 255, 0.92) 0%, rgba(237, 233, 254, 0.65) 50%, rgba(221, 214, 254, 0.45) 100%) !important;
+        border: 1.5px solid rgba(139, 92, 246, 0.40) !important;
+    }
+    .b2b-metric.op-flight-change .b2b-metric-icon,
+    .b2b-operations > .b2b-metric:nth-child(6) .b2b-metric-icon {
+        background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%) !important;
+        color: #ffffff !important;
+    }
+
+    /* Hotel change requests - Fuchsia */
+    .b2b-metric.op-hotel-change,
+    .b2b-operations > .b2b-metric:nth-child(7) {
+        background: linear-gradient(135deg, rgba(253, 242, 248, 0.92) 0%, rgba(252, 231, 243, 0.65) 50%, rgba(244, 114, 182, 0.42) 100%) !important;
+        border: 1.5px solid rgba(236, 72, 153, 0.40) !important;
+    }
+    .b2b-metric.op-hotel-change .b2b-metric-icon,
+    .b2b-operations > .b2b-metric:nth-child(7) .b2b-metric-icon {
+        background: linear-gradient(135deg, #f472b6 0%, #db2777 100%) !important;
+        color: #ffffff !important;
+    }
+
+    /* Total credit received - Mint */
+    .b2b-metric.op-credit,
+    .b2b-operations > .b2b-metric:nth-child(8) {
+        background: linear-gradient(135deg, rgba(236, 253, 245, 0.92) 0%, rgba(209, 250, 229, 0.65) 50%, rgba(167, 243, 208, 0.45) 100%) !important;
+        border: 1.5px solid rgba(16, 185, 129, 0.40) !important;
+    }
+    .b2b-metric.op-credit .b2b-metric-icon,
+    .b2b-operations > .b2b-metric:nth-child(8) .b2b-metric-icon {
+        background: linear-gradient(135deg, #34d399 0%, #059669 100%) !important;
+        color: #ffffff !important;
+    }
+
+    /* Payment gateway transactions - Indigo */
+    .b2b-metric.op-gateway,
+    .b2b-operations > .b2b-metric:nth-child(9) {
+        background: linear-gradient(135deg, rgba(238, 242, 255, 0.92) 0%, rgba(224, 231, 255, 0.65) 50%, rgba(199, 210, 254, 0.45) 100%) !important;
+        border: 1.5px solid rgba(99, 102, 241, 0.40) !important;
+    }
+    .b2b-metric.op-gateway .b2b-metric-icon,
+    .b2b-operations > .b2b-metric:nth-child(9) .b2b-metric-icon {
+        background: linear-gradient(135deg, #818cf8 0%, #4f46e5 100%) !important;
+        color: #ffffff !important;
+    }
+
+    /* ========================================================
+       DARK THEME COLORFUL GLASS CARDS
+       ======================================================== */
+    [data-b2b-theme="dark"] .b2b-shell .partialViewContainer,
+    [data-b2b-theme="dark"] .b2b-shell .PageContainer,
+    [data-b2b-theme="dark"] .b2b-shell #divBodyContainer,
+    [data-b2b-theme="dark"] .b2b-shell .partialContainer {
+        background-color: #090e1a !important;
+        color: #f1f5f9;
+        background-image: 
+            radial-gradient(circle at 8% 12%, rgba(217, 119, 6, 0.25) 0%, transparent 42%),
+            radial-gradient(circle at 92% 20%, rgba(37, 99, 235, 0.28) 0%, transparent 45%),
+            radial-gradient(circle at 50% 55%, rgba(79, 70, 229, 0.20) 0%, transparent 50%),
+            radial-gradient(circle at 85% 85%, rgba(217, 119, 6, 0.18) 0%, transparent 42%) !important;
+    }
+    [data-b2b-theme="dark"] .b2b-metric.flight-cash,
+    [data-b2b-theme="dark"] .b2b-metrics > .b2b-metric:nth-child(1) {
+        background: linear-gradient(135deg, rgba(146, 64, 14, 0.52) 0%, rgba(113, 63, 18, 0.38) 50%, rgba(15, 23, 42, 0.72) 100%) !important;
+        border: 1.5px solid rgba(251, 191, 36, 0.40) !important;
+    }
+    [data-b2b-theme="dark"] .b2b-metric.flight-credit,
+    [data-b2b-theme="dark"] .b2b-metrics > .b2b-metric:nth-child(2) {
+        background: linear-gradient(135deg, rgba(154, 52, 18, 0.52) 0%, rgba(124, 45, 18, 0.38) 50%, rgba(15, 23, 42, 0.72) 100%) !important;
+        border: 1.5px solid rgba(251, 146, 60, 0.40) !important;
+    }
+    [data-b2b-theme="dark"] .b2b-metric.hotel-cash,
+    [data-b2b-theme="dark"] .b2b-metrics > .b2b-metric:nth-child(3) {
+        background: linear-gradient(135deg, rgba(7, 89, 133, 0.52) 0%, rgba(12, 74, 110, 0.38) 50%, rgba(15, 23, 42, 0.72) 100%) !important;
+        border: 1.5px solid rgba(56, 189, 248, 0.40) !important;
+    }
+    [data-b2b-theme="dark"] .b2b-metric.hotel-credit,
+    [data-b2b-theme="dark"] .b2b-metrics > .b2b-metric:nth-child(4) {
+        background: linear-gradient(135deg, rgba(55, 48, 163, 0.52) 0%, rgba(49, 46, 129, 0.38) 50%, rgba(15, 23, 42, 0.72) 100%) !important;
+        border: 1.5px solid rgba(129, 140, 248, 0.40) !important;
+    }
+    [data-b2b-theme="dark"] .b2b-money.finance-payable,
+    [data-b2b-theme="dark"] .b2b-money-grid > .b2b-money:nth-child(1) {
+        background: linear-gradient(135deg, rgba(161, 98, 7, 0.60) 0%, rgba(113, 63, 18, 0.42) 50%, rgba(15, 23, 42, 0.75) 100%) !important;
+        border: 1.5px solid rgba(251, 191, 36, 0.55) !important;
+    }
+    [data-b2b-theme="dark"] .b2b-money.finance-ticket,
+    [data-b2b-theme="dark"] .b2b-money-grid > .b2b-money:nth-child(2) {
+        background: linear-gradient(135deg, rgba(6, 95, 70, 0.52) 0%, rgba(6, 78, 59, 0.38) 50%, rgba(15, 23, 42, 0.72) 100%) !important;
+        border: 1.5px solid rgba(52, 211, 153, 0.40) !important;
+    }
+    [data-b2b-theme="dark"] .b2b-money.finance-hotel,
+    [data-b2b-theme="dark"] .b2b-money-grid > .b2b-money:nth-child(3) {
+        background: linear-gradient(135deg, rgba(17, 94, 89, 0.52) 0%, rgba(19, 78, 74, 0.38) 50%, rgba(15, 23, 42, 0.72) 100%) !important;
+        border: 1.5px solid rgba(45, 212, 191, 0.40) !important;
+    }
+    [data-b2b-theme="dark"] .b2b-metric.op-cancelled,
+    [data-b2b-theme="dark"] .b2b-operations > .b2b-metric:nth-child(1) {
+        background: linear-gradient(135deg, rgba(159, 18, 57, 0.52) 0%, rgba(136, 19, 55, 0.38) 50%, rgba(15, 23, 42, 0.72) 100%) !important;
+        border: 1.5px solid rgba(251, 113, 133, 0.40) !important;
+    }
+    [data-b2b-theme="dark"] .b2b-metric.op-hotel-time,
+    [data-b2b-theme="dark"] .b2b-operations > .b2b-metric:nth-child(2) {
+        background: linear-gradient(135deg, rgba(7, 89, 133, 0.52) 0%, rgba(12, 74, 110, 0.38) 50%, rgba(15, 23, 42, 0.72) 100%) !important;
+        border: 1.5px solid rgba(56, 189, 248, 0.40) !important;
+    }
+    [data-b2b-theme="dark"] .b2b-metric.op-air-time,
+    [data-b2b-theme="dark"] .b2b-operations > .b2b-metric:nth-child(3) {
+        background: linear-gradient(135deg, rgba(146, 64, 14, 0.52) 0%, rgba(113, 63, 18, 0.38) 50%, rgba(15, 23, 42, 0.72) 100%) !important;
+        border: 1.5px solid rgba(251, 191, 36, 0.40) !important;
+    }
+    [data-b2b-theme="dark"] .b2b-metric.op-flight-hold,
+    [data-b2b-theme="dark"] .b2b-operations > .b2b-metric:nth-child(4) {
+        background: linear-gradient(135deg, rgba(154, 52, 18, 0.52) 0%, rgba(124, 45, 18, 0.38) 50%, rgba(15, 23, 42, 0.72) 100%) !important;
+        border: 1.5px solid rgba(251, 146, 60, 0.40) !important;
+    }
+    [data-b2b-theme="dark"] .b2b-metric.op-hotel-hold,
+    [data-b2b-theme="dark"] .b2b-operations > .b2b-metric:nth-child(5) {
+        background: linear-gradient(135deg, rgba(30, 58, 138, 0.52) 0%, rgba(23, 37, 84, 0.38) 50%, rgba(15, 23, 42, 0.72) 100%) !important;
+        border: 1.5px solid rgba(96, 165, 250, 0.40) !important;
+    }
+    [data-b2b-theme="dark"] .b2b-metric.op-flight-change,
+    [data-b2b-theme="dark"] .b2b-operations > .b2b-metric:nth-child(6) {
+        background: linear-gradient(135deg, rgba(91, 33, 182, 0.52) 0%, rgba(76, 29, 149, 0.38) 50%, rgba(15, 23, 42, 0.72) 100%) !important;
+        border: 1.5px solid rgba(167, 139, 250, 0.40) !important;
+    }
+    [data-b2b-theme="dark"] .b2b-metric-today {
+        background: rgba(15, 23, 42, 0.72) !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.12) !important;
+    }
+    [data-b2b-theme="dark"] .b2b-metric-today strong { color: #f8fafc !important; }
+    [data-b2b-theme="dark"] .b2b-metric-today small { color: #94a3b8 !important; }
+    [data-b2b-theme="dark"] .b2b-metric-values strong, [data-b2b-theme="dark"] .b2b-money strong { color: #ffffff !important; }
+    [data-b2b-theme="dark"] .b2b-metric-values small, [data-b2b-theme="dark"] .b2b-money small { color: #cbd5e1 !important; }
+    [data-b2b-theme="dark"] .b2b-metric-top h3, [data-b2b-theme="dark"] .b2b-money h3 { color: #f1f5f9 !important; }
+</style>
+
+<div class="b2b-dashboard">
+    <section class="b2b-welcome" aria-labelledby="b2bDashboardTitle">
+        <div>
+            <span class="b2b-eyebrow">ALNASA · Partner workspace</span>
+            <h1 id="b2bDashboardTitle">Your business, at a glance.</h1>
+            <p>Welcome back, @ViewBag.UserFullName. Keep track of your bookings, payments and requests from one place.</p>
+        </div>
+        <div class="b2b-period"><i class="fa fa-calendar" aria-hidden="true"></i>Last 30 days &amp; today</div>
+    </section>
+    
+    <div class="b2b-section-heading"><h2>Confirmed bookings</h2><span>Flights &amp; hotel stays</span></div>
+    <section class="b2b-metrics" aria-label="Confirmed bookings">
+        @foreach (var metric in bookings)
+        {
+            <article class="b2b-metric @metric[2]">
+                <div class="b2b-metric-top"><span class="b2b-metric-icon"><i class="fa @metric[1]" aria-hidden="true"></i></span><h3>@metric[0]</h3></div>
+                <div class="b2b-metric-values"><div><strong>20</strong><small>Last 30 days</small></div><div class="b2b-metric-today"><strong>5</strong><small>Today</small></div></div>
+            </article>
+        }
+    </section>
+    
+    <div class="b2b-section-heading"><h2>Financial overview</h2><span>Payables &amp; refunds</span></div>
+    <section class="b2b-money-grid" aria-label="Financial overview">
+        <article class="b2b-money finance-payable"><h3><i class="fa fa-credit-card" aria-hidden="true"></i>Net payable</h3><strong>20,000.00</strong><small>Today: 5,000.00</small></article>
+        <article class="b2b-money finance-ticket"><h3><i class="fa fa-exchange" aria-hidden="true"></i>Ticket refund receivable</h3><strong>20,000.00</strong><small>Net receivable amount</small></article>
+        <article class="b2b-money finance-hotel"><h3><i class="fa fa-building" aria-hidden="true"></i>Hotel refund receivable</h3><strong>20,000.00</strong><small>Net receivable amount</small></article>
+    </section>
+    
+    <div class="b2b-section-heading"><h2>Operations &amp; requests</h2><span>Your daily booking desk</span></div>
+    <section class="b2b-metrics b2b-operations" aria-label="Operations and requests">
+        @foreach (var metric in operations)
+        {
+            <article class="b2b-metric @metric[2]">
+                <div class="b2b-metric-top"><span class="b2b-metric-icon"><i class="fa @metric[1]" aria-hidden="true"></i></span><h3>@metric[0]</h3></div>
+                <div class="b2b-metric-values"><div><strong>20</strong><small>Last 30 days</small></div><div class="b2b-metric-today"><strong>5</strong><small>Today</small></div></div>
+            </article>
+        }
+    </section>
+</div>
+
+<script>
+    (function () {
+        var tiltEnabled = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+        var MAX_TILT = 14;
+        var SCALE = 1.025;
+
+        document.addEventListener('pointerenter', function (e) {
+            if (!tiltEnabled.matches) return;
+            var card = e.target.closest && e.target.closest('.b2b-metric, .b2b-money');
+            if (!card) return;
+            card.classList.add('is-hovering');
+            card.style.transition = 'transform 0.08s ease-out, box-shadow 0.15s ease';
+        }, true);
+
+        document.addEventListener('pointermove', function (e) {
+            if (!tiltEnabled.matches) return;
+            var card = e.target.closest && e.target.closest('.b2b-metric, .b2b-money');
+            if (!card) return;
+            var rect = card.getBoundingClientRect();
+            var x = e.clientX - rect.left;
+            var y = e.clientY - rect.top;
+
+            var percentX = (x / rect.width) * 2 - 1;
+            var percentY = (y / rect.height) * 2 - 1;
+
+            var tiltX = (-percentY * MAX_TILT).toFixed(2);
+            var tiltY = (percentX * MAX_TILT).toFixed(2);
+
+            card.style.transform = 'perspective(1000px) rotateX(' + tiltX + 'deg) rotateY(' + tiltY + 'deg) scale3d(' + SCALE + ', ' + SCALE + ', ' + SCALE + ') translateY(-6px)';
+            card.style.setProperty('--glare-x', x + 'px');
+            card.style.setProperty('--glare-y', y + 'px');
+        }, true);
+
+        document.addEventListener('pointerleave', function (e) {
+            var card = e.target.closest && e.target.closest('.b2b-metric, .b2b-money');
+            if (!card) return;
+            card.classList.remove('is-hovering');
+            card.style.transition = 'transform 0.5s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.5s ease';
+            card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1) translateY(0px)';
+        }, true);
+    })();
+</script>

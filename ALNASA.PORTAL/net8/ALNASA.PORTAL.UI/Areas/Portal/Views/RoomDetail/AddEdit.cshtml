@@ -1,0 +1,324 @@
+@model ALNASA.PORTAL.BOL.Portal.tRoomDetails
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+
+    List<ComboData> listRoomAmenities = ViewBag.RoomAmenites;
+}
+@*<script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>*@
+@using (Ajax.BeginForm("Save", "RoomDetail", options))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.RoomDetailId)
+    @Html.HiddenFor(model => model.SmokingPreference)
+    @Html.HiddenFor(model => model.RoomAmenity)
+    @Html.HiddenFor(model => model.RoomImage)
+    @Html.HiddenFor(model => model.RoomImageChanged)
+    @Html.HiddenFor(model => model.JSONAttachments)
+    <div class="form-horizontal" style="padding-top:15px">
+        <div class="form-group" >
+            @Html.RawLabelFor(model => model.HotelId, htmlAttributes: new { @class = "control-label col-md-3" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.HotelId, new { htmlAttributes = new { @class = "form-control",dataList=ViewBag.Hotels } })
+            </div>
+            <div class="col-md-4">
+                @Html.ValidationMessageFor(model => model.HotelId, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.RoomTypeId, htmlAttributes: new { @class = "control-label col-md-3" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.RoomTypeId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.RoomTypes } })
+            </div>
+            <div class="col-md-4">
+                @Html.ValidationMessageFor(model => model.RoomTypeId, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.RoomDescription, htmlAttributes: new { @class = "control-label col-md-3" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.RoomDescription, new { htmlAttributes = new { @class = "form-control"} })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.RoomDescription, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.RoomCancellationPolicy, htmlAttributes: new { @class = "control-label col-md-3" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.RoomCancellationPolicy, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-4">
+                @Html.ValidationMessageFor(model => model.RoomCancellationPolicy, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.RoomAmenity, htmlAttributes: new { @class = "control-label col-md-3" })
+            <div class="col-md-9">
+                <div class="form-group">
+                    @foreach (ComboData hotelAmenity in listRoomAmenities)
+                    {
+                        <div class="col-md-3" style="padding-bottom:4px">
+                            <input type="checkbox" id="chkRD_@hotelAmenity.id" dataId="@hotelAmenity.id" name="SP_Portal" class="minimal chkRoomAmenity">&nbsp;&nbsp;@hotelAmenity.text&nbsp;&nbsp;&nbsp;
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @*<div class="form-group">
+            @Html.RawLabelFor(model => model.RoomImage, htmlAttributes: new { @class = "control-label col-md-3" })
+            <div class="col-md-5">
+                <input type="file" id="txtImageUpload" class="form-control" />
+            </div>
+            <div class="col-md-4">
+                
+            </div>
+        </div>*@
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.RoomPrice, htmlAttributes: new { @class = "control-label col-md-3" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.RoomPrice, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-4">
+                @Html.ValidationMessageFor(model => model.RoomPrice, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.RoomTax, htmlAttributes: new { @class = "control-label col-md-3" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.RoomTax, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-4">
+                @Html.ValidationMessageFor(model => model.RoomTax, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.SmokingPreference, htmlAttributes: new { @class = "control-label col-md-3" })
+            <div class="col-md-5" style="padding-top:4px">
+                <input type="radio" id="chkYesRD" name="SP_Portal" class="minimal" checked>&nbsp;&nbsp;YES&nbsp;&nbsp;&nbsp;
+                <input type="radio" id="chkNoRD" name="SP_Portal" class="minimal" checked>&nbsp;&nbsp;NO&nbsp;&nbsp;&nbsp;
+            </div>
+            <div class="col-md-4">
+                
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="control-label col-md-3" for="SponsorName" style="text-align:right">@Labels.Attachments&nbsp;:&nbsp; <span class="fa fa-asterisk text-white"></span></label>
+            <div class="col-md-7">
+                @await Html.PartialAsync("~/Views/Attachments/Attachments.cshtml")
+            </div>
+            <div class="col-md-2">
+
+            </div>
+        </div>
+        <div class="form-group">
+            <div class="col-md-offset-3 col-md-5">
+                <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                    <span class="glyphicon glyphicon-floppy-disk"> </span>
+                    <span>@Common.Save</span>
+                </button>
+                @if (Model.RoomDetailId > 0)
+                {
+                    <button id="btnDelete" type="submit" class="btn btn-primary btnMinWidth">
+                        <span class="glyphicon glyphicon-trash"> </span>
+                        <span>@Common.Delete</span>
+                    </button>
+                }
+                <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-refresh"></span>
+                    <span>@Common.Reset</span>
+                </button>
+                <button id="btnBack" type="button" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-arrow-@Common.Left"></span>
+                    <span>@Common.Back</span>
+                </button>
+            </div>
+        </div>
+    </div>
+}
+<script type="text/javascript">
+    $('input[type="checkbox"].chkRoomAmenity').iCheck({
+        checkboxClass: 'icheckbox_minimal-red'
+    });
+
+    var lstRoomAmenities = ("@Model.RoomAmenity" + "").split(',');
+    $.each(lstRoomAmenities, function (index, data) {
+        if(data!="")
+            $("#chkRD_" + data).iCheck("check");
+    });
+
+    $('#chkYesRD, #chkNoRD').iCheck({
+        radioClass: 'iradio_square-blue',
+        increaseArea: '20%' // optional
+    });
+    //SmokingPreference
+    if (("@Model.SmokingPreference").toLocaleLowerCase() == "true") {
+        $("#chkYesRD").iCheck("check");
+    }
+    else {
+        $("#chkNoRD").iCheck("check");
+    }
+
+    $("#btnsubmit").on("click", function () {
+        if (($("#chkYesRD").prop("checked")+"").toLocaleLowerCase() == "false") {
+            $("#SmokingPreference").val("False");
+        } else {
+            $("#SmokingPreference").val("True");
+        }
+
+        var strRoomAmenity = "";
+        $(".chkRoomAmenity").each(function () {
+            if ($(this).is(":checked")) {
+                strRoomAmenity += $(this).attr("dataId")+",";
+            }
+        });
+        $("#RoomAmenity").val(strRoomAmenity);
+
+        $("#JSONAttachments").val(JSON.stringify(attachments));
+
+    });
+
+    $('#RoomDescription').summernote({
+        height: 150,                 // set editor height
+        minHeight: null,             // set minimum height of editor
+        maxHeight: null,             // set maximum height of editor
+        focus: true                  // set focus to editable area after initializing summernote
+    });
+
+     $('#RoomCancellationPolicy').summernote({
+        height: 150,                 // set editor height
+        minHeight: null,             // set minimum height of editor
+        maxHeight: null,             // set maximum height of editor
+        focus: true                  // set focus to editable area after initializing summernote
+    });
+
+    function OnSuccessSave(data) {
+        var queryResult=$.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("RoomDetailGrid");
+            $.common.selectTab("divRoomDetailList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+        }
+        else {
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            //$.common.confirm("Comfirm Message", queryResult.ErrorDesc,null,null,"yes","no");
+        }
+    }
+
+    function OnSuccessDelete(data) {
+        var queryResult = $.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("RoomDetailGrid");
+            $.common.selectTab("divRoomDetailList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataDeleted");
+        }
+        else {
+            $('form').attr("action", "/RoomDetail/Save");
+            $('form').attr("data-ajax-success", "OnSuccessSave");
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+        }
+    }
+
+    $("#btnDelete").on("click", function () {
+        $('form').attr("action", "/RoomDetail/Delete/@Model.RoomDetailId");
+        $('form').attr("data-ajax-success", "OnSuccessDelete");
+    });
+
+    $("#btnBack").on("click", function () {
+        currentTabIndex = 0;
+        $.common.selectTab("divRoomDetailList");
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    if ($("#hidPermission").val().split('')[3] == "0") {
+        $("#btnDelete").hide();
+    }
+
+    if ("@Model.RoomDetailId" != "0") {
+        if ($("#hidPermission").val().split('')[2] == "0") {
+            $("#btnsubmit").hide();
+            $("#btnReset").hide();
+            $.common.ViewMode("divAddRoomDetail");
+        }
+    }
+
+    var uploadedFile = null;
+    $('#txtImageUpload').on('change', function (e) {
+        var files = e.target.files;
+        uploadedFile = null;
+        if (e.target.files == null || e.target.files == undefined) {
+            $.common.alert("@JavaScriptMessages.AlertMessage", "This browser doesn't support HTML5 file uploads!");
+            return;
+        }
+        if (!fnValidFileExt($(this).val())) {
+            $("#txtImageUpload").val(null);
+            $.common.alert("@JavaScriptMessages.AlertMessage", "Only *.jpg, *.jpeg & *.png files are allowed.");
+            return;
+        }
+        var myID = 3; //uncomment this to make sure the ajax URL works
+        if (files.length > 0) {
+            if (window.FormData !== undefined) {
+                var data = new FormData();
+                for (var x = 0; x < files.length; x++) {
+                    data.append("file" + x, files[x]);
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url: '/RoomDetail/UploadImage',
+                    contentType: false,
+                    processData: false,
+                    data: data,
+                    success: function (result) {
+                        var queryResult = $.parseJSON(result);
+                        if (queryResult.ErrorNo == 0) {
+                            $("#RoomImageChanged").val("True");
+                            $("#RoomImage").val(queryResult.OtherData);
+                        }
+                        else {
+                            $.common.alert("@JavaScriptMessages.AlertMessage", "Error while uploading file, please try again. (Exisiting Logo file is used by another process)");
+                        }
+                    },
+                    error: function (xhr, status, p3, p4) {
+                        var err = "Error " + " " + status + " " + p3 + " " + p4;
+                        if (xhr.responseText && xhr.responseText[0] == "{")
+                            err = JSON.parse(xhr.responseText).Message;
+                        console.log(err);
+                    }
+                });
+            } else {
+                alert("This browser doesn't support HTML5 file uploads!");
+            }
+        }
+    });
+
+    function fnValidFileExt(vfilePath) {
+        var vFileName = vfilePath.split('\\').pop();
+        var vFileExt = vFileName.split('.').pop();
+        if (vFileExt.toUpperCase() == "JPEG" || vFileExt.toUpperCase() == "JPG" || vFileExt.toUpperCase() == "PNG") {
+            return true;
+        }
+        return false;
+    }
+</script>

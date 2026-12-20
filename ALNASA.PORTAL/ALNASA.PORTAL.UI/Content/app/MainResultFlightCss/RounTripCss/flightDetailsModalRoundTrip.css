@@ -1,0 +1,389 @@
+.modal-content {
+	border: none;
+	border-radius: 16px;
+	box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+}
+
+.modal-header {
+	background: linear-gradient(to right, #611111, #3e2f2f);
+	color: white;
+	border-radius: 16px 16px 0 0;
+	padding: 20px 24px;
+	border: none;
+}
+
+.modal-title {
+	font-weight: 700;
+	font-size: 1.5rem;
+}
+
+.btn-close {
+	filter: brightness(0) invert(1);
+	opacity: 0.8;
+}
+
+	.btn-close:hover {
+		opacity: 1;
+	}
+
+.nav-tabs {
+	border-bottom: 2px solid #e9ecef;
+	margin-bottom: 24px;
+}
+
+	.nav-tabs .nav-link {
+		border: none;
+		color: #6c757d;
+		font-weight: 600;
+		padding: 12px 24px;
+		transition: all 0.3s ease;
+	}
+
+		.nav-tabs .nav-link.active {
+			background: #f8f9fa;
+			color: #0d6efd;
+			border-radius: 8px 8px 0 0;
+		}
+
+		.nav-tabs .nav-link:hover:not(.active) {
+			color: #0d6efd;
+			background-color: #f8f9fa;
+		}
+
+.flight-details-card {
+	background: #ffffff;
+	border: 1px solid #e9ecef;
+	border-radius: 12px;
+	padding: 24px;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.airline-info {
+	display: flex;
+	align-items: center;
+	margin-bottom: 20px;
+}
+
+.airline-logo {
+	width: 60px;
+	height: 30px;
+	margin-right: 12px;
+	border-radius: 4px;
+}
+
+.flight-code {
+	font-weight: 700;
+	color: #2c3e50;
+	margin: 0;
+}
+
+.aircraft-info {
+	color: #6c757d;
+	font-size: 0.9rem;
+	margin: 0;
+}
+
+.Modalflight-route {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin: 24px 0;
+}
+
+.route-point {
+	text-align: center;
+	flex: 1;
+}
+
+.route-time {
+	font-size: 1.5rem;
+	font-weight: 700;
+	color: #2c3e50;
+	margin: 0;
+}
+
+.route-city {
+	color: #6c757d;
+	font-size: 0.9rem;
+	margin: 4px 0 0 0;
+}
+
+.route-line {
+	flex: 2;
+	height: 2px;
+	background: #667eea;
+	margin: 0 20px;
+	position: relative;
+}
+
+	.route-line::after {
+		content: "✈️";
+		position: absolute;
+		right: -8px;
+		top: 50%;
+		transform: translateY(-50%);
+		font-size: 16px;
+	}
+
+.Modalflight-info {
+	display: flex;
+	justify-content: space-around;
+	background: #f8f9fa;
+	padding: 16px;
+	border-radius: 8px;
+	margin: 20px 0;
+}
+
+.info-item {
+	text-align: center;
+}
+
+.info-label {
+	color: #6c757d;
+	font-size: 0.8rem;
+	margin: 0;
+}
+
+.info-value {
+	font-weight: 600;
+	color: #2c3e50;
+	margin: 4px 0 0 0;
+}
+
+.fare-breakdown {
+	background: #ffffff;
+	border: 1px solid #e9ecef;
+	border-radius: 12px;
+	padding: 24px;
+}
+
+.fare-title {
+	font-weight: 700;
+	color: #2c3e50;
+	margin-bottom: 20px;
+	text-align: center;
+}
+
+.fare-item {
+	display: flex;
+	justify-content: space-between;
+	padding: 12px 0;
+	border-bottom: 1px solid #f1f3f4;
+}
+
+	.fare-item:last-child {
+		border-bottom: none;
+	}
+
+.fare-label {
+	color: #6c757d;
+}
+
+.fare-amount {
+	font-weight: 600;
+	color: #2c3e50;
+}
+
+.grand-total {
+	background: #651a14;
+	color: white;
+	padding: 16px;
+	border-radius: 8px;
+	margin-top: 16px;
+	display: flex;
+	justify-content: space-between;
+	font-weight: 700;
+	font-size: 1.1rem;
+}
+
+.fare-rules-content {
+	background: #f8f9fa;
+	padding: 24px;
+	border-radius: 12px;
+}
+
+.fare-rule {
+	background: white;
+	padding: 16px;
+	margin: 12px 0;
+	border-radius: 8px;
+	border-left: 4px solid #667eea;
+}
+
+	.fare-rule strong {
+		color: #2c3e50;
+	}
+
+.baggage-table {
+	width: 100%;
+	background: white;
+	border-radius: 12px;
+	overflow: hidden;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+	.baggage-table th {
+		background: #651a14;
+		color: white;
+		font-weight: 600;
+		padding: 16px;
+		text-align: center;
+	}
+
+	.baggage-table td {
+		padding: 16px;
+		text-align: center;
+		border-bottom: 1px solid #f1f3f4;
+	}
+
+	.baggage-table tr:last-child td {
+		border-bottom: none;
+	}
+
+	.baggage-table tbody tr:hover {
+		background-color: #f8f9fa;
+	}
+
+.modal-footer {
+	border: none;
+	padding: 20px 24px;
+}
+
+.btn-cancel {
+	background: #6c757d;
+	border: none;
+	color: white;
+	padding: 12px 24px;
+	border-radius: 8px;
+	font-weight: 600;
+	transition: all 0.3s ease;
+}
+
+	.btn-cancel:hover {
+		background: #5a6268;
+		transform: translateY(-1px);
+	}
+
+.discount {
+	color: #28a745 !important;
+}
+
+.seats-left {
+	color: #dc3545;
+	font-weight: 600;
+}
+
+@media (max-width: 768px) {
+	.modal-dialog {
+		margin: 8px auto !important;
+		max-width: calc(100vw - 16px) !important;
+		width: 100% !important;
+	}
+	.modal-header {
+		padding: 12px 16px !important;
+		border-radius: 12px 12px 0 0 !important;
+	}
+	.modal-title {
+		font-size: 1.1rem !important;
+	}
+	.modal-body {
+		padding: 12px !important;
+	}
+	.nav-tabs {
+		margin-bottom: 12px !important;
+		display: flex !important;
+		flex-wrap: nowrap !important;
+		overflow-x: auto !important;
+		gap: 4px !important;
+	}
+	.nav-tabs .nav-link {
+		padding: 8px 12px !important;
+		font-size: 12px !important;
+		white-space: nowrap !important;
+	}
+	.flight-details-card {
+		padding: 12px !important;
+		border-radius: 10px !important;
+	}
+	.airline-info {
+		margin-bottom: 12px !important;
+		display: flex !important;
+		flex-direction: row !important;
+		align-items: center !important;
+		gap: 10px !important;
+		width: 100% !important;
+	}
+	.airline-info img, .airline-logo {
+		max-height: 32px !important;
+		width: auto !important;
+		object-fit: contain !important;
+		flex-shrink: 0 !important;
+	}
+	.airline-info > div {
+		flex: 1 1 auto !important;
+		min-width: 0 !important;
+	}
+	.flight-code {
+		font-size: 14.5px !important;
+		font-weight: 750 !important;
+		line-height: 1.2 !important;
+		white-space: nowrap !important;
+		overflow: hidden !important;
+		text-overflow: ellipsis !important;
+		margin: 0 !important;
+	}
+	.Modalflight-route {
+		margin: 12px 0 !important;
+	}
+	.route-time {
+		font-size: 1.15rem !important;
+	}
+	.route-city {
+		font-size: 0.8rem !important;
+	}
+	.route-line {
+		margin: 0 8px !important;
+	}
+	.Modalflight-info {
+		padding: 10px 4px !important;
+		margin: 12px 0 !important;
+		display: flex !important;
+		justify-content: space-between !important;
+		gap: 2px !important;
+	}
+	.info-item {
+		padding: 0 4px !important;
+	}
+	.info-label {
+		font-size: 0.68rem !important;
+	}
+	.info-value {
+		font-size: 0.78rem !important;
+	}
+	.fare-breakdown {
+		padding: 12px !important;
+		margin-top: 10px !important;
+		border-radius: 10px !important;
+	}
+	.fare-title {
+		margin-bottom: 12px !important;
+		font-size: 13px !important;
+	}
+	.fare-item {
+		padding: 8px 0 !important;
+		font-size: 12px !important;
+	}
+	.grand-total {
+		padding: 10px 12px !important;
+		font-size: 0.95rem !important;
+		margin-top: 10px !important;
+	}
+	.modal-footer {
+		padding: 10px 12px !important;
+	}
+	.btn-cancel {
+		width: 100% !important;
+		padding: 10px !important;
+		font-size: 13px !important;
+	}
+}

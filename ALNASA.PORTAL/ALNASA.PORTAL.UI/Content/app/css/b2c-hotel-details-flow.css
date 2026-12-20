@@ -1,0 +1,179 @@
+/* B2C property and room selection page; isolated from B2B hotel booking. */
+.b2c-hotel-flow-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(980px, 100%);
+    margin: 0 auto 22px;
+    padding: 14px 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, .045);
+}
+
+.b2c-hotel-flow-progress > a,
+.b2c-hotel-flow-progress > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.b2c-hotel-flow-progress > a > span:first-child,
+.b2c-hotel-flow-progress > span > b {
+    display: grid;
+    place-items: center;
+    width: 27px;
+    height: 27px;
+    flex: 0 0 27px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 11px;
+}
+
+.b2c-hotel-flow-progress > a.complete { color: #047857; }
+.b2c-hotel-flow-progress > a.complete > span:first-child { background: #ecfdf5; color: #047857; }
+.b2c-hotel-flow-progress > span.current { color: #172338; }
+.b2c-hotel-flow-progress > span.current > b {
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    color: #111827;
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, .16);
+}
+.b2c-hotel-flow-progress > i { height: 1px; flex: 1 1 28px; min-width: 12px; background: #dbe3ed; }
+
+#mainContent .container.mx-auto.px-4.py-8 { max-width: 1360px; }
+#mainContent .bg-white.rounded-xl.shadow-xl.overflow-hidden {
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    box-shadow: 0 14px 42px rgba(15, 23, 42, .075);
+}
+#mainContent .p-6.border-b.bg-white { padding: clamp(18px, 3vw, 30px); }
+#hotelName { font-size: clamp(24px, 3vw, 34px); letter-spacing: -.035em; line-height: 1.16; }
+#hotelAddress { line-height: 1.55; }
+#topFacilities > span,
+#topFacilities > div { border-radius: 999px; }
+
+#hotelStaySummary.hx-stay {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+#hotelStaySummary > * {
+    min-width: 0;
+    padding: 11px 13px;
+    border: 1px solid #e5ebf3;
+    border-radius: 11px;
+    background: #f8fafc;
+    overflow-wrap: anywhere;
+}
+
+#mainContent .hx-tabs:not(.b2c-hotel-flow-progress) {
+    gap: 8px;
+    border-bottom: 1px solid #edf1f6;
+}
+#mainContent .hx-tabs a {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #34435b;
+    font-size: 12px;
+    font-weight: 700;
+    transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+#mainContent .hx-tabs a:hover { border-color: #f3d18a; background: #fffbeb; color: #92400e; }
+
+#imageGalleryGrid.image-gallery {
+    height: clamp(260px, 34vw, 430px);
+    gap: 10px;
+    background: #f1f5f9;
+}
+#imageGalleryGrid .thumbnail,
+#imageGalleryGrid > * { border-radius: 12px; }
+
+#liveRoomFilters {
+    border-color: #e2e8f0 !important;
+    border-radius: 15px;
+    background: #f8fafc !important;
+}
+#roomsContainer { display: grid; gap: 16px; }
+#roomsContainer > h4 { margin: 8px 0 0; }
+#liveRoomOffers .space-y-3 > div {
+    padding: clamp(16px, 2.2vw, 22px) !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 17px;
+    background: linear-gradient(145deg, #fff 55%, #fffbf1) !important;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .055);
+}
+#liveRoomOffers .space-y-3 > div > .flex { gap: 20px; }
+#liveRoomOffers .space-y-3 > div > .flex > div:first-child { min-width: 0; }
+#liveRoomOffers .space-y-3 > div > .flex > div:first-child > p:first-child {
+    color: #b45309 !important;
+    letter-spacing: .09em;
+}
+#liveRoomOffers h4 { color: #14233d !important; line-height: 1.35; overflow-wrap: anywhere; }
+#liveRoomOffers .rounded.bg-white {
+    border: 1px solid #e5ebf3;
+    border-radius: 999px !important;
+    color: #475569;
+    line-height: 1.35;
+}
+#liveRoomOffers .text-left {
+    width: 230px;
+    flex: 0 0 230px;
+    text-align: right;
+}
+#liveRoomOffers .text-xl { color: #14233d !important; font-size: 25px !important; }
+#liveRoomOffers .text-left > p:nth-child(3) { line-height: 1.45; }
+#liveRoomOffers button { min-height: 44px; border-radius: 11px !important; box-shadow: 0 7px 18px rgba(217, 119, 6, .2); }
+#liveRoomOffers details { color: #52647a; line-height: 1.55; }
+#liveRoomOffers summary { color: #34435b; font-weight: 700; }
+
+#roomsContainer .room-card {
+    border-color: #e2e8f0;
+    border-radius: 17px;
+    box-shadow: 0 7px 22px rgba(15, 23, 42, .05);
+}
+#roomsContainer .room-image-container { background: #edf2f7; }
+#roomsContainer .room-card h3 { color: #14233d; line-height: 1.3; }
+#roomsContainer .room-card .border-t { border-color: #e7edf4; }
+
+#facilitiesList li { padding: 9px 10px; border-radius: 9px; background: #fff; }
+#hotelDescription { overflow-wrap: anywhere; }
+
+@media (max-width: 767px) {
+    .b2c-hotel-flow-progress { gap: 7px; padding: 11px 9px; margin-bottom: 15px; }
+    .b2c-hotel-flow-progress > a,
+    .b2c-hotel-flow-progress > span { flex-direction: column; gap: 5px; font-size: 9px; line-height: 1.2; text-align: center; }
+    .b2c-hotel-flow-progress > i { min-width: 2px; flex-basis: 8px; }
+    #hotelStaySummary.hx-stay { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #mainContent .b2c-stay-navigation { padding-inline: 16px; }
+    #imageGalleryGrid.image-gallery { height: clamp(220px, 62vw, 340px); gap: 6px; }
+    #liveRoomOffers .text-left { width: 100%; flex-basis: auto; text-align: left; }
+    #liveRoomOffers .space-y-3 > div > .flex { gap: 14px; }
+    #liveRoomOffers .text-left > button { width: 100%; }
+    #roomsContainer .room-image-container { height: 210px; }
+    #mainContent .lg\:col-span-1 > .sticky { position: static; }
+}
+
+@media (max-width: 420px) {
+    .b2c-hotel-flow-progress > a,
+    .b2c-hotel-flow-progress > span { font-size: 8px; }
+    .b2c-hotel-flow-progress > a > span:first-child,
+    .b2c-hotel-flow-progress > span > b { width: 24px; height: 24px; flex-basis: 24px; }
+    #hotelStaySummary.hx-stay { grid-template-columns: minmax(0, 1fr); }
+    #imageGalleryGrid.image-gallery { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #mainContent .hx-tabs a,
+    #roomsContainer .room-card { transition: none !important; }
+}

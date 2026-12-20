@@ -1,0 +1,1079 @@
+@{
+    Layout = "~/Views/Shared/_LayoutPortal.cshtml";
+    ViewBag.Title = "Hotel Search Results - ALNASA Luxury Stays";
+}
+
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Admin;
+@{
+    var Model = ViewData.Model;
+    var hotelApiBaseUrl = (System.Configuration.ConfigurationManager.AppSettings["HotelApiBaseUrl"] ?? "/api/").TrimEnd('/') + "/";
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+
+
+}
+
+@*@using (Ajax.BeginForm("Save", "SearchHotelDetails", options))
+{*@
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .hotel-card {
+            transition: all 0.3s ease;
+        }
+        .hotel-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        .filter-section {
+/*            max-height: 70vh;*/
+            overflow-y: auto;
+        }
+        .loading-skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+        @@keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        #guestsModal .border-b:last-child {
+            border-bottom: none;
+        }
+        #guestsModal button {
+            transition: all 0.2s ease;
+        }
+        #guestsModal select {
+            min-width: 60px;
+        }
+        .filter-header {
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        /* Default state: hidden */
+        .filter-content {
+            display: none;
+        }
+
+            /* Active state: visible */
+            .filter-content.active {
+                display: block !important;
+            }
+
+        /* Arrow rotation effect */
+        .filter-header i {
+            transition: transform 0.3s ease;
+        }
+
+        .filter-header.active i {
+            transform: rotate(180deg);
+        }
+    </style>
+
+    <div class="b2c-hotel-results-page bg-gray-50 min-h-screen">
+        <!-- Header -->
+        <header class="b2c-hotel-search-bar py-4" style="background: radial-gradient(circle at 20% 20%, #1e293b 0%, #0b1329 100%); border-bottom: 2px solid rgba(245, 158, 11, 0.4);">
+    <div class="container mx-auto px-4">
+        <div class="flex items-center justify-between mb-3 text-white">
+            <div class="flex items-center space-x-3">
+                <span class="inline-flex items-center gap-2 bg-amber-500/20 text-amber-400 border border-amber-500/30 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+                    <i class="fa-solid fa-hotel"></i> ALNASA Luxury Stays
+                </span>
+                <span class="text-sm text-slate-300 hidden md:inline">Real-time Verified Availability & Special Rates</span>
+            </div>
+            <div>
+                <a href="/B2CHotel/Search" class="text-xs text-amber-400 hover:text-amber-300 font-semibold inline-flex items-center gap-1 transition">
+                    <i class="fa-solid fa-arrow-left"></i> Modify Search Filters
+                </a>
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="bg-white rounded-xl p-4 shadow-xl border border-slate-200">
+                    <div class="grid grid-cols-1 md:grid-cols-7 gap-4 items-end b2c-results-search-grid">
+
+                        <!-- Going To (Autocomplete) -->
+                        <div class="relative b2c-search-field b2c-search-destination">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Going To</label>
+                            <input type="text" id="location" placeholder="Enter destination"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm
+                  focus:outline-none focus:ring-2 focus:ring-blue-500
+                  focus:border-blue-500 text-gray-900 text-sm bg-white"
+                                   autocomplete="off" oninput="filterLocationsApi()">
+
+                            <div id="locationDropdown"
+                                 class="absolute z-50 hidden w-full mt-1 bg-white border border-gray-300
+                rounded-lg shadow-xl max-h-60 overflow-y-auto">
+
+                            </div>
+                        </div>
+
+
+                        <!-- Nationality (Autocomplete) -->
+                        <div class="relative b2c-search-field b2c-search-nationality">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nationality</label>
+                            <input type="text" id="nationality" placeholder="Enter nationality"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm
+                  focus:outline-none focus:ring-2 focus:ring-blue-500
+                  focus:border-blue-500 text-gray-900 text-sm bg-white"
+                                   autocomplete="off" oninput="filterNationalitiesApi()">
+
+                            <div id="nationalityDropdown"
+                                 class="absolute z-50 hidden w-full mt-1 bg-white border border-gray-300
+                rounded-lg shadow-xl max-h-60 overflow-y-auto">
+
+                            </div>
+                        </div>
+
+
+                        <!-- Check-in -->
+                        <div class="b2c-search-field b2c-search-checkin">
+                            <label class="block text-sm text-gray-600 mb-1">Check-in</label>
+                            <input type="date" id="checkin"
+                                   class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800"
+                                   onchange="calculateNights()">
+                        </div>
+
+                        <!-- Check-out -->
+                        <div class="b2c-search-field b2c-search-checkout">
+                            <label class="block text-sm text-gray-600 mb-1">Check-out</label>
+                            <input type="date" id="checkout"
+                                   class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800"
+                                   onchange="calculateNights()">
+                        </div>
+
+                        <!-- Nights (Integer, Auto) -->
+                        <div class="b2c-search-field b2c-search-nights">
+                            <label class="block text-sm text-gray-600 mb-1">Nights</label>
+                            <input type="number" id="nights"
+                                   class="w-full px-3 py-2 border rounded-lg bg-gray-100 text-gray-800 cursor-not-allowed">
+                        </div>
+
+                        <!-- Guests -->
+                        <div class="b2c-search-field b2c-search-guests">
+                            <label class="block text-sm text-gray-600 mb-1">Guests</label>
+                            <input type="text" id="guestsInput"
+                                   class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800 cursor-pointer"
+                                   placeholder="Select rooms and guests" onclick="showGuestsModal()">
+                        </div>
+
+                        <!-- Search Button -->
+                        <div class="b2c-search-field b2c-search-submit">
+                            <button id="hotelSearchButton" onclick="searchHotels()"
+                                    class="w-full bg-orange-500 text-white py-2 px-4 rounded-lg hover:bg-orange-600 transition font-semibold">
+                                Search Hotels
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+
+
+            </div>
+        </header>
+
+<link rel="stylesheet" href="@Url.Content("~/Content/app/css/b2c-hotel-luxury.css")?v=@DateTime.UtcNow.Ticks"/>
+<link rel="stylesheet" href="@Url.Content("~/Content/app/css/hotelExplorer.css")?v=@DateTime.UtcNow.Ticks"/>
+<link rel="stylesheet" href="@Url.Content("~/Content/app/css/b2c-hotel-results.css")?v=@DateTime.UtcNow.Ticks"/>
+<script src="@Url.Content("~/Content/app/js/hotelExplorer.js")"></script>
+<script src="@Url.Content("~/Content/app/js/hotelValidation.js")"></script>
+<div class="container mx-auto px-4 b2c-results-recent-wrap"><div id="hotelRecentSearches" class="hx-recent"></div></div>
+        <!-- Main Content -->
+        <div class="container mx-auto px-4 py-6 b2c-results-content">
+            <div class="flex flex-col lg:flex-row gap-6 b2c-results-layout">
+                <!-- Filters Sidebar -->
+                <div class="lg:w-1/4 hx-filter-column b2c-results-filter-column"><button type="button" id="toggleHotelFilters" class="hx-mobile-filter-toggle" aria-expanded="false" aria-controls="dynamicHotelFilters">Filter results</button>
+<div id="dynamicHotelFilters" class="bg-white rounded-lg shadow-lg p-6 filter-section"></div>
+                </div>
+
+                <!-- Hotels List -->
+                <div class="lg:w-3/4 b2c-results-list">
+                    <!-- Results Header -->
+                    <div class="flex flex-wrap gap-4 justify-between items-center mb-6 b2c-results-toolbar">
+                        <div>
+                            <h2 class="text-xl font-semibold" id="resultsCount">Search for hotels</h2>
+                            <p class="text-gray-600" id="searchLocation">Choose a city, dates and occupancy</p>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <select id="sortBy" onchange="sortHotels()" class="px-3 py-2 border rounded-lg">
+                                <option value="Price">Price: Low to High</option>
+                                <option value="PriceDesc">Price: High to Low</option>
+                                <option value="Rating">Star rating</option><option value="Name">Property name</option><option value="Recommended">Supplier order</option>
+                            </select>
+                            <button onclick="showMap()" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition">
+                                <i class="fas fa-map mr-2"></i>Show on Map
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Promotional Banner -->
+                    <div class="bg-gradient-to-r from-teal-500 to-blue-600 rounded-lg p-6 mb-6 text-white">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-xl font-bold mb-2">Smarter Way to Book Hotels</h3>
+                                <p class="text-sm opacity-90">Compare available rooms, meals and cancellation terms for your stay</p>
+                            </div>
+                            @*<button class="bg-orange-500 px-6 py-2 rounded-lg hover:bg-orange-600 transition font-semibold">
+                                Book Now
+                            </button>*@
+                        </div>
+                    </div>
+
+                    <!-- Hotels Grid -->
+                    <p id="filterScope" class="hx-muted mb-3"></p><label class="text-sm block mb-3"><input type="checkbox" id="favoriteOnly"/> Saved properties only</label><div id="activeHotelFilters" class="hx-active"></div>
+<div id="searchStatus" class="hidden mb-4 rounded-lg border px-4 py-3 text-sm" role="status"></div>
+                    <div id="hotelsContainer" class="space-y-6">
+                        <div class="rounded-lg border border-dashed border-gray-300 bg-white p-8 text-center text-gray-500">
+                            Search Delhi or Mumbai to see live hotel availability.
+                        </div>
+                    </div>
+
+                    <!-- Load More Button -->
+                    <div class="text-center mt-8">
+                        <button onclick="loadMoreHotels()" id="loadMoreBtn"
+                                class="bg-gray-200 text-gray-700 px-8 py-3 rounded-lg hover:bg-gray-300 transition font-semibold">
+                            Load More Hotels
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map Modal -->
+        <div id="mapModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+            <div class="flex items-center justify-center h-full p-4">
+                <div class="bg-white rounded-lg w-full max-w-5xl h-[80vh] flex flex-col">
+                    <div class="flex justify-between items-center p-4 border-b">
+                        <h3 class="text-lg font-semibold">Hotel Locations</h3>
+                        <button onclick="closeMap()" class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex-grow relative">
+                        <div id="googleMap" class="w-full h-full bg-gray-200"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Guests Modal -->
+        <div id="guestsModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden">
+            <div class="flex items-center justify-center h-full p-4">
+                <div class="bg-white rounded-lg w-full max-w-md p-6 relative">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold">Select Rooms & Guests</h3>
+                        <button onclick="closeGuestsModal()" class="text-gray-500 hover:text-gray-700">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    <div id="roomsContainer" class="max-h-80 overflow-y-auto pr-2 space-y-4">
+                        <!-- Room entries will be dynamically added here -->
+
+                    </div>
+                    <div class="flex justify-between items-center mt-6">
+                        <button onclick="addRoom()" class="text-green-500 hover:text-green-600 font-semibold">
+                            + Add Room
+                        </button>
+                        <button onclick="removeRoom()" class="text-red-500 hover:text-red-600 font-semibold">
+                            Remove Room
+                        </button>
+                    </div>
+                    <div class="mt-6 text-right">
+                        <button onclick="confirmGuests()" class="bg-orange-500 text-white px-6 py-2 rounded-lg hover:bg-orange-600 transition font-semibold">
+                            Done
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <script>
+            let cityAbortController = null;
+            let countryAbortController = null;
+            let cityDebounceTimer = null;
+            let countryDebounceTimer = null;
+
+            async function fetchAutocomplete(url, term, extraParams, signal) {
+                const params = new URLSearchParams({ term: term });
+                Object.entries(extraParams || {}).forEach(([key, value]) => params.set(key, value));
+                const res = await fetch(url + "?" + params.toString(), { signal: signal });
+                if (!res.ok) throw new Error("API error " + res.status);
+                return await res.json();
+            }
+
+            function mapApiResults(response, isCountry) {
+                const sourceData = response.items || response.data?.items || response.data || response.results || response;
+                if (!Array.isArray(sourceData)) return [];
+
+                return sourceData.map(item => {
+                    if (isCountry) {
+                        return {
+                            id: item.countryCode || item.code,
+                            text: (item.countryName || item.name || item.text || "") + " (" + (item.countryCode || item.code || "") + ")"
+                        };
+                    } else {
+                        return HotelExplorer.destination(item);
+                    }
+                });
+            }
+
+            async function filterLocationsApi() {
+                const input = document.getElementById("location");
+                const dropdown = document.getElementById("locationDropdown");
+                const term = input.value.trim();
+                delete input.dataset.value; delete input.dataset.hotelCode; delete input.dataset.locationId;
+
+                dropdown.innerHTML = "";
+                if (term.length < 2) {
+                    dropdown.classList.add("hidden");
+                    return;
+                }
+
+                clearTimeout(cityDebounceTimer);
+                cityDebounceTimer = setTimeout(async function () {
+                    if (cityAbortController) cityAbortController.abort();
+                    cityAbortController = new AbortController();
+                    try {
+                    const response = await fetchAutocomplete('@Html.Raw(hotelApiBaseUrl)' + "hotels/searchCityCountry", term, {}, cityAbortController.signal);
+                    const results = mapApiResults(response, false);
+                    const destinationResults = results;
+
+                    if (destinationResults.length === 0 || input.value.trim() !== term) {
+                        dropdown.classList.add("hidden");
+                        return;
+                    }
+
+                    destinationResults.forEach(item => {
+                        const div = document.createElement("div");
+                        div.className = `
+    px-4 py-2 text-sm text-gray-800 cursor-pointer
+    hover:bg-blue-500 hover:text-white
+    transition duration-150 ease-in-out
+    border-b last:border-b-0
+`;
+
+                        div.textContent = item.text;
+                        div.onclick = () => {
+                            input.value = item.text;
+                            input.dataset.value = item.cityId || item.id; input.dataset.hotelCode = item.hotelCode || ''; input.dataset.locationId = item.locationId || '';
+                            input.dataset.countryCode = item.countryCode || "";
+                            dropdown.classList.add("hidden");
+                        };
+                        dropdown.appendChild(div);
+                    });
+
+                    dropdown.classList.remove("hidden");
+                } catch (e) {
+                    if (e.name !== "AbortError") console.error(e);
+                    dropdown.classList.add("hidden");
+                }
+                }, 250);
+            }
+
+            async function filterNationalitiesApi() {
+                const input = document.getElementById("nationality");
+                const dropdown = document.getElementById("nationalityDropdown");
+                const term = input.value.trim();
+                delete input.dataset.value; delete input.dataset.hotelCode; delete input.dataset.locationId;
+
+                dropdown.innerHTML = "";
+                if (term.length < 2) {
+                    dropdown.classList.add("hidden");
+                    return;
+                }
+
+                clearTimeout(countryDebounceTimer);
+                countryDebounceTimer = setTimeout(async function () {
+                    if (countryAbortController) countryAbortController.abort();
+                    countryAbortController = new AbortController();
+                    try {
+                    const response = await fetchAutocomplete('@Html.Raw(hotelApiBaseUrl)' + "Flight/search-country", term, {}, countryAbortController.signal);
+                    const results = mapApiResults(response, true);
+
+                    if (results.length === 0) {
+                        dropdown.classList.add("hidden");
+                        return;
+                    }
+
+                    results.forEach(item => {
+                        const div = document.createElement("div");
+                        div.className = `
+    px-4 py-2 text-sm text-gray-800 cursor-pointer
+    hover:bg-blue-500 hover:text-white
+    transition duration-150 ease-in-out
+    border-b last:border-b-0
+`;
+
+                        div.textContent = item.text;
+                        div.onclick = () => {
+                            input.value = item.text;
+                            input.dataset.value = item.cityId || item.id; input.dataset.hotelCode = item.hotelCode || ''; input.dataset.locationId = item.locationId || '';
+                            dropdown.classList.add("hidden");
+                        };
+                        dropdown.appendChild(div);
+                    });
+
+                    dropdown.classList.remove("hidden");
+                } catch (e) {
+                    if (e.name !== "AbortError") console.error(e);
+                    dropdown.classList.add("hidden");
+                }
+                }, 250);
+            }
+
+            function calculateNights() {
+                const checkin = document.getElementById("checkin").value;
+                const checkout = document.getElementById("checkout").value;
+                const nightsInput = document.getElementById("nights");
+
+                if (checkin && checkout) {
+                    const d1 = new Date(checkin);
+                    const d2 = new Date(checkout);
+                    const diffTime = d2 - d1;
+                    const diffDays = diffTime / (1000 * 60 * 60 * 24);
+                    nightsInput.value = diffDays > 0 ? diffDays : 0;
+                }
+            }
+        </script>
+
+
+
+
+        <script>
+            // --- 1. Live search state ---
+            let hotelsData = [];
+            let filteredHotels = [];
+            let searchMeta = null;
+            let currentPage = 1;
+            const pageSize = 100;
+            let searchRequestController = null;
+            let searchRequestSequence = 0;
+            let hasMoreHotels = false;
+            let activeSearchFingerprint = "";
+
+            // Guests Modal Data
+            let rooms = [
+                { adults: 2, children: 0, childAges: [] }
+            ];
+
+            // --- 2. Initialize App on Load ---
+            document.addEventListener('DOMContentLoaded', function () {
+
+                // A. Set Default UI State
+                setDefaultDates();
+                const guestsInput = document.getElementById('guestsInput');
+                if (guestsInput) guestsInput.value = '1 Room, 2 Adults';
+                const nationalityInput = document.getElementById('nationality');
+                if (nationalityInput && !nationalityInput.value) {
+                    nationalityInput.value = 'India (IN)';
+                    nationalityInput.dataset.value = 'IN';
+                }
+
+                // B. Restore the last live response, if one exists.
+                restoreSearchParams();
+                // Parse incoming URL query params if redirected from Home or Search
+                const urlParams = new URLSearchParams(window.location.search);
+                if (urlParams.has('locationName') || urlParams.has('cityId')) {
+                    const loc = document.getElementById('location');
+                    if (loc) {
+                        loc.value = urlParams.get('locationName') || '';
+                        if (urlParams.get('cityId')) loc.dataset.value = urlParams.get('cityId');
+                        if (urlParams.get('countryCode')) loc.dataset.countryCode = urlParams.get('countryCode');
+                    }
+                    if (urlParams.has('checkIn') && document.getElementById('checkin')) {
+                        document.getElementById('checkin').value = normalizeSearchDate(urlParams.get('checkIn'));
+                    }
+                    if (urlParams.has('checkOut') && document.getElementById('checkout')) {
+                        document.getElementById('checkout').value = normalizeSearchDate(urlParams.get('checkOut'));
+                    }
+                    if (urlParams.has('guestNationality') && document.getElementById('nationality')) {
+                        let gNat = (urlParams.get('guestNationality') || '').trim();
+                        if (!gNat || gNat === '0' || gNat.length !== 2 || !isNaN(Number(gNat))) {
+                            gNat = 'IN';
+                        }
+                        document.getElementById('nationality').value = gNat === 'IN' ? 'India (IN)' : gNat;
+                        document.getElementById('nationality').dataset.value = gNat;
+                    }
+                    if (urlParams.has('rooms')) {
+                        try {
+                            const parsedRooms = JSON.parse(urlParams.get('rooms'));
+                            if (Array.isArray(parsedRooms) && parsedRooms.length) {
+                                rooms = parsedRooms;
+                                confirmGuests();
+                            }
+                        } catch (_) {}
+                    }
+                    calculateNights();
+                    setTimeout(() => searchHotels(), 150);
+                }
+                loadDataFromStorage();
+
+                // C. Restore Search Header Params (Check-in/Location text)
+                restoreSearchParams();
+
+                // D. Setup Event Listeners (Filters, Search, Dropdowns)
+                setupEventListeners();
+                setupFilterHeaders();
+            });
+
+            function showSearchStatus(message, kind, actionText, action) {
+                const status = document.getElementById('searchStatus');
+                if (!status) return;
+                if (!message) {
+                    status.className = 'hidden mb-4 rounded-lg border px-4 py-3 text-sm';
+                    status.textContent = '';
+                    return;
+                }
+                const colors = {
+                    info: 'border-blue-200 bg-blue-50 text-blue-800',
+                    success: 'border-green-200 bg-green-50 text-green-800',
+                    warning: 'border-amber-200 bg-amber-50 text-amber-900',
+                    error: 'border-red-200 bg-red-50 text-red-800'
+                };
+                status.className = `mb-4 rounded-lg border px-4 py-3 text-sm ${colors[kind] || colors.info}`;
+                status.innerHTML = `<span>${escapeHtml(message)}</span>`;
+                if (actionText && action) {
+                    const retry = document.createElement('button');
+                    retry.type = 'button';
+                    retry.className = 'ml-3 font-semibold underline';
+                    retry.textContent = actionText;
+                    retry.onclick = action;
+                    status.appendChild(retry);
+                }
+            }
+
+            function escapeHtml(value) {
+                return String(value ?? '').replace(/[&<>'"]/g, character => ({
+                    '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+                }[character]));
+            }
+
+            function getResponseHotels(apiResponse) {
+                if (apiResponse && Array.isArray(apiResponse.hotels)) return apiResponse.hotels;
+                if (apiResponse && apiResponse.data && Array.isArray(apiResponse.data.hotels)) return apiResponse.data.hotels;
+                return Array.isArray(apiResponse) ? apiResponse : [];
+            }
+
+
+
+            // --- Core Data Loading Function ---
+            function loadDataFromStorage() {
+                const storedData = localStorage.getItem('searchResultData');
+                const container = document.getElementById('hotelsContainer');
+                const savedStay = getSavedSearchParams() || {};
+                try { HotelValidation.stayDates(savedStay.checkIn, savedStay.checkOut); }
+                catch (error) {
+                    container.innerHTML = '<div class="p-4 text-center">This saved search has expired or has invalid dates. Choose new dates and search again.</div>';
+                    updateResultCount(0, 0);
+                    showSearchStatus(error.message, 'error');
+                    return;
+                }
+
+
+                if (storedData) {
+                    try {
+                        const apiResponse = JSON.parse(storedData);
+                        explorerFilters = apiResponse.uiFilters || {};
+                        if (apiResponse.uiSort) document.getElementById('sortBy').value = apiResponse.uiSort;
+
+                        applyApiResponse(apiResponse, false);
+
+                    } catch (e) {
+                        console.error("JSON Parse Error:", e);
+                        container.innerHTML = '<div class="p-4 text-center text-red-500">Error reading data. Please try searching again.</div>';
+                        showSearchStatus('The saved search response could not be read. Start a new search.', 'error');
+                    }
+                } else {
+                    console.info("No saved hotel search");
+                    updateResultCount(0, 0);
+                    updateLoadMoreButton();
+                }
+            }
+
+            function formatMoney(value, currency) {
+                let amount = Number(value);
+                if (!Number.isFinite(amount)) return 'Price unavailable';
+                let cur = currency || 'INR';
+                const searchParams = getSavedSearchParams() || {};
+                try {
+                    return new Intl.NumberFormat('en-IN', { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(amount);
+                } catch (_) {
+                    return `₹ ${Math.round(amount).toLocaleString('en-IN')}`;
+                }
+            }
+
+            // Url.Action keeps booking navigation inside the IIS application
+            // when the portal is deployed below a virtual-directory path.
+            window.hotelBookingUrl = '@Url.Action("Booking", "B2CHotel")';
+
+            function hotelImageSource(hotel) {
+                const value = hotel && (hotel.thumbnailImage || hotel.thumbnail || hotel.imageUrl || hotel.image || hotel.images?.[0] || hotel.hotelImages?.[0]);
+                const raw = typeof value === 'object' ? (value.url || value.imageUrl || value.base64 || value.data) : value;
+                if (!raw) return 'https://placehold.co/400x300?text=Image+Unavailable';
+                const text = String(raw).trim();
+                return /^(https?:|data:image\/)/i.test(text) ? text : `data:image/jpeg;base64,${text}`;
+            }
+
+            function offerNames(offer) {
+                const names = Array.isArray(offer && offer.name) ? offer.name : [offer && offer.name];
+                return names.filter(Boolean).map(escapeHtml).join(' + ') || 'Room offer';
+            }
+
+
+
+            // --- 3. Render live API response ---
+
+
+            // --- 4. API filters and pagination ---
+
+
+
+
+
+
+
+
+            // --- 5. Helper Functions ---
+
+            function viewRooms(hotelCode) {
+                const params = getSavedSearchParams() || {};
+                const url = new URL('/B2CHotel/Details', window.location.origin);
+                url.searchParams.set('hotelCode', hotelCode);
+                if (params.checkIn) url.searchParams.set('checkIn', params.checkIn);
+                if (params.checkOut) url.searchParams.set('checkOut', params.checkOut);
+                if (params.guestNationality) url.searchParams.set('guestNationality', params.guestNationality);
+                if (params.cityId) url.searchParams.set('cityId', params.cityId);
+                if (params.rooms) url.searchParams.set('rooms', JSON.stringify(params.rooms));
+                window.location.href = url.toString();
+            }
+
+            function updateResultCount(totalCount, loadedCount) {
+                const countEl = document.getElementById('resultsCount');
+                if (countEl) {
+                    const total = Number(totalCount) || 0;
+                    const loaded = Number(loadedCount) || 0;
+                    countEl.textContent = total > loaded ? `${loaded} of ${total} Properties Available` : `${total} Properties Available`;
+                }
+            }
+
+            function updateLoadMoreButton() {
+                const button = document.getElementById('loadMoreBtn');
+                if (!button) return;
+                button.disabled = !hasMoreHotels;
+                button.classList.toggle('opacity-50', !hasMoreHotels);
+                button.textContent = hasMoreHotels ? 'Load More Hotels' : 'No More Hotels';
+            }
+
+            function setDefaultDates() {
+                const today = new Date();
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                if (document.getElementById('checkin')) document.getElementById('checkin').value = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+                if (document.getElementById('checkout')) document.getElementById('checkout').value = new Date(tomorrow.getTime() - tomorrow.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+            }
+
+            function restoreSearchParams() {
+                const storedParams = localStorage.getItem('searchParams');
+                if (storedParams) {
+                    try {
+                        const params = JSON.parse(storedParams);
+                        if (document.getElementById('location')) document.getElementById('location').dataset.countryCode = params.destinationCountryCode || '';
+                        if (document.getElementById('location')) {
+                            document.getElementById('location').value = params.locationName || '';
+                            if (params.cityId) document.getElementById('location').dataset.value = params.cityId; document.getElementById('location').dataset.hotelCode = params.hotelCodes?.[0] || ''; document.getElementById('location').dataset.locationId = params.locationId || '';
+                        }
+                        if (document.getElementById('checkin') && params.checkIn) document.getElementById('checkin').value = normalizeSearchDate(params.checkIn);
+                        if (document.getElementById('checkout') && params.checkOut) document.getElementById('checkout').value = normalizeSearchDate(params.checkOut);
+                        if (Array.isArray(params.rooms) && params.rooms.length) rooms = params.rooms.map(r => ({ ...r, childAges: r.childrenAges || r.childAges || [] }));
+                        if (document.getElementById('nationality')) {
+                            document.getElementById('nationality').value = params.guestNationality || 'India (IN)';
+                            document.getElementById('nationality').dataset.value = params.guestNationality || 'IN';
+                        }
+                        if (document.getElementById('searchLocation')) document.getElementById('searchLocation').textContent = `in ${params.locationName || 'Search Location'}`;
+                        calculateNights();
+                        const guestsInput = document.getElementById('guestsInput');
+                        if (guestsInput && rooms.length) {
+                            const adults = rooms.reduce((sum, room) => sum + Number(room.adults || 0), 0);
+                            const children = rooms.reduce((sum, room) => sum + Number(room.children || 0), 0);
+                            guestsInput.value = `${rooms.length} Room(s), ${adults} Adult(s)${children ? `, ${children} Child(ren)` : ''}`;
+                        }
+                    } catch (e) { console.error("Params Error", e); }
+                }
+            }
+
+            function setupEventListeners() {
+                // Filter Checkboxes
+                document.querySelectorAll('.filter-checkbox').forEach(checkbox => {
+                    checkbox.addEventListener('change', applyFilters);
+                });
+
+                const locationInput = document.getElementById('location');
+                const locationDropdown = document.getElementById('locationDropdown');
+
+                document.addEventListener('click', function (e) {
+                    if (locationInput && locationDropdown && !locationInput.contains(e.target) && !locationDropdown.contains(e.target)) {
+                        locationDropdown.classList.add('hidden');
+                    }
+                });
+
+                // Modal Close on Outside Click
+                const mapModal = document.getElementById('mapModal');
+                const guestsModal = document.getElementById('guestsModal');
+                if (mapModal) mapModal.addEventListener('click', function (e) { if (e.target === this) closeMap(); });
+                if (guestsModal) guestsModal.addEventListener('click', function (e) { if (e.target === this) closeGuestsModal(); });
+            }
+
+            function setupFilterHeaders() {
+                document.querySelectorAll('.filter-header').forEach(header => {
+                    header.addEventListener('click', function () {
+                        const sectionId = this.getAttribute('data-section');
+                        toggleFilter(sectionId, this);
+                    });
+                });
+            }
+
+            function toggleFilter(sectionId, headerElement) {
+                const content = document.getElementById(sectionId);
+                if (content) {
+                    content.classList.toggle('active');
+                    headerElement.classList.toggle('active');
+                    const icon = headerElement.querySelector('i');
+                    if (icon) {
+                        if (content.classList.contains('active')) {
+                            icon.classList.replace('fa-chevron-down', 'fa-chevron-up');
+                        } else {
+                            icon.classList.replace('fa-chevron-up', 'fa-chevron-down');
+                        }
+                    }
+                }
+            }
+
+            // --- 6. Modal & Search Actions ---
+
+
+
+            // Ã°Å¸Å¸Â¢ YE WALA CODE PASTE KARO (PASTE THIS)
+
+
+            // The implementation below is the live API flow. It intentionally replaces the
+            // older demo search function above without changing the surrounding page markup.
+            function getSavedSearchParams() {
+                try { return JSON.parse(localStorage.getItem('searchParams') || 'null'); }
+                catch (_) { return null; }
+            }
+
+
+
+            function getSearchFormState() {
+                const locationInput = document.getElementById('location');
+                const nationalityInput = document.getElementById('nationality');
+                const apiRooms = rooms.map(room => ({
+                    adults: parseInt(room.adults) || 1,
+                    children: parseInt(room.children) || 0,
+                    childrenAges: Array.isArray(room.childAges) ? room.childAges.map(age => age === '' || age === null || age === undefined ? null : Number(age)) : []
+                }));
+                return {
+                    locationName: locationInput.value.trim(),
+                    destinationCountryCode: locationInput.dataset.countryCode || null,
+                    cityId: Number(locationInput.dataset.value || 0), hotelCodes: locationInput.dataset.hotelCode ? [locationInput.dataset.hotelCode] : [], locationId: locationInput.dataset.locationId || null,
+                    checkIn: document.getElementById('checkin').value,
+                    checkOut: document.getElementById('checkout').value,
+                    guestNationality: (nationalityInput.dataset.value || 'IN').toUpperCase(),
+                    rooms: apiRooms,
+                    noOfRooms: apiRooms.length,
+                    sortBy: serverHotelFilters ? document.getElementById('sortBy').value : "Price",
+                    pageSize: pageSize,
+                    ...getApiFilters()
+                };
+            }
+
+            function validateSearchState(state) {
+                if (!state.cityId) return 'Please select a city from the suggestions.';
+                if (!state.checkIn || !state.checkOut) return 'Please select both check-in and check-out dates.';
+                try { HotelValidation.stayDates(state.checkIn, state.checkOut); }
+                catch (error) { return error.message; }
+                try { HotelValidation.nationality(state.guestNationality, state.destinationCountryCode); }
+                catch (error) { return error.message; }
+                if (!state.rooms.length) return 'Add at least one room.';
+                for (const room of state.rooms) {
+                    if (room.adults < 1 || room.adults > 8) return 'Each room must have 1 to 8 adults.';
+                    if (room.children < 0 || room.children > 4) return 'Each room can have 0 to 4 children.';
+                    if (room.childrenAges.length !== room.children || room.childrenAges.some(age => age === null || !Number.isFinite(age) || age < 0 || age > 17)) return 'Enter one valid age for every child.';
+                }
+                return null;
+            }
+
+            function getSearchFingerprint(state) {
+                return JSON.stringify({ cityId: state.cityId, hotelCodes: state.hotelCodes, locationId: state.locationId, checkIn: state.checkIn, checkOut: state.checkOut, guestNationality: state.guestNationality, rooms: state.rooms, sortBy: state.sortBy, filters: state.filters, searchId: state.searchId, minBudget: state.minBudget, maxBudget: state.maxBudget, minStarRating: state.minStarRating, maxStarRating: state.maxStarRating });
+            }
+
+            function getApiErrorMessage(status) {
+                if (status === 400) return 'The search values are invalid. Check the city, dates, occupancy and filters.';
+                if (status === 502) return 'Supplier availability check failed. The hotels are not necessarily sold out.';
+                return `Hotel search failed (HTTP ${status}). Please retry.`;
+            }
+
+            async function runHotelSearch(page, append, preserveFilters = false) {
+                if (!append && !preserveFilters) { explorerFilters = {}; searchMeta = null; }
+                const state = getSearchFormState();
+                const validationError = validateSearchState(state);
+                if (validationError) {
+                    if (searchRequestController) searchRequestController.abort();
+                    hotelsData = []; filteredHotels = []; explorerHotels = []; explorerVisible = []; hasMoreHotels = false;
+                    document.getElementById('hotelsContainer').innerHTML = '';
+                    updateResultCount(0, 0); updateLoadMoreButton();
+                    showSearchStatus(validationError, 'error');
+                    return;
+                }
+                const fingerprint = getSearchFingerprint(state);
+                if (!append) {
+                    explorerHotels = []; explorerVisible = []; explorerCompared.clear(); updateCompare();
+                    activeSearchFingerprint = fingerprint;
+                    currentPage = 1;
+                    hotelsData = [];
+                    filteredHotels = [];
+                    document.getElementById('hotelsContainer').innerHTML = '<div class="rounded-lg bg-white p-8 text-center text-gray-500"><i class="fas fa-spinner fa-spin mr-2"></i>Checking live hotel availability...</div>';
+                    showSearchStatus('Checking live availability. This may take a moment.', 'info');
+                } else if (fingerprint !== activeSearchFingerprint) {
+                    return;
+                }
+                if (searchRequestController) searchRequestController.abort();
+                const requestController = new AbortController();
+                searchRequestController = requestController;
+                let requestTimedOut = false;
+                const requestTimeout = setTimeout(() => {
+                    requestTimedOut = true;
+                    requestController.abort();
+                }, 60000);
+                const requestSequence = ++searchRequestSequence; document.getElementById('dynamicHotelFilters').inert = true;
+                const payload = {
+                    cityId: state.cityId, hotelCodes: state.hotelCodes, locationId: state.locationId,
+                    checkIn: state.checkIn,
+                    checkOut: state.checkOut,
+                    guestNationality: state.guestNationality,
+                    noOfRooms: state.noOfRooms,
+                    rooms: state.rooms,
+                    minBudget: state.minBudget,
+                    maxBudget: state.maxBudget,
+                    minStarRating: state.minStarRating,
+                    maxStarRating: state.maxStarRating,
+                    sortBy: state.sortBy, filters: state.filters, searchId: state.searchId,
+                    page: page,
+                    pageSize: pageSize
+                };
+                localStorage.setItem('searchParams', JSON.stringify(state));
+                if (document.getElementById('searchLocation')) document.getElementById('searchLocation').textContent = `in ${state.locationName}`;
+                const button = document.getElementById('hotelSearchButton');
+                if (button && !append) { button.disabled = true; button.dataset.originalText = button.dataset.originalText || button.innerText; button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Searching...'; }
+                try {
+                    const response = await fetch('@Html.Raw(hotelApiBaseUrl)' + 'hotels/search', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify(payload),
+                        signal: requestController.signal
+                    });
+                    const responseBody = await response.json().catch(() => null);
+                    if (requestSequence !== searchRequestSequence || fingerprint !== activeSearchFingerprint) return;
+                    if (!response.ok) {
+                        const message = getApiErrorMessage(response.status);
+                        showSearchStatus(message, response.status === 502 ? 'warning' : 'error', 'Retry', () => runHotelSearch(page, append, true));
+                        if (!append) document.getElementById('hotelsContainer').innerHTML = `<div class="rounded-lg bg-white p-8 text-center text-red-600">${escapeHtml(message)}</div>`;
+                        return;
+                    }
+                    applyApiResponse(responseBody, append);
+                    if (!append) { HotelExplorer.saveRecent(localStorage, state); renderResultRecents(); }
+                } catch (error) {
+                    if (requestSequence === searchRequestSequence && error.name === 'AbortError' && requestTimedOut) {
+                        const timeoutMessage = 'Hotel availability is taking longer than expected. Please retry your search.';
+                        showSearchStatus(timeoutMessage, 'warning', 'Retry', () => runHotelSearch(page, append, preserveFilters));
+                        if (!append) {
+                            const container = document.getElementById('hotelsContainer');
+                            container.innerHTML = '<div class="b2c-search-timeout rounded-xl border border-amber-200 bg-amber-50 p-6 text-center text-amber-950" role="status"><strong>Availability check timed out</strong><p class="mt-2">The supplier did not return results in time. Your search details are still saved.</p><button type="button" class="hx-secondary mt-2">Try again</button></div>';
+                            container.querySelector('button').onclick = () => runHotelSearch(page, append, preserveFilters);
+                        }
+                    } else if (error.name !== 'AbortError' && requestSequence === searchRequestSequence) {
+                        console.error('Hotel search failed', error);
+                        showSearchStatus('Could not connect to the hotel API. Start the backend and retry.', 'error', 'Retry', () => runHotelSearch(page, append, true));
+                        if (!append) document.getElementById('hotelsContainer').innerHTML = '<div class="rounded-lg bg-white p-8 text-center text-red-600">Hotel API is unavailable.</div>';
+                    }
+                } finally {
+                    clearTimeout(requestTimeout);
+                    if (requestSequence === searchRequestSequence) document.getElementById('dynamicHotelFilters').inert = false;
+                    if (button && !append && requestSequence === searchRequestSequence) { button.disabled = false; button.innerHTML = button.dataset.originalText || 'Search Hotels'; }
+                }
+            }
+
+            function normalizeSearchDate(value) {
+                const text = String(value || '');
+                const match = text.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+                return match ? `${match[3]}-${match[2]}-${match[1]}` : text;
+            }
+
+            function loadMoreHotels() {
+                if (hasMoreHotels && !document.getElementById('loadMoreBtn').disabled) { document.getElementById('loadMoreBtn').disabled = true; runHotelSearch(currentPage + 1, true).finally(updateLoadMoreButton); }
+            }
+
+            function searchHotels() {
+                runHotelSearch(1, false);
+            }
+
+            let mapInstance = null; // Map object store karne ke liye global var
+
+
+
+            function closeMap() {
+                const m = document.getElementById('mapModal');
+                if (m) m.classList.add('hidden');
+
+                // Map instance ko clear karne ki zaroorat nahi, agli baar naya ban jayega
+                // Lekin performance ke liye purana data clean kar sakte ho agar chaho
+            }
+
+            function closeMap() {
+                const m = document.getElementById('mapModal');
+                if (m) m.classList.add('hidden');
+            }
+
+            function showGuestsModal() {
+                renderRooms();
+                const m = document.getElementById('guestsModal');
+                if (m) m.classList.remove('hidden');
+            }
+
+            function closeGuestsModal() {
+                const m = document.getElementById('guestsModal');
+                if (m) m.classList.add('hidden');
+            }
+
+            // --- 7. Guest Room Logic ---
+
+            function renderRooms() {
+                const roomsContainer = document.getElementById('roomsContainer');
+                if (!roomsContainer) return;
+
+                roomsContainer.innerHTML = '';
+                rooms.forEach((room, index) => {
+                    const roomDiv = document.createElement('div');
+                    roomDiv.className = 'border-b pb-4';
+                    roomDiv.innerHTML = `
+                                        <h4 class="font-semibold mb-2">Room ${index + 1}</h4>
+                                        <div class="mb-2">
+                                            <label class="block text-sm text-gray-600 mb-1">Adult (18+ yrs)</label>
+                                            <div class="flex items-center space-x-2">
+                                                <button onclick="updateGuests(${index}, 'adults', -1)" class="px-2 py-1 border rounded hover:bg-gray-100">-</button>
+                                                <span class="w-8 text-center">${room.adults}</span>
+                                                <button onclick="updateGuests(${index}, 'adults', 1)" class="px-2 py-1 border rounded hover:bg-gray-100">+</button>
+                                            </div>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="block text-sm text-gray-600 mb-1">Child (0Ã¢â‚¬â€œ17 yrs)</label>
+                                            <div class="flex items-center space-x-2">
+                                                <button onclick="updateGuests(${index}, 'children', -1)" class="px-2 py-1 border rounded hover:bg-gray-100">-</button>
+                                                <span class="w-8 text-center">${room.children}</span>
+                                                <button onclick="updateGuests(${index}, 'children', 1)" class="px-2 py-1 border rounded hover:bg-gray-100">+</button>
+                                            </div>
+                                            ${Array.from({ length: room.children }, (_, childIndex) => `<label class="mt-2 block text-xs text-gray-500">Child ${childIndex + 1} age <input type="number" min="0" max="17" value="${room.childAges && room.childAges[childIndex] !== undefined && room.childAges[childIndex] !== null ? room.childAges[childIndex] : ''}" onchange="updateChildAge(${index}, ${childIndex}, this.value)" class="ml-2 w-20 rounded border px-2 py-1"></label>`).join('')}
+                                        </div>
+                                    `;
+                    roomsContainer.appendChild(roomDiv);
+                });
+            }
+
+            function updateGuests(roomIndex, type, change) {
+                const room = rooms[roomIndex];
+                if (type === 'adults') {
+                    room.adults = Math.min(8, Math.max(1, room.adults + change));
+                } else if (type === 'children') {
+                    room.children = Math.min(4, Math.max(0, room.children + change));
+                    room.childAges = (room.childAges || []).slice(0, room.children);
+                }
+                renderRooms();
+            }
+
+            function updateChildAge(roomIndex, childIndex, value) {
+                if (!Array.isArray(rooms[roomIndex].childAges)) rooms[roomIndex].childAges = [];
+                rooms[roomIndex].childAges[childIndex] = String(value).trim() === '' ? null : Number(value);
+            }
+
+            function addRoom() {
+                
+                rooms.push({ adults: 2, children: 0, childAges: [] });
+                renderRooms();
+            }
+
+            function removeRoom() {
+                if (rooms.length > 1) {
+                    rooms.pop();
+                    renderRooms();
+                }
+            }
+
+            function confirmGuests() {
+                const totalRooms = rooms.length;
+                const totalAdults = rooms.reduce((sum, room) => sum + room.adults, 0);
+                const totalChildren = rooms.reduce((sum, room) => sum + room.children, 0);
+
+                const guestInput = document.getElementById('guestsInput');
+                if (guestInput) {
+                    guestInput.value = `${totalRooms} Room(s), ${totalAdults} Adult(s)${totalChildren > 0 ? `, ${totalChildren} Child(ren)` : ''}`;
+                }
+                closeGuestsModal();
+            }
+            function viewRooms(code) {
+                showLoading("Loading Room Rates & Policies...", "Fetching live room types, rates, and cancellation rules");
+                const params = getSavedSearchParams() || {};
+                const url = new URL('/B2CHotel/Details', window.location.origin);
+                url.searchParams.set('hotelCode', code);
+                if (params.checkIn) url.searchParams.set('checkIn', params.checkIn);
+                if (params.checkOut) url.searchParams.set('checkOut', params.checkOut);
+                if (params.guestNationality) url.searchParams.set('guestNationality', params.guestNationality);
+                if (params.cityId) url.searchParams.set('cityId', params.cityId);
+                if (Array.isArray(params.rooms)) url.searchParams.set('rooms', JSON.stringify(params.rooms));
+                window.location.href = url.toString();
+            }
+        </script>
+<div id="hotelCompareBar" class="hx-compare-bar" hidden><span></span><button type="button" class="hx-action" onclick="compareHotels()">Compare properties</button></div>
+<dialog id="hotelCompareDialog" class="hx-dialog"><header><strong>Property overview</strong><button type="button" class="hx-secondary" onclick="this.closest('dialog').close()" aria-label="Close overview">Close &times;</button></header><div class="hx-compare-body"></div></dialog>
+<script src="@Url.Content("~/Content/app/js/hotelResults.js")"></script>
+    </div>
+@*}*@
+
+<!-- Luxury Hotel Loader Overlay (Matching B2C Flight) -->
+<div class="loading-overlay" id="loadingOverlay" role="status" aria-live="polite">
+    <div class="b2b-loader-card">
+        <div class="b2b-loader-orbit" aria-hidden="true"><span><i class="fa-solid fa-hotel"></i></span></div>
+        <strong id="loadingText">Searching Luxury Hotels...</strong>
+        <p class="b2b-loader-subtitle" id="loadingSubText">Please wait while we search verified rates and room options</p>
+        <div class="b2b-loader-track" aria-hidden="true"><span></span></div>
+    </div>
+</div>
+<script>
+    function showLoading(text, subText) {
+        var overlay = document.getElementById('loadingOverlay');
+        if (!overlay) return;
+        var t = document.getElementById('loadingText');
+        var s = document.getElementById('loadingSubText');
+        if (t && text) t.textContent = text;
+        if (s && subText) s.textContent = subText;
+        overlay.classList.add('show');
+    }
+    function hideLoading() {
+        var overlay = document.getElementById('loadingOverlay');
+        if (overlay) overlay.classList.remove('show');
+    }
+</script>

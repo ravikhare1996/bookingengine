@@ -1,0 +1,189 @@
+@model ALNASA.PORTAL.BOL.Portal.tAgentCashRequests
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+}
+@*<script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>*@
+@using (Ajax.BeginForm("SaveCashRequest", "Agent", options, htmlAttributes: new { @autocomplete = "off" }))
+{
+    <input autocomplete="false" name="hidden" type="text" style="display:none;">
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.AgentId)
+    @Html.HiddenFor(model => model.CRID)
+    <div class="form-horizontal" style="padding-top:15px">
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.RequestTypeId, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.RequestTypeId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.RequestTypes } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.RequestTypeId, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.BankId, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.BankId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Banks } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.BankId, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.Branch, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.Branch, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.Branch, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.AccountNo, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.AccountNo, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.AccountNo, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+        <div class="form-group" id="divTransactionNo">
+            @Html.RawLabelFor(model => model.TransactionNo, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.TransactionNo, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.TransactionNo, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+        <div class="form-group"  id="divTransactionDate">
+            @Html.RawLabelFor(model => model.TransactionDate, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.TransactionDate, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.TransactionDate, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.CreditTowardsId, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.CreditTowardsId, new { htmlAttributes = new { @class = "form-control",dataList=ViewBag.CreditTowards } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.CreditTowardsId, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.Amount, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.Amount, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.Amount, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.RawLabelFor(model => model.Remarks, htmlAttributes: new { @class = "control-label col-md-2" })
+            <div class="col-md-5">
+                @Html.EditorFor(model => model.Remarks, new { htmlAttributes = new { @class = "form-control" } })
+            </div>
+            <div class="col-md-5">
+                @Html.ValidationMessageFor(model => model.Remarks, "", new { @class = "text-danger errorIcon-Style" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <div class="col-md-offset-2 col-md-5">
+                <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                    <span class="glyphicon glyphicon-floppy-disk"> </span>
+                    <span>@Common.Save</span>
+                </button>
+                <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-refresh"></span>
+                    <span>@Common.Reset</span>
+                </button>
+                <button id="btnBack" type="button" class="btn btn-primary btnMinWidth">
+                    <span class="fa fa-arrow-@Common.Left"></span>
+                    <span>@Common.Back</span>
+                </button>
+            </div>
+        </div>
+    </div>
+}
+<script type="text/javascript">
+    var stateChanging = false;
+
+    $("#RequestTypeId").on("change", function () {
+        if ($(this).val() == "1") {
+            $("#divTransactionNo").show();
+            $("#TransactionDate").show();
+            $("label[for='TransactionNo']").html("Cheque/DD No&nbsp;:&nbsp;<span class='fa fa-asterisk text-danger'></span>");
+            $("label[for='TransactionDate']").html("Cheque/DD Date&nbsp;:&nbsp;<span class='fa fa-asterisk text-danger'></span>");
+        }
+        else if ($(this).val() == "2")
+        {
+            $("#divTransactionNo").show();
+            $("#TransactionDate").show();
+            $("label[for='TransactionNo']").html("E-Transfer No&nbsp;:&nbsp;<span class='fa fa-asterisk text-danger'></span>");
+            $("label[for='TransactionDate']").html("E-Transfer Date&nbsp;:&nbsp;<span class='fa fa-asterisk text-danger'></span>");
+        }
+        else if ($(this).val() == "3")
+        {
+            $("#divTransactionNo").hide();
+            $("#divTransactionDate").hide();
+        }
+    });
+    function OnSuccessSave(data) {
+        var queryResult=$.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            currentTabIndex = 0;
+            MVCGrid.reloadGrid("AgentCashRequestGrid");
+            $.common.selectTab("divAgentCashRequestList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+        }
+        else {
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            //$.common.confirm("Comfirm Message", queryResult.ErrorDesc,null,null,"yes","no");
+        }
+    }
+
+    function OnSuccessDelete(data) {
+        
+    }
+
+
+    $("#btnBack").on("click", function () {
+        currentTabIndex = 0;
+        $.common.selectTab("divAgentCashRequestList");
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    if ($("#hidPermission").val().split('')[3] == "0") {
+        $("#btnDelete").hide();
+    }
+
+    if ("@Model.AgentId" != "0") {
+        if ($("#hidPermission").val().split('')[2] == "0") {
+            $("#btnsubmit").hide();
+            $("#btnReset").hide();
+            $.common.ViewMode("divAddAgentCashRequest");
+        }
+    }
+
+    $("#btnsubmit").on("click", function () {
+       
+    });
+</script>

@@ -1,0 +1,35 @@
+# Visual Studio
+.vs/
+
+# Build output
+**/bin/
+**/obj/
+
+# NuGet
+packages/
+
+# User-specific files
+*.user
+*.suo
+
+# Publish profiles
+**/Properties/PublishProfiles/
+
+# OS files
+Thumbs.db
+Desktop.ini
+# Customer-scoped flight reference ledger (runtime data)
+ALNASA.PORTAL.UI/App_Data/FlightOwnership/
+tmp/flight-ownership-tests/
+# Server-only flight gateway credential
+/ALNASA.PORTAL.UI/App_Data/FlightGateway.secrets.config
+
+.nuget-migration/
+docs/migration/net452-source.zip
+
+.migration-tools/
+net8/**/App_Data/
+net8/**/appsettings.local.json
+tmp/migration/
+docs/migration/*.log
+net8/artifacts/

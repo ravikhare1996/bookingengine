@@ -1,0 +1,348 @@
+@model ALNASA.PORTAL.BOL.HR.tEmployees
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.UI.Resources;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+}
+@*<script src="~/Content/app/js/jquery.validate.unobtrusive.min.js"></script>*@
+@using (Ajax.BeginForm("Save", "Employee", options))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.EmployeeId)
+    @Html.HiddenFor(model => model.UploadedImage)
+    <div class="col-md-12">
+        <div class="col-md-6">
+            <div class="form-horizontal" style="padding-top:15px">
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.EmployeeCode, htmlAttributes: new { @class = "control-label col-md-4" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.EmployeeCode, new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+                    <div class="col-md-1">
+                        @Html.ValidationMessageFor(model => model.EmployeeCode, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.FirstNameEn, htmlAttributes: new { @class = "control-label col-md-4" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.FirstNameEn, new { htmlAttributes = new { @class = "form-control"} })
+                    </div>
+                    <div class="col-md-1">
+                        @Html.ValidationMessageFor(model => model.FirstNameEn, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.LastNameEn, htmlAttributes: new { @class = "control-label col-md-4" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.LastNameEn, new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+                    <div class="col-md-1">
+                        @Html.ValidationMessageFor(model => model.LastNameEn, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.FatherName, htmlAttributes: new { @class = "control-label col-md-4" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.FatherName, new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+                    <div class="col-md-1">
+                        @Html.ValidationMessageFor(model => model.FatherName, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.MotherName, htmlAttributes: new { @class = "control-label col-md-4" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.MotherName, new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+                    <div class="col-md-1">
+                        @Html.ValidationMessageFor(model => model.MotherName, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.MaritalStatus, htmlAttributes: new { @class = "control-label col-md-4" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.MaritalStatus, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.MaritalStatus } })
+                    </div>
+                    <div class="col-md-1">
+                        @Html.ValidationMessageFor(model => model.MaritalStatus, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.SpouseName, htmlAttributes: new { @class = "control-label col-md-4" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.SpouseName, new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+                    <div class="col-md-1">
+                        @Html.ValidationMessageFor(model => model.SpouseName, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.Religion, htmlAttributes: new { @class = "control-label col-md-4" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.Religion, new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+                    <div class="col-md-1">
+                        @Html.ValidationMessageFor(model => model.Religion, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.DateOfBirth, htmlAttributes: new { @class = "control-label col-md-4" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.DateOfBirth, new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+                    <div class="col-md-1">
+                        @Html.ValidationMessageFor(model => model.DateOfBirth, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.GenderId, htmlAttributes: new { @class = "control-label col-md-4" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.GenderId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Gender } })
+                    </div>
+                    <div class="col-md-1">
+                        @Html.ValidationMessageFor(model => model.GenderId, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="col-md-offset-4 col-md-7">
+                        <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                            <span class="glyphicon glyphicon-floppy-disk"> </span>
+                            <span>@Common.Save</span>
+                        </button>
+                        @if (Model.EmployeeId > 0)
+                {
+                            <button id="btnDelete" type="submit" class="btn btn-primary btnMinWidth">
+                                <span class="glyphicon glyphicon-trash"> </span>
+                                <span>@Common.Delete</span>
+                            </button>
+                        }
+                        <button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                            <span class="fa fa-refresh"></span>
+                            <span>@Common.Reset</span>
+                        </button>
+                        <button id="btnBack" type="button" class="btn btn-primary btnMinWidth">
+                            <span class="fa fa-arrow-@Common.Left"></span>
+                            <span>@Common.Back</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-horizontal" style="padding-top:15px">
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.CardNumber, htmlAttributes: new { @class = "control-label col-md-3" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.CardNumber, new { htmlAttributes = new { @class = "form-control"} })
+                    </div>
+                    <div class="col-md-2">
+                        @Html.ValidationMessageFor(model => model.CardNumber, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.FirstNameAr, htmlAttributes: new { @class = "control-label col-md-3" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.FirstNameAr, new { htmlAttributes = new { @class = "form-control" } })
+                    </div>
+                    <div class="col-md-2">
+                        @Html.ValidationMessageFor(model => model.FirstNameAr, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.LastNameAr, htmlAttributes: new { @class = "control-label col-md-3" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.LastNameAr, new { htmlAttributes = new { @class = "form-control"} })
+                    </div>
+                    <div class="col-md-2">
+                        @Html.ValidationMessageFor(model => model.LastNameAr, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="col-md-offset-3 col-md-7">
+                        <div style="width:100%;min-width:350px">
+                            <div style="position:relative">
+                                <div style="display:block;position:absolute;text-align:center;z-index:99;padding:10px;">
+                                    <button type="button" class="btn btn-primary btnImageUpload" id="btnImageUploadST" data-showTooltip="yes" data-placement="right" title="Upload&nbsp;Image">
+                                        <span class="glyphicon glyphicon-upload" style="font-size:17px"></span>
+                                    </button>
+                                    <input class="form-control" id="txtImgUploadST" type="file" value="" style="display:none" />
+                                </div>
+                            </div>
+                            <div style="width:100%;">
+                                <img id="imgOutletPhotoST" src="~/Content/app/img/notAvailable.jpg" style="z-index:98;border-radius:5px;border:2px solid #034ea8;width:200px;height:210px" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.NationalityId, htmlAttributes: new { @class = "control-label col-md-3" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.NationalityId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.Countries } })
+                    </div>
+                    <div class="col-md-2">
+                        @Html.ValidationMessageFor(model => model.NationalityId, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    @Html.RawLabelFor(model => model.BloodGroupId, htmlAttributes: new { @class = "control-label col-md-3" })
+                    <div class="col-md-7">
+                        @Html.EditorFor(model => model.BloodGroupId, new { htmlAttributes = new { @class = "form-control", dataList = ViewBag.BloodGroups } })
+                    </div>
+                    <div class="col-md-2">
+                        @Html.ValidationMessageFor(model => model.BloodGroupId, "", new { @class = "text-danger errorIcon-Style" })
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <div style="display:none">
+        <a id="ahrefBasicInformation" href='/Employee/EmployeeDetails/0/1' role='button' data-ajax='true' data-ajax-begin='OnBegin' data-ajax-complete='OnComplete' data-ajax-failure='OnFailure' data-ajax-method='POST' data-ajax-mode='replace' data-ajax-success='OnSuccessMenu' data-ajax-update='#divPartialContainer'><i class='glyphicon glyphicon-chevron-right'></i> <span style='font-weight:600;'>Basic Information</span></a>
+    </div>
+}
+<script type="text/javascript">
+    $("#DateOfBirth").datepicker({
+        dateFormat: "dd/mm/yy",
+        changeMonth: true,
+        changeYear: true,
+        yearRange: '-100y:c+nn'
+    });
+    
+    function OnSuccessSave(data) {
+        var queryResult=$.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            //currentTabIndex = 0;
+            //MVCGrid.reloadGrid("EmployeeGrid"); 
+            $("#ahrefBasicInformation").attr("href", "/Employee/EmployeeDetails/" + queryResult.RecordId + "/1")
+            //$.common.selectTab("divEmployeeList");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+            $("#ahrefBasicInformation").trigger("click");
+        }
+        else {
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+            //$.common.confirm("Comfirm Message", queryResult.ErrorDesc,null,null,"yes","no");
+        }
+    }
+
+
+    $("#btnBack").on("click", function () {
+        currentTabIndex = 0;
+        $.common.selectTab("divEmployeeList");
+        if ($("#hidPermission").val().split('')[1] == "0") {
+            $("#liAddTab").hide();
+        }
+    });
+
+    if ($("#hidPermission").val().split('')[3] == "0") {
+        $("#btnDelete").hide();
+    }
+
+    if ("@Model.EmployeeId" != "0") {
+        if ($("#hidPermission").val().split('')[2] == "0") {
+            $("#btnsubmit").hide();
+            $("#btnReset").hide();
+            $.common.ViewMode("divAddEmployee");
+        }
+    }
+
+    $("#btnImageUploadST").on("click", function () {
+        $("#txtImgUploadST").click();
+    });
+</script>
+@*image upload*@
+<script type="text/javascript">
+    var uploadedImageST = null;
+    $('#txtImgUploadST').on('change', function (e) {
+        var files = e.target.files;
+        uploadedImageST = null;
+        if (e.target.files == null || e.target.files == undefined) {
+            $.common.alert("@JavaScriptMessages.AlertMessage", "This browser doesn't support HTML5 file uploads!");
+            return;
+        }
+        if (!fnValidFileExt($(this).val())) {
+            $("#txtImgUploadST").val(null);
+            $.common.alert("@JavaScriptMessages.AlertMessage", "Only *.png, *.jpg & *.jpeg files are allowed.");
+            return a;
+        }
+        if ($(this).val() == "") return;
+
+        var myID = 3; //uncomment this to make sure the ajax URL works
+        if (files.length > 0) {
+            if (window.FormData !== undefined) {
+                var data = new FormData();
+                for (var x = 0; x < files.length; x++) {
+                    data.append("file" + x, files[x]);
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url: '/Account/UploadFile?id=' + myID,
+                    contentType: false,
+                    processData: false,
+                    data: data,
+                    beforeSend: function () {
+                        $(".bgLoading").show();
+                    },
+                    success: function (result) {
+                        var queryResult = $.parseJSON(result);
+                        if (queryResult.ErrorNo == 0) {
+                            $("#UploadedImage").val(queryResult.OtherData);
+                            $("#imgOutletPhotoST").attr("src", "/UserFiles/" + queryResult.OtherData + "?" + $.common.uniqueNumber() + "=" + $.common.uniqueNumber());
+                        }
+                        else {
+                            $.common.alert("@JavaScriptMessages.AlertMessage", "Error while uploading file, please try again.");
+                        }
+                        $("#txtImgUploadST").css("backgroundColor", "#fff");
+                    },
+                    error: function (xhr, status, p3, p4) {
+                        $("#UploadedImage").val("");
+                        var err = "Error " + " " + status + " " + p3 + " " + p4;
+                        if (xhr.responseText && xhr.responseText[0] == "{")
+                            err = JSON.parse(xhr.responseText).Message;
+                        console.log(err);
+                    },
+                    complete: function () {
+                        $(".bgLoading").hide();
+                    }
+                });
+            } else {
+                alert("This browser doesn't support HTML5 file uploads!");
+            }
+        }
+    });
+
+    function fnValidFileExt(vfilePath) {
+        var vFileName = vfilePath.split('\\').pop();
+        var vFileExt = vFileName.split('.').pop();
+        if (vFileExt.toUpperCase() == "PNG" || vFileExt.toUpperCase() == "JPG" || vFileExt.toUpperCase() == "JPEG") {
+            return true;
+        }
+        return false;
+    }
+
+    if ("@Model.EmployeeImage" != 'null' && "@Model.EmployeeImage" != "") {
+        $("#imgOutletPhotoST").attr("src", "@Model.EmployeeImage");
+    }
+</script>

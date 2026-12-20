@@ -1,0 +1,279 @@
+@model ALNASA.PORTAL.BOL.Finance.VoucherPosting
+@using ALNASA.PORTAL.Common
+@using ALNASA.PORTAL.BOL.Resources;
+@using ALNASA.PORTAL.UI.Resources;
+@{
+    var Model = ViewData.Model;
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessSave";
+    options.LoadingElementDuration = 10;
+    options.UpdateTargetId = "divPostingData";
+    options.InsertionMode = InsertionMode.Replace;
+
+    string finStartdate = "";
+    string today = "";
+    try
+    {
+        finStartdate = Session["FinStartDate"].ToString();
+        today = Session["Today"].ToString();
+    }
+    catch { }
+}
+@*<script src="~/MVCGridHandler.axd/script.js"></script>*@
+@using (Ajax.BeginForm("VoucherPostingData", "Voucher", options))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(model => model.JSONVouchers)
+    <input type="hidden" id="voucherposting" />
+    <div class="col-md-12">
+        <div class="nav-tabs-custom">
+            <ul class="nav nav-tabs">
+                <li class="active"><a href="#divVoucherPosting" data-toggle="tab">VoucherPosting</a></li>
+            </ul>
+            <div class="tab-content">
+                <div class="active tab-pane" id="divVoucherPosting" style="margin-bottom:-14px">
+                    <div class="form-horizontal">
+                        <div class="form-group">
+                            @Html.RawLabelFor(model => model.VoucherType, htmlAttributes: new { @class = "control-label col-md-2" })
+                            <div class="col-md-5">
+                                @Html.EditorFor(model => model.VoucherType, new { htmlAttributes = new { @class = "form-control", dataList= ViewBag.VoucherTypes } })
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            @Html.RawLabelFor(model => model.VoucherFromDate, htmlAttributes: new { @class = "control-label col-md-2" })
+                            <div class="col-md-5">
+                                @Html.EditorFor(model => model.VoucherFromDate, new { htmlAttributes = new { @class = "form-control", dateType="from", ControllerId= "VoucherToDate" } })
+                            </div>
+                            <div class="col-md-5">
+                                @Html.ValidationMessageFor(model => model.VoucherFromDate, "", new { @class = "text-danger errorIcon-Style" })
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.RawLabelFor(model => model.VoucherToDate, htmlAttributes: new { @class = "control-label col-md-2" })
+                            <div class="col-md-5">
+                                @Html.EditorFor(model => model.VoucherToDate, new { htmlAttributes = new { @class = "form-control", dateType = "to", ControllerId = "VoucherFromDate" } })
+                            </div>
+                            <div class="col-md-5">
+                                @Html.ValidationMessageFor(model => model.VoucherToDate, "", new { @class = "text-danger errorIcon-Style" })
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-md-offset-2 col-md-5">
+                                <button id="btnsubmit" type="submit" class="btn btn-primary btnMinWidth">
+                                    <span class="glyphicon glyphicon-floppy-disk"> </span>
+                                    <span>@Common.Search</span>
+                                </button>
+                                @*<button id="btnReset" type="reset" class="btn btn-primary btnMinWidth">
+                                    <span class="fa fa-refresh"></span>
+                                    <span>@Common.Reset</span>
+                                </button>*@
+                                <button id="btnSave" type="submit" class="btn btn-primary btnMinWidth" style="display:none;">
+                                    <span class="glyphicon glyphicon-floppy-disk"> </span>
+                                    <span>Post</span>
+                                </button>
+                                <button id="btnDelete" type="submit" class="btn btn-primary btnMinWidth" style="display:none;">
+                                    <span class="glyphicon glyphicon-floppy-disk"> </span>
+                                    <span>@Common.Delete</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>    
+                    <div style="padding-top:20px">
+                        <div id="divPostingData">
+                        </div>
+                    </div>
+                </div>
+                <!-- /.tab-pane -->
+            </div>
+            <!-- /.tab-content -->
+        </div>
+        <!-- /.nav-tabs-custom -->
+    </div>
+    
+}
+<script type="text/javascript">
+    $("#VoucherType").val("0").trigger("change");
+    var vouchers = [];
+    var islocalPostBack = false;
+    function OnSuccessSave(data) {
+      @*  var queryResult = $.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            $("#VoucherType").val("0").trigger("change");
+            $("#VoucherFromDate").val("");
+            $("#VoucherToDate").val("");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+        }
+        else {
+            $("#VoucherType").val("0").trigger("change");
+            $("#VoucherFromDate").val("");
+            $("#VoucherToDate").val("");
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+        }*@
+    }
+
+    $(document).ajaxComplete(function () {
+        if ($("#voucherposting").length > 0 && islocalPostBack == false) {
+            if ($("#MVCGridTable_VoucherPostingGrid").length > 0) {
+                $("#MVCGridTable_VoucherPostingGrid tr").each(function (index) {
+                    if (index == 0) {
+                        $(this).find("th").each(function (i) {
+                            if (i == 4) {
+                                $(this).html("<input type='checkbox' class='minimal chkposting' dataId='0' />");
+                            }
+                        });
+                        return false;
+                    }
+                });
+            }
+
+            $('input[type="checkbox"].minimal').iCheck({
+                checkboxClass: 'icheckbox_minimal-red'
+            }).on("ifChecked", function () {
+                var voucherId = $(this).attr("dataId");
+                if (voucherId != "0") {
+                    vouchers.push({ voucherId: voucherId });
+                    $(this).parent().parent().parent().css("background-color", "#b6d7f2");
+                }
+                else {
+                    $("#MVCGridTable_VoucherPostingGrid tr").each(function (index) {
+                        if ($(this).find("input").length > 0 && index > 0) {
+                            var voucherId = $(this).find("input").attr("dataId");
+                            var chkbox = $(this).find("input");
+                            chkbox.iCheck("check");
+                            vouchers.push({ voucherId: voucherId });
+                        }
+                    });
+                }
+            }).on("ifUnchecked", function () {
+                var voucherId = $(this).attr("dataId");
+                if (voucherId != "0") {
+                    if ($(this).parent().parent().parent().index() % 2 == 0) {
+                        $(this).parent().parent().parent().css("background-color", "#f0f0f0");
+                    }
+                    else {
+                        $(this).parent().parent().parent().css("background-color", "#d8e0e6");
+                    }
+                    $.each(vouchers, function (index, data) {
+                        if (data.voucherId == voucherId) {
+                            vouchers.splice(index, 1);
+                            return false;
+                        }
+                    });
+                }
+                else {
+                    $("#MVCGridTable_VoucherPostingGrid tr").each(function (index) {
+                        if ($(this).find("input").length > 0 && index > 0) {
+                            var voucherId = $(this).find("input").attr("dataId");
+                            var chkbox = $(this).find("input");
+                            chkbox.iCheck("uncheck");
+                            $.each(vouchers, function (index, data) {
+                                if (data.voucherId == voucherId) {
+                                    vouchers.splice(index, 1);
+                                    return false;
+                                }
+                            });
+                        }
+                    });
+                }
+            });
+
+            if ($("#MVCGridTable_VoucherPostingGrid").length > 0) {
+                $("#btnSave").show();
+                $("#btnDelete").show();
+                $("#MVCGridTable_VoucherPostingGrid tr").each(function (index) {
+                    if ($(this).find("input").length > 0) {
+                        var voucherId = $(this).find("input").attr("dataId");
+                        var chkbox = $(this).find("input");
+                        $.each(vouchers, function (index, data) {
+                            if (data.voucherId == voucherId) {
+                                chkbox.iCheck("check");
+                            }
+                        });
+
+                    }
+                });
+            }
+            else {
+                $("#btnSave").hide();
+                $("#btnDelete").hide();
+            }
+        }
+    });
+
+
+    $("#btnsubmit").on("click", function () {
+        vouchers = [];
+    });
+
+
+    $("#btnSave").on("click", function () {
+        if (vouchers.length <= 0) {
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.NoVoucherSelectedInPosting");
+            return false;
+        }
+        $("#JSONVouchers").val(JSON.stringify(vouchers));
+        vouchers = [];
+        $('form').attr("action", "/Voucher/PostByDate");
+        $('form').attr("data-ajax-success", "OnSuccessPosting");
+        $('form').attr("data-ajax-update", "");
+    });
+
+
+    $("#btnDelete").on("click", function () {
+        if (vouchers.length <= 0) {
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.NoVoucherSelectedInPosting");
+            return false;
+        }
+        $("#JSONVouchers").val(JSON.stringify(vouchers));
+        vouchers = [];
+        $('form').attr("action", "/Voucher/DeleteByDate");
+        $('form').attr("data-ajax-success", "OnSuccessPosting");
+        $('form').attr("data-ajax-update", "");
+    });
+
+
+
+    function OnSuccessPosting(data) {
+        debugger;
+
+        var queryResult = $.parseJSON(data);
+        if (queryResult.ErrorNo == 0) {
+            //MVCGrid.reloadGrid("VoucherPostingGrid");
+            //MVCGrid.setPage('VoucherPostingGrid', 1)
+
+
+            $(".treeview-menu li").each(function () {
+                debugger;
+
+                var menuliText = this.attributes[0].value;
+                var actionText = this.children[0].children[0].id;
+                if (actionText == "VoucherPosting") {
+                    debugger;
+                    $(this.lastElementChild).click();
+                }
+            });
+
+
+            $('form').attr("action", "/Voucher/VoucherPostingData");
+            $('form').attr("data-ajax-success", "OnSuccessSave");
+            $('form').attr("data-ajax-update", "divPostingData");
+            $.common.alert("@JavaScriptMessages.AlertMessage", "@JavaScriptMessages.DataSaved");
+        }
+        else {
+            $('form').attr("action", "/Voucher/VoucherPostingData");
+            $('form').attr("data-ajax-success", "OnSuccessSave");
+            $('form').attr("data-ajax-update", "divPostingData");
+            $.common.alert("@JavaScriptMessages.AlertMessage", queryResult.ErrorDesc);
+        }
+
+        $("#btnsubmit").click();
+    }
+    $("#VoucherFromDate").val("@finStartdate");
+    $("#VoucherToDate").val("@today");
+</script>

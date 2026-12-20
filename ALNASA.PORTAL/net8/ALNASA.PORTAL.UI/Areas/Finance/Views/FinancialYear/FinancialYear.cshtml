@@ -1,0 +1,40 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.Common;
+@using ALNASA.PORTAL.BOL.Resources;
+@{
+    AjaxOptions options = new AjaxOptions();
+    options.HttpMethod = "POST";
+    options.OnBegin = "OnBegin";
+    options.OnComplete = "OnComplete";
+    options.OnFailure = "OnFailure";
+    options.OnSuccess = "OnSuccessTab";
+    options.LoadingElementDuration = 10;
+    options.UpdateTargetId = "divAddDivision";
+    options.InsertionMode = InsertionMode.Replace;
+
+}
+<input type="hidden" id="hidPermission" value="@ViewBag.Permissions" />
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs">
+            <li class="active"><a href="#divFinancialYearList" data-toggle="tab">@Labels_Finance.FinancialYear</a></li>
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divFinancialYearList">
+                @await Html.PartialAsync("~/Areas/Finance/Views/FinancialYear/List.cshtml")
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+    </div>
+</div>
+
+<script>
+    function fnChangeFinancialYear(FinYearID) {
+        var query = { 'FinYearID': FinYearID };
+        var url = "/FinancialYear/ChangeFinancialYear";
+        $.common.ajax("post", url, query, function (result) {
+                MVCGrid.reloadGrid("FinancialYearGrid");
+        }, true);
+    }
+
+</script>

@@ -1,0 +1,133 @@
+@using ALNASA.PORTAL.UI.Resources
+@using ALNASA.PORTAL.BOL.Resources;
+@using ALNASA.PORTAL.Common;
+@{
+    string day = DateTime.Now.Day.ToString();
+    if (DateTime.Now.Day < 10) { day = "0" + day; }
+    string month = DateTime.Now.Month.ToString();
+    if (DateTime.Now.Month < 10) { month = "0" + month; }
+    string today = day + "/" + month + "/" + DateTime.Now.Year;
+
+    ViewDataDictionary dateCntrl_txtFromDate = new ViewDataDictionary(ViewData);
+    dateCntrl_txtFromDate.Add("CntrlName", "txtFromDate");
+    dateCntrl_txtFromDate.Add("CntrlValue", today);
+}
+@*<script src="~/MVCGridHandler.axd/script.js"></script>*@
+<div class="col-md-12">
+    <div class="nav-tabs-custom">
+        <ul class="nav nav-tabs">
+            <li class="active"><a href="#divWeeklySales" data-toggle="tab">@Common_Finance.DayBook</a></li>
+            <div style="text-align:@Common.Right;padding-@Common.Right:13px;padding-top:7px;">
+                <button id="btnExportToExcel" title="Export Excel" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-excel-o"> </span>
+                </button>
+                <button id="btnExportToPdf" title="Export PDF" type="button" class="btn btn-primary" style="padding:4px;padding-left:8px;padding-right:8px">
+                    <span class="fa fa-file-pdf-o"> </span>
+                </button>
+            </div>
+        </ul>
+        <div class="tab-content">
+            <div class="active tab-pane" id="divWeeklySales">
+                <div class="form-horizontal">
+                    <div class="form-group">
+                        <table cellpadding="0" cellspacing="0" style="" class="col-md-12">
+                            <tr>
+                                <td style="width:5%;text-align:@Common.Right;">@Labels.Date :</td>
+                                <td style="width:12%;padding-left:10px;padding-right:10px">
+                                    @await Html.PartialAsync("~/Views/Shared/EditorTemplates/DateGWM.cshtml", dateCntrl_txtFromDate)
+                                </td>
+                                <td style="width:20%;text-align:@Common.Left">
+                                    <button id="btnSearch" type="button" class="btn btn-primary btnMinWidth">
+                                        <span class="fa fa-search"> </span>
+                                        <span>@Common.Search</span>
+                                    </button>
+                                    @*<button id="btnExport" type="button" class="btn btn-primary btnMinWidth">
+                                        <span class="fa fa-file-pdf-o"> </span>
+                                        <span>&nbsp;PDF</span>
+                                    </button>
+                                    <button id="btnExportToExcel" type="button" class="btn btn-primary btnMinWidth">
+                                        <span class="fa fa-file-excel-o"> </span>
+                                        <span>&nbsp;Excel</span>
+                                    </button>
+                                    <a id="aDownloadHref" target="_blank" style="display:none">Download Here</a>*@
+                                </td>
+                                <td style="width:63%"></td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="form-group">
+                        <div class="clsbb" style="font-size:0.02pt;height:1px;border-bottom:2px solid #3e8fb8;margin:15px;margin-top:0px;margin-bottom:5px;"></div>
+                    </div>
+                </div>
+                @await Html.PartialAsync("~/Areas/Finance/Views/Reports/DayBookGrid.cshtml")
+            </div>
+            <!-- /.tab-pane -->
+        </div>
+        <!-- /.tab-content -->
+    </div>
+    <!-- /.nav-tabs-custom -->
+</div>
+<script type="text/javascript">
+    $("#btnSearch").on("click", function () {
+        MVCGrid.setAdditionalQueryOptions('DayBookGrid', { 'fromDate': $("#txtFromDate").val() });
+
+    });
+
+    function OnCompleteGridDayBook()
+    {
+        setTimeout('$(".bgLoading").hide();', 10);
+        var rowCount = $("#MVCGridTable_DayBookGrid tr").length - 1;
+        console.log($('#MVCGridTable_DayBookGrid tr:nth-child(' + rowCount + ') td:nth-child(4)').text());
+        if ($('#MVCGridTable_DayBookGrid tr:nth-child(' + rowCount + ') td:nth-child(4)').text().toLowerCase() == "total") {
+            $("#MVCGridTable_DayBookGrid tr:nth-child(" + rowCount + ")").css("font-weight", "bold");
+        }
+    }
+
+    setTimeout(function () {
+        $(".row").eq(0).remove();
+        OnCompleteGridDayBook();
+    }, 100);
+
+
+    $("#btnExportToPdf").on("click", function () {
+        ExportDayBooksToPDF();
+    });
+
+    function ExportDayBooksToPDF() {
+        var query = { "voucherDate": $("#txtFromDate").val() };
+        var url = "/Finance/Reports/ExportDayBooksToPDF";
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    }
+
+    $("#btnExportToExcel").on("click", function () {
+        var query = { "voucherDate": $("#txtFromDate").val() };
+        var url = "/Finance/Reports/ExportDayBooksToEXCEL"; 
+        $.common.ajax("post", url, query, function (result) {
+            var queryResult = $.parseJSON(result);
+            if (queryResult.ErrorNo == 0) {
+                var uri = document.location.href.toLowerCase();
+                uri = uri.substring(0, uri.indexOf("home"));
+                uri += "UserFiles/" + queryResult.OtherData;
+                $("#aDownloadHref").attr("href", uri);
+                $("#aDownloadHref")[0].click();
+                $(".bgLoading").hide();
+            }
+            else {
+                $.common.alert("@JavaScriptMessages.AlertMessage", "@Messages.Message5");
+            }
+        }, true);
+    });
+</script>

@@ -1,0 +1,456 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="Agent" xml:space="preserve">
+    <value>Agent</value>
+  </data>
+  <data name="AgentB2C" xml:space="preserve">
+    <value>Agent/B2C</value>
+  </data>
+  <data name="AgentName" xml:space="preserve">
+    <value>Agent Name</value>
+  </data>
+  <data name="Airline" xml:space="preserve">
+    <value>Airline</value>
+  </data>
+  <data name="BaseCurrency" xml:space="preserve">
+    <value>Base Currency</value>
+  </data>
+  <data name="CashBalance" xml:space="preserve">
+    <value>Cash Balance</value>
+  </data>
+  <data name="City" xml:space="preserve">
+    <value>City</value>
+  </data>
+  <data name="ConfirmPassword" xml:space="preserve">
+    <value>Confirm Password</value>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>Country</value>
+  </data>
+  <data name="Credit" xml:space="preserve">
+    <value>Credit</value>
+  </data>
+  <data name="CreditAmount" xml:space="preserve">
+    <value>Credit Amount</value>
+  </data>
+  <data name="CreditBalance" xml:space="preserve">
+    <value>Credit Balance</value>
+  </data>
+  <data name="CreditTowards" xml:space="preserve">
+    <value>Credit Towards</value>
+  </data>
+  <data name="CreditType" xml:space="preserve">
+    <value>Credit Type</value>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Debit" xml:space="preserve">
+    <value>Debit</value>
+  </data>
+  <data name="DebitAmount" xml:space="preserve">
+    <value>Debit Amount</value>
+  </data>
+  <data name="DebitTowards" xml:space="preserve">
+    <value>Debit Towards</value>
+  </data>
+  <data name="DebitType" xml:space="preserve">
+    <value>Debit Type</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Designation" xml:space="preserve">
+    <value>Designation</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="ExchangeRate" xml:space="preserve">
+    <value>Exchange Rate</value>
+  </data>
+  <data name="IATANo" xml:space="preserve">
+    <value>IATA No</value>
+  </data>
+  <data name="IsActive" xml:space="preserve">
+    <value>Is Active?</value>
+  </data>
+  <data name="LicenseNo" xml:space="preserve">
+    <value>License No</value>
+  </data>
+  <data name="MarkUpType" xml:space="preserve">
+    <value>Markup Type</value>
+  </data>
+  <data name="MarkUpValue" xml:space="preserve">
+    <value>Markup Value</value>
+  </data>
+  <data name="MBV" xml:space="preserve">
+    <value>Monthly Booking Volume?</value>
+  </data>
+  <data name="MobileNo" xml:space="preserve">
+    <value>Mobile No</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="NameAsPerPan" xml:space="preserve">
+    <value>Name As Per Pan</value>
+  </data>
+  <data name="NatureOfBusiness" xml:space="preserve">
+    <value>Nature Of Business</value>
+  </data>
+  <data name="OwnerFirstName" xml:space="preserve">
+    <value>Owner First Name</value>
+  </data>
+  <data name="OwnerLastName" xml:space="preserve">
+    <value>Owner Last Name</value>
+  </data>
+  <data name="OwnerName" xml:space="preserve">
+    <value>Owner Name</value>
+  </data>
+  <data name="PanNumber" xml:space="preserve">
+    <value>Pan Number</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="PhoneNo" xml:space="preserve">
+    <value>Phone No</value>
+  </data>
+  <data name="ReservationEmail" xml:space="preserve">
+    <value>Reservation Email</value>
+  </data>
+  <data name="SLNO" xml:space="preserve">
+    <value>SLNO</value>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="SupplierName" xml:space="preserve">
+    <value>Supplier Name</value>
+  </data>
+  <data name="Title" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="ToCurrency" xml:space="preserve">
+    <value>To Currency</value>
+  </data>
+  <data name="TotalRooms" xml:space="preserve">
+    <value>Total Rooms</value>
+  </data>
+  <data name="UserName" xml:space="preserve">
+    <value>User Name</value>
+  </data>
+  <data name="UserType" xml:space="preserve">
+    <value>User Type</value>
+  </data>
+  <data name="Website" xml:space="preserve">
+    <value>Website</value>
+  </data>
+  <data name="ZipCode" xml:space="preserve">
+    <value>Zip Code</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="AccountNo" xml:space="preserve">
+    <value>AccountNo</value>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="Bank" xml:space="preserve">
+    <value>Bank</value>
+  </data>
+  <data name="Branch" xml:space="preserve">
+    <value>Branch</value>
+  </data>
+  <data name="Remarks" xml:space="preserve">
+    <value>Remarks</value>
+  </data>
+  <data name="RequestType" xml:space="preserve">
+    <value>Request Type</value>
+  </data>
+  <data name="TransactionDate" xml:space="preserve">
+    <value>Transaction Date</value>
+  </data>
+  <data name="TransactionNo" xml:space="preserve">
+    <value>Transaction No</value>
+  </data>
+  <data name="CheckInTime" xml:space="preserve">
+    <value>Check-In Time</value>
+  </data>
+  <data name="CheckOutTime" xml:space="preserve">
+    <value>Check-Out Time</value>
+  </data>
+  <data name="ContractDate" xml:space="preserve">
+    <value>Contract Date</value>
+  </data>
+  <data name="FromDate" xml:space="preserve">
+    <value>From Date</value>
+  </data>
+  <data name="HotelAddress" xml:space="preserve">
+    <value>Hotel Address</value>
+  </data>
+  <data name="HotelAmenity" xml:space="preserve">
+    <value>Hotel Amenity</value>
+  </data>
+  <data name="HotelAmenityAr" xml:space="preserve">
+    <value>Hotel Amenity (Arb)</value>
+  </data>
+  <data name="HotelAmenityEn" xml:space="preserve">
+    <value>Hotel Amenity (Eng)</value>
+  </data>
+  <data name="HotelEmailID" xml:space="preserve">
+    <value>Hotel Email ID</value>
+  </data>
+  <data name="HotelImage" xml:space="preserve">
+    <value>Hotel Image</value>
+  </data>
+  <data name="HotelInfo" xml:space="preserve">
+    <value>Hotel Info</value>
+  </data>
+  <data name="HotelName" xml:space="preserve">
+    <value>Hotel Name </value>
+  </data>
+  <data name="HotelNameAr" xml:space="preserve">
+    <value>Hotel Name (Arb)</value>
+  </data>
+  <data name="HotelNameEn" xml:space="preserve">
+    <value>Hotel Name (Eng)</value>
+  </data>
+  <data name="HotelSeason" xml:space="preserve">
+    <value>Hotel Season</value>
+  </data>
+  <data name="HotelSeasonAr" xml:space="preserve">
+    <value>Hotel Season (Arb)</value>
+  </data>
+  <data name="HotelSeasonEn" xml:space="preserve">
+    <value>Hotel Season (Eng)</value>
+  </data>
+  <data name="HotelType" xml:space="preserve">
+    <value>Hotel Type</value>
+  </data>
+  <data name="HotelTypeAr" xml:space="preserve">
+    <value>Hotel Type (Arb)</value>
+  </data>
+  <data name="HotelTypeEn" xml:space="preserve">
+    <value>Hotel Type (Eng)</value>
+  </data>
+  <data name="LocationInfo" xml:space="preserve">
+    <value>Location Info</value>
+  </data>
+  <data name="MaximumStay" xml:space="preserve">
+    <value>Maximum Stay</value>
+  </data>
+  <data name="MinimumStay" xml:space="preserve">
+    <value>Minimum Stay</value>
+  </data>
+  <data name="NoOfBeds" xml:space="preserve">
+    <value>No Of Beds</value>
+  </data>
+  <data name="NoOfRooms" xml:space="preserve">
+    <value>No Of Rooms</value>
+  </data>
+  <data name="PostalCode" xml:space="preserve">
+    <value>Postal Code</value>
+  </data>
+  <data name="PostedDate" xml:space="preserve">
+    <value>Posted Date</value>
+  </data>
+  <data name="ReviewDescription" xml:space="preserve">
+    <value>Review Description</value>
+  </data>
+  <data name="ReviewImage" xml:space="preserve">
+    <value>Review Image</value>
+  </data>
+  <data name="ReviewPosition" xml:space="preserve">
+    <value>Review Position</value>
+  </data>
+  <data name="ReviewRating" xml:space="preserve">
+    <value>Review Rating</value>
+  </data>
+  <data name="ReviewTitle" xml:space="preserve">
+    <value>Review Title</value>
+  </data>
+  <data name="RoomAmenity" xml:space="preserve">
+    <value>Room Amenity</value>
+  </data>
+  <data name="RoomAmenityAr" xml:space="preserve">
+    <value>Room Amenity (Arb)</value>
+  </data>
+  <data name="RoomAmenityEn" xml:space="preserve">
+    <value>Room Amenity (Eng)</value>
+  </data>
+  <data name="RoomAvailabilityType" xml:space="preserve">
+    <value>Room Availability Type</value>
+  </data>
+  <data name="RoomAvailabilityTypeAr" xml:space="preserve">
+    <value>Room Availability Type (Eng)</value>
+  </data>
+  <data name="RoomAvailabilityTypeEn" xml:space="preserve">
+    <value>Room Availability Type (Arb)</value>
+  </data>
+  <data name="RoomCancellationPolicy" xml:space="preserve">
+    <value>Room Cancellation Policy</value>
+  </data>
+  <data name="RoomDescription" xml:space="preserve">
+    <value>Room Description</value>
+  </data>
+  <data name="RoomImage" xml:space="preserve">
+    <value>Room Image</value>
+  </data>
+  <data name="RoomPrice" xml:space="preserve">
+    <value>Room Price</value>
+  </data>
+  <data name="RoomTax" xml:space="preserve">
+    <value>Room Tax</value>
+  </data>
+  <data name="RoomType" xml:space="preserve">
+    <value>Room Type</value>
+  </data>
+  <data name="RoomTypeAr" xml:space="preserve">
+    <value>Room Type (Arb)</value>
+  </data>
+  <data name="RoomTypeEn" xml:space="preserve">
+    <value>Room Type (Eng)</value>
+  </data>
+  <data name="RoomView" xml:space="preserve">
+    <value>Room View</value>
+  </data>
+  <data name="SmokingPreference" xml:space="preserve">
+    <value>Smoking Preference</value>
+  </data>
+  <data name="StarRating" xml:space="preserve">
+    <value>Star Rating</value>
+  </data>
+  <data name="StartContractDate" xml:space="preserve">
+    <value>Contract Date</value>
+  </data>
+  <data name="ThumbImage" xml:space="preserve">
+    <value>Thumb Image</value>
+  </data>
+  <data name="ToDate" xml:space="preserve">
+    <value>To Date</value>
+  </data>
+</root>
