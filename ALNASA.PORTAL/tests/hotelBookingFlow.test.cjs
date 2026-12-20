@@ -137,8 +137,8 @@ for (const confirmed of [false, true]) {
         await load('checkStatus', x.context)();
         assert.deepEqual(payload, { endUserIp: '103.120.45.10', bookingId: 17 });
         assert.equal(x.context.state.booking, booking);
-        assert.equal(x.elements.bookingHeading.textContent, confirmed ? 'Booking confirmed' : 'Booking status fetch nahi ho saka');
-        assert.match(x.elements.bookingText.textContent, /Booking status fetch nahi ho saka/);
+        assert.equal(x.elements.bookingHeading.textContent, confirmed ? 'Booking confirmed' : 'Unable to fetch booking status');
+        assert.match(x.elements.bookingText.textContent, /Unable to fetch booking status right now/);
         assert.equal(x.elements.refreshBooking.disabled, false);
         assert.ok(!x.events.includes('celebration'));
     });

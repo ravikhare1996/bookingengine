@@ -48,9 +48,10 @@
 
     function occupancy(rooms) {
         if (!Array.isArray(rooms) || !rooms.length) throw Error('Select at least one room.');
+        if (rooms.length > 6) throw Error('Maximum 6 rooms are allowed per search.');
         return rooms.map((r, index) => {
             if (!Number.isInteger(r.adults) || r.adults < 1 || r.adults > 8 || !Number.isInteger(r.children) || r.children < 0 || r.children > 4)
-                throw Error('Room ' + (index + 1) + ': select 1–8 adults and 0–6 children.');
+                throw Error('Room ' + (index + 1) + ': select 1-8 adults and 0-4 children.');
             if (!Array.isArray(r.childrenAges) || r.childrenAges.length !== r.children || r.childrenAges.some(age => !Number.isInteger(age) || age < 0 || age > 17))
                 throw Error('Room ' + (index + 1) + ': enter a whole-number age (0–17) for every child.');
             return { adults: r.adults, children: r.children, childrenAges: r.childrenAges.slice() };

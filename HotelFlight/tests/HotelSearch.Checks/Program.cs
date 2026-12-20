@@ -19,21 +19,18 @@ static HotelSearchRequest Request() => new()
 };
 var repo = new FakeRepo();
 var boundary = Request();
+boundary.NoOfRooms = 6;
+boundary.Rooms = Enumerable.Range(0, 6).Select(_ => new PaxRoomRequest { Adults = 1 }).ToList();
+Check(!HotelSearchValidation.Errors(boundary).Any(), "six-room search is accepted");
 boundary.NoOfRooms = 7;
 boundary.Rooms = Enumerable.Range(0, 7).Select(_ => new PaxRoomRequest { Adults = 1 }).ToList();
-Check(!HotelSearchValidation.Errors(boundary).Any(), "seven-room search accepted without an artificial supplier cap");
-boundary.NoOfRooms = 25;
-boundary.Rooms = Enumerable.Range(0, 25).Select(_ => new PaxRoomRequest { Adults = 1 }).ToList();
-Check(!HotelSearchValidation.Errors(boundary).Any(), "TBO unlimited-room certification sample (25 rooms) is accepted");
-boundary.NoOfRooms = 500;
-boundary.Rooms = Enumerable.Range(0, 500).Select(_ => new PaxRoomRequest { Adults = 1 }).ToList();
-Check(!HotelSearchValidation.Errors(boundary).Any(), "500 requested rooms are accepted when every room has occupancy");
+Check(HotelSearchValidation.Errors(boundary).Any(), "seven-room search is rejected (TBO max 6 rooms)");
 var supplierPayload = JObject.Parse(JsonConvert.SerializeObject(new TboSearchRequest
 {
-    PaxRooms = boundary.Rooms.Select(r => new TboPaxRoom { Adults = r.Adults }).ToList()
+    PaxRooms = Enumerable.Range(0, 6).Select(_ => new TboPaxRoom { Adults = 1 }).ToList()
 }));
-Check(supplierPayload["NoOfRooms"] == null && (int?)supplierPayload["Filters"]?["NoOfRooms"] == 0 && supplierPayload["PaxRooms"]!.Count() == 500,
-    "TBO Search sends all 500 room occupancies under PaxRooms and NoOfRooms=0 under Filters only");
+Check(supplierPayload["NoOfRooms"] == null && (int?)supplierPayload["Filters"]?["NoOfRooms"] == 0 && supplierPayload["PaxRooms"]!.Count() == 6,
+    "TBO Search sends all 6 room occupancies under PaxRooms and NoOfRooms=0 under Filters only");
 var legacySupplierPayload = JObject.Parse(JsonConvert.SerializeObject(new WebApi.Models.HotelAPi.GetHotelResultRequest
 { Filters = new WebApi.Models.HotelAPi.Filters { NoOfRooms = 0 } }));
 Check(legacySupplierPayload["NoOfRooms"] == null && (int?)legacySupplierPayload["Filters"]?["NoOfRooms"] == 0,
@@ -53,13 +50,18 @@ var result = await service.SearchAsync(request);
 Check(supplier.Requests.Count == 3 && supplier.Requests.All(r => r.HotelCodes.Split(',').Length <= 100), "201 hotels searched in 100/100/1 batches");
 Check(result.TotalCount == 201 && result.Hotels[0].HotelCode == 201 && result.HasMore, "global price order before pagination includes last batch");
 Check(supplier.Requests.All(r => r.CheckIn == request.CheckIn.ToString("yyyy-MM-dd") && r.PaxRooms[0].Adults == 2 && r.GuestNationality == "IN"), "stay and occupancy propagated");
-var largeRoomRequest = Request();
-largeRoomRequest.NoOfRooms = 500;
-largeRoomRequest.Rooms = Enumerable.Range(0, 500).Select(_ => new PaxRoomRequest { Adults = 1 }).ToList();
+var maxRoomRequest = Request();
+maxRoomRequest.NoOfRooms = 6;
+maxRoomRequest.Rooms = Enumerable.Range(0, 6).Select(_ => new PaxRoomRequest { Adults = 1 }).ToList();
 supplier.Requests.Clear();
-await service.SearchAsync(largeRoomRequest);
-Check(supplier.Requests.Count == 3 && supplier.Requests.All(r => r.PaxRooms.Count == 500 && r.Filters.NoOfRooms == 0),
-    "search service forwards all 500 occupancies and TBO all-offers filter to every hotel batch");
+await service.SearchAsync(maxRoomRequest);
+Check(supplier.Requests.Count == 3 && supplier.Requests.All(r => r.PaxRooms.Count == 6 && r.Filters.NoOfRooms == 0),
+    "search service forwards all 6 occupancies and TBO all-offers filter to every hotel batch");
+var overCapRequest = Request();
+overCapRequest.NoOfRooms = 7;
+overCapRequest.Rooms = Enumerable.Range(0, 7).Select(_ => new PaxRoomRequest { Adults = 1 }).ToList();
+try { await service.SearchAsync(overCapRequest); throw new Exception("7 rooms accepted"); }
+catch (ArgumentException) { Console.WriteLine("PASS: 7 rooms rejected by search service"); }
 supplier.Requests.Clear();
 request.MinBudget = 5; request.MaxBudget = 6;
 result = await service.SearchAsync(request);

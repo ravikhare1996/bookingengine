@@ -104,10 +104,10 @@
 
         <!-- Search Bar -->
         <div class="bg-white rounded-xl p-4 shadow-xl border border-slate-200">
-                    <div class="grid grid-cols-1 md:grid-cols-7 gap-4 items-end">
+                    <div class="grid grid-cols-1 md:grid-cols-7 gap-4 items-end b2c-results-search-grid">
 
                         <!-- Going To (Autocomplete) -->
-                        <div class="relative">
+                        <div class="relative b2c-search-field b2c-search-destination">
                             <label class="block text-sm font-medium text-gray-700 mb-1">Going To</label>
                             <input type="text" id="location" placeholder="Enter destination"
                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm
@@ -124,7 +124,7 @@
 
 
                         <!-- Nationality (Autocomplete) -->
-                        <div class="relative">
+                        <div class="relative b2c-search-field b2c-search-nationality">
                             <label class="block text-sm font-medium text-gray-700 mb-1">Nationality</label>
                             <input type="text" id="nationality" placeholder="Enter nationality"
                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm
@@ -141,7 +141,7 @@
 
 
                         <!-- Check-in -->
-                        <div>
+                        <div class="b2c-search-field b2c-search-checkin">
                             <label class="block text-sm text-gray-600 mb-1">Check-in</label>
                             <input type="date" id="checkin"
                                    class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800"
@@ -149,7 +149,7 @@
                         </div>
 
                         <!-- Check-out -->
-                        <div>
+                        <div class="b2c-search-field b2c-search-checkout">
                             <label class="block text-sm text-gray-600 mb-1">Check-out</label>
                             <input type="date" id="checkout"
                                    class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800"
@@ -157,14 +157,14 @@
                         </div>
 
                         <!-- Nights (Integer, Auto) -->
-                        <div>
+                        <div class="b2c-search-field b2c-search-nights">
                             <label class="block text-sm text-gray-600 mb-1">Nights</label>
                             <input type="number" id="nights"
                                    class="w-full px-3 py-2 border rounded-lg bg-gray-100 text-gray-800 cursor-not-allowed">
                         </div>
 
                         <!-- Guests -->
-                        <div>
+                        <div class="b2c-search-field b2c-search-guests">
                             <label class="block text-sm text-gray-600 mb-1">Guests</label>
                             <input type="text" id="guestsInput"
                                    class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-800 cursor-pointer"
@@ -172,7 +172,7 @@
                         </div>
 
                         <!-- Search Button -->
-                        <div>
+                        <div class="b2c-search-field b2c-search-submit">
                             <button id="hotelSearchButton" onclick="searchHotels()"
                                     class="w-full bg-orange-500 text-white py-2 px-4 rounded-lg hover:bg-orange-600 transition font-semibold">
                                 Search Hotels
@@ -189,21 +189,22 @@
 
 <link rel="stylesheet" href="@Url.Content("~/Content/app/css/b2c-hotel-luxury.css")?v=@DateTime.UtcNow.Ticks"/>
 <link rel="stylesheet" href="@Url.Content("~/Content/app/css/hotelExplorer.css")?v=@DateTime.UtcNow.Ticks"/>
+<link rel="stylesheet" href="@Url.Content("~/Content/app/css/b2c-hotel-results.css")?v=@DateTime.UtcNow.Ticks"/>
 <script src="@Url.Content("~/Content/app/js/hotelExplorer.js")"></script>
 <script src="@Url.Content("~/Content/app/js/hotelValidation.js")"></script>
-<div class="container mx-auto px-4"><div id="hotelRecentSearches" class="hx-recent"></div></div>
+<div class="container mx-auto px-4 b2c-results-recent-wrap"><div id="hotelRecentSearches" class="hx-recent"></div></div>
         <!-- Main Content -->
-        <div class="container mx-auto px-4 py-6">
-            <div class="flex flex-col lg:flex-row gap-6">
+        <div class="container mx-auto px-4 py-6 b2c-results-content">
+            <div class="flex flex-col lg:flex-row gap-6 b2c-results-layout">
                 <!-- Filters Sidebar -->
-                <div class="lg:w-1/4 hx-filter-column"><button type="button" id="toggleHotelFilters" class="hx-mobile-filter-toggle" aria-expanded="false" aria-controls="dynamicHotelFilters">Filter results</button>
+                <div class="lg:w-1/4 hx-filter-column b2c-results-filter-column"><button type="button" id="toggleHotelFilters" class="hx-mobile-filter-toggle" aria-expanded="false" aria-controls="dynamicHotelFilters">Filter results</button>
 <div id="dynamicHotelFilters" class="bg-white rounded-lg shadow-lg p-6 filter-section"></div>
                 </div>
 
                 <!-- Hotels List -->
-                <div class="lg:w-3/4">
+                <div class="lg:w-3/4 b2c-results-list">
                     <!-- Results Header -->
-                    <div class="flex flex-wrap gap-4 justify-between items-center mb-6">
+                    <div class="flex flex-wrap gap-4 justify-between items-center mb-6 b2c-results-toolbar">
                         <div>
                             <h2 class="text-xl font-semibold" id="resultsCount">Search for hotels</h2>
                             <p class="text-gray-600" id="searchLocation">Choose a city, dates and occupancy</p>
@@ -808,7 +809,7 @@
                 catch (error) { return error.message; }
                 try { HotelValidation.nationality(state.guestNationality, state.destinationCountryCode); }
                 catch (error) { return error.message; }
-                if (!state.rooms.length) return 'Add at least one room.';
+                if (!state.rooms.length || state.rooms.length > 6) return 'Select 1 to 6 rooms per search.';
                 for (const room of state.rooms) {
                     if (room.adults < 1 || room.adults > 8) return 'Each room must have 1 to 8 adults.';
                     if (room.children < 0 || room.children > 4) return 'Each room can have 0 to 4 children.';
@@ -852,7 +853,13 @@
                     return;
                 }
                 if (searchRequestController) searchRequestController.abort();
-                searchRequestController = new AbortController();
+                const requestController = new AbortController();
+                searchRequestController = requestController;
+                let requestTimedOut = false;
+                const requestTimeout = setTimeout(() => {
+                    requestTimedOut = true;
+                    requestController.abort();
+                }, 60000);
                 const requestSequence = ++searchRequestSequence; document.getElementById('dynamicHotelFilters').inert = true;
                 const payload = {
                     cityId: state.cityId, hotelCodes: state.hotelCodes, locationId: state.locationId,
@@ -878,7 +885,7 @@
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
                         body: JSON.stringify(payload),
-                        signal: searchRequestController.signal
+                        signal: requestController.signal
                     });
                     const responseBody = await response.json().catch(() => null);
                     if (requestSequence !== searchRequestSequence || fingerprint !== activeSearchFingerprint) return;
@@ -891,12 +898,21 @@
                     applyApiResponse(responseBody, append);
                     if (!append) { HotelExplorer.saveRecent(localStorage, state); renderResultRecents(); }
                 } catch (error) {
-                    if (error.name !== 'AbortError' && requestSequence === searchRequestSequence) {
+                    if (requestSequence === searchRequestSequence && error.name === 'AbortError' && requestTimedOut) {
+                        const timeoutMessage = 'Hotel availability is taking longer than expected. Please retry your search.';
+                        showSearchStatus(timeoutMessage, 'warning', 'Retry', () => runHotelSearch(page, append, preserveFilters));
+                        if (!append) {
+                            const container = document.getElementById('hotelsContainer');
+                            container.innerHTML = '<div class="b2c-search-timeout rounded-xl border border-amber-200 bg-amber-50 p-6 text-center text-amber-950" role="status"><strong>Availability check timed out</strong><p class="mt-2">The supplier did not return results in time. Your search details are still saved.</p><button type="button" class="hx-secondary mt-2">Try again</button></div>';
+                            container.querySelector('button').onclick = () => runHotelSearch(page, append, preserveFilters);
+                        }
+                    } else if (error.name !== 'AbortError' && requestSequence === searchRequestSequence) {
                         console.error('Hotel search failed', error);
                         showSearchStatus('Could not connect to the hotel API. Start the backend and retry.', 'error', 'Retry', () => runHotelSearch(page, append, true));
                         if (!append) document.getElementById('hotelsContainer').innerHTML = '<div class="rounded-lg bg-white p-8 text-center text-red-600">Hotel API is unavailable.</div>';
                     }
                 } finally {
+                    clearTimeout(requestTimeout);
                     if (requestSequence === searchRequestSequence) document.getElementById('dynamicHotelFilters').inert = false;
                     if (button && !append && requestSequence === searchRequestSequence) { button.disabled = false; button.innerHTML = button.dataset.originalText || 'Search Hotels'; }
                 }
@@ -965,7 +981,7 @@
                                             </div>
                                         </div>
                                         <div class="mb-2">
-                                            <label class="block text-sm text-gray-600 mb-1">Child (0Ã¢â‚¬â€œ17 yrs)</label>
+                                            <label class="block text-sm text-gray-600 mb-1">Child (0-17 yrs)</label>
                                             <div class="flex items-center space-x-2">
                                                 <button onclick="updateGuests(${index}, 'children', -1)" class="px-2 py-1 border rounded hover:bg-gray-100">-</button>
                                                 <span class="w-8 text-center">${room.children}</span>
@@ -995,7 +1011,10 @@
             }
 
             function addRoom() {
-                
+                if (rooms.length >= 6) {
+                    alert('Maximum 6 rooms are allowed per search.');
+                    return;
+                }
                 rooms.push({ adults: 2, children: 0, childAges: [] });
                 renderRooms();
             }

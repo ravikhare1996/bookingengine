@@ -57,6 +57,7 @@
 
     #loadingSpinner { display: flex; justify-content: center; align-items: center; height: 100vh; }
     #mainContent { display: none; }
+    .bk-loading-overlay{position:fixed;inset:0;background:rgba(15,23,42,.58);backdrop-filter:blur(3px);z-index:9999;display:none;align-items:center;justify-content:center;padding:20px}.bk-loading-overlay.show{display:flex}.bk-loader-card{background:#fff;border-radius:14px;padding:26px 30px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 55px rgba(15,23,42,.32);border:1px solid #e2e8f0}.bk-loader-spinner{width:44px;height:44px;border:4px solid #e2e8f0;border-top-color:#1769aa;border-radius:50%;margin:0 auto 14px;animation:bkSpin .8s linear infinite}.bk-loader-card strong{display:block;font-size:17px;color:#0f172a;margin-bottom:6px}.bk-loader-card p{margin:0;font-size:13px;color:#64748b;line-height:1.5}@@keyframes bkSpin{to{transform:rotate(360deg)}}
 </style>
 
 <div id="loadingSpinner">
@@ -354,10 +355,19 @@
         return `<details class="mt-2 text-xs text-gray-600"><summary class="cursor-pointer font-medium">Cancellation policy</summary><div class="mt-1">${HotelRatePresentation.cancellationSchedule(policies, 'INR').map(escapeHtml).join('<br>')}</div></details>`;
     }
 
+    function formatSupplementText(item) {
+        const desc = item.description || item.type || 'Mandatory supplement';
+        const price = item.price != null && item.price !== '' ? Number(item.price) : null;
+        const cur = item.currency || '';
+        const amountText = price != null && Number.isFinite(price) ? `${cur ? cur + ' ' : ''}${price.toFixed(2)}` : '';
+        const payable = item.type === 'AtProperty' || item.isMandatory ? ' (Payable at hotel check-in)' : '';
+        return [desc, amountText].filter(Boolean).join(': ') + payable;
+    }
+
     function renderAvailability(availability) {
         const container = document.getElementById('roomsContainer');
         if (!availability || availability.availabilityCheckFailed) {
-            return `<div class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900"><strong>Availability check failed.</strong><p class="mt-1 text-sm">Static hotel information is shown, but live room prices could not be verified. Please retry this details page.</p></div>`;
+            return `<div class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900"><strong>Availability check failed.</strong><p class="mt-1 text-sm">Live room prices from TBO could not be verified. Please retry this details page.</p><button type="button" onclick="fetchHotelDetails()" class="mt-3 rounded bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700">Retry Live Search</button></div>`;
         }
         const offers = Array.isArray(availability.rooms) ? availability.rooms : [];
         liveOffersData = offers;
@@ -368,6 +378,7 @@
             const names = Array.isArray(offer.roomNames) && offer.roomNames.length ? offer.roomNames : [offer.roomName];
             const currency = offer.currency || 'INR';
             const supplements = Array.isArray(offer.supplements) ? offer.supplements : [];
+            const promotions = Array.isArray(offer.roomPromotion) ? offer.roomPromotion.flat().filter(Boolean) : (offer.roomPromotion ? [offer.roomPromotion] : []);
             return `<div class="rounded-lg border border-blue-100 bg-blue-50/50 p-4">
                 <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                     <div>
@@ -376,9 +387,10 @@
                         <div class="mt-2 flex flex-wrap gap-2 text-xs text-gray-600">
                             ${offer.mealPlan ? `<span class="rounded bg-white px-2 py-1">Meal: ${escapeHtml(offer.mealPlan)}</span>` : ''}
                             <span class="rounded bg-white px-2 py-1">${escapeHtml(HotelExplorer.room(offer).cancellation || 'Cancellation policy unavailable')}</span>
-                            ${offer.ratePlanCode ? `<span class="rounded bg-white px-2 py-1">Rate plan: ${escapeHtml(offer.ratePlanCode)}</span>` : ''}
+                            ${offer.inclusion ? `<span class="rounded bg-white px-2 py-1">Inclusions: ${escapeHtml(offer.inclusion)}</span>` : ''}
                         </div>
-                        ${supplements.length ? `<p class="mt-2 text-xs text-gray-600">Supplements: ${supplements.map(item => escapeHtml(item.description || item.type || '')).filter(Boolean).join(', ')}</p>` : ''}
+                        ${promotions.length ? `<p class="mt-2 text-xs font-medium text-emerald-700">Promotion: ${promotions.map(escapeHtml).join(' · ')}</p>` : ''}
+                        ${supplements.length ? `<p class="mt-2 text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded px-2 py-1"><strong>Supplements:</strong> ${supplements.map(item => escapeHtml(formatSupplementText(item))).filter(Boolean).join(' · ')}</p>` : ''}
                         ${renderCancellationPolicies(offer.cancelPolicies)}
                     </div>
                     <div class="text-left md:text-right">
@@ -392,7 +404,24 @@
         }).join('')}</div>`;
     }
 
+    function showLoading(title, subText) {
+        let overlay = document.getElementById('loadingOverlay');
+        if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'loadingOverlay';
+            overlay.className = 'bk-loading-overlay';
+            overlay.setAttribute('role', 'status');
+            overlay.setAttribute('aria-live', 'polite');
+            overlay.innerHTML = '<div class="bk-loader-card"><div class="bk-loader-spinner" aria-hidden="true"></div><strong id="loadingText"></strong><p id="loadingSubText"></p></div>';
+            document.body.appendChild(overlay);
+        }
+        document.getElementById('loadingText').textContent = title || 'Processing...';
+        document.getElementById('loadingSubText').textContent = subText || 'Please wait...';
+        overlay.classList.add('show');
+    }
+
     function bookLiveOffer(index) {
+        showLoading('Securing Selected Room...', 'Proceeding to PreBook & checkout with verified rate');
         const offer = liveOffersData[index];
         const bookingCode = getOfferBookingCode(offer);
         if (!offer || !bookingCode) {
@@ -423,8 +452,9 @@
 
     function renderRooms(rooms, availability) {
         const container = document.getElementById('roomsContainer');
-        const staticRooms = Array.isArray(rooms) ? rooms : [];
-        let html = `<div class="mb-6"><h4 class="mb-3 text-lg font-bold text-gray-800">Live room offers</h4><div id="liveRoomOffers">${renderAvailability(availability)}</div></div>`;
+        // Render only live TBO Search API offers for the selected HotelCode; never mix in static/cached rooms.
+        container.innerHTML = `<div class="mb-6"><h4 class="mb-3 text-lg font-bold text-gray-800">Live room offers</h4><div id="liveRoomOffers">${renderAvailability(availability)}</div></div>`;
+        return;
 
         if (staticRooms.length) html += '<h4 class="mb-3 text-lg font-bold text-gray-800">Room information</h4>';
         staticRooms.forEach((room, index) => {

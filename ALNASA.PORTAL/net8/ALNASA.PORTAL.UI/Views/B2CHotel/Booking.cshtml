@@ -9,9 +9,10 @@
 <link rel="stylesheet" href="@Url.Content("~/Content/app/css/b2c-hotel-luxury.css")?v=@cacheVer" />
 <link rel="stylesheet" href="@Url.Content("~/Content/app/css/hotelExplorer.css")?v=@cacheVer" />
 <link rel="stylesheet" href="@Url.Content("~/Content/app/css/hotelBooking.css")?v=@cacheVer" />
+<link rel="stylesheet" href="@Url.Content("~/Content/app/css/b2c-hotel-booking.css")?v=@cacheVer" />
 
 <!-- Luxury Hotel Header Banner -->
-<div class="b2c-booking-header py-3 text-white" style="background: radial-gradient(circle at 20% 20%, #1e293b 0%, #090e1a 100%); border-bottom: 2px solid rgba(245, 158, 11, 0.45); margin-bottom: 24px;">
+<div class="b2c-booking-header b2c-booking-banner py-3 text-white" style="background: radial-gradient(circle at 20% 20%, #1e293b 0%, #090e1a 100%); border-bottom: 2px solid rgba(245, 158, 11, 0.45); margin-bottom: 24px;">
     <div class="container mx-auto px-4" style="max-width:1200px;display:flex;justify-content:space-between;align-items:center;padding:12px 20px;">
         <div style="display:flex;align-items:center;gap:12px;">
             <span style="display:inline-flex;align-items:center;gap:8px;background:rgba(245,158,11,0.18);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);padding:6px 14px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:0.5px;text-transform:uppercase;">
@@ -25,7 +26,7 @@
     </div>
 </div>
 
-<main class="wrap" data-end-user-ip="@endUserIp">
+<main class="wrap b2c-hotel-booking-page" data-end-user-ip="@endUserIp">
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
     <div class="steps" id="steps" style="margin-bottom:0;font-weight:700;color:#64748b;">1. Search</div>
     <a href="@Url.Action("Results", "B2CHotel")" class="bk-page-back" id="contentBackToSearch">
@@ -139,6 +140,7 @@
                     <i class="fa-solid fa-circle-check"></i> <span>Confirm &amp; Generate Voucher</span>
                 </button>
             </div>
+            <p id="holdAvailabilityNote" style="margin:8px 0 0;width:100%;font-size:12px;color:#64748b;"></p>
         </div>
     </div>
 </section>
@@ -156,6 +158,10 @@
     <div id="bookingDetailPanel" class="panel" tabindex="-1" aria-label="Booking details">
         <h2>Booking details</h2>
         <div id="bookingDetails"></div>
+        <div class="notice" style="margin-top:16px;">
+            <strong>Need to cancel or modify this booking?</strong>
+            <p style="margin:4px 0 0;">Online API cancellation is not enabled for this portal. To cancel a confirmed or held booking, please email <a href="mailto:ops@tbo.com">ops@tbo.com</a> with your Booking Reference / Booking ID before the Last Cancellation Date (UTC).</p>
+        </div>
     </div>
 </section>
 
@@ -188,6 +194,7 @@
 </main>
 
 <script src="@Url.Content("~/Content/app/js/hotelExplorer.js")?v=@cacheVer"></script>
+<script src="@Url.Content("~/Content/app/js/hotelRatePresentation.js")?v=@cacheVer"></script>
 <script src="@Url.Content("~/Content/app/js/hotelBookingOverview.js")?v=@cacheVer"></script>
 <script src="@Url.Content("~/Content/app/js/hotelValidation.js")?v=@cacheVer"></script>
 <script src="@Url.Content("~/Content/app/js/hotelBookingContract.js")?v=@cacheVer"></script>
@@ -255,7 +262,7 @@ function renderTravellers(requirements) {
         return `<div class="panel guest" data-i="${i}">
             <h3 style="font-size:16px;color:#0f172a;margin-top:0;"><i class="fa-solid fa-user me-2 text-amber-500"></i> Room ${g.room} - ${g.type} ${adult ? '' : '(age ' + g.age + ')'}</h3>
             <div class="guest-grid">
-                <div><label>Title *</label><select class="title"><option>Mr</option><option>Ms</option><option>Mrs</option><option>Master</option><option>Miss</option></select></div>
+                <div><label>Title *</label><select class="title"><option>Mr</option><option>Ms</option><option>Mrs</option></select></div>
                 <div><label>First name *</label><input class="first" required/></div>
                 <div><label>Middle name</label><input class="middle"/></div>
                 <div><label>Last name *</label><input class="last" required/></div>
@@ -502,7 +509,7 @@ async function prebook() {
         state.prebook = p;
         const changed = p.priceChanged === true || p.cancellationPolicyChanged === true || p.isPriceChanged === true || p.isCancellationPolicyChanged === true || state.forceReview;
         if (changed) {
-            const verifiedRate = HotelExplorer.rateDetails(p, selected);
+            const verifiedRate = HotelRatePresentation.rateDetails(p, selected);
             const revised = verifiedRate.totalFare;
             const currency = p.currency || p.Currency || p.booking?.currency || selected.expectedCurrency;
             const policy = HotelExplorer.cancellationSchedule(verifiedRate.policies,verifiedRate.currency).join('\n') || 'Cancellation schedule not supplied; review the rate conditions.';
@@ -521,10 +528,25 @@ async function prebook() {
         }
         renderTravellers(p);
         renderHotelBookingOverview(selected, p, state.search || { rooms: state.rooms }, $('bookingOverview'));
-        const holdRate=HotelExplorer.rateDetails(p,selected);
-        const holdDates=[holdRate.voucherDeadline,holdRate.cancellationDeadline].map(HotelExplorer.utcDate);
-        $('holdButton').disabled=holdDates.some(d=>!d||d.getTime()<=Date.now());
-        $('holdButton').title=$('holdButton').disabled?'Hold requires future supplier voucher and cancellation deadlines.':'';
+        const holdRate = HotelRatePresentation.rateDetails(p, selected);
+        const holdBtn = $('holdButton');
+        const holdNote = $('holdAvailabilityNote');
+        const cancelDate = holdRate && HotelRatePresentation.utcDate(holdRate.cancellationDeadline);
+        const hasVoucher = !!(holdRate && holdRate.voucherDeadline != null && String(holdRate.voucherDeadline).trim() !== '');
+        const datesValid = !!(holdRate && HotelRatePresentation.holdAvailable(holdRate));
+        if (holdBtn) {
+            holdBtn.disabled = !datesValid;
+            holdBtn.title = datesValid ? '' : 'Hold requires a valid future supplier last cancellation deadline.';
+        }
+        if (holdNote) {
+            if (!cancelDate) holdNote.textContent = 'Hold is unavailable: supplier did not return a verifiable last cancellation date.';
+            else if (!datesValid) holdNote.textContent = hasVoucher
+                ? 'Hold is unavailable: the supplier last voucher deadline has passed or is invalid.'
+                : 'Hold is unavailable: the supplier last cancellation deadline (' + HotelRatePresentation.utcText(holdRate.cancellationDeadline) + ') has passed.';
+            else holdNote.textContent = hasVoucher
+                ? 'Hold is available. Generate voucher before ' + HotelRatePresentation.utcText(holdRate.voucherDeadline) + ' (LCD: ' + HotelRatePresentation.utcText(holdRate.cancellationDeadline) + ').'
+                : 'Hold is available. Generate voucher before Last Cancellation Date: ' + HotelRatePresentation.utcText(holdRate.cancellationDeadline) + '.';
+        }
         show('travellerStep', '4. Guest details');
     } catch (e) {
         message(e.message, true);
@@ -533,6 +555,12 @@ async function prebook() {
         if (bookBtn) bookBtn.disabled = false;
         hideLoading();
     }
+}
+
+function normalizeIsoDate(val) {
+    const t = String(val || '').trim();
+    const m = t.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    return m ? `${m[3]}-${m[2]}-${m[1]}` : t;
 }
 
 async function resumeSelectedOffer() {
@@ -546,6 +574,8 @@ async function resumeSelectedOffer() {
         const saved = savedSearch ? JSON.parse(savedSearch) : null;
         if (saved && Array.isArray(saved.rooms) && saved.rooms.length) {
             state.rooms = HotelValidation.occupancy(saved.rooms);
+            if (saved.checkIn) saved.checkIn = normalizeIsoDate(saved.checkIn);
+            if (saved.checkOut) saved.checkOut = normalizeIsoDate(saved.checkOut);
             state.search = saved;
             if (saved.checkIn) $('checkIn').value = saved.checkIn;
             if (saved.checkOut) $('checkOut').value = saved.checkOut;
@@ -570,7 +600,7 @@ async function resumeSelectedOffer() {
 
 $('city').addEventListener('input',()=>{const term=$('city').value.trim();delete $('city').dataset.id;state.destinationCountry=null;clearTimeout(state.cityTimer);if(term.length<2){$('cities').classList.add('hide');return}state.cityTimer=setTimeout(async()=>{try{const r=await request('hotels/searchCityCountry?term='+encodeURIComponent(term)+'&page=1&pageSize=10');const a=list(r);$('cities').innerHTML=a.map((x,i)=>`<button data-i="${i}">${hotelField(x,'cityName','name','text','displayText')} ${hotelField(x,'countryName','country')||''}</button>`).join('');state.cityChoices=a;$('cities').classList.toggle('hide',!a.length)}catch(e){$('cities').classList.add('hide')}},250)});
 $('cities').addEventListener('click',e=>{const i=e.target.dataset.i;if(i==null)return;const x=state.cityChoices[i];state.destinationCountry=hotelField(x,'countryCode','CountryCode');$('city').value=hotelField(x,'cityName','name','text','displayText');$('city').dataset.id=hotelField(x,'cityId','id','value');$('cities').classList.add('hide')});
-$('rooms').addEventListener('input',e=>{const r=state.rooms[e.target.dataset.r],k=e.target.dataset.k;if(!r||!k)return;if(k==='ages')r.childrenAges=e.target.value.split(',').map(x=>x.trim()===''?NaN:Number(x.trim()));else{r[k]=Number(e.target.value);if(k==='children')r.childrenAges=r.childrenAges.slice(0,r.children);}if(k==='children')renderRooms()});$('rooms').addEventListener('click',e=>{if(e.target.classList.contains('removeRoom')){state.rooms.splice(Number(e.target.dataset.r),1);renderRooms()}});$('addRoom').onclick=()=>{state.rooms.push({adults:1,children:0,childrenAges:[]});renderRooms()};
+$('rooms').addEventListener('input',e=>{const r=state.rooms[e.target.dataset.r],k=e.target.dataset.k;if(!r||!k)return;if(k==='ages')r.childrenAges=e.target.value.split(',').map(x=>x.trim()===''?NaN:Number(x.trim()));else{r[k]=Number(e.target.value);if(k==='children')r.childrenAges=r.childrenAges.slice(0,r.children);}if(k==='children')renderRooms()});$('rooms').addEventListener('click',e=>{if(e.target.classList.contains('removeRoom')){state.rooms.splice(Number(e.target.dataset.r),1);renderRooms()}});$('addRoom').onclick=()=>{if(state.rooms.length>=6){message('Maximum 6 rooms are allowed per search.',true);return;}state.rooms.push({adults:1,children:0,childrenAges:[]});renderRooms()};
 $('searchButton').onclick=async()=>{const b=$('searchButton');b.disabled=true;showLoading('Searching best hotels...', 'Checking availability and verified rates across suppliers');try{renderResults(await request('hotels/search',{method:'POST',body:JSON.stringify(searchPayload())}))}catch(e){message(e.message,true)}finally{b.disabled=false;hideLoading();}};
 $('results').onclick=e=>{if(e.target.classList.contains('hotel-image')){$('expandedImage').src=e.target.dataset.src;$('imageModal').classList.remove('hide');return;}if(e.target.classList.contains('choose'))choose(Number(e.target.dataset.h),Number(e.target.dataset.r))};
 $('closeImage').onclick=()=>$('imageModal').classList.add('hide');$('imageModal').onclick=e=>{if(e.target===$('imageModal'))$('imageModal').classList.add('hide')};

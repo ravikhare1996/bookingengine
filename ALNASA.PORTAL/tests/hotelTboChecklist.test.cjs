@@ -146,10 +146,11 @@ test('non-required PAN is removed and corporate mode uses one company PAN withou
  assert.equal(guests[0].pan,'ABCCA1234D');assert.equal(guests[1].pan,undefined);
  assert.throws(()=>validation.validate([passenger({firstName:'Invalid Name'})],rules,true,'ABCCA1234D'),/spaces|PAN/);
 });
-test('TBO unlimited-room search keeps 25/500 room occupancy intact without an invented UI cap',()=>{
- for(const count of [25,500])assert.equal(validation.occupancy(Array.from({length:count},()=>({adults:1,children:0,childrenAges:[]}))).length,count);
+test('TBO max 6-room search cap is enforced in validation and UI views',()=>{
+ assert.equal(validation.occupancy(Array.from({length:6},()=>({adults:1,children:0,childrenAges:[]}))).length,6);
+ assert.throws(()=>validation.occupancy(Array.from({length:7},()=>({adults:1,children:0,childrenAges:[]}))),/Maximum 6 rooms/);
  for(const root of ['../ALNASA.PORTAL.UI/Views','../net8/ALNASA.PORTAL.UI/Views'])for(const name of ['ShowHotel/ShowHotel.cshtml','SearchHotelDetails/SearchHotelDetails.cshtml','HotelBooking/Index.cshtml']){
-  const view=fs.readFileSync(path.join(__dirname,root,name),'utf8');assert.ok(!/Maximum 6 rooms|rooms.length\s*>=\s*6/.test(view),`${root}/${name}`);
+  const view=fs.readFileSync(path.join(__dirname,root,name),'utf8');assert.ok(/Maximum 6 rooms|Select 1 to 6 rooms/.test(view),`${root}/${name}`);
  }
  const b2bView=fs.readFileSync(path.join(__dirname,'../ALNASA.PORTAL.UI/Views/ShowHotel/ShowHotel.cshtml'),'utf8');
  assert.match(b2bView,/container\.html\(roomMarkup\.join\(''\)\)/);

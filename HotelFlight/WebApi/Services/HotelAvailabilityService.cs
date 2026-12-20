@@ -33,6 +33,7 @@ namespace WebApi.Services
                     GuestNationality = request.GuestNationality.ToUpperInvariant(),
                     PaxRooms = request.Rooms,
                     IsDetailedResponse = true,
+                    ResponseTime = TboSearchRequest.ResponseTimeFor(1),
                     Filters = new TboSearchFilters { NoOfRooms = 0, MealType = "All" }
                 };
 

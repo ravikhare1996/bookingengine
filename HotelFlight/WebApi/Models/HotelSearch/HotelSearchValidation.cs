@@ -20,9 +20,9 @@ public static class HotelSearchValidation
         if (string.IsNullOrWhiteSpace(r.GuestNationality) || r.GuestNationality.Length != 2 ||
             !r.GuestNationality.All(char.IsAsciiLetter))
             yield return "GuestNationality must be a two-letter country code.";
-        if (r.NoOfRooms < 1) yield return "Search requires at least one room.";
-        if (r.Rooms == null || r.Rooms.Count == 0 || r.NoOfRooms != r.Rooms.Count)
-            yield return "NoOfRooms must match the non-empty Rooms array.";
+        if (r.NoOfRooms is < 1 or > 6) yield return "Search allows 1 to 6 rooms per request.";
+        if (r.Rooms == null || r.Rooms.Count is 0 or > 6 || r.NoOfRooms != r.Rooms.Count)
+            yield return "NoOfRooms must match the non-empty Rooms array (1 to 6 rooms).";
         if (r.Rooms != null)
             foreach (var room in r.Rooms)
             {

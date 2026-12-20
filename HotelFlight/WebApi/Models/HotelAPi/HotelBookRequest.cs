@@ -55,6 +55,8 @@ public class HotelBookRequest : IValidatableObject
             if (HotelRoomsDetails.Count != 1 || HotelRoomsDetails[0].HotelPassenger.Count != 0)
             { yield return new ValidationResult("Supply passengers inside each room; do not mix passenger formats."); yield break; }
         }
+        if (HotelRoomsDetails.Count is < 1 or > 6)
+            yield return new ValidationResult("Booking allows 1 to 6 rooms per request.");
         if (HotelRoomsDetails.Any(r => !string.IsNullOrWhiteSpace(r.BookingCode) && r.BookingCode != BookingCode))
             yield return new ValidationResult("All rooms must belong to the top-level BookingCode offer.");
         var groups = HotelPassenger.Count > 0 ? new[] { HotelPassenger } : HotelRoomsDetails.Select(r => r.HotelPassenger);

@@ -809,7 +809,7 @@
                 catch (error) { return error.message; }
                 try { HotelValidation.nationality(state.guestNationality, state.destinationCountryCode); }
                 catch (error) { return error.message; }
-                if (!state.rooms.length) return 'Add at least one room.';
+                if (!state.rooms.length || state.rooms.length > 6) return 'Select 1 to 6 rooms per search.';
                 for (const room of state.rooms) {
                     if (room.adults < 1 || room.adults > 8) return 'Each room must have 1 to 8 adults.';
                     if (room.children < 0 || room.children > 4) return 'Each room can have 0 to 4 children.';
@@ -981,7 +981,7 @@
                                             </div>
                                         </div>
                                         <div class="mb-2">
-                                            <label class="block text-sm text-gray-600 mb-1">Child (0Ã¢â‚¬â€œ17 yrs)</label>
+                                            <label class="block text-sm text-gray-600 mb-1">Child (0-17 yrs)</label>
                                             <div class="flex items-center space-x-2">
                                                 <button onclick="updateGuests(${index}, 'children', -1)" class="px-2 py-1 border rounded hover:bg-gray-100">-</button>
                                                 <span class="w-8 text-center">${room.children}</span>
@@ -1011,7 +1011,10 @@
             }
 
             function addRoom() {
-                
+                if (rooms.length >= 6) {
+                    alert('Maximum 6 rooms are allowed per search.');
+                    return;
+                }
                 rooms.push({ adults: 2, children: 0, childAges: [] });
                 renderRooms();
             }

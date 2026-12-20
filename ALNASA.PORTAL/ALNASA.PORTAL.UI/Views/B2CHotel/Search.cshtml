@@ -814,7 +814,7 @@
                     </div>
                 </div>
                 <div class="b2c-counter-row" style="margin-bottom:0;">
-                    <span style="font-size:13px;color:#475569;">Children (0-11 yrs)</span>
+                    <span style="font-size:13px;color:#475569;">Children (0-17 yrs)</span>
                     <div style="display:flex;align-items:center;gap:10px;">
                         <button type="button" class="b2c-counter-btn" onclick="updateB2CRoom(${idx}, 'children', -1)">-</button>
                         <span style="font-weight:700;width:20px;text-align:center;">${r.children}</span>
@@ -825,7 +825,7 @@
                     <div style="margin-top:10px;padding-top:10px;border-top:1px dashed #cbd5e1;display:flex;gap:8px;flex-wrap:wrap;">
                         ${Array.from({ length: r.children }).map((_, cIdx) => `
                             <label style="font-size:11px;color:#64748b;">Child ${cIdx + 1} Age:
-                                <input type="number" min="0" max="11" value="${r.childAges[cIdx] || 5}" onchange="updateB2CChildAge(${idx}, ${cIdx}, this.value)" style="width:48px;padding:4px;border:1px solid #cbd5e1;border-radius:6px;margin-left:4px;" />
+                                <input type="number" min="0" max="17" value="${r.childAges[cIdx] ?? 5}" onchange="updateB2CChildAge(${idx}, ${cIdx}, this.value)" style="width:48px;padding:4px;border:1px solid #cbd5e1;border-radius:6px;margin-left:4px;" />
                             </label>
                         `).join('')}
                     </div>
@@ -848,14 +848,17 @@
     }
 
     function updateB2CChildAge(rIdx, cIdx, val) {
-        b2cRooms[rIdx].childAges[cIdx] = Number(val) || 0;
+        const age = Number(val);
+        b2cRooms[rIdx].childAges[cIdx] = Number.isInteger(age) ? Math.max(0, Math.min(17, age)) : 0;
     }
 
     function b2cAddRoom() {
-        {
-            b2cRooms.push({ adults: 2, children: 0, childAges: [] });
-            renderB2CRooms();
+        if (b2cRooms.length >= 6) {
+            alert('Maximum 6 rooms are allowed per search.');
+            return;
         }
+        b2cRooms.push({ adults: 2, children: 0, childAges: [] });
+        renderB2CRooms();
     }
 
     function b2cRemoveRoom() {
@@ -879,8 +882,8 @@
     function b2cExecuteHotelSearch() {
         const loc = document.getElementById('b2cLocation');
         const locName = loc.value.trim();
-        if (!locName) {
-            alert('Please select or enter your hotel destination.');
+        if (!locName || !loc.dataset.cityId) {
+            alert('Please select a city or hotel destination from the suggestions.');
             loc.focus();
             return;
         }
@@ -888,7 +891,32 @@
         const checkIn = document.getElementById('b2cCheckIn').value;
         const checkOut = document.getElementById('b2cCheckOut').value;
         const nat = document.getElementById('b2cNationality');
-        const natCode = nat.dataset.code || 'IN';
+        const natCode = (nat.dataset.code || 'IN').toUpperCase();
+        const countryCode = (loc.dataset.countryCode || '').toUpperCase();
+
+        if (!checkIn || !checkOut || checkOut <= checkIn) {
+            alert('Please select valid check-in and check-out dates.');
+            return;
+        }
+        if (natCode !== 'IN' && countryCode && countryCode !== 'IN') {
+            alert('Only Indian nationality (IN) is supported for international destinations.');
+            return;
+        }
+        if (b2cRooms.length < 1 || b2cRooms.length > 6) {
+            alert('Select between 1 and 6 rooms per search.');
+            return;
+        }
+        for (let i = 0; i < b2cRooms.length; i++) {
+            const r = b2cRooms[i];
+            if (r.adults < 1 || r.adults > 8 || r.children < 0 || r.children > 4) {
+                alert(`Room ${i + 1}: select 1-8 adults and 0-4 children.`);
+                return;
+            }
+            if ((r.childAges || []).length !== r.children || r.childAges.some(a => !Number.isInteger(Number(a)) || Number(a) < 0 || Number(a) > 17)) {
+                alert(`Room ${i + 1}: enter a valid age (0-17) for every child.`);
+                return;
+            }
+        }
 
         const state = {
             locationName: locName,

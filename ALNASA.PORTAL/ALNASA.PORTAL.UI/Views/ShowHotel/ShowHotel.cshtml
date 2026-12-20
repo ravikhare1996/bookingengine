@@ -134,7 +134,7 @@
             <div class="row mt-3 align-items-end">
                 <div class="col-md-3">
                     <label class="form-label">ROOMS</label>
-                    <input id="cmbRooms" class="form-control" type="number" min="1" step="1" value="1" />
+                    <input id="cmbRooms" class="form-control" type="number" min="1" max="6" step="1" value="1" />
                     <span id="errRooms" class="field-error-span"></span>
                 </div>
 
@@ -274,7 +274,7 @@
             // ==========================================
             $('#cmbRooms').on('change', function () {
                 var numRooms = Number($(this).val());
-                if(!Number.isSafeInteger(numRooms)||numRooms<1){$('#errRooms').text('Enter a positive whole number of rooms.');return;}
+                if(!Number.isSafeInteger(numRooms)||numRooms<1||numRooms>6){$('#errRooms').text('Select 1 to 6 rooms per search.');return;}
                 $("#errRooms").text("");
                 var container = $('#roomContainer');
                 var previousRooms = container.find('.room-box').map(function () {
@@ -293,6 +293,11 @@
                                         <option value="1">1</option>
                                         <option value="2" selected>2</option>
                                         <option value="3">3</option>
+                                        <option value="4">4</option>
+                                        <option value="5">5</option>
+                                        <option value="6">6</option>
+                                        <option value="7">7</option>
+                                        <option value="8">8</option>
                                     </select>
                                 </div>
                                 <div class="col-md-6">
@@ -301,6 +306,8 @@
                                         <option value="0">0</option>
                                         <option value="1">1</option>
                                         <option value="2">2</option>
+                                        <option value="3">3</option>
+                                        <option value="4">4</option>
                                     </select>
                                     <div class="children-age-container mt-2"></div>
                                 </div>
@@ -357,7 +364,7 @@
                 if (!$("#txtGoingTo").val()) { $("#errGoingTo").text("Required"); isValid = false; } else { $("#errGoingTo").text(""); }
                 if (!$("#txtCheckIn").val()) { $("#errCheckIn").text("Required"); isValid = false; } else { $("#errCheckIn").text(""); }
                 if (!$("#txtCheckOut").val()) { $("#errorMessage").text("Required"); isValid = false; } else { $("#errorMessage").text(""); }
-                if (!Number.isSafeInteger(Number($("#cmbRooms").val())) || Number($("#cmbRooms").val()) < 1) { $("#errRooms").text("Select Room"); isValid = false; } else { $("#errRooms").text(""); }
+                if (!Number.isSafeInteger(Number($("#cmbRooms").val())) || Number($("#cmbRooms").val()) < 1 || Number($("#cmbRooms").val()) > 6) { $("#errRooms").text("Select 1 to 6 rooms"); isValid = false; } else { $("#errRooms").text(""); }
                 if (!$("#cmbNationality").val()) { $("#errNationality").text("Required"); isValid = false; } else { $("#errNationality").text(""); }
 
                 if (!isValid) return;

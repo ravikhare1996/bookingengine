@@ -53,7 +53,7 @@ public class HotelSearchService
         var failures = 0;
         var batches = candidates.Keys.Chunk(100).ToArray();
         await Parallel.ForEachAsync(Enumerable.Range(0, batches.Length), new ParallelOptions
-        { MaxDegreeOfParallelism = 8, CancellationToken = cancellationToken }, async (batchIndex, ct) =>
+        { MaxDegreeOfParallelism = 4, CancellationToken = cancellationToken }, async (batchIndex, ct) =>
         {
             var codes = batches[batchIndex];
             try
