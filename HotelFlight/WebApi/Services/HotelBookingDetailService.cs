@@ -90,7 +90,7 @@ public class HotelBookingDetailService
                         }
                     }
                 }
-                catch (Exception ex) when (ex is Microsoft.Data.SqlClient.SqlException or OperationCanceledException)
+                catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
                 { _logger?.LogError(ex, "Hotel status verified but audit reconciliation failed for booking {BookingId}", detail.BookingId); }
             }
             return detail;

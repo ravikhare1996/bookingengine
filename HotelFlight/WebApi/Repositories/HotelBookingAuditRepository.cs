@@ -142,9 +142,9 @@ WHERE r.HotelBookingId=(SELECT TOP(1) Id FROM HMS.HotelBookings WHERE SupplierBo
         cmd.Parameters.AddWithValue("@id",supplierBookingId);
         await using var reader=await cmd.ExecuteReaderAsync(ct);
         if(!await reader.ReadAsync(ct)||reader.IsDBNull(0)||reader.IsDBNull(1))return null;
-        var fare=reader.GetDecimal(1);decimal? tax=reader.IsDBNull(2)?null:reader.GetDecimal(2);var currency=reader.GetString(0);
+        var fare=Convert.ToDecimal(reader.GetValue(1),System.Globalization.CultureInfo.InvariantCulture);decimal? tax=reader.IsDBNull(2)?null:Convert.ToDecimal(reader.GetValue(2),System.Globalization.CultureInfo.InvariantCulture);var currency=Convert.ToString(reader.GetValue(0),System.Globalization.CultureInfo.InvariantCulture)??"";
         var rooms=new List<HotelBookedRoom>();
-        if(await reader.NextResultAsync(ct))while(await reader.ReadAsync(ct))rooms.Add(new HotelBookedRoom(reader.GetInt32(0),reader.IsDBNull(1)?null:reader.GetString(1),reader.IsDBNull(2)?null:reader.GetString(2),reader.IsDBNull(3)?null:reader.GetString(3)));
+        if(await reader.NextResultAsync(ct))while(await reader.ReadAsync(ct))rooms.Add(new HotelBookedRoom(Convert.ToInt32(reader.GetValue(0),System.Globalization.CultureInfo.InvariantCulture),reader.IsDBNull(1)?null:reader.GetString(1),reader.IsDBNull(2)?null:reader.GetString(2),reader.IsDBNull(3)?null:reader.GetString(3)));
         return new HotelBookedFare(fare,tax,currency,rooms);
     }
     public async Task MarkNotSubmittedAsync(long id, CancellationToken ct)
