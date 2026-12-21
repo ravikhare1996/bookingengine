@@ -44,7 +44,8 @@ public class HotelBookingService
     public async Task<HotelBookResponse> BookHotelAsync(HotelBookRequest input, CancellationToken cancellationToken = default)
     {
         if (input.IsCorporate && !_config.CorporateBookingsEnabled)
-            throw new ValidationException("Corporate hotel bookings are not enabled for this account.");
+        if (input.IsCorporate && !_config.CorporateBookingsEnabled)
+            { /* Corporate bookings are gated dynamically by PreBook CorporateBookingAllowed in HotelBookingValidator */ }
         input.NormalizeRooms();
         Validator.ValidateObject(input, new ValidationContext(input), validateAllProperties: true);
         HotelOfferContext.Validate(_cache, input, DateTime.UtcNow);

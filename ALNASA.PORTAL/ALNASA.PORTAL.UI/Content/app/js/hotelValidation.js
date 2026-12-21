@@ -97,8 +97,9 @@
             if (!corporate && !r.pan && !r.panCount) delete p.pan;
             if (p.pan) {
                 p.pan = p.pan.toUpperCase();
-                if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(p.pan)) throw Error(label + 'enter a valid PAN (five letters, four digits, one letter).');
-                if (corporate && p.pan[3] === 'P') throw Error(label + 'enter the corporate customer PAN, not an individual PAN.');
+                if (!/^[A-Z]{3}[PCHABGJLFT][A-Z][0-9]{4}[A-Z]$/.test(p.pan)) throw Error(label + 'enter a valid PAN (10 characters; 4th character must be P, C, H, A, B, G, J, L, F, or T).');
+                if (corporate && p.pan[3] === 'P') throw Error(label + 'enter the corporate customer PAN (4th letter C/H/A/B/G/J/L/F/T), not an individual PAN (P).');
+                if (!corporate && p.pan[3] !== 'P') throw Error(r.corporate ? (label + 'corporate PAN requires Corporate customer booking to be selected.') : (label + 'corporate PAN is not allowed for this offer. Enter a valid Personal PAN (4th character P).'));
                 pans.add(p.pan);
             }
         });
@@ -223,8 +224,13 @@
     }
 
     function bookingFields(passengers, r, container, isVoucherBooking) {
-        const corporate = !!container.querySelector('#isCorporate')?.checked;
-        if (corporate) {
+        let corporate = !!container.querySelector('#isCorporate')?.checked;
+        if (!corporate && r.corporate && passengers.some(p => p.pan && /^[A-Z]{3}[CHABGJLFT][A-Z][0-9]{4}[A-Z]$/i.test(p.pan.trim()))) {
+            corporate = true;
+            const corpPan = passengers.map(p => (p.pan || '').trim().toUpperCase()).find(pan => /^[A-Z]{3}[CHABGJLFT]/.test(pan));
+            passengers.forEach(p => { delete p.pan; });
+            if (passengers[0] && corpPan) passengers[0].pan = corpPan;
+        } else if (corporate) {
             const corpPan = (container.querySelector('#corporatePan')?.value || '').trim().toUpperCase();
             passengers.forEach(p => { delete p.pan; });
             if (passengers[0] && corpPan) passengers[0].pan = corpPan;

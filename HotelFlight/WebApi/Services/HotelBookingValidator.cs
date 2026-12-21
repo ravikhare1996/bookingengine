@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
 using WebApi.Models.HotelAPi;
 
@@ -12,8 +12,8 @@ public static class HotelBookingValidator
         if (!request.IsCorporate && rules?.PanMandatory != true && !(rules?.PanCountRequired > 0))
             foreach (var passenger in passengers) passenger.PAN = null;
         var pans = passengers.Where(p => !string.IsNullOrWhiteSpace(p.PAN)).Select(p => p.PAN!).ToArray();
-        if (pans.Any(p => !Regex.IsMatch(p, "^[A-Z]{5}[0-9]{4}[A-Z]$", RegexOptions.CultureInvariant)))
-            Fail("PAN must contain five uppercase letters, four digits and one uppercase letter.");
+        if (pans.Any(p => !Regex.IsMatch(p, "^[A-Z]{3}[PCHABGJLFT][A-Z][0-9]{4}[A-Z]$", RegexOptions.CultureInvariant)))
+            Fail("PAN must be a valid 10-character Indian PAN (e.g., ABCDE1234F; 4th character must be P, C, H, A, B, G, J, L, F, or T).");
         var prohibited = (disallowedPans ?? Array.Empty<string>()).Where(p => !string.IsNullOrWhiteSpace(p)).Select(p => p.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
         if (pans.Any(prohibited.Contains))
             Fail("Agency/TBO PAN is not allowed. Provide the eligible guest or corporate customer's PAN.");
@@ -24,10 +24,14 @@ public static class HotelBookingValidator
             if (pans.Length != 1)
                 Fail("Corporate booking requires one corporate customer PAN.");
             if (pans.Any(p => p.Length >= 4 && p[3] == 'P'))
-                Fail("Corporate PAN must belong to the corporate entity, not an individual.");
+                Fail("Corporate PAN must belong to the corporate entity (4th character C, H, A, B, G, J, L, F, or T), not an individual (P).");
         }
         else
         {
+            if (pans.Any(p => p.Length >= 4 && p[3] != 'P'))
+                Fail(rules?.CorporateBookingAllowed == true
+                    ? "Corporate PAN requires IsCorporate=true."
+                    : "Corporate PAN is not allowed for this offer. Please enter a valid Personal PAN (4th character P).");
             // TBO permits deferring PAN until GenerateVoucher for a booking on hold.
             if (request.IsVoucherBooking && rules?.PanMandatory == true && passengers.Any(p => string.IsNullOrWhiteSpace(p.PAN)))
                 Fail("PAN is mandatory for every passenger on this offer.");

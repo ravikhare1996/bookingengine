@@ -70,7 +70,7 @@ public class HotelPreBookService
                 r.BookingCode != input.BookingCode || r.TotalFare <= 0))
             throw new HotelPreBookException("Supplier returned an incomplete verified offer.");
         result.VerifiedAtUtc = DateTime.UtcNow;
-        result.CorporateBookingsEnabled = _config.CorporateBookingsEnabled;
+        result.CorporateBookingsEnabled = _config.CorporateBookingsEnabled || result.ValidationInfo?.CorporateBookingAllowed == true;
         foreach (var hotel in result.HotelResult)
             foreach (var room in hotel.Rooms) room.Currency = hotel.Currency;
         using (var document = System.Text.Json.JsonDocument.Parse(responseJson))

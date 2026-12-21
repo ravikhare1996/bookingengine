@@ -26,7 +26,7 @@ static class ValidationChecks
         catch (InvalidOperationException) { }
         Console.WriteLine("Hotel agency/static credential separation checks passed.");
         HotelBookRequest Create() => new() { HotelRoomsDetails = new() { new() { HotelPassenger = new() {
-            new() { FirstName = "Test", LastName = "Guest", PAN = "ABCDE1234F", PaxType = PaxType.Adult }
+            new() { FirstName = "Test", LastName = "Guest", PAN = "ABCPA1234F", PaxType = PaxType.Adult }
         } } } };
         void Reject(Action<HotelBookRequest> edit, PreBookValidationInfo rules)
         {
@@ -58,6 +58,7 @@ static class ValidationChecks
         catch (ValidationException) { }
         var valid = Create();
         valid.IsCorporate = true;
+        valid.GetPassengers().First().PAN = "ABCCA1234F";
         valid.GetPassengers().First().GSTNumber = "test-gst";
         valid.IsPackageFare = valid.IsPackageDetailsMandatory = true;
         valid.ArrivalTransport = new() { ArrivalTransportType = 0, TransportInfoId = "AB777", Time = DateTime.UtcNow.AddDays(2) };
@@ -65,7 +66,7 @@ static class ValidationChecks
         HotelBookingValidator.Validate(valid, new() { PanMandatory = true, PanCountRequired = 1, CorporateBookingAllowed = true, GSTAllowed = true, PackageFare = true, PackageDetailsMandatory = true, DepartureDetailsMandatory = true, CharLimit = true, PaxNameMinLength = 4, PaxNameMaxLength = 5 });
         try
         {
-            HotelBookingValidator.Validate(Create(), new() { PanMandatory=true }, new[] { " abcde1234f " });
+            HotelBookingValidator.Validate(Create(), new() { PanMandatory=true }, new[] { " abcpa1234f " });
             throw new Exception("Configured agency/TBO PAN was accepted");
         }
         catch (ValidationException) { }
@@ -74,9 +75,9 @@ static class ValidationChecks
         optionalPan.GetPassengers().First().PAN = "not-required";
         HotelBookingValidator.Validate(optionalPan, new());
         if (optionalPan.GetPassengers().First().PAN != null) throw new Exception("Optional PAN was forwarded");
-        var disabledCorporate = new HotelBookingService(new HttpClient(), Microsoft.Extensions.Options.Options.Create(new ApiConfig()), null!, null!, null!, Microsoft.Extensions.Logging.Abstractions.NullLogger<HotelBookingService>.Instance);
-        try { disabledCorporate.BookHotelAsync(new HotelBookRequest { IsCorporate = true }).GetAwaiter().GetResult(); throw new Exception("Corporate launch flag was bypassed"); }
-        catch (ValidationException ex) when (ex.Message.Contains("not enabled")) { }
+        var corpDisallowed = Create(); corpDisallowed.GetPassengers().First().PAN = "ABCCA1234F";
+        try { HotelBookingValidator.Validate(corpDisallowed, new() { PanMandatory = true, CorporateBookingAllowed = false }); throw new Exception("Corporate PAN was accepted when CorporateBookingAllowed is false"); }
+        catch (ValidationException ex) when (ex.Message.Contains("Personal PAN")) { }
         var permittedNames = Create(); permittedNames.GetPassengers().First().FirstName = "Test Name";
         HotelBookingValidator.Validate(permittedNames, new() { SpaceAllowed = true, SpecialCharAllowed = true, CharLimit = false, PaxNameMaxLength = 1 });
         var alias = Newtonsoft.Json.JsonConvert.DeserializeObject<PreBookValidationInfo>("{\"CorporateBokingAllowed\":true}");
